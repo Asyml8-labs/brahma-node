@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The parent is a Brahma node on the user's LAN or tailnet, reached at ws://<host>:<port>, with no
+    TLS certificate a phone could check. Cleartext WebSocket is allowed because the attach protocol
+    seals every frame after the handshake with AES-256-GCM under per-direction keys derived from the
+    pairing key, after a mutual HMAC challenge (docs/attach-protocol.md): rows and weights are never
+    readable or forgeable on the Wi-Fi. The app also refuses parents whose address is not loopback,
+    RFC 1918, link-local, IPv6 ULA or 100.64/10 (AttachConfig.requirePrivateAddress), and resolves
+    hostnames only to such addresses.
+-->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config cleartextTrafficPermitted="true" tools:ignore="InsecureBaseConfiguration">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

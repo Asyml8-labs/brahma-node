@@ -1,0 +1,18 @@
+[package]
+name = "brahma-mobile"
+description = "Brahma's engine for the phone and tablet apps: a C API over a chat on a model folder"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "brahma_mobile"
+# staticlib for the iOS XCFramework, cdylib for Android's jniLibs, rlib for the tests
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+brahma-engine = { path = "../engine" }
+brahma-kernels = { workspace = true }
+serde_json = "1"

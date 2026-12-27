@@ -1,0 +1,173 @@
+{
+ "openblas": {
+  "sha256": "cd7e129868320cc2d033afa920e31202dfe0b8066a5b66661900ccc0f197dfed",
+  "url": "https://github.com/OpenMathLib/OpenBLAS/releases/download/v0.3.34/OpenBLAS-0.3.34.tar.gz",
+  "version": "0.3.34"
+ },
+ "sdists": {
+  "cffi": {
+   "sha256": "dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be",
+   "url": "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz",
+   "version": "2.1.1"
+  }
+ },
+ "termux": {
+  "abseil-cpp": {
+   "file": "pool/main/a/abseil-cpp/abseil-cpp_20260817.0_aarch64.deb",
+   "sha256": "b698963bb7096494ad928ce89cd869a53e6adf0b05f5f407b40fda9c85c6e2b0",
+   "version": "20260817.0"
+  },
+  "c-ares": {
+   "file": "pool/main/c/c-ares/c-ares_1.34.9_aarch64.deb",
+   "sha256": "623d84855e176f3f2a415d24c0e1d2f529356f4b5439bb3313e6d7ff0da4585c",
+   "version": "1.34.9"
+  },
+  "ca-certificates": {
+   "file": "pool/main/c/ca-certificates/ca-certificates_1:2026.11.05-1_all.deb",
+   "sha256": "12fc350fc5ad638338b06b04835bce897615f8c93f96d30ac396cdb39b850c6b",
+   "version": "1:2026.11.05-1"
+  },
+  "gdbm": {
+   "file": "pool/main/g/gdbm/gdbm_1.26-1_aarch64.deb",
+   "sha256": "c378de833aae3cf41f3028491ea11836479d9833ab653edc27d0c0e0e691d5c5",
+   "version": "1.26-1"
+  },
+  "libandroid-execinfo": {
+   "file": "pool/main/liba/libandroid-execinfo/libandroid-execinfo_0.1-3_aarch64.deb",
+   "sha256": "725dd2c6da7fc96e860fcc928e18aa9fb0e85e0bdcaf4f8ce0f0654ca6860fc2",
+   "version": "0.1-3"
+  },
+  "libandroid-posix-semaphore": {
+   "file": "pool/main/liba/libandroid-posix-semaphore/libandroid-posix-semaphore_0.1-4_aarch64.deb",
+   "sha256": "0efa8677a0166315ba4e685863712eba0ca0a1732827492f38226e2723730c7a",
+   "version": "0.1-4"
+  },
+  "libandroid-support": {
+   "file": "pool/main/liba/libandroid-support/libandroid-support_29-1_aarch64.deb",
+   "sha256": "f2f145d6135ad4843ac9670153be3e3944dc1e6f1736d46d2306c28f2b86f517",
+   "version": "29-1"
+  },
+  "libbz2": {
+   "file": "pool/main/libb/libbz2/libbz2_1.0.8-8_aarch64.deb",
+   "sha256": "4335d7f060650b0aabef545d1334c2f9f280223d5962e13c24a00ec934b794ba",
+   "version": "1.0.8-8"
+  },
+  "libc++": {
+   "file": "pool/main/libc/libc++/libc++_30_aarch64.deb",
+   "sha256": "53d0b84a7ba7459024257cb94d5b136fe13ef858567f65a8064b35950799f2ca",
+   "version": "30"
+  },
+  "libcrypt": {
+   "file": "pool/main/libc/libcrypt/libcrypt_0.2-6_aarch64.deb",
+   "sha256": "6c283eed576b98cc3568f99638156f8588f77d979579d03bef8683d6eb8601e1",
+   "version": "0.2-6"
+  },
+  "libexpat": {
+   "file": "pool/main/libe/libexpat/libexpat_2.11.0_aarch64.deb",
+   "sha256": "ac744cb7cd047997da4410ca11d356ca9c952aa474b14a0032414d5677e0fbf1",
+   "version": "2.11.0"
+  },
+  "libffi": {
+   "file": "pool/main/libf/libffi/libffi_3.8.1_aarch64.deb",
+   "sha256": "9e13f3b5c40625c384101992bb669a278e07d9e2baa37d286d7ed164288fab1a",
+   "version": "3.8.1"
+  },
+  "liblzma": {
+   "file": "pool/main/libl/liblzma/liblzma_5.8.4_aarch64.deb",
+   "sha256": "44e95e6e60dddb3705e60a344a4f009a1085a210797342b721eaff41b44033c0",
+   "version": "5.8.4"
+  },
+  "libopenblas": {
+   "file": "pool/main/libo/libopenblas/libopenblas_0.3.34_aarch64.deb",
+   "sha256": "c110b2925318d49e1d95adc13b6931ad57e08661427c5adca6ff0f2af35e8d27",
+   "version": "0.3.34"
+  },
+  "libprotobuf": {
+   "file": "pool/main/libp/libprotobuf/libprotobuf_2:36.2-1_aarch64.deb",
+   "sha256": "daa3b9169e094644ba95c35d40a5cc283473144decc7dae8396c49cc51440815",
+   "version": "2:36.2-1"
+  },
+  "libre2": {
+   "file": "pool/main/libr/libre2/libre2_2025-11-05-3_aarch64.deb",
+   "sha256": "a278604c6518bfe87f49f5f2f82e4924d91278a5975d5cd95aafb32b76237324",
+   "version": "2025-11-05-3"
+  },
+  "libsqlite": {
+   "file": "pool/main/libs/libsqlite/libsqlite_3.54.1-1_aarch64.deb",
+   "sha256": "661fb995f7215845007b222a85266ae99d9443e87e0604f8677edfd738e6b81a",
+   "version": "3.54.1-1"
+  },
+  "ncurses": {
+   "file": "pool/main/n/ncurses/ncurses_6.6.20260307+really6.5.20250830_aarch64.deb",
+   "sha256": "f44bbfdc3d42ec0217bffa978309390e59cea5a48a9a83226d4a496c42ad0b99",
+   "version": "6.6.20260307+really6.5.20250830"
+  },
+  "ncurses-ui-libs": {
+   "file": "pool/main/n/ncurses-ui-libs/ncurses-ui-libs_6.6.20260307+really6.5.20250830_aarch64.deb",
+   "sha256": "7393f369009be189b3d4ec1f9b16ebd57621d6a1b22949ae07685573950d1f37",
+   "version": "6.6.20260307+really6.5.20250830"
+  },
+  "openssl": {
+   "file": "pool/main/o/openssl/openssl_1:3.6.5_aarch64.deb",
+   "sha256": "a2fb7856875e63ef6b90442752e05974813372c3ca86d2513a78ea43c67a0f8b",
+   "version": "1:3.6.5"
+  },
+  "python": {
+   "file": "pool/main/p/python/python_3.14.10_aarch64.deb",
+   "sha256": "1a5a300c8d844f2c18a3bb61cafbffb2e93fba9a7106ebe967f06c9628d1e434",
+   "version": "3.14.10"
+  },
+  "python-cryptography": {
+   "file": "pool/main/p/python-cryptography/python-cryptography_50.0.2_aarch64.deb",
+   "sha256": "14c13359867626d15e457c8b8359c063b950ae96c7449b9c3d8551f4a35fe88f",
+   "version": "50.0.2"
+  },
+  "python-grpcio": {
+   "file": "pool/main/p/python-grpcio/python-grpcio_1.85.4_aarch64.deb",
+   "sha256": "32faf114292365a16b6418e34f2d4afb43541473c199a24ae68beb2086d58813",
+   "version": "1.85.4"
+  },
+  "python-numpy": {
+   "file": "pool/main/p/python-numpy/python-numpy_2.5.5_aarch64.deb",
+   "sha256": "c303db302f679ac1452ffd82da4cecdd9af234a1575533cffe83a61ab4aba4b5",
+   "version": "2.5.5"
+  },
+  "python-torch": {
+   "file": "pool/main/p/python-torch/python-torch_2.15.0_aarch64.deb",
+   "sha256": "d3003cceabc1e62a50b9cb3b0bc8aac993c1ce8d96d44bd7b0d463603d032924",
+   "version": "2.15.0"
+  },
+  "readline": {
+   "file": "pool/main/r/readline/readline_8.3.6_aarch64.deb",
+   "sha256": "616cc73009bc0223f61caed8dd09455714455aa5ea5e180126e2f69c4c775136",
+   "version": "8.3.6"
+  },
+  "resolv-conf": {
+   "file": "pool/main/r/resolv-conf/resolv-conf_1.3_aarch64.deb",
+   "sha256": "ab541abac8e0c81709cd7ca4a02bcfa0d60ba1f4bfe7fd6dce4a694a4a9dfffa",
+   "version": "1.3"
+  },
+  "zlib": {
+   "file": "pool/main/z/zlib/zlib_1.4_aarch64.deb",
+   "sha256": "e3027565ae50bcd8ba5113c988b589754ae192c9cc3e6afbe3e4ed7c06b2598e",
+   "version": "1.4"
+  },
+  "zstd": {
+   "file": "pool/main/z/zstd/zstd_1.6.0_aarch64.deb",
+   "sha256": "c487af7d68664585cc5187330acc7a7a054614cb742fcbb1d8a62e214bb3368a",
+   "version": "1.6.0"
+  }
+ },
+ "wheels": {
+  "protobuf": {
+   "sha256": "bdb3a345d48db958e6ce1f18e508beb0cc981d64f24088427549c866cd039f1e",
+   "url": "https://files.pythonhosted.org/packages/e4/04/d52c7016b04b6c5108f26691f9d33ec82a9b65d041f1a9c771137693d618/protobuf-7.36.2-py3-none-any.whl",
+   "version": "7.36.2"
+  },
+  "typing_extensions": {
+   "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+   "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+   "version": "4.16.0"
+  }
+ }
+}

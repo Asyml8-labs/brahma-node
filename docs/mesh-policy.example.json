@@ -1,0 +1,65 @@
+{
+  "comment": "Brahma Mesh Policy 0.1: the oncology and pharma meshes of docs/mesh-policy.md section 10. Keys are placeholders.",
+  "oncology": {
+    "bmp": "0.1",
+    "type": "Policy",
+    "id": "onc-policy-7",
+    "mesh": "ed25519:onc-research-mesh",
+    "exports": [
+      {
+        "to": ["ed25519:pharma-mesh"],
+        "items": {"predicates": ["overexpressed_in", "subtype_of", "mutated_in"]},
+        "predicates": ["overexpressed_in", "subtype_of", "mutated_in"],
+        "purpose": ["DUO:0000007"],
+        "min_confidence": 0.7,
+        "sources": ["curated", "document"],
+        "exclude_classes": ["ncit:C16960", "patient"],
+        "aggregate_min": 10,
+        "reshare": "attributed",
+        "max_hops": 1,
+        "retention_days": 365,
+        "derive": "notify",
+        "duties": ["attribute", "notify_on_derivation", "delete_on_revoke"]
+      }
+    ],
+    "imports": [
+      {
+        "from": "ed25519:pharma-mesh",
+        "classes": ["compound"],
+        "purpose": ["DUO:0000007"],
+        "trust": 0.9,
+        "quarantine": true
+      }
+    ]
+  },
+  "pharma": {
+    "bmp": "0.1",
+    "type": "Policy",
+    "id": "pharma-policy-2",
+    "mesh": "ed25519:pharma-mesh",
+    "exports": [
+      {
+        "to": ["ed25519:onc-research-mesh"],
+        "items": {"predicates": ["inhibits", "binds"]},
+        "predicates": ["inhibits", "binds"],
+        "purpose": ["DUO:0000007", "DUO:0000006"],
+        "min_confidence": 0.6,
+        "sources": ["curated"],
+        "reshare": "none",
+        "max_hops": 1,
+        "retention_days": 180,
+        "derive": "allowed",
+        "duties": ["attribute"]
+      }
+    ],
+    "imports": [
+      {
+        "from": "ed25519:onc-research-mesh",
+        "predicates": ["overexpressed_in", "subtype_of"],
+        "purpose": ["DUO:0000007"],
+        "trust": 0.9,
+        "quarantine": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,266 @@
+{
+ "about": "Pages rendered by the Python page modules (brahma/*_page.py, appnav, apptheme, applive, appinstall) before they moved to src/pages: sha256 and length of each, for these facts. pages_tests.rs renders the same.",
+ "editions": {
+  "community": {
+   "source": {
+    "repository": "https://github.com/Asyml8-labs/brahma-node",
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "url": "https://github.com/Asyml8-labs/brahma-node/tree/0123456789abcdef0123456789abcdef01234567",
+    "license": "Test-License-1.0"
+   },
+   "enterprise": false,
+   "source_line": "Brahma is free software under the Test-License-1.0:"
+  },
+  "enterprise": {
+   "source": {
+    "variant": "enterprise",
+    "commit": "fedcba9876543210fedcba9876543210fedcba98",
+    "license": "LicenseRef-Brahma-Commercial"
+   },
+   "enterprise": true,
+   "source_line": "Brahma Enterprise, under the Brahma commercial license:"
+  }
+ },
+ "effort": [
+  {
+   "id": "low",
+   "label": "Low",
+   "note": "Short, quick answers"
+  },
+  {
+   "id": "medium",
+   "label": "Medium",
+   "note": "Balanced (default)"
+  },
+  {
+   "id": "high",
+   "label": "High",
+   "note": "Longer, more careful answers"
+  },
+  {
+   "id": "max",
+   "label": "Max",
+   "note": "Step by step, the longest answers"
+  }
+ ],
+ "effort_default": "medium",
+ "chats": {
+  "chat": {
+   "caps": [
+    [
+     "perception",
+     true
+    ],
+    [
+     "perception.vision",
+     true
+    ],
+    [
+     "perception.hearing",
+     true
+    ]
+   ],
+   "scripts": [
+    "senses/eyes.js"
+   ],
+   "user": null
+  },
+  "chat-hearing-off": {
+   "caps": [
+    [
+     "perception",
+     true
+    ],
+    [
+     "perception.vision",
+     false
+    ],
+    [
+     "perception.hearing",
+     false
+    ]
+   ],
+   "scripts": [],
+   "user": null
+  },
+  "chat-owner": {
+   "caps": [
+    [
+     "perception",
+     true
+    ],
+    [
+     "perception.vision",
+     true
+    ],
+    [
+     "perception.hearing",
+     true
+    ]
+   ],
+   "scripts": [
+    "senses/eyes.js"
+   ],
+   "user": {
+    "role": "owner"
+   }
+  },
+  "chat-member": {
+   "caps": [
+    [
+     "perception",
+     true
+    ],
+    [
+     "perception.vision",
+     true
+    ],
+    [
+     "perception.hearing",
+     true
+    ]
+   ],
+   "scripts": [
+    "senses/eyes.js"
+   ],
+   "user": {
+    "role": "member"
+   }
+  },
+  "chat-odd": {
+   "caps": [
+    [
+     "a</script>",
+     true
+    ],
+    [
+     "b ",
+     false
+    ]
+   ],
+   "scripts": [
+    "x\"y.js",
+    "<z>.js"
+   ],
+   "user": null
+  }
+ },
+ "expect": {
+  "community_activate": {
+   "sha256": "600100871a5d27a36e7efc4aca1d9a1562d1566f4fffeb73f567c0f174cd1066",
+   "len": 17568
+  },
+  "community_chat-hearing-off": {
+   "sha256": "29d3f5b2a552bca5b57ec4cc83e3d3b7b84e5ca66ad0df1cc07b28f4b54cf4c5",
+   "len": 262622
+  },
+  "community_chat-member": {
+   "sha256": "3864a1b6b07bc0de0a5f4ba94f1deddc1b1a6b573beb0b0af24fc6f025db63dc",
+   "len": 219148
+  },
+  "community_chat-odd": {
+   "sha256": "e89c5409f376f265b9ecbb79c377112040e609f73f1e1e45808278ef5297250f",
+   "len": 262718
+  },
+  "community_chat-owner": {
+   "sha256": "69502738d64a87208c46fde8e9c0815fdb48f2e8eb489d4ef7161681bb9c50b3",
+   "len": 262741
+  },
+  "community_chat": {
+   "sha256": "93b84054532fca999af3a8c4359cd3daa2b1cbee827120b166425650dead8d36",
+   "len": 262682
+  },
+  "community_connectors": {
+   "sha256": "44cdce961c9f35eefad44936442a9419db2232f33b7e60e905d4cd64a853b59a",
+   "len": 30201
+  },
+  "community_explore": {
+   "sha256": "44ff20b70a11629f8b927103a0d26dc2e782c52fec6136c452f3e66f3105f0fb",
+   "len": 27820
+  },
+  "community_graph": {
+   "sha256": "8b38371d01eae052d8b35ce8a5cbb558b8d00c91e38485a7c6ec1c985c9c9927",
+   "len": 15790
+  },
+  "community_marketplace": {
+   "sha256": "3832700e0c1192ed227c52ff232792260b0e534cab7a0f4d5391dab0ac048090",
+   "len": 17797
+  },
+  "community_network": {
+   "sha256": "2d83c649cadaa3a820cbdd3f2fa9e1f0af961dbe6b76e5b336d365b2d6d4ae5c",
+   "len": 40689
+  },
+  "community_operator": {
+   "sha256": "bcce3a9a4b909d9588519ec3a223bb496c5ecc3a98159ccba0b695c12ce43f62",
+   "len": 14914
+  },
+  "community_root": {
+   "sha256": "141b3b49d28b0ec12e2dbb4abf79a8ea33ca971e5d94e11defb1c2332e942d5b",
+   "len": 16122
+  },
+  "community_viz": {
+   "sha256": "56556afac23665a085fb9386161374549064d877e73df50c139b36ac4bfbd1c7",
+   "len": 30375
+  },
+  "enterprise_activate": {
+   "sha256": "600100871a5d27a36e7efc4aca1d9a1562d1566f4fffeb73f567c0f174cd1066",
+   "len": 17568
+  },
+  "enterprise_chat-hearing-off": {
+   "sha256": "2c24f08133ecceed4815ce2b65399ea7d34c269f18c3ae917e77db729fc383d6",
+   "len": 262434
+  },
+  "enterprise_chat-member": {
+   "sha256": "176d06140db6d652720c61f5d7f5e9269d9a4391c00e9cef9de4fcc92136645e",
+   "len": 218960
+  },
+  "enterprise_chat-odd": {
+   "sha256": "564cd672a280ee9cafe5191339c77d5e36ee66f0ad57777e97dc283aee19b296",
+   "len": 262530
+  },
+  "enterprise_chat-owner": {
+   "sha256": "16b0103678ce6c188819570d7b3e27f2d95393c39e60618b15bfa504c7b84288",
+   "len": 262553
+  },
+  "enterprise_chat": {
+   "sha256": "44f2a826d480a3991deec2c496baaad03d1fb5ce906e9dc144789af43c2144bb",
+   "len": 262494
+  },
+  "enterprise_connectors": {
+   "sha256": "f90b42fac652f54add0eab3f1d866c2c692e762a2532bd7c4ec8c4792ddce3c5",
+   "len": 30105
+  },
+  "enterprise_explore": {
+   "sha256": "f0b52a68d184546216c7280334c8aba1b6e42e8134bb97eb09b68919913b2633",
+   "len": 27724
+  },
+  "enterprise_graph": {
+   "sha256": "ce8ce29334417cef8d3083a9a798f0871dabee6ec1165bc1ce5bba6ab3f7b5a2",
+   "len": 15694
+  },
+  "enterprise_marketplace": {
+   "sha256": "0de83d4a3fd8f2613f3745c673ac79866098539af01ef87e1e8030299cbb94aa",
+   "len": 17701
+  },
+  "enterprise_network": {
+   "sha256": "7132f90b393cd8c548c6eb7b94431e7341e8268c25746274780c6e20c2caeede",
+   "len": 40593
+  },
+  "enterprise_operator": {
+   "sha256": "83882826049fd42f0ca499a0ee858ffa4a13a89bf43d0f0a7a968d7c6e51ec73",
+   "len": 14818
+  },
+  "enterprise_root": {
+   "sha256": "0f0e820f10401dc88af093dd4d515caf0ccab5e8140196d801eefdcbb9edfba1",
+   "len": 16026
+  },
+  "enterprise_viz": {
+   "sha256": "aa60414146b0e39079fdf778c57bc39a79055f625a3ba4bdd3bae6e851131c1e",
+   "len": 30279
+  },
+  "manifest": {
+   "sha256": "460d17161176efa6e3ffff89638cbe6896820c43d0e5ccdfbc14f3e8cbec905d",
+   "len": 422
+  }
+ }
+}

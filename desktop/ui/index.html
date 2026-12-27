@@ -1,0 +1,103 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mybrahma</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <img src="icon.png" alt="" width="56" height="56">
+    <h1>Mybrahma</h1>
+  </header>
+
+  <div id="replaced" class="banner" role="status" hidden>
+    <p id="replaced-text"></p>
+    <button type="button" id="replaced-ok" class="link">OK</button>
+  </div>
+
+  <section id="checking" class="screen">
+    <p class="lede">Starting…</p>
+  </section>
+
+  <section id="no_runtime" class="screen" hidden>
+    <h2>This copy of Mybrahma is incomplete</h2>
+    <p>Part of the app is missing. Download it again from mybrahma.com and install it over this one.</p>
+  </section>
+
+  <section id="needs_activation" class="screen" hidden>
+    <h2 id="act-title">Activate this computer</h2>
+    <p class="lede" id="act-lede">Paste the activation key from your Mybrahma email.</p>
+    <form id="act-form" autocomplete="off">
+      <label for="key" id="key-label">Activation key</label>
+      <input id="key" name="key" type="text" spellcheck="false" placeholder="MB1-…" required>
+      <label for="name">This computer's name <span class="opt">(optional)</span></label>
+      <input id="name" name="name" type="text" maxlength="64" placeholder="Kitchen laptop">
+      <label class="check"><input id="contribute" type="checkbox"> Help the network when this computer is idle</label>
+      <p id="notice" class="notice" role="alert" hidden></p>
+      <div class="row">
+        <button type="submit" id="act-go">Activate</button>
+        <button type="button" id="mode" class="link">Pair with another device instead</button>
+      </div>
+    </form>
+    <div id="find">
+      <h3>Already have Mybrahma on another computer?</h3>
+      <p class="fine" id="find-note">Find it on this Wi-Fi and approve the link on both.</p>
+      <div class="row"><button type="button" id="find-go">Find my other computers</button></div>
+    </div>
+    <p class="fine" id="nokey">No key yet? <a href="https://mybrahma.com/#beta">Get one by email</a>. It takes a minute.</p>
+    <p class="fine">Activation measures this computer (CPU, memory, network) and sends that, its name and
+      a public key to mybrahma.com. Your chats never leave your computers.</p>
+  </section>
+
+  <section id="working" class="screen" hidden>
+    <h2 id="step">Working…</h2>
+    <div class="bar" id="work-bar" aria-hidden="true"><i></i></div>
+    <div id="dl" hidden>
+      <p id="dl-info"></p>
+      <p class="fine">You only do this once, and then Mybrahma works offline. You can close this window: the
+        download carries on, and picks up where it left off if it is interrupted.</p>
+    </div>
+  </section>
+
+  <section id="starting" class="screen" hidden>
+    <h2>Loading your model</h2>
+    <p class="lede">The chat opens in a moment.</p>
+    <div class="bar" aria-hidden="true"><i></i></div>
+  </section>
+
+  <section id="running" class="screen" hidden>
+    <h2>Mybrahma is ready</h2>
+    <p class="lede">Opening the chat…</p>
+  </section>
+
+  <section id="paused" class="screen" hidden>
+    <h2>Mybrahma is paused</h2>
+    <p class="lede">Your other devices carry on without this one.</p>
+    <div class="row"><button type="button" class="resume">Resume</button></div>
+  </section>
+
+  <section id="failed" class="screen" hidden>
+    <h2>Something went wrong</h2>
+    <p id="fail-msg" class="notice"></p>
+    <div class="row">
+      <button type="button" class="resume">Try again</button>
+      <button type="button" id="showlog" class="link">Show the log file</button>
+    </div>
+  </section>
+
+  <details id="logbox">
+    <summary>Details</summary>
+    <pre id="log" aria-live="polite"></pre>
+  </details>
+  <footer><span id="ver"></span> · data in <code id="home"></code></footer>
+</main>
+<script src="app.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+[project]
+name = "brahma-mesh"
+dynamic = ["version"]
+description = "Graph-native non-matrix AI mesh: run AI on the devices you already have, no GPU datacenter"
+readme = "README.md"
+license = "AGPL-3.0-only"
+authors = [{name = "Sunil Madhu"}]
+keywords = ["ai", "llm", "mixture-of-experts", "graph", "distributed", "mesh", "inference", "edge"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "torch>=2.6 ; sys_platform != 'darwin' or platform_machine != 'x86_64'",   # 2.6 fixed CVE-2025-32434 (torch.load weights_only bypass); brahma itself never calls torch.load
+  # Intel Macs: 2.2.2 is the last torch built for them, and it needs numpy 1.x. It predates the CVE fix,
+  # which is safe only because brahma never calls torch.load (tests/test_weights.py checks the package); the
+  # one tool outside the package that does, bench/real_layer_check.py, refuses to load files on torch < 2.6.
+  "torch==2.2.2 ; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+  "numpy>=1.26 ; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+  "numpy>=1.26,<2 ; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+  "grpcio>=1.62",
+  "protobuf>=4.25",
+  "cryptography>=42",
+  "certifi",                       # certificate authorities, where this computer lacks them (brahma/__init__.py)
+]
+
+[project.optional-dependencies]
+models = ["safetensors>=0.4", "transformers>=5.23 ; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+          "transformers>=4.45,<5 ; sys_platform == 'darwin' and platform_machine == 'x86_64'",   # 5.x needs torch 2.6
+          "huggingface_hub>=0.24", "pillow>=10",
+          "onnxruntime>=1.20"]      # the library native/onnx runs: attached pictures and recordings, voice
+# Two libraries the voice (native/senses, in Rust) loads, and onnx for the model manifests
+voice = ["onnxruntime>=1.23", "espeakng-loader>=0.2.4", "onnx>=1.17", "huggingface_hub>=0.24"]
+# The library the live camera (native/vision, in Rust) runs its models on. 1.23.2 is the last with an Intel Mac wheel.
+vision = ["onnxruntime>=1.23"]
+devices = ["websockets>=15", "segno>=1.6", "psutil>=7"]    # phones and tablets attach and pair by QR code (docs/attach-protocol.md)
+auth = ["webauthn>=2.2"]                                    # passkeys on a node served to a team (docs/sign-in.md)
+enterprise = ["webauthn>=2.2", "signxml>=4", "lxml>=5", "PyLD>=2.0.4", "segno>=1.6"]   # SAML and wallets (brahma/ee)
+dev = ["grpcio-tools>=1.62", "safetensors>=0.4", "pytest>=8", "pytest-asyncio>=0.23", "jsonschema>=4", "fonttools>=4.67"]
+
+[project.scripts]
+mybrahma = "brahma.cli:main"
+mybrahma-node = "brahma.node:main"
+
+[build-system]
+requires = ["setuptools>=77.0.3"]   # first with a plain SPDX license string (PEP 639)
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+version = {attr = "brahma.version.__version__"}   # single source of truth; scripts/release.py bumps it
+
+[tool.setuptools.packages.find]
+include = ["brahma*"]
+
+[tool.setuptools.package-data]
+"brahma.devices" = ["browser/*.js", "browser/*.html", "browser/*.css"]   # the browser device page
+"brahma" = ["assets/*.wav", "blueprints/*.json"]   # the startup sound; starter blueprints (blueprint.py)
+"brahma.ee" = ["LICENSE.md"]
+"brahma.senses" = ["*.onnx.zz"]   # the graph of the camera's search model (eyes_models.py)
+"brahma.demos" = ["layercake_data.json"]          # the layer-cake demo's facts, cases and policies
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "module"
+testpaths = ["tests"]

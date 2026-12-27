@@ -1,0 +1,852 @@
+What picture, video and music models need on Metal: 3x3 convolutions by Winograd's F(4x4, 3x3), FP32
+convolution kernels whose input would overflow FP16, attention that reads the keys once for 64
+queries, and no fusion of a norm with a sum that needs the norm itself (x + x*w).
+
+diff --git a/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-device.cpp b/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-device.cpp
+index 7f3cb70b..ac371257 100644
+--- a/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-device.cpp
++++ b/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-device.cpp
+@@ -2059,6 +2059,23 @@ ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_flash_attn_ext_r
+     return res;
+ }
+ 
++ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_flash_attn_ext_wide(
++        ggml_metal_library_t lib,
++        const ggml_tensor * op) {
++    assert(op->op == GGML_OP_FLASH_ATTN_EXT);
++
++    char name[256];
++
++    snprintf(name, 256, "kernel_flash_attn_ext_wide_%d", (int) op->src[0]->ne[0]);
++
++    ggml_metal_pipeline_with_params res = ggml_metal_library_get_pipeline(lib, name);
++    if (!res.pipeline) {
++        res = ggml_metal_library_compile_pipeline(lib, name, name, nullptr);
++    }
++
++    return res;
++}
++
+ ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_flash_attn_ext_vec_idx(
+         ggml_metal_library_t lib,
+         const ggml_tensor * op) {
+@@ -2603,7 +2620,8 @@ ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_conv_2d_mm(ggml_
+     char base[256];
+     char name[256];
+ 
+-    const bool has_tensor = ggml_metal_device_get_props(ggml_metal_library_get_device(lib))->has_tensor;
++    // the tensor kernel gathers FP16 values, which the input of an FP32 kernel may not fit
++    const bool has_tensor = ggml_metal_device_get_props(ggml_metal_library_get_device(lib))->has_tensor && op->src[0]->type == GGML_TYPE_F16;
+ 
+     if (has_tensor) {
+         // nr0 output positions per threadgroup, nr1 output channels, same tiles as kernel_mul_mm
+@@ -2657,6 +2675,20 @@ ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_conv_2d_mm_reduc
+     return res;
+ }
+ 
++// step: "kernel", "tiles" or "result"
++ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_conv_2d_wino(ggml_metal_library_t lib, const char * step) {
++    char name[256];
++
++    snprintf(name, 256, "kernel_conv_2d_wino_%s", step);
++
++    ggml_metal_pipeline_with_params res = ggml_metal_library_get_pipeline(lib, name);
++    if (!res.pipeline) {
++        res = ggml_metal_library_compile_pipeline(lib, name, name, nullptr);
++    }
++
++    return res;
++}
++
+ ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_conv_2d_dw(ggml_metal_library_t lib, const ggml_tensor * op, bool tiled) {
+     assert(op->op == GGML_OP_CONV_2D_DW);
+ 
+diff --git a/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-device.h b/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-device.h
+index c370ce9a..c4c7b7cf 100644
+--- a/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-device.h
++++ b/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-device.h
+@@ -172,6 +172,7 @@ struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_snake
+ struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_conv_2d           (ggml_metal_library_t lib, const struct ggml_tensor * op);
+ struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_conv_2d_mm        (ggml_metal_library_t lib, const struct ggml_tensor * op);
+ struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_conv_2d_mm_reduce (ggml_metal_library_t lib, const struct ggml_tensor * op);
++struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_conv_2d_wino      (ggml_metal_library_t lib, const char * step);
+ struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_conv_2d_dw        (ggml_metal_library_t lib, const struct ggml_tensor * op, bool tiled);
+ struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_conv_3d           (ggml_metal_library_t lib, const struct ggml_tensor * op);
+ struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_upscale           (ggml_metal_library_t lib, const struct ggml_tensor * op);
+@@ -226,6 +227,10 @@ struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_flash_att
+         ggml_metal_library_t lib,
+         const struct ggml_tensor * op);
+ 
++struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_flash_attn_ext_wide(
++        ggml_metal_library_t lib,
++        const struct ggml_tensor * op);
++
+ struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_flash_attn_ext_vec_idx(
+         ggml_metal_library_t lib,
+         const struct ggml_tensor * op);
+diff --git a/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-fusion.cpp b/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-fusion.cpp
+index f5e18f25..7ae6ce65 100644
+--- a/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-fusion.cpp
++++ b/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-fusion.cpp
+@@ -147,6 +147,13 @@ static bool ggml_metal_fusion_check_norm(
+         // MUL/ADD are commutative, the previous node can be either operand
+         const ggml_tensor * src = nodes[j]->src[0] == nodes[j - 1] ? nodes[j]->src[1] : nodes[j]->src[0];
+ 
++        // the fused kernel writes only the last result, so the other operand can't be one of those before: x + x*w
++        for (int i = 0; i < j; i++) {
++            if (src == nodes[i]) {
++                return false;
++            }
++        }
++
+         // the weight/bias must have the same row width as the norm input
+         if (src->ne[0] != nodes[0]->ne[0]) {
+             return false;
+diff --git a/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-impl.h b/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-impl.h
+index 8a571370..5ffeb3a1 100644
+--- a/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-impl.h
++++ b/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-impl.h
+@@ -138,6 +138,11 @@
+ #define OP_FLASH_ATTN_EXT_NQPSG 8
+ #define OP_FLASH_ATTN_EXT_NCPSG 64
+ 
++#define OP_FLASH_ATTN_EXT_WIDE_NQPTG 64
++#define OP_FLASH_ATTN_EXT_WIDE_NCPTG 16
++#define OP_FLASH_ATTN_EXT_WIDE_NSG   8
++#define OP_FLASH_ATTN_EXT_WIDE_PAD   4
++
+ #define OP_FLASH_ATTN_EXT_TENSOR_NQPSG       32
+ #define OP_FLASH_ATTN_EXT_TENSOR_NQPSG_LARGE 16
+ #define OP_FLASH_ATTN_EXT_TENSOR_NCPSG       64
+@@ -780,6 +785,18 @@ typedef struct {
+     int32_t  nsplit;
+ } ggml_metal_kargs_conv_2d_reduce;
+ 
++// 3x3 convolution by Winograd's F(4x4, 3x3), one band of tile rows at a time
++typedef struct {
++    int32_t  W;
++    int32_t  H;
++    int32_t  IC;
++    int32_t  OC;
++    int32_t  tw;    // tiles across
++    int32_t  th;    // tile rows of one image
++    int32_t  row0;  // first tile row of the band, counted over all the images
++    int32_t  rows;  // tile rows in the band
++} ggml_metal_kargs_conv_2d_wino;
++
+ typedef struct {
+     uint64_t nb00;  // kernel strides
+     uint64_t nb01;
+diff --git a/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-ops.cpp b/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-ops.cpp
+index 8856ef25..c007f2ed 100644
+--- a/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-ops.cpp
++++ b/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-ops.cpp
+@@ -3675,6 +3675,28 @@ size_t ggml_metal_op_flash_attn_ext_extra_rows(const ggml_tensor * op) {
+     return k_size + v_size;
+ }
+ 
++// see kernel_flash_attn_ext_wide
++static bool ggml_metal_op_flash_attn_ext_use_wide(const ggml_tensor * op) {
++    const ggml_tensor * q = op->src[0];
++    const ggml_tensor * k = op->src[1];
++    const ggml_tensor * v = op->src[2];
++
++    const int32_t * p = (const int32_t *) op->op_params;
++
++    // no mask, sinks, rows, bias or cap (0.0f is all zeros)
++    if (op->src[3] || op->src[4] || op->src[5] || p[1] != 0 || p[2] != 0) {
++        return false;
++    }
++
++    for (const ggml_tensor * t : { q, k, v }) {
++        if (t->type != GGML_TYPE_F32 || t->nb[0] != sizeof(float) || t->ne[0] != q->ne[0]) {
++            return false;
++        }
++    }
++
++    return (q->ne[0] == 64 || q->ne[0] == 128) && q->ne[1] >= 32;
++}
++
+ int ggml_metal_op_flash_attn_ext(ggml_metal_op_t ctx, int idx) {
+     ggml_tensor * op = ctx->node(idx);
+ 
+@@ -3958,6 +3980,9 @@ int ggml_metal_op_flash_attn_ext(ggml_metal_op_t ctx, int idx) {
+         }
+     }
+ 
++    const bool use_wide = ggml_metal_op_flash_attn_ext_use_wide(op) &&
++        ggml_metal_pipeline_max_theads_per_threadgroup(ggml_metal_library_get_pipeline_flash_attn_ext_wide(lib, op)) >= OP_FLASH_ATTN_EXT_WIDE_NSG*32;
++
+     if (!use_sparse && ggml_metal_op_flash_attn_ext_use_tensor(op, props_dev->has_tensor)) {
+         // tensor API kernel
+         const int nqptg = ne00 >= 512 ? OP_FLASH_ATTN_EXT_TENSOR_NQPSG_LARGE : OP_FLASH_ATTN_EXT_TENSOR_NQPSG; // queries per threadgroup
+@@ -4051,6 +4076,47 @@ int ggml_metal_op_flash_attn_ext(ggml_metal_op_t ctx, int idx) {
+ 
+         ggml_metal_encoder_set_threadgroup_memory_size(enc, smem, 0);
+ 
++        ggml_metal_encoder_dispatch_threadgroups(enc, (ne01 + nqptg - 1)/nqptg, ne02, ne03, 32, nsg, 1);
++    } else if (use_wide) {
++        ggml_metal_kargs_flash_attn_ext args = {};
++
++        args.ne01    = ne01;
++        args.nb01    = nb01;
++        args.nb02    = nb02;
++        args.nb03    = nb03;
++        args.ne11    = ne11;
++        args.ne_12_2 = ne12;
++        args.ne_12_3 = ne13;
++        args.nb11    = nb11;
++        args.nb12    = nb12;
++        args.nb13    = nb13;
++        args.nb21    = nb21;
++        args.nb22    = nb22;
++        args.nb23    = nb23;
++        args.ne1     = ne1;
++        args.ne2     = ne2;
++        args.scale   = scale;
++
++        const int nqptg = OP_FLASH_ATTN_EXT_WIDE_NQPTG;
++        const int ncptg = OP_FLASH_ATTN_EXT_WIDE_NCPTG;
++        const int nsg   = OP_FLASH_ATTN_EXT_WIDE_NSG;
++
++        // keys, values, and the scores of both halves of the width
++        const size_t smem = (2*ncptg*(ne00 + OP_FLASH_ATTN_EXT_WIDE_PAD) + 2*nqptg*ncptg)*sizeof(float);
++
++        auto pipeline = ggml_metal_library_get_pipeline_flash_attn_ext_wide(lib, op);
++
++        GGML_ASSERT(smem <= props_dev->max_theadgroup_memory_size);
++
++        ggml_metal_encoder_set_pipeline(enc, pipeline);
++        ggml_metal_encoder_set_bytes   (enc, &args, sizeof(args), 0);
++        ggml_metal_encoder_set_buffer  (enc, bid_src0, 1);
++        ggml_metal_encoder_set_buffer  (enc, bid_src1, 2);
++        ggml_metal_encoder_set_buffer  (enc, bid_src2, 3);
++        ggml_metal_encoder_set_buffer  (enc, bid_dst,  4);
++
++        ggml_metal_encoder_set_threadgroup_memory_size(enc, smem, 0);
++
+         ggml_metal_encoder_dispatch_threadgroups(enc, (ne01 + nqptg - 1)/nqptg, ne02, ne03, 32, nsg, 1);
+     } else if (!use_sparse && !ggml_metal_op_flash_attn_ext_use_vec(op)) {
+         // half8x8 kernel
+@@ -5096,13 +5162,194 @@ static int ggml_metal_op_conv_2d_nsplit(const ggml_tensor * op, int32_t * nk) {
+     return (int) ((nsteps + steps - 1)/steps);
+ }
+ 
++// Winograd's F(4x4, 3x3): each 4x4 tile of the output is made from 36 products per pair of channels instead of 144.
++// kernels, tiles and results are turned into 36 points, and at each point the results are a matrix product in FP32.
++// The image goes in bands of tile rows, which bounds the memory for the points.
++struct ggml_metal_conv_2d_wino {
++    int64_t tw;     // tiles across
++    int64_t th;     // tile rows of one image
++    int64_t rows;   // tile rows of a full band
++
++    size_t size_k;  // kernel points
++    size_t size_v;  // tile points of a full band
++    size_t size_m;  // result points of a full band
++};
++
++static bool ggml_metal_op_conv_2d_use_wino(const ggml_tensor * op, ggml_metal_conv_2d_wino & w) {
++    const ggml_tensor * k = op->src[0];
++    const ggml_tensor * x = op->src[1];
++
++    const int32_t * p = (const int32_t *) op->op_params;
++
++    if (k->type != GGML_TYPE_F32 && k->type != GGML_TYPE_F16) {
++        return false;
++    }
++
++    if (k->ne[0] != 3 || k->ne[1] != 3 || p[0] != 1 || p[1] != 1 || p[2] != 1 || p[3] != 1 || p[4] != 1 || p[5] != 1) {
++        return false;
++    }
++
++    if (!ggml_is_contiguous(k) || !ggml_is_contiguous(x) || !ggml_is_contiguous(op)) {
++        return false;
++    }
++
++    const int64_t IC = k->ne[2];
++    const int64_t OC = k->ne[3];
++
++    w.tw = (x->ne[0] + 3)/4;
++    w.th = (x->ne[1] + 3)/4;
++
++    // few tiles don't pay for the kernel points, few channels don't pay for the tile and result points
++    if (w.tw*w.th*x->ne[3] < 16 || IC < 32 || OC < 32) {
++        return false;
++    }
++
++    const int64_t row = 36*w.tw*(IC + OC)*sizeof(float);
++
++    w.rows = std::min(std::max<int64_t>(1, 64*1024*1024/row), w.th*x->ne[3]);
++
++    w.size_k = 36*IC*OC*sizeof(float);
++    w.size_v = 36*w.tw*w.rows*IC*sizeof(float);
++    w.size_m = 36*w.tw*w.rows*OC*sizeof(float);
++
++    return true;
++}
++
+ size_t ggml_metal_op_conv_2d_extra_tmp(const ggml_tensor * op) {
+     assert(op->op == GGML_OP_CONV_2D);
+ 
+     const int nsplit = ggml_metal_op_conv_2d_nsplit(op, nullptr);
+ 
+     // partial sums of the reduction splits
+-    return nsplit > 1 ? nsplit*ggml_nelements(op)*sizeof(float) : 0;
++    const size_t split = nsplit > 1 ? nsplit*ggml_nelements(op)*sizeof(float) : 0;
++
++    // the device is not known here, so there is room for either way
++    ggml_metal_conv_2d_wino w;
++    const size_t wino = ggml_metal_op_conv_2d_use_wino(op, w) ? w.size_k + w.size_v + w.size_m : 0;
++
++    return std::max(split, wino);
++}
++
++static void ggml_metal_op_conv_2d_wino(ggml_metal_op_t ctx, ggml_tensor * op, const ggml_metal_conv_2d_wino & w) {
++    ggml_metal_library_t lib = ctx->lib;
++    ggml_metal_encoder_t enc = ctx->enc;
++
++    const int64_t IC = op->src[0]->ne[2];
++    const int64_t OC = op->src[0]->ne[3];
++
++    ggml_metal_buffer_id bid_dst = ggml_metal_get_buffer_id(op);
++    ggml_metal_buffer_id bid_k   = bid_dst;
++    bid_k.offs += ggml_nbytes(op);
++    ggml_metal_buffer_id bid_v   = bid_k;
++    bid_v.offs += w.size_k;
++    ggml_metal_buffer_id bid_m   = bid_v;
++    bid_m.offs += w.size_v;
++
++    ggml_metal_kargs_conv_2d_wino args = {
++        /*.W    =*/ (int32_t) op->ne[0],
++        /*.H    =*/ (int32_t) op->ne[1],
++        /*.IC   =*/ (int32_t) IC,
++        /*.OC   =*/ (int32_t) OC,
++        /*.tw   =*/ (int32_t) w.tw,
++        /*.th   =*/ (int32_t) w.th,
++        /*.row0 =*/ 0,
++        /*.rows =*/ (int32_t) w.rows,
++    };
++
++    // nx channels by ny kernels or tiles, in threadgroups of 32x4
++    const auto dispatch = [&](const char * step, ggml_metal_buffer_id src, ggml_metal_buffer_id dst, int64_t nx, int64_t ny) {
++        auto pipeline = ggml_metal_library_get_pipeline_conv_2d_wino(lib, step);
++
++        ggml_metal_encoder_set_pipeline(enc, pipeline);
++        ggml_metal_encoder_set_bytes   (enc, &args, sizeof(args), 0);
++        ggml_metal_encoder_set_buffer  (enc, src, 1);
++        ggml_metal_encoder_set_buffer  (enc, dst, 2);
++
++        const int nth = std::min(4, ggml_metal_pipeline_max_theads_per_threadgroup(pipeline)/32);
++
++        ggml_metal_encoder_dispatch_threadgroups(enc, (nx + 31)/32, (ny + nth - 1)/nth, 1, 32, nth, 1);
++    };
++
++    dispatch(op->src[0]->type == GGML_TYPE_F16 ? "kernel_f16" : "kernel_f32", ggml_metal_get_buffer_id(op->src[0]), bid_k, IC, OC);
++
++    const int64_t nrows = w.th*op->ne[3];
++
++    for (int64_t row0 = 0; row0 < nrows; row0 += w.rows) {
++        args.row0 = (int32_t) row0;
++        args.rows = (int32_t) std::min(w.rows, nrows - row0);
++
++        const int64_t tiles = w.tw*args.rows;
++
++        // the points of the band before are read until here
++        if (row0 > 0) {
++            ggml_metal_op_concurrency_reset(ctx);
++        }
++
++        dispatch("tiles", ggml_metal_get_buffer_id(op->src[1]), bid_v, IC, tiles);
++
++        ggml_metal_op_concurrency_reset(ctx);
++
++        // [IC, OC, 36] x [IC, tiles, 36] -> [OC, tiles, 36]
++        {
++            ggml_tensor k = {};
++            ggml_tensor v = {};
++            ggml_tensor m = {};
++
++            const auto shape = [](ggml_tensor & t, int64_t ne0, int64_t ne1) {
++                t.type  = GGML_TYPE_F32;
++                t.ne[0] = ne0;
++                t.ne[1] = ne1;
++                t.ne[2] = 36;
++                t.ne[3] = 1;
++                t.nb[0] = sizeof(float);
++                for (int i = 1; i < GGML_MAX_DIMS; i++) {
++                    t.nb[i] = t.nb[i - 1]*t.ne[i - 1];
++                }
++            };
++
++            shape(k, IC, OC);
++            shape(v, IC, tiles);
++            shape(m, OC, tiles);
++
++            m.op     = GGML_OP_MUL_MAT;
++            m.src[0] = &k;
++            m.src[1] = &v;
++            ggml_prec_set_src(&m, GGML_PREC_F32, 1);
++
++            auto pipeline = ggml_metal_library_get_pipeline_mul_mm(lib, &m);
++
++            ggml_metal_kargs_mul_mm margs = {
++                /*.ne00 =*/ (int32_t) IC,
++                /*.ne02 =*/ 36,
++                /*.nb01 =*/ k.nb[1],
++                /*.nb02 =*/ k.nb[2],
++                /*.nb03 =*/ k.nb[3],
++                /*.ne12 =*/ 36,
++                /*.nb10 =*/ v.nb[0],
++                /*.nb11 =*/ v.nb[1],
++                /*.nb12 =*/ v.nb[2],
++                /*.nb13 =*/ v.nb[3],
++                /*.ne0  =*/ (int32_t) OC,
++                /*.ne1  =*/ (int32_t) tiles,
++                /*.r2   =*/ 1,
++                /*.r3   =*/ 1,
++            };
++
++            ggml_metal_encoder_set_pipeline(enc, pipeline);
++            ggml_metal_encoder_set_bytes   (enc, &margs, sizeof(margs), 0);
++            ggml_metal_encoder_set_buffer  (enc, bid_k, 1);
++            ggml_metal_encoder_set_buffer  (enc, bid_v, 2);
++            ggml_metal_encoder_set_buffer  (enc, bid_m, 3);
++
++            ggml_metal_encoder_set_threadgroup_memory_size(enc, pipeline.smem, 0);
++
++            ggml_metal_encoder_dispatch_threadgroups(enc, (tiles + pipeline.nr1 - 1)/pipeline.nr1, (OC + pipeline.nr0 - 1)/pipeline.nr0, 36, 32, pipeline.nsg, 1);
++        }
++
++        ggml_metal_op_concurrency_reset(ctx);
++
++        dispatch("result", bid_m, bid_dst, OC, tiles);
++    }
+ }
+ 
+ int ggml_metal_op_conv_2d(ggml_metal_op_t ctx, int idx) {
+@@ -5168,6 +5415,13 @@ int ggml_metal_op_conv_2d(ggml_metal_op_t ctx, int idx) {
+     const uint64_t max_off = (ne12 - 1)*nb12 + (ne11 - 1)*nb11 + (ne10 - 1)*nb10 + sizeof(float);
+     const bool     fits_32 = max_off <= UINT32_MAX;
+ 
++    ggml_metal_conv_2d_wino wino;
++    if (props_dev->has_simdgroup_mm && ggml_metal_op_conv_2d_use_wino(op, wino)) {
++        ggml_metal_op_conv_2d_wino(ctx, op, wino);
++
++        return 1;
++    }
++
+     if (props_dev->has_simdgroup_mm && fits_32) {
+         auto pipeline = ggml_metal_library_get_pipeline_conv_2d_mm(lib, op);
+ 
+@@ -5192,7 +5446,7 @@ int ggml_metal_op_conv_2d(ggml_metal_op_t ctx, int idx) {
+ 
+         ggml_metal_encoder_set_threadgroup_memory_size(enc, pipeline.smem, 0);
+ 
+-        if (props_dev->has_tensor) {
++        if (props_dev->has_tensor && op->src[0]->type == GGML_TYPE_F16) {
+             // per image: nr0 positions times nr1 channels per threadgroup
+             const int64_t OHW = ne1*ne0;
+             ggml_metal_encoder_dispatch_threadgroups(enc, (OC + nr1 - 1)/nr1, (OHW + nr0 - 1)/nr0, ne3*nsplit, 32, nsg, 1);
+diff --git a/native/ggml-sys/ggml/src/ggml-metal/kernels/conv.metal b/native/ggml-sys/ggml/src/ggml-metal/kernels/conv.metal
+index 9f9b6edf..8fbb9cc4 100644
+--- a/native/ggml-sys/ggml/src/ggml-metal/kernels/conv.metal
++++ b/native/ggml-sys/ggml/src/ggml-metal/kernels/conv.metal
+@@ -294,6 +294,9 @@ kernel void kernel_conv_2d_mm(
+ 
+     constexpr short SGY = NR0/32;
+ 
++    // the products are of FP16 values: an FP32 kernel's input may not fit, so it is made smaller for them
++    constexpr float LESS = is_same<TK, float>::value ? 1024.0f : 1.0f;
++
+     threadgroup half * sa = (threadgroup half *) shmem;
+     threadgroup half * sb = (threadgroup half *) shmem + (NR0/8)*NKB*NB;
+ 
+@@ -393,7 +396,7 @@ kernel void kernel_conv_2d_mm(
+ 
+                     half v = 0;
+                     if (ip_ok[t] && kk < k_end && (uint) ix < (uint) args.IW && (uint) iy < (uint) args.IH) {
+-                        v = *(device const float *)(srcb[t] + (off0[t] + offk));
++                        v = *(device const float *)(srcb[t] + (off0[t] + offk))/LESS;
+                     }
+ 
+                     const short ib = NKB*(n/8) + k/8;
+@@ -466,7 +469,7 @@ kernel void kernel_conv_2d_mm(
+         const int   oc  = r0 + row;
+ 
+         if (oc < args.OC) {
+-            *(device float *)(dstp + oc*args.nb2) = sc[NR1*row + cn];
++            *(device float *)(dstp + oc*args.nb2) = sc[NR1*row + cn]*LESS;
+         }
+     }
+ }
+@@ -623,6 +626,182 @@ kernel void kernel_conv_2d_mm_reduce(
+     dst[tpig] = sum;
+ }
+ 
++// Winograd's F(4x4, 3x3) at the points 0, 1, -1, 2, -2 and infinity, along one axis
++
++static inline void wino_kernel(thread const float * k, thread float * y, short st, short sy) {
++    const float a = k[0];
++    const float b = k[st];
++    const float c = k[2*st];
++
++    y[0]    = a/4;
++    y[sy]   = -(a + b + c)/6;
++    y[2*sy] = -(a - b + c)/6;
++    y[3*sy] = a/24 + b/12 + c/6;
++    y[4*sy] = a/24 - b/12 + c/6;
++    y[5*sy] = c;
++}
++
++static inline void wino_tile(thread float * x, short st) {
++    const float a = x[0];
++    const float b = x[st];
++    const float c = x[2*st];
++    const float d = x[3*st];
++    const float e = x[4*st];
++    const float f = x[5*st];
++
++    x[0]    = 4*a - 5*c + e;
++    x[st]   = (e - 4*c) + (d - 4*b);
++    x[2*st] = (e - 4*c) - (d - 4*b);
++    x[3*st] = (e - c) + 2*(d - b);
++    x[4*st] = (e - c) - 2*(d - b);
++    x[5*st] = 4*b - 5*d + f;
++}
++
++static inline void wino_result(thread const float * m, thread float * y, short st, short sy) {
++    const float s1 = m[st]   + m[2*st];
++    const float d1 = m[st]   - m[2*st];
++    const float s2 = m[3*st] + m[4*st];
++    const float d2 = m[3*st] - m[4*st];
++
++    y[0]    = m[0] + s1 + s2;
++    y[sy]   = d1 + 2*d2;
++    y[2*sy] = s1 + 4*s2;
++    y[3*sy] = d1 + 8*d2 + m[5*st];
++}
++
++// kernel [3, 3, IC, OC] to points [IC, OC, 36]
++template <typename TK>
++kernel void kernel_conv_2d_wino_kernel(
++        constant ggml_metal_kargs_conv_2d_wino & args,
++        device const TK    * src,
++        device       float * dst,
++        uint3 tpig[[thread_position_in_grid]]) {
++    const int ic = tpig.x;
++    const int oc = tpig.y;
++
++    if (ic >= args.IC || oc >= args.OC) {
++        return;
++    }
++
++    const ulong at = (ulong) oc*args.IC + ic;
++
++    float k[9];
++    for (short i = 0; i < 9; ++i) {
++        k[i] = src[9*at + i];
++    }
++
++    float t[18];
++    for (short i = 0; i < 3; ++i) {
++        wino_kernel(k + 3*i, t + 6*i, 1, 1);
++    }
++
++    float y[36];
++    for (short i = 0; i < 6; ++i) {
++        wino_kernel(t + i, y + i, 6, 6);
++    }
++
++    for (short i = 0; i < 36; ++i) {
++        dst[(ulong) i*args.OC*args.IC + at] = y[i];
++    }
++}
++
++typedef decltype(kernel_conv_2d_wino_kernel<float>) kernel_conv_2d_wino_kernel_t;
++
++template [[host_name("kernel_conv_2d_wino_kernel_f32")]] kernel kernel_conv_2d_wino_kernel_t kernel_conv_2d_wino_kernel<float>;
++template [[host_name("kernel_conv_2d_wino_kernel_f16")]] kernel void kernel_conv_2d_wino_kernel<half>(
++        constant ggml_metal_kargs_conv_2d_wino & args,
++        device const half  * src,
++        device       float * dst,
++        uint3 tpig[[thread_position_in_grid]]);
++
++// pictures [W, H, IC, N] to points [IC, tiles, 36] of the band's 6x6 tiles, which start a pixel before their 4x4 outputs
++kernel void kernel_conv_2d_wino_tiles(
++        constant ggml_metal_kargs_conv_2d_wino & args,
++        device const float * src,
++        device       float * dst,
++        uint3 tpig[[thread_position_in_grid]]) {
++    const int ic   = tpig.x;
++    const int tile = tpig.y;
++
++    const int tiles = args.tw*args.rows;
++
++    if (ic >= args.IC || tile >= tiles) {
++        return;
++    }
++
++    const int row = args.row0 + tile/args.tw;
++    const int ix0 = 4*(tile%args.tw) - 1;
++    const int iy0 = 4*(row%args.th) - 1;
++
++    device const float * plane = src + ((ulong) (row/args.th)*args.IC + ic)*args.H*args.W;
++
++    float x[36];
++    for (short i = 0; i < 6; ++i) {
++        const int iy = iy0 + i;
++        for (short j = 0; j < 6; ++j) {
++            const int ix = ix0 + j;
++            const bool in = ix >= 0 && ix < args.W && iy >= 0 && iy < args.H;
++            x[6*i + j] = in ? plane[iy*args.W + ix] : 0.0f;
++        }
++    }
++
++    for (short i = 0; i < 6; ++i) {
++        wino_tile(x + 6*i, 1);
++    }
++    for (short i = 0; i < 6; ++i) {
++        wino_tile(x + i, 6);
++    }
++
++    for (short i = 0; i < 36; ++i) {
++        dst[((ulong) i*tiles + tile)*args.IC + ic] = x[i];
++    }
++}
++
++// points [OC, tiles, 36] to the band's part of the output [W, H, OC, N]
++kernel void kernel_conv_2d_wino_result(
++        constant ggml_metal_kargs_conv_2d_wino & args,
++        device const float * src,
++        device       float * dst,
++        uint3 tpig[[thread_position_in_grid]]) {
++    const int oc   = tpig.x;
++    const int tile = tpig.y;
++
++    const int tiles = args.tw*args.rows;
++
++    if (oc >= args.OC || tile >= tiles) {
++        return;
++    }
++
++    float m[36];
++    for (short i = 0; i < 36; ++i) {
++        m[i] = src[((ulong) i*tiles + tile)*args.OC + oc];
++    }
++
++    float t[24];
++    for (short i = 0; i < 6; ++i) {
++        wino_result(m + 6*i, t + 4*i, 1, 1);
++    }
++
++    float y[16];
++    for (short i = 0; i < 4; ++i) {
++        wino_result(t + i, y + i, 4, 4);
++    }
++
++    const int row = args.row0 + tile/args.tw;
++    const int ix0 = 4*(tile%args.tw);
++    const int iy0 = 4*(row%args.th);
++
++    device float * plane = dst + ((ulong) (row/args.th)*args.OC + oc)*args.H*args.W;
++
++    for (short i = 0; i < 4; ++i) {
++        for (short j = 0; j < 4; ++j) {
++            if (iy0 + i < args.H && ix0 + j < args.W) {
++                plane[(iy0 + i)*args.W + ix0 + j] = y[4*i + j];
++            }
++        }
++    }
++}
++
+ typedef decltype(kernel_conv_2d_mm<float, 64, 32>) kernel_conv_2d_mm_t;
+ 
+ template [[host_name("kernel_conv_2d_mm_f32_f32_64x32")]] kernel kernel_conv_2d_mm_t kernel_conv_2d_mm<float, 64, 32>;
+diff --git a/native/ggml-sys/ggml/src/ggml-metal/kernels/fa_aux.metal b/native/ggml-sys/ggml/src/ggml-metal/kernels/fa_aux.metal
+index 6fe47470..becb3ac4 100644
+--- a/native/ggml-sys/ggml/src/ggml-metal/kernels/fa_aux.metal
++++ b/native/ggml-sys/ggml/src/ggml-metal/kernels/fa_aux.metal
+@@ -557,3 +557,183 @@ template [[host_name("kernel_lightning_indexer_q4_1")]] kernel kernel_lightning_
+ template [[host_name("kernel_lightning_indexer_q5_0")]] kernel kernel_lightning_indexer_t kernel_lightning_indexer<block_q5_0, 2, dequantize_q5_0>;
+ template [[host_name("kernel_lightning_indexer_q5_1")]] kernel kernel_lightning_indexer_t kernel_lightning_indexer<block_q5_1, 2, dequantize_q5_1>;
+ template [[host_name("kernel_lightning_indexer_q8_0")]] kernel kernel_lightning_indexer_t kernel_lightning_indexer<block_q8_0, 2, dequantize_q8_0>;
++
++// softmax(Q*K^T*scale)*V in FP32, for many queries and no mask: 64 queries share each block of keys and values that is
++// read, where kernel_flash_attn_ext reads them again for every 8
++// - 4 pairs of simdgroups with 16 queries each; each of a pair takes half of the width, and they add their scores
++// - queries, scores and results stay in registers. The loops over tiles have to be unrolled for that: with an index known
++//   only at run time the tiles go to memory, and the kernel takes 4 times as long
++// - after the attention of MLX (MIT), https://github.com/ml-explore/mlx: a running softmax over blocks of keys, in base 2,
++//   and which two numbers of an 8x8 tile a thread holds
++
++// over the 4 threads that hold a row of an 8x8 tile
++static inline float kernel_flash_attn_ext_wide_max(float x) {
++    x = max(x, simd_shuffle_xor(x, ushort(1)));
++    return max(x, simd_shuffle_xor(x, ushort(8)));
++}
++
++static inline float kernel_flash_attn_ext_wide_sum(float x) {
++    x += simd_shuffle_xor(x, ushort(1));
++    return x + simd_shuffle_xor(x, ushort(8));
++}
++
++template <short D>
++[[max_total_threads_per_threadgroup(OP_FLASH_ATTN_EXT_WIDE_NSG*32)]]
++kernel void kernel_flash_attn_ext_wide(
++        constant ggml_metal_kargs_flash_attn_ext & args,
++        device const char  * q,
++        device const char  * k,
++        device const char  * v,
++        device       float * dst,
++        threadgroup  char  * shmem [[threadgroup(0)]],
++        uint3  tgpig[[threadgroup_position_in_grid]],
++        ushort tiitg[[thread_index_in_threadgroup]],
++        ushort sgitg[[simdgroup_index_in_threadgroup]],
++        ushort tiisg[[thread_index_in_simdgroup]]) {
++    constexpr short WN = 2;                                   // simdgroups that share a query's width
++    constexpr short WM = OP_FLASH_ATTN_EXT_WIDE_NSG/WN;       // and those pairs
++    constexpr short QT = OP_FLASH_ATTN_EXT_WIDE_NQPTG/(8*WM); // tiles of 8 queries for each pair
++    constexpr short NK = OP_FLASH_ATTN_EXT_WIDE_NCPTG;
++    constexpr short KT = NK/8;                                // tiles of 8 keys in a block
++    constexpr short NT = WM*WN*32;                            // threads
++    constexpr short DH = D/WN;
++    constexpr short D4 = D/4;
++    constexpr short D8 = DH/8;                                // tiles of a simdgroup's half of the width
++    constexpr short LD = D + OP_FLASH_ATTN_EXT_WIDE_PAD;      // from one key to the next in threadgroup memory
++
++    constexpr float NONE  = -1e30f; // the score where there is no key
++    constexpr float FIRST = -1e35f; // the largest score before the first block
++
++    const int iq1 = tgpig[0]*(WM*8*QT) + (sgitg/WN)*8*QT;
++    const short half_at = (sgitg%WN)*DH;
++    const int iq2 = tgpig[1];
++    const int iq3 = tgpig[2];
++
++    const float scale = args.scale*M_LOG2E_F;
++
++    threadgroup float  * sk = (threadgroup float  *) shmem;                             // keys   [LD, NK]
++    threadgroup float  * sv = (threadgroup float  *) (shmem + NK*LD*sizeof(float));     // values [LD, NK]
++    threadgroup float2 * ss = (threadgroup float2 *) (shmem + NK*LD*(2*sizeof(float))); // scores of each half
++
++    q += iq2*args.nb02 + iq3*args.nb03;
++    k += (iq2%args.ne_12_2)*args.nb12 + (iq3%args.ne_12_3)*args.nb13;
++    v += (iq2%args.ne_12_2)*args.nb22 + (iq3%args.ne_12_3)*args.nb23;
++
++    // of an 8x8 tile a thread holds two numbers, in columns col and col + 1 of its row
++    const short row = ((tiisg >> 2) & 4) + ((tiisg >> 1) & 3);
++    const short col = ((tiisg >> 1) & 4) + ((tiisg & 1) << 1);
++
++    simdgroup_float8x8 mq[QT][D8];
++    simdgroup_float8x8 res[QT][D8];
++    float ref[QT];
++    float sum[QT];
++
++    FOR_UNROLL (short t = 0; t < QT; ++t) {
++        const int r = iq1 + 8*t + row;
++        const bool in = r < args.ne01;
++        device const float * p = (device const float *) (q + (in ? r : 0)*args.nb01) + half_at + col;
++        FOR_UNROLL (short i = 0; i < D8; ++i) {
++            reinterpret_cast<thread float2 &>(mq[t][i].thread_elements())  = in ? *(device const float2 *) (p + 8*i) : float2(0.0f);
++            reinterpret_cast<thread float2 &>(res[t][i].thread_elements()) = float2(0.0f);
++        }
++        ref[t] = FIRST;
++        sum[t] = 0.0f;
++    }
++
++    for (int ik = 0; ik < args.ne11; ik += NK) {
++        threadgroup_barrier(mem_flags::mem_threadgroup);
++
++        for (short i = tiitg; i < NK*D4; i += NT) {
++            const int r = ik + i/D4;
++            const bool in = r < args.ne11;
++            const short at = (i/D4)*(LD/4) + i%D4;
++            ((threadgroup float4 *) sk)[at] = in ? ((device const float4 *) (k + r*args.nb11))[i%D4] : float4(0.0f);
++            ((threadgroup float4 *) sv)[at] = in ? ((device const float4 *) (v + r*args.nb21))[i%D4] : float4(0.0f);
++        }
++
++        threadgroup_barrier(mem_flags::mem_threadgroup);
++
++        simdgroup_float8x8 s[QT][KT];
++        FOR_UNROLL (short t = 0; t < QT; ++t) {
++            FOR_UNROLL (short c = 0; c < KT; ++c) {
++                s[t][c] = make_filled_simdgroup_matrix<float, 8>(0.0f);
++            }
++        }
++
++        FOR_UNROLL (short i = 0; i < D8; ++i) {
++            FOR_UNROLL (short c = 0; c < KT; ++c) {
++                simdgroup_barrier(mem_flags::mem_none);
++                simdgroup_float8x8 mk;
++                simdgroup_load(mk, sk + 8*c*LD + half_at + 8*i, LD, 0, true);
++                simdgroup_barrier(mem_flags::mem_none);
++                FOR_UNROLL (short t = 0; t < QT; ++t) {
++                    simdgroup_multiply_accumulate(s[t][c], mq[t][i], mk, s[t][c]);
++                }
++            }
++        }
++
++        // the two halves of the width add their scores
++        FOR_UNROLL (short t = 0; t < QT; ++t) {
++            FOR_UNROLL (short c = 0; c < KT; ++c) {
++                ss[(sgitg*32 + tiisg)*QT*KT + t*KT + c] = reinterpret_cast<thread float2 &>(s[t][c].thread_elements());
++            }
++        }
++        threadgroup_barrier(mem_flags::mem_threadgroup);
++        FOR_UNROLL (short t = 0; t < QT; ++t) {
++            FOR_UNROLL (short c = 0; c < KT; ++c) {
++                reinterpret_cast<thread float2 &>(s[t][c].thread_elements()) += ss[((sgitg^1)*32 + tiisg)*QT*KT + t*KT + c];
++            }
++        }
++
++        FOR_UNROLL (short t = 0; t < QT; ++t) {
++            float m = FIRST;
++            FOR_UNROLL (short c = 0; c < KT; ++c) {
++                thread float2 & e = reinterpret_cast<thread float2 &>(s[t][c].thread_elements());
++                const int2 at = ik + 8*c + col + int2(0, 1);
++                e = select(float2(NONE), e*scale, at < args.ne11);
++                m = max(m, max(e.x, e.y));
++            }
++            m = max(ref[t], kernel_flash_attn_ext_wide_max(m));
++            const float less = exp2(ref[t] - m);
++            ref[t] = m;
++
++            float part = 0.0f;
++            FOR_UNROLL (short c = 0; c < KT; ++c) {
++                thread float2 & e = reinterpret_cast<thread float2 &>(s[t][c].thread_elements());
++                e = exp2(e - m);
++                part += e.x + e.y;
++            }
++            sum[t] = sum[t]*less + kernel_flash_attn_ext_wide_sum(part);
++            FOR_UNROLL (short i = 0; i < D8; ++i) {
++                reinterpret_cast<thread float2 &>(res[t][i].thread_elements()) *= less;
++            }
++        }
++
++        FOR_UNROLL (short i = 0; i < D8; ++i) {
++            FOR_UNROLL (short c = 0; c < KT; ++c) {
++                simdgroup_barrier(mem_flags::mem_none);
++                simdgroup_float8x8 mv;
++                simdgroup_load(mv, sv + 8*c*LD + half_at + 8*i, LD);
++                simdgroup_barrier(mem_flags::mem_none);
++                FOR_UNROLL (short t = 0; t < QT; ++t) {
++                    simdgroup_multiply_accumulate(res[t][i], s[t][c], mv, res[t][i]);
++                }
++            }
++        }
++    }
++
++    FOR_UNROLL (short t = 0; t < QT; ++t) {
++        const int r = iq1 + 8*t + row;
++        if (r < args.ne01) {
++            device float * y = dst + (((ulong) iq3*args.ne2 + r)*args.ne1 + iq2)*D + half_at + col;
++            FOR_UNROLL (short i = 0; i < D8; ++i) {
++                *(device float2 *) (y + 8*i) = reinterpret_cast<thread float2 &>(res[t][i].thread_elements())/sum[t];
++            }
++        }
++    }
++}
++
++typedef decltype(kernel_flash_attn_ext_wide<64>) kernel_flash_attn_ext_wide_t;
++
++template [[host_name("kernel_flash_attn_ext_wide_64")]]  kernel kernel_flash_attn_ext_wide_t kernel_flash_attn_ext_wide<64>;
++template [[host_name("kernel_flash_attn_ext_wide_128")]] kernel kernel_flash_attn_ext_wide_t kernel_flash_attn_ext_wide<128>;

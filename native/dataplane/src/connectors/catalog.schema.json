@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Brahma connector catalog",
+  "type": "object",
+  "required": ["version", "updated", "connectors"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"const": 1},
+    "updated": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "connectors": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/connector"}}
+  },
+  "$defs": {
+    "strlist": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "field": {
+      "type": "object",
+      "required": ["name", "label", "type", "required", "default"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z_][a-z0-9_]*$"},
+        "label": {"type": "string", "minLength": 1},
+        "type": {"enum": ["folder", "file", "host", "port", "url", "text", "secret"]},
+        "required": {"type": "boolean"},
+        "default": {"type": "string"},
+        "help": {"type": "string"}
+      },
+      "if": {"properties": {"type": {"const": "secret"}}},
+      "then": {"properties": {"default": {"const": ""}}}
+    },
+    "connector": {
+      "type": "object",
+      "required": ["id", "name", "publisher", "trust", "category", "description", "homepage", "package",
+                   "transport", "config", "access", "discovery"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,40}$"},
+        "name": {"type": "string", "minLength": 1},
+        "publisher": {"type": "string", "minLength": 1},
+        "trust": {"enum": ["reference", "vendor", "community"]},
+        "category": {"enum": ["files", "dev", "databases", "home", "media", "knowledge", "web", "productivity",
+                              "business", "science", "travel"]},
+        "system": {"type": "boolean", "description": "Built in: always installed, can't be removed, shown as Recommended"},
+        "search": {
+          "type": "object",
+          "description": "The tool of a search service that takes the user's question word for word",
+          "required": ["tool", "text"],
+          "additionalProperties": false,
+          "properties": {
+            "tool": {"type": "string", "minLength": 1},
+            "text": {"$ref": "#/$defs/strlist"},
+            "lists": {"$ref": "#/$defs/strlist", "description": "Its arguments that take a list: the question goes in each as the one entry"},
+            "more": {"type": "object"}
+          }
+        },
+        "description": {"type": "string", "minLength": 10, "maxLength": 400},
+        "homepage": {"type": "string", "pattern": "^https://"},
+        "package": {
+          "type": "object",
+          "required": ["registry", "name", "version"],
+          "additionalProperties": false,
+          "properties": {
+            "registry": {"enum": ["npm", "pypi", "none"]},
+            "name": {"type": "string"},
+            "version": {"type": "string"}
+          },
+          "if": {"properties": {"registry": {"enum": ["npm", "pypi"]}}},
+          "then": {"properties": {"name": {"minLength": 1},
+                                  "version": {"pattern": "^[0-9]+(\\.[0-9]+)*([.-]?[A-Za-z0-9.]+)?$"}}}
+        },
+        "transport": {"enum": ["stdio", "http"]},
+        "launch": {
+          "type": "object",
+          "required": ["command", "args", "env"],
+          "additionalProperties": false,
+          "properties": {
+            "command": {"enum": ["npx", "uvx", "{brahma}", "{python}"]},
+            "args": {"$ref": "#/$defs/strlist"},
+            "env": {"type": "object", "additionalProperties": {"type": "string"}}
+          }
+        },
+        "endpoint": {
+          "type": "object",
+          "required": ["url", "headers"],
+          "additionalProperties": false,
+          "properties": {
+            "url": {"type": "string", "pattern": "^(https://|\\{[a-z_]+\\})"},
+            "headers": {"type": "object", "additionalProperties": {"type": "string"}},
+            "sign_in": {
+              "type": "object",
+              "description": "The user signs in on the service's own page (OAuth)",
+              "additionalProperties": false,
+              "properties": {"scopes": {"$ref": "#/$defs/strlist"}}
+            }
+          }
+        },
+        "config": {"type": "array", "items": {"$ref": "#/$defs/field"}},
+        "access": {
+          "type": "object",
+          "required": ["summary", "writes", "write_tools", "read_only_option", "network", "remote_service", "notes"],
+          "additionalProperties": false,
+          "properties": {
+            "summary": {"type": "string", "minLength": 10},
+            "writes": {"type": "boolean"},
+            "write_tools": {"type": "array", "items": {"type": "string"}},
+            "spends": {"type": "boolean", "description": "Lookups use paid credits, so every tool asks first"},
+            "read_only_option": {"type": "string"},
+            "network": {"enum": ["local", "lan", "internet"]},
+            "remote_service": {"type": ["string", "null"]},
+            "notes": {"type": "string"}
+          },
+          "if": {"properties": {"network": {"const": "internet"}}},
+          "then": {"properties": {"remote_service": {"type": "string", "minLength": 1}}}
+        },
+        "discovery": {
+          "type": "object",
+          "required": ["mdns", "ssdp", "ports", "fs_types"],
+          "additionalProperties": false,
+          "properties": {
+            "mdns": {"type": "array", "items": {"type": "string", "pattern": "^_[a-z0-9-]+\\._(tcp|udp)$"}},
+            "ssdp": {"$ref": "#/$defs/strlist"},
+            "ports": {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 65535}},
+            "fs_types": {"$ref": "#/$defs/strlist"}
+          }
+        }
+      },
+      "allOf": [
+        {"if": {"properties": {"transport": {"const": "stdio"}}},
+         "then": {"required": ["launch"], "not": {"required": ["endpoint"]}}},
+        {"if": {"properties": {"transport": {"const": "http"}}},
+         "then": {"required": ["endpoint"], "not": {"required": ["launch"]}}}
+      ]
+    }
+  }
+}

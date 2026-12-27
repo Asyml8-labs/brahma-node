@@ -1,0 +1,13 @@
+# Check text files out with LF on every platform. On Windows, git's core.autocrlf would otherwise
+# turn them into CRLF: the tests compare fixtures byte for byte (devices/fixtures/v1), and bash
+# refuses scripts with CR at the end of each line (deploy/install_node.sh).
+* text=auto eol=lf
+
+# Windows batch files keep the CRLF they are stored with.
+*.bat -text
+*.cmd -text
+
+# Upstream ggml (MIT), copied by scripts/vendor-ggml.sh: GitHub's language stats and the model
+# review leave it out (it reads this from the base branch). The VENDOR note stays in.
+native/ggml-sys/ggml/** linguist-vendored
+native/ggml-sys/ggml/VENDOR -linguist-vendored

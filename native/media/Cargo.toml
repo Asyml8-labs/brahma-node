@@ -1,0 +1,32 @@
+[package]
+name = "brahma-media"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Chat attachments: pictures, recordings, PDFs and Office files turned into text on this machine"
+license.workspace = true
+publish = false
+
+[dependencies]
+brahma-engine = { path = "../engine" }          # image::Rgb, and the tokenizer the helper models use
+brahma-onnx = { workspace = true }               # runs the helper models
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "tiff"] }
+symphonia = { version = "0.6", default-features = false, features = ["mp3", "aac", "isomp4", "flac", "ogg", "vorbis", "wav", "pcm", "mkv"] }
+lopdf = { version = "0.48", default-features = false }
+flate2 = "1"                                    # Office files are zip archives
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+log = "0.4"
+libc = "0.2"
+opuscule = "0.2.2"
+encoding_rs = "0.8"
+half = "2"
+
+[target.'cfg(windows)'.dependencies]
+# The parser process's memory cap (parser.rs)
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_ProcessStatus", "Win32_System_Threading"] }
+# Windows' own picture and video decoders (system/windows.rs)
+windows = { version = "0.101", features = ["Win32_Graphics_Imaging", "Win32_Media_MediaFoundation", "Win32_System_Com_StructuredStorage", "Win32_System_LibraryLoader", "Win32_System_Variant", "Win32_UI_Shell"] }
+
+[dev-dependencies]
+tempfile = "3"

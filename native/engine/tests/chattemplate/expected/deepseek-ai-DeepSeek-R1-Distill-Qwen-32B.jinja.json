@@ -1,0 +1,79 @@
+{
+"tokens": {
+"bos_token": "<s>",
+"eos_token": "</s>",
+"unk_token": "<unk>",
+"pad_token": "<pad>"
+},
+"out": [
+{
+"ok": "<s><｜User｜>Hello!<｜Assistant｜><think>\n</think>"
+},
+{
+"ok": "<s><｜User｜>Hello!"
+},
+{
+"ok": "<s>You are a helpful assistant.<｜User｜>What is 2+2?<｜Assistant｜><think>\n</think>"
+},
+{
+"ok": "<s>You are a helpful assistant.<｜User｜>Hi<｜Assistant｜>Hello! How can I help?<｜end▁of▁sentence｜><｜User｜>Tell me a joke.<｜Assistant｜><think>\n</think>"
+},
+{
+"ok": "<s><｜User｜>Hi<｜Assistant｜>Hello!<｜end▁of▁sentence｜>"
+},
+{
+"err": "can only concatenate str (not \"list\") to str",
+"kind": "TypeError"
+},
+{
+"err": "can only concatenate str (not \"list\") to str",
+"kind": "TypeError"
+},
+{
+"ok": "<s>You are a helpful assistant.<｜User｜>Weather in Zürich?<｜Assistant｜><think>\n</think>"
+},
+{
+"ok": "<s><｜User｜>Weather in Zürich?<｜Assistant｜><think>\n</think>"
+},
+{
+"ok": "<s><｜User｜>Weather in Zürich?<｜Assistant｜><｜tool▁calls▁begin｜><｜tool▁call▁begin｜>function<｜tool▁sep｜>get_weather\n```json\n{\"city\": \"Zürich\", \"unit\": \"celsius\"}\n```<｜tool▁call▁end｜><｜tool▁calls▁end｜><｜end▁of▁sentence｜><｜Assistant｜><｜end▁of▁sentence｜><｜tool▁outputs▁begin｜><｜tool▁output▁begin｜>{\"temp\": 21}<｜tool▁output▁end｜><｜tool▁outputs▁end｜>It is 21 °C.<｜end▁of▁sentence｜><｜User｜>Thanks<｜Assistant｜><think>\n</think>"
+},
+{
+"ok": "<s><｜User｜>Weather in Zürich?<｜Assistant｜><｜tool▁calls▁begin｜><｜tool▁call▁begin｜>function<｜tool▁sep｜>get_weather\n```json\n\"{\\\"city\\\": \\\"Zürich\\\", \\\"unit\\\": \\\"celsius\\\"}\"\n```<｜tool▁call▁end｜><｜tool▁calls▁end｜><｜end▁of▁sentence｜><｜tool▁outputs▁begin｜><｜tool▁output▁begin｜>21 degrees<｜tool▁output▁end｜><｜tool▁outputs▁end｜>"
+},
+{
+"ok": "<s>You are a helpful assistant.<｜User｜>Weather and rain?<｜Assistant｜><｜tool▁calls▁begin｜><｜tool▁call▁begin｜>function<｜tool▁sep｜>get_weather\n```json\n{\"city\": \"Zürich\", \"unit\": \"celsius\"}\n```<｜tool▁call▁end｜>\n<｜tool▁call▁begin｜>function<｜tool▁sep｜>search\n```json\n{\"query\": \"rain \\\"days\\\"\", \"limit\": 3, \"score\": 0.75, \"tags\": [\"a\", \"b\"], \"safe\": true}\n```<｜tool▁call▁end｜><｜tool▁calls▁end｜><｜end▁of▁sentence｜><｜Assistant｜>Let me check.<｜end▁of▁sentence｜><｜tool▁outputs▁begin｜><｜tool▁output▁begin｜>sunny<｜tool▁output▁end｜>\n<｜tool▁output▁begin｜>130 days<｜tool▁output▁end｜><｜tool▁outputs▁end｜>"
+},
+{
+"ok": "<s><｜User｜>2+2?<｜Assistant｜>4<｜end▁of▁sentence｜><｜User｜>3+3?<｜Assistant｜><think>\n"
+},
+{
+"ok": "<s><｜User｜>2+2?<｜Assistant｜>4<｜end▁of▁sentence｜>"
+},
+{
+"ok": "<s><｜User｜>Hi<｜Assistant｜><think>\n</think>"
+},
+{
+"ok": "<s>You are a helpful assistant.<｜User｜>Hi<｜Assistant｜><think>\n"
+},
+{
+"ok": "<s><｜User｜>Write a haiku.<｜Assistant｜>Autumn moonlight—"
+},
+{
+"err": "can only concatenate str (not \"list\") to str",
+"kind": "TypeError"
+},
+{
+"ok": "<s><｜User｜>How long is the lake?<｜Assistant｜><think>\n</think>"
+},
+{
+"ok": "<s>Réponds en français. 日本語も OK. \"quotes\" and 'apostrophes' \\ back\\slash<｜User｜>  Tabs\tand\nnewlines\r\n and emoji 🎉 and <tags> & </s>  <｜Assistant｜><think>\n</think>"
+},
+{
+"ok": "<s><｜User｜><｜Assistant｜><think>\n</think>"
+},
+{
+"ok": "<s><｜Assistant｜><think>\n</think>"
+}
+]
+}

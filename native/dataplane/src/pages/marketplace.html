@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Brahma Marketplace</title>
+<!--APPTHEME-->
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 ui-sans-serif,-apple-system,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:8px 12px;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font:600 19px/1 ui-serif,Georgia,serif}.logo span{color:var(--accent)}.sp{flex:1}
+/*APPNAV_CSS*/
+/*TABS_CSS*/
+main{max-width:1040px;margin:0 auto;padding:16px 16px 60px}
+.intro{font-size:13.5px;color:var(--mut);background:var(--soft);border-radius:10px;padding:10px 14px;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-size:15.5px}.card p{margin:4px 0;font-size:13.5px;color:var(--mut)}
+.row{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-top:8px;font-size:13.5px}
+.b{font-size:11px;border-radius:99px;padding:1px 8px;border:1px solid var(--line);color:var(--mut)}
+.b.reference{color:var(--head);border-color:var(--head)}.b.vendor{color:var(--ok);border-color:var(--ok)}.b.text{color:var(--ok);border-color:var(--ok)}
+label.sw{display:inline-flex;align-items:center;gap:6px}
+select,input{font:inherit;font-size:13.5px;padding:5px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg)}
+button{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+details{margin-top:8px;font-size:13px}summary{cursor:pointer;color:var(--mut)}
+pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,monospace;background:var(--soft);border-radius:8px;padding:10px 12px;max-height:340px;overflow:auto}
+code{font:12.5px ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 5px;border-radius:5px}
+.err{color:var(--bad);font-size:13px}.warn{border:1px solid var(--warn);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+</style></head><body>
+<header><div class="logo">Mybrahma<span>.</span></div><div style="color:var(--mut);font-size:14px">Marketplace</div><div class="sp"></div>
+<!--APPNAV--></header>
+<nav class="mtabs" aria-label="Marketplace"><a href="/marketplace" aria-current="page">Plugins</a><a href="/connectors">Connectors</a></nav>
+<main>
+<div class="intro">Plugins are skill packs: text that changes how Brahma's model works, and slash commands for the chat.
+A plugin runs no code, reads no files and opens no connections. Each one is pinned to an exact commit of its source, and
+Brahma checks the files' hash every time it loads them. Read the text below before you turn one on.</div>
+<div id="broken"></div><div id="list"></div>
+<div class="card"><h3>The band</h3><p>The band shows what a task cost: tokens, turns and agent time, and in coding work also reuse
+and tests. On your own devices a task costs $0. To also see what the same tokens would cost on a hosted API, set a price.</p>
+<div class="row"><label>Hosted price, USD per million tokens <input id="price" type="number" min="0" step="0.01" placeholder="not set"></label>
+<button id="psave" type="button">Save</button><span id="pmsg"></span></div></div>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/*PILL_JS*/
+const NAMES={chat:'Chat',bot:'mybrahma.bot',code:'Code: brahma review (and Brahma Code when it ships)'};
+async function api(path,body){const r=await fetch('/api/plugins'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+function draw(d){
+$('#broken').innerHTML=d.broken?'<div class="warn">plugins.json cannot be read, so every plugin is off until it is fixed or removed.</div>':'';
+$('#price').value=d.band.hosted_usd_per_mtok??'';
+$('#list').innerHTML=d.plugins.map(p=>`<div class="card" data-id="${esc(p.id)}"><h3>${esc(p.name)} <span style="font-weight:400;color:var(--mut);font-size:13px">${esc(p.version)}</span></h3>
+<p>${esc(p.summary)}</p>
+<div class="row">${p.system?REC:''}<span class="b ${esc(p.trust)}">${esc(p.trust)}</span><span class="b text">text only</span><span class="b">${esc(p.license)}</span>
+<span>by ${esc(p.publisher)}</span><a href="https://github.com/${esc(p.repo)}/tree/${esc(p.commit)}" target="_blank" rel="noopener">source @ <code>${esc(p.commit.slice(0,12))}</code></a>
+${p.bundled?'<span class="b">ships with Brahma</span>':''}</div>
+${p.error?`<p class="err">${esc(p.error)}</p>`:''}
+${p.installed?`<div class="row">On in: ${d.surfaces.map(s=>p.locked.includes(s)?`<span>${pill('On',NAMES[s]||s)}</span>`:`<label class="sw"><input type="checkbox" data-s="${s}" ${p.surfaces[s]?'checked':''}> ${esc(NAMES[s]||s)}</label>`).join('')}
+${p.levels.length?`<label>Level <select data-level>${p.levels.map(l=>`<option ${l===p.level?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`:''}</div>
+${p.commands.length?`<div class="row">Chat commands: ${p.commands.map(c=>`<code>/${esc(c)}</code>`).join(' ')}</div>`:''}
+<details><summary>The text it adds to prompts</summary>${p.mode_text?`<p>Mode (level ${esc(p.level)})</p><pre>${esc(p.mode_text)}</pre>`:''}
+${Object.entries(p.command_text||{}).map(([n,t])=>`<p>/${esc(n)}</p><pre>${esc(t)}</pre>`).join('')}</details>`
+:`<div class="row"><button type="button" data-install>Install</button><span>Downloads the pinned files from GitHub and checks their hash.</span></div>`}
+<p class="err" data-err></p></div>`).join('')}
+async function act(card,path,body){try{draw(await api(path,body))}catch(e){card.querySelector('[data-err]').textContent=e.message}}
+$('#list').addEventListener('change',e=>{const card=e.target.closest('.card'),id=card.dataset.id;
+if(e.target.dataset.s)act(card,'/set',{id,surface:e.target.dataset.s,on:e.target.checked});
+else if('level' in e.target.dataset)act(card,'/level',{id,level:e.target.value})});
+$('#list').addEventListener('click',e=>{if('install' in e.target.dataset){const card=e.target.closest('.card');act(card,'/install',{id:card.dataset.id})}});
+$('#psave').onclick=async()=>{const v=$('#price').value.trim();if(v!==''&&!(Number(v)>0)){$('#pmsg').textContent='Enter a price above 0, or leave it empty.';return}try{draw(await api('/band',{hosted_usd_per_mtok:v===''?null:Number(v)}));$('#pmsg').textContent='Saved.'}catch(e){$('#pmsg').textContent=e.message}};
+api('').then(draw).catch(e=>{$('#list').innerHTML=`<p class="err">${esc(e.message)}</p>`});
+</script></body></html>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Debug builds only (merged into the debug manifest; the release APK has no such component).
+    An unattended entry for device farms: benchmark the kernel, then pair without asking and serve
+    for N minutes, logging JSON lines to logcat (BrahmaAutomate, BrahmaBench, BrahmaServe).
+
+    Started with `adb shell am start -n ai.brahma.device/.AutomateActivity -a ai.brahma.device.AUTOMATE`
+    plus string or int extras; AutomateActivity.kt lists them; bench/devicefarm/android-testspec.yml uses them.
+
+    An activity, not a receiver: on Android 12+ a foreground service may only be started while the
+    app is visible, and `am start` makes it visible.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name=".AutomateActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="ai.brahma.device.automate">
+            <intent-filter>
+                <action android:name="ai.brahma.device.AUTOMATE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

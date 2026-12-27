@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Brahma Graph</title>
+<!--APPTHEME-->
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 ui-sans-serif,-apple-system,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:8px 12px;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font:600 19px/1 ui-serif,Georgia,serif}.logo span{color:var(--accent)}.sp{flex:1}
+/*APPNAV_CSS*/
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+#status{font-size:13px;color:var(--mut);background:var(--soft);border-radius:10px;padding:10px 14px;margin-bottom:16px}
+form{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+input{flex:1 1 200px;min-width:0;font:13.5px ui-monospace,Menlo,monospace;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg)}
+button{font-size:13.5px;padding:8px 14px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}button:hover{filter:brightness(.94)}
+.ex{font-size:13px;color:var(--mut);margin:0 0 18px}.ex a{color:var(--head);cursor:pointer;margin-right:12px}
+h3{font-size:14px;margin:18px 0 6px;color:var(--mut);font-weight:600}
+table{width:100%;border-collapse:collapse;font:12.5px/1.5 ui-monospace,Menlo,monospace}
+td{padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-all}
+td.p{color:var(--mut);white-space:nowrap;word-break:normal}
+.e{color:var(--head);cursor:pointer}.e:hover{text-decoration:underline}.l{color:var(--ok)}
+pre{background:var(--soft);padding:12px;border-radius:10px;white-space:pre-wrap;font-size:12.5px}
+</style></head><body>
+<header><div class="logo">Mybrahma<span>.</span></div><div class="sp"></div><!--APPNAV--></header>
+<main>
+<div id="status">Loading…</div>
+<form id="fd"><input id="d" placeholder="Entity to describe, e.g. granite-…:L3/attn/h5"><button>Describe</button></form>
+<form id="fm"><input id="s" placeholder="subject"><input id="p" placeholder="predicate"><input id="o" placeholder="object"><button>Match</button></form>
+<form id="fp"><input id="pi" placeholder="individual"><input id="pc" placeholder="class, e.g. bm:HostedExpert"><button>Prove</button></form>
+<div class="ex" id="ex"></div>
+<div id="out"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let M='';
+const term=t=>t.startsWith('"')?`<span class="l">${esc(t)}</span>`:`<span class="e" data-e="${esc(t)}">${esc(t)}</span>`;
+const rows=(rs,skip)=>`<table>${rs.map(r=>`<tr>${r.map((t,i)=>i===skip?'':`<td class="${i===1?'p':''}">${term(t)}</td>`).join('')}</tr>`).join('')}</table>`;
+/*APPLIVE*/async function q(params){const r=await fetch('api/graph?'+new URLSearchParams(params));return r.json()}
+async function describe(e){$('#d').value=e;const r=await q({describe:e});
+$('#out').innerHTML=`<h3>${esc(e)} → (${r.out_total})</h3>${rows(r.out,0)}<h3>→ ${esc(e)} (${r.in_total})</h3>${rows(r.in,2)}`}
+async function match(s,p,o){const r=await q({s,p,o});$('#out').innerHTML=r.error?`<pre>${esc(r.error)}</pre>`:`<h3>${r.total} matches · ${r.index.toUpperCase()} index</h3>${rows(r.rows,-1)}`}
+async function prove(i,c){const r=await q({prove_i:i,prove_c:c});$('#out').innerHTML=`<pre>${esc((r.steps||[]).join('\n')+'\n\n'+(r.result||r.error||''))}</pre>`}
+$('#fd').onsubmit=e=>{e.preventDefault();describe($('#d').value.trim())};
+$('#fm').onsubmit=e=>{e.preventDefault();match($('#s').value.trim(),$('#p').value.trim(),$('#o').value.trim())};
+$('#fp').onsubmit=e=>{e.preventDefault();prove($('#pi').value.trim(),$('#pc').value.trim())};
+$('#out').onclick=e=>{const t=e.target.closest('.e');if(t)describe(t.dataset.e)};
+$('#ex').onclick=e=>{const a=e.target.closest('a');if(!a)return;const f={describe,match,prove}[a.dataset.f];if(f)f(...JSON.parse(a.dataset.a))};   // no eval: the page's CSP forbids it
+async function status(){const s=await q({status:1});M=s.model||'';
+$('#status').innerHTML=s.phase==='done'?`<b>${esc(M)}</b> is in the graph: ${s.facts.toLocaleString()} facts (${s.inferred.toLocaleString()} inferred, ${s.vocab_facts.toLocaleString()} vocabulary) as ${s.hexastore_rows.toLocaleString()} hexastore rows · ${s.vertices.toLocaleString()} vertices · ${s.placement_facts||0} placement facts kept in sync · ${s.seconds}s`
+:s.phase?`Ingesting ${esc(M)}: ${esc(s.phase)} ${s.facts_written?'· '+s.facts_written.toLocaleString()+' facts':''} ${s.error?esc(s.error):''}`:'No model graph (--model-graph off).';
+if(M&&!$('#ex').innerHTML)$('#ex').innerHTML=`Try: <a data-f="describe" data-a="[&quot;${M}:model&quot;]">the model</a><a data-f="describe" data-a="[&quot;${M}:L3/attn/h5&quot;]">a query head</a><a data-f="match" data-a="[&quot;&quot;,&quot;bm:readsKV&quot;,&quot;${M}:L3/attn/kv0&quot;]">heads sharing kv0</a><a data-f="match" data-a="[&quot;&quot;,&quot;bm:partOf&quot;,&quot;${M}:L3&quot;]">parts of layer 3</a><a data-f="match" data-a="[&quot;${M}:L0.E0&quot;,&quot;bm:hostedOn&quot;,&quot;&quot;]">where L0.E0 runs</a><a data-f="prove" data-a="[&quot;${M}:L0.E0&quot;,&quot;bm:Component&quot;]">prove L0.E0 is a Component</a>`;}
+live(status);
+</script></body></html>

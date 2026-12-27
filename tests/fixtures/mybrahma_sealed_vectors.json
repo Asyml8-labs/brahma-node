@@ -1,0 +1,44 @@
+{
+ "about": "Sealed mesh keys made with PyNaCl 1.6 (libsodium): docs/mybrahma-api.md 'Sealed mesh keys'. Seeds are test values. 'sealed' blobs use a random ephemeral key; 'fixed' ones use the given ephemeral X25519 secret, so a seal can be compared byte for byte.",
+ "vectors": [
+  {
+   "recipient_seed": "10be1dd75f21babdf982efd698c00203f5473883672e8c3bf542a70a14399abd",
+   "recipient": "282869085aea503e4b83179207f55bb13312fff93eea9b6447a4bf93e7bce7a9",
+   "sender_seed": "7c88257b544a9cd56ffe84272920d7ecacbd55cbadbe33744315556273826781",
+   "sender": "6e1709be0af0ce742a4cea546a3901658916272ccb141fdeb80d36c56ba72e5a",
+   "recipient_x25519": "fefa41d1406a188a9ffb65ac0c7f832c3b9a7a2901286eada70035dcbf30a51a",
+   "plaintext": "{\"v\":1,\"mesh_key\":\"397b728c30507e75b2fc1d54bc7162209196dc8ba10e6754\",\"from\":\"6e1709be0af0ce742a4cea546a3901658916272ccb141fdeb80d36c56ba72e5a\",\"to\":\"282869085aea503e4b83179207f55bb13312fff93eea9b6447a4bf93e7bce7a9\",\"ts\":1764000000,\"sig\":\"04d2bb0bb6a9081d042f24ef250af3d74b8b502dbd62fa9e99e3e6c3c8f8476ca1f919e84dedb62f7146bd9bdf906854b9a4596e9801cd3bc55fe3fd40a04400\"}",
+   "mesh_key": "397b728c30507e75b2fc1d54bc7162209196dc8ba10e6754",
+   "ts": 1764000000,
+   "sealed": "tRQXQvgLvyxNwyBGQUnytis9t-If3sgN18-OBo6yilFZvT92bW6p82rmsL9S2gVIpdWjvhAdSXGN3Og5f8WqI1ZXiUremjXe_Y3pHbVCwa7v5D63Yt5fIS2L0o72J8-IQtqYUtxCm-qP4geirOBuygUkXNHz-Izgz64NxRfychgjFvQm3zfUnK_lqz5Sy-3qagz2qH1wnf3b9y4u4BqoEgh7QG_pXA8ydBa2wyZalG2aEXX0t7WNTv9E4WOYE7GR-UuVAclbcYC13UYkxQSIre6MuAMck6dzyp3gyQndWVULjKxQEGVGd7Xp1nEasr6f0_y8Sv7GM499OqjOuWcyJ6swSiwJc59DUXH6WTbvEg30gh2sYc-3rZdKbQpcUfCeMQ9I8xKplg8Su0oC_Crcbai2J2qPKwJFL2mGTuPzuiPCiLZbFJ22VK-wLUKc88KRiIFdQF1XF1TRGbb7R8Z4kNAsmsXb7c5bv230SOKY9aWJp-lYJvHzo5LBvyY5XaI0H-ZOGwRku6pe21WBbW47RAHVQwzRwE4jOAPLKhqWbwY",
+   "ephemeral": "cb8fd84b52e179ea585997063ca014eca6b0b9843f96b7b1333d517907419b3f",
+   "fixed": "__LVx7nYkwY5Xr7YYoCzqSefJJMc61LNlt28Yvi9vGOHr4OrCzpdfvCsQO4uDt87iJgoM3F_iJ3D4XgKEt1R-nEsX-oUXv0lGXDPZF3X5OUdqYnuAz9da6dXOR1eslWKnLDKpkWWESUWd-vsTg-no7GeLJZi9Bfe3Jok77ycNhdI4S-MpTTtjLECE-hNmMSRMgkJuQWcutf-et-u3CL6QrQYXmkxK7J42dNjlPoGKzAXcShXGlTwoAJVcbd3Gcp4jBCQskO5yVCi1Xd3X0UAf-yhXLtUKfWb_NPIt8ix_8mxfD37EK8M4Pb0zCDW4dgV4o6BTp0wo1bahpbU3xAZTJbQ_2HRrgqbhezl6s3Bf7eJ_XZHbPPMzheRWS8kCDcTZUkeaZkU1Kr-ypqhLnxwcQNaBulW85MID74KqeRGeEHQ89Yp0Z60FQRkQyRgbaJZAze0OszP5v9eSWMvAqP6s8q3NPCqpzhOCbE7H28O6Gt3XaDVqf1cW3dxAMrGBiUHquY4tCtxDWq8GTyQs28uZfPM5ea1zHInZi53_g2A2SY"
+  },
+  {
+   "recipient_seed": "c0796e6eb68d8b247873a28a1c78518ac64466233667043f23f2d2f6afa363c0",
+   "recipient": "0965cbfaf96b2333574110d6eaeb9776efb9dc6e370bda6c400da8f320d7a4e8",
+   "sender_seed": "818a018eb236fc94bcbc7cf9b174300b1a7ef4d25014f3a372338d6030a2fd25",
+   "sender": "8882e9b5b27b1cced1e2b9e0b0d8128b063be4ae682e999d09df049055a2bfeb",
+   "recipient_x25519": "8086905cf10f241c7b6ce6bdc23748e76230417efdc2265829e2d57260fda836",
+   "plaintext": "{\"v\":1,\"mesh_key\":\"eb50a17aee5a9da482ac566f7b55e7bc96a89dd8e19c75dc\",\"from\":\"8882e9b5b27b1cced1e2b9e0b0d8128b063be4ae682e999d09df049055a2bfeb\",\"to\":\"0965cbfaf96b2333574110d6eaeb9776efb9dc6e370bda6c400da8f320d7a4e8\",\"ts\":1764000001,\"sig\":\"730b6cd74dc84575f984a93bb9be04a9f7d3eab4d6413e2c71a129792cbf1d2dccfc1d3437dd68095073801630403b88d2336d4669e31c9f44c3bb41ca059409\"}",
+   "mesh_key": "eb50a17aee5a9da482ac566f7b55e7bc96a89dd8e19c75dc",
+   "ts": 1764000001,
+   "sealed": "NNI1yormG5cVQ5Qv2WF0nYmLNoCzNFEuB970lNiq9wFmyBbffrLYEGkI-njDY0ovIyHkiwfLLyqRTl4dRMZcUnck0fP2QseQCH6e3oY6fAmboih3DxYIdDtJX37y2tXIOoMs7UHdr1j_lXSp9Wj3Iz_dN6vsrDrYJnEqCwK3KbfDgmDxXF27LZ-_6sKdW_Rd6W3NfxXbDRuGMVqFcRsydw74gJfwmLtqy1hFp_QRkwp38CuGt7wH3buNt9gn7_7df3DdYPdJP3WsqwSAW5qpOx2mOAzYq7DL3X9wacwBbLUuz3Ub6ULW3YPFgnrA9kXIM1s9uFwZPADzU5lygg20MSQWB2O031PI4X2Q9mbKpSNUYcYuoasxCC9GO7QtCpgsjh9R4PGQ2hTREYeJ4DB-evKzae_UCjLRUyAKuokvhiwDOBoqTJrsrSiOq52LABknR9ft88o9NJekH1ZIqivfPZVumJzcj05vczlMfXbAO6odiemFhmdpCyKbiKD2uXRIw12nOH0BtlBLVbm_eM2Pj_RzuKtWb4uVClPoduSTkuE",
+   "ephemeral": "339e22998bb7508ccaabe3aa15254752b61917d96e013930b2b82d92ad912fe2",
+   "fixed": "ZTTKVUEWCTzj4MIRt-GB5an7wOfqtFrZ6eStbAHTlGRxBbqI9BK3LbfhluvuNMCK-04v4uj6F0va_jZV7eUSVWZPJJJx_1O7EvdQRaJifuGmNiHhMx54idRquH28ETxF4lDCmnDLTx8AVjS8fmSgsnnwLgqrnf8iFAzXoKTmfnUNqt553FZz2v8CJBiEirb9qT3RKa6qG8cLFptLl9DmfL37j0tjgTVlgyEFgNUAi8iyxCwrM9hpopjZdqB3WQ6WRGnjwy8VRZIA4x2w2WbK3CiXs-0xOmc1kKOQlyIyKr91FX5wqQUictMo17Rf7wC7HOnS5QyVb5BM9POVxKQqtS1OyIj47qhFk53Bfws-JylnTcL3SDgpiEqm9zLcVeCuov7VjCz9bH6I75Z3zZmzq8X6gZIJ4SFcrNwLATBmGGGYgquofry1ymbMQmDPaFo-FBIL-3bXoBdSpw5ivTQAGRgFC5LU0tJLGJ3H_CKHtNFjZ6k2AT3sWRBPGYVxVqLJGjTaXAXg_SpKqv1PruPHlPDqaC2jS7nHhvV8clUCmbg"
+  },
+  {
+   "recipient_seed": "2a6198f2dccfe709ae5f251d85e4fc24b31f722ae9fdd1a2fafd8ed4e6ec2f89",
+   "recipient": "a3ce71177aec65345bc4b304bda15330cd3aa2af8d240146cb1ede3f380db7f8",
+   "sender_seed": "3d827af1e6482f806905b73276352a6162d89ae97f938b2a1fa2a6786915c695",
+   "sender": "7f658c1bff59125f5656b9dcca760e7e8dfe7aa333fb0d8396bfa547a6aa0a2f",
+   "recipient_x25519": "7698167335d4243838abcd44b7f398059b45cd7a879fdd99f8b4b194143b9a07",
+   "plaintext": "{\"v\":1,\"mesh_key\":\"595dda1549a509736285b6291de4e195840beaa25ec035c3\",\"from\":\"7f658c1bff59125f5656b9dcca760e7e8dfe7aa333fb0d8396bfa547a6aa0a2f\",\"to\":\"a3ce71177aec65345bc4b304bda15330cd3aa2af8d240146cb1ede3f380db7f8\",\"ts\":1764000002,\"sig\":\"933bc03c4eaa525380f2298241a3f934b141d91d11070f5f7d1fa8cb5aa30551b000682bf8252abbbabee2b9c6a762e4e841c5acd5edc2bfa18a2ba272b7750e\"}",
+   "mesh_key": "595dda1549a509736285b6291de4e195840beaa25ec035c3",
+   "ts": 1764000002,
+   "sealed": "JYTf_ylJNx59DWKICI5kE2kF43LGolHTEHRNDEaUqHPgO2RsPxMXY4wNAgctakLWdriRDPcGzcgwmq_DMARM6LomfFr6y5DP1KEt8UU3vwJqvwHuCYSDufZFcspcVj3psSwTJcFCC0jr-l-SUw3Iqak6K-vl5KnoYMz3Wykb_fM9bITuZPw8yF1SrDlMQ4Xaca_TZa3K36FhC3zQMVsXy5Sn1BHicc_EwQqFxOio3tEowlTqi-ZusUGIjkRMOhRuPUPzpZU1MK5JusMAmjgKJhIHDAbPKrTT7NJq45MheKBG9d_uV75gvTU4TjMekl00E4rZnCNieEdXJT9zUAiKlM1cf2mP1freu0l2Lox1D2IHbQNhGQvVa25bejJazCc1GfPOYnYDsOlMDeKeUkxLnf6u4WYwv8kWm5uzDStmKJJLydjnOHbOmuMPZWOCW9dKsAIqrgxPjCb8fpVwmJoi9fvdk2x_dOyz-CeRVtuvQ5jI-yp80xkZCDgll3SeHRxSHowk8FXu3YJyPcprhbNA5XkpXYMr4_rn1G80617fFkA",
+   "ephemeral": "c2f18a8f50fe4dacf1dc18a4a889bdd6c28a8baf6c3d25dd8d4c47336e92dbab",
+   "fixed": "2ACEWQpMU7QPn8ojwcgo4xxjN3BNllC-VyWkVCHNnApUyqYhUp770HyGBIrjyVv75c5soHlrg6aUajV_CB0U_e_WrFnIw1o4ggu9ERDwylIn-Wu_LgRonIkCwAIR3bp1xs1DWEnNhLMunajPdr3Fot80eyEvxBVMh-qf3tzQifqUWvPRAPqzvAhlfeC9c1PT41URRBNW7FuAT3QD52lqid_V9Nk8q84ARFXbHzt9ptr8oqkp6U3zmofAYz3nV3ixjkLmUaLtS_qoRSW7uWVij94yb5tamvSNdM2j1NFEUOr8rKp0KBaWxO9_Qm_7kErvQICqg8jLYSAu7sUkIHc8SotkFnV5JeHiobAlAZuOvM4yoaxU5LA-tJUjPLzXDTw_qbCDSXqo5_O7IMWmun0aRnRp39to6lrUNMCbWNTTvYqThgIVGJ1u0Wabf-PsE_xfbT1_vvyeswWKf5RJStD9x2sy2gOLn2yg55rLXvylOBgRM37yKNSv47L05s8_8qEimuNcYAuxEI3OuaBujdbm0DASHPkV_52iDSWniMWqirQ"
+  }
+ ]
+}

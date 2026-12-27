@@ -1,0 +1,29 @@
+{
+ "about": "Globe colour precedence (spec: Globe colours; brahma/mybrahma/globe.py). Each case is a netmap row or a directory point and the one colour it must get. First match wins: own, then gold/silver helper, then blue (certified or allowlisted), then grey; the mothership keeps its colour.",
+ "cases": [
+  {"name": "this node", "row": {"tier": "self"}, "colour": "own"},
+  {"name": "this node, activated helper: own wins over gold", "row": {"tier": "self", "mb_status": "certified", "mb_tier": "gold"}, "colour": "own"},
+  {"name": "LAN member (holds the mesh key)", "row": {"tier": "lan", "member": true}, "colour": "own"},
+  {"name": "LAN member without a certificate", "row": {"tier": "lan", "member": true, "mb_status": "none"}, "colour": "own"},
+  {"name": "allowlisted peer of the same account", "row": {"tier": "wan", "mb_status": "certified", "mb_tier": "none", "mb_own": true}, "colour": "own"},
+  {"name": "own helper over the federation: own wins over silver", "row": {"tier": "wan", "mb_status": "certified", "mb_tier": "silver", "mb_own": true}, "colour": "own"},
+  {"name": "own device in the directory", "row": {"tier": "www", "directory": true, "mb_status": "certified", "mb_tier": "none", "mb_own": true}, "colour": "own"},
+  {"name": "another account's gold helper (directory)", "row": {"tier": "www", "directory": true, "mb_status": "certified", "mb_tier": "gold"}, "colour": "gold"},
+  {"name": "another account's silver helper (directory)", "row": {"tier": "www", "directory": true, "mb_status": "certified", "mb_tier": "silver"}, "colour": "silver"},
+  {"name": "public pool member, certified gold helper", "row": {"tier": "www", "member": true, "public": true, "mb_status": "certified", "mb_tier": "gold"}, "colour": "gold"},
+  {"name": "allowlisted peer, certified silver helper", "row": {"tier": "wan", "mb_status": "certified", "mb_tier": "silver"}, "colour": "silver"},
+  {"name": "another account's certified node, not a helper", "row": {"tier": "www", "directory": true, "mb_status": "certified", "mb_tier": "none"}, "colour": "blue"},
+  {"name": "public pool member, certified, not a helper", "row": {"tier": "www", "member": true, "public": true, "mb_status": "certified", "mb_tier": "none"}, "colour": "blue"},
+  {"name": "allowlisted peer without a certificate", "row": {"tier": "wan", "member": true, "mb_status": "none"}, "colour": "blue"},
+  {"name": "allowlisted peer with a lapsed certificate", "row": {"tier": "wan", "member": true, "mb_status": "expired", "mb_tier": "gold"}, "colour": "blue"},
+  {"name": "self-declared public member without a certificate", "row": {"tier": "www", "member": true, "public": true, "mb_status": "none"}, "colour": "grey"},
+  {"name": "self-declared public member, lapsed certificate (helper tier ignored)", "row": {"tier": "www", "member": true, "public": true, "mb_status": "expired", "mb_tier": "gold"}, "colour": "grey"},
+  {"name": "public member with a copied certificate", "row": {"tier": "www", "member": true, "public": true, "mb_status": "invalid"}, "colour": "grey"},
+  {"name": "public member, revoked", "row": {"tier": "www", "member": true, "public": true, "mb_status": "revoked", "mb_tier": "silver"}, "colour": "grey"},
+  {"name": "public pool record, not a member, no certificate", "row": {"tier": "www", "member": false, "public": true, "mb_status": "none"}, "colour": "grey"},
+  {"name": "public pool record with a valid certificate", "row": {"tier": "www", "member": false, "public": true, "mb_status": "certified", "mb_tier": "none"}, "colour": "blue"},
+  {"name": "allowlisted peer marked public by the owner, no certificate", "row": {"tier": "www", "member": true, "public": true, "mb_status": "none"}, "colour": "grey"},
+  {"name": "mothership", "row": {"tier": "www", "mothership": true}, "colour": "mothership"},
+  {"name": "mothership even if it claims a tier", "row": {"tier": "www", "mothership": true, "mb_status": "certified", "mb_tier": "gold", "mb_own": true}, "colour": "mothership"}
+ ]
+}

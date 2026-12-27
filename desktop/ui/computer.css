@@ -1,0 +1,21 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The notice while an agent uses the computer (src-tauri/src/computer.rs). The colours are app.css's. */
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px; cursor: default; user-select: none; -webkit-user-select: none;
+  background: #13110e; color: #ecebe4; border: 2px solid #c8905f;
+  font: 14px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Ubuntu, sans-serif;
+}
+i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #d9b867; }
+p { flex: 1; min-width: 0; margin: 0; }
+b, span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+b { font-weight: 600; }
+span { color: #a6a49a; font-size: 12.5px; }
+span:empty { display: none; }
+button { flex: none; padding: 7px 16px; border: 0; border-radius: 8px; background: #c8905f; color: #1b1915; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover { background: #d6a274; }
+button:disabled { opacity: .55; }
+button.quiet { background: #3a3a37; color: #ecebe4; }
+button[hidden] { display: none; }

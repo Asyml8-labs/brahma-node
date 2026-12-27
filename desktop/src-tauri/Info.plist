@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Tauri merges this into Mybrahma.app's Info.plist. macOS asks before an app reaches the local
+     network, and the node needs it: LAN hellos and beacons (UDP multicast), handshakes with other
+     Brahma machines, and the connectors' Bonjour browse. The node runs as the app's own executable
+     (src/pyhost.rs), so this text and the Mybrahma switch in Privacy & Security > Local Network
+     cover it. NSBonjourServices: every type native/dataplane/src/connectors/discovery.rs browses (GENERIC_MDNS,
+     which includes every type its catalog.json lists). The chat's voice and camera
+     (getUserMedia in the app's web view, the node's camera reader) need the microphone and camera
+     texts: without them macOS ends the app the first time either is touched. -->
+<plist version="1.0">
+<dict>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>Mybrahma finds and joins your other Brahma devices on this network.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Mybrahma listens when you talk to it in chat.</string>
+  <key>NSCameraUsageDescription</key>
+  <string>Mybrahma looks through your camera when you share it in chat.</string>
+  <key>NSBonjourServices</key>
+  <array>
+    <string>_brahma._tcp</string>
+    <string>_smb._tcp</string>
+    <string>_afpovertcp._tcp</string>
+    <string>_nfs._tcp</string>
+    <string>_webdav._tcp</string>
+    <string>_webdavs._tcp</string>
+    <string>_home-assistant._tcp</string>
+    <string>_http._tcp</string>
+    <string>_mcp._tcp</string>
+  </array>
+</dict>
+</plist>

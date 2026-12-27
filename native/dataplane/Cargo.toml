@@ -1,0 +1,88 @@
+[package]
+name = "brahma-dataplane"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Brahma's expert data plane: brahma-expertd (gRPC over HTTP/2 and QUIC) and the client fan-out"
+license.workspace = true
+publish = false
+
+[lib]
+name = "brahma_dataplane"
+path = "src/lib.rs"
+
+[[bin]]
+name = "brahma-expertd"
+path = "src/bin/brahma-expertd.rs"
+
+[dependencies]
+brahma-kernels = { workspace = true }
+brahma-engine = { path = "../engine" }          # the token loop (chat/node.rs) and its Remote for other nodes (meshremote.rs)
+brahma-vision = { workspace = true }          # the camera the senses host runs (senses/eyes.rs)
+brahma-media = { path = "../media" }            # attached files into text and pixels (chatapi/senses.rs, chat/media.rs)
+brahma-senses = { workspace = true }          # the speech models the senses host runs (senses/)
+brahma-generate = { path = "../generate" }      # pictures, video and music (generate/)
+brahma-ggml-sys = { workspace = true }
+tonic = { version = "0.14", default-features = false, features = ["transport", "router", "codegen", "tls-ring", "tls-connect-info"] }
+tonic-prost = "0.14"
+prost = "0.14"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "io-util", "signal", "fs"] }
+tokio-stream = { version = "0.1", features = ["net"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "logging"] }
+rustls-pki-types = "1"
+rustls-pemfile = "2"
+webpki = { package = "rustls-webpki", version = "0.103", default-features = false, features = ["ring", "std"] }
+hyper-util = { version = "0.1", features = ["tokio", "server", "http1", "service"] }
+hyper = { version = "1", features = ["client", "server", "http1"] }
+axum = { version = "0.8", default-features = false, features = ["tokio", "http1"] }
+http-body-util = "0.1"
+base64 = "0.22"
+tower = { version = "0.5", features = ["util"] }
+http = "1"
+http-body = "1"
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring", "log"] }
+rcgen = { version = "0.13", default-features = false, features = ["ring", "pem", "x509-parser"] }
+p256 = { version = "0.13", features = ["pkcs8", "ecdsa"] }
+hkdf = "0.12"
+hmac = "0.12"
+sha2 = "0.10"
+sha1 = "0.10"
+num-bigint = "0.4"
+time = { version = "0.3", features = ["macros", "formatting", "parsing"] }
+memmap2 = "0.9"
+half = { version = "2", features = ["bytemuck"] }
+bytemuck = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+hex = "0.4"
+pem = "3"
+libc = "0.2"
+bytes = "1"
+subtle = "2"
+futures = "0.3"
+log = "0.4"
+similar = "2"
+shlex = "2"
+regex = "1"                                     # the knowledge layer's "X is a Y." facts (chat/knowledge.rs)
+crossbeam-channel = "0.5"
+rand = "0.8"
+ring = "0.17"
+x509-parser = { version = "0.16", default-features = false }
+socket2 = { version = "0.6", features = ["all"] }
+# MCP: the connectors' client (connectors/client.rs), over a child process or HTTP
+rmcp = { version = "3.17", default-features = false, features = ["auth", "client", "server", "transport-io", "transport-child-process", "transport-streamable-http-client-reqwest", "reqwest-tls-no-provider"] }
+reqwest = { version = "0.13", default-features = false }
+async-trait = "0.1"   # rmcp's CredentialStore
+mdns-sd = { version = "0.23", default-features = false }   # connectors/discovery.rs
+
+[target.'cfg(windows)'.dependencies]
+process-wrap = { version = "11", default-features = false, features = ["tokio1", "creation-flags", "job-object"] }   # rmcp's own: a connector's server opens no console window
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Globalization", "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_Networking_WinSock", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_Diagnostics_ToolHelp", "Win32_System_IO", "Win32_System_JobObjects", "Win32_System_Performance", "Win32_System_Power", "Win32_System_ProcessStatus", "Win32_System_SystemInformation", "Win32_System_Threading"] }
+
+[build-dependencies]
+tonic-prost-build = "0.14"
+protoc-bin-vendored = "3"
+
+[dev-dependencies]
+tempfile = "3"

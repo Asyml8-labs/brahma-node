@@ -1,0 +1,281 @@
+{{ 1 + 2 }} {{ 7 // 2 }} {{ -7 // 2 }} {{ 7 % 3 }} {{ -7 % 3 }} {{ 7 / 2 }} {{ 6 / 3 }} {{ 2 ** 10 }} {{ 2 ** -1 }} {{ 2 ** 3 ** 2 }}
+===
+{{ 1.5 + 1 }} {{ 0.1 + 0.2 }} {{ 1e16 }} {{ 1e-5 }} {{ 123456789.0 }} {{ 1.0 }} {{ -0.0 }} {{ 3.0 * 2 }} {{ 10 / 4 }} {{ 1e300 * 10 }}
+===
+{{ true + 1 }} {{ 1 == 1.0 }} {{ true == 1 }} {{ 'a' ~ 1 ~ none ~ true ~ 1.5 }} {{ 'ab' * 3 }} {{ [1] * 3 }} {{ 3 * 'x' }}
+===
+{{ [1, 'a', none, true, 1.5, {'k': 'v'}, (1,), (1, 2), []] }}
+===
+{{ {'a': 1, 'b': [1, 2], "c'": "d\"", 'e': {'f': none}} }}
+===
+{{ "it's" }} {{ ["it's"] }} {{ ['a"b'] }} {{ ["a'b\"c"] }} {{ ['\n\t\\'] }} {{ ['\x01\x7f\u00a0\u200b'] }}
+===
+{{ (1, 2) == [1, 2] }} {{ (1, 2) == (1, 2) }} {{ [1, [2]] == [1, [2]] }} {{ {'a': 1} == {'a': 1.0} }} {{ none == none }} {{ undefined_x == undefined_y }}
+===
+{{ 1 < 2 < 3 }} {{ 3 > 2 > 2 }} {{ 'a' < 'b' }} {{ [1, 2] < [1, 3] }} {{ 1 in [1, 2] }} {{ 'b' in 'abc' }} {{ 'k' in {'k': 1} }} {{ 3 not in [1] }}
+===
+{{ 'x' if true }}|{{ 'x' if false }}|{{ 'x' if false else 'y' }}|{{ none or 'z' }}|{{ 0 and 1 }}|{{ 1 and 'q' }}|{{ not none }}
+===
+{{ s[0] }} {{ s[-1] }} {{ s[1:3] }} {{ s[::-1] }} {{ s[::2] }} {{ s[10:] }} {{ items[-2:] }} {{ items[::-2] }} {{ items[1:-1] }} {{ items[5] is defined }}
+===
+{{ d.a }} {{ d['a'] }} {{ d.missing }}|{{ d['missing'] is defined }} {{ d.items() | list }} {{ d.keys() | list }} {{ d.values() | list }} {{ d.get('a') }} {{ d.get('zz', 9) }} {{ d.get('zz') }}
+===
+{{ msgs[0].role }} {{ msgs[0]['content'] }} {{ msgs | length }} {{ msgs | map(attribute='role') | join(',') }} {{ msgs | selectattr('role', 'equalto', 'user') | list | length }}
+===
+{{ undefined_var }}|{{ undefined_var | default('dft') }}|{{ none | default('dft') }}|{{ none | default('dft', true) }}|{{ '' | d('e', boolean=true) }}
+===
+{{ undefined_var.attr }}
+===
+{{ undefined_var['k'] }}
+===
+{{ none.attr }}|{{ none['x'] }}|{{ none.attr is defined }}
+===
+{{ undefined_var + 1 }}
+===
+{{ 'a' + 1 }}
+===
+{{ [1, 2] + [3] }} {{ (1,) + (2,) }} {{ 'a' + 'b' }}
+===
+{{ 1 / 0 }}
+===
+{{ raise_exception('custom failure: ' ~ 42) }}
+===
+{% for x in [1, 2, 3] %}{{ loop.index }}{{ loop.index0 }}{{ loop.revindex }}{{ loop.revindex0 }}{{ loop.first }}{{ loop.last }}{{ loop.length }}|{% endfor %}
+===
+{% for x in [1, 2, 3] %}{{ loop.previtem | default('-') }}{{ loop.nextitem | default('-') }}{{ loop.cycle('a', 'b') }} {% endfor %}
+===
+{% for x in [] %}a{% else %}empty{% endfor %} {% for x in [1, 2, 3, 4] if x is even %}{{ x }}{{ loop.length }}{% endfor %}
+===
+{% for k, v in {'a': 1, 'b': 2}.items() %}{{ k }}={{ v }};{% endfor %} {% for a, b in [[1, 2], [3, 4]] %}{{ a + b }}{% endfor %} {% for k in {'x': 1, 'y': 2} %}{{ k }}{% endfor %}
+===
+{% for x in range(10) %}{% if x == 2 %}{% continue %}{% endif %}{% if x == 5 %}{% break %}{% endif %}{{ x }}{% endfor %}
+===
+{% for i in range(3) %}{% if i == 0 %}{% set x = 'a' %}{% endif %}[{{ x }}]{% endfor %}
+===
+{% set x = 'o' %}{% for i in range(3) %}{% if i == 1 %}{% set x = 'a' %}{% endif %}[{{ x }}]{% endfor %}{{ x }}
+===
+{% set ns = namespace(c=0, items=[]) %}{% for i in range(4) %}{% set ns.c = ns.c + i %}{% set ns.items = ns.items + [i] %}{% endfor %}{{ ns.c }} {{ ns.items }}
+===
+{% set ns = namespace(_x=1) %}
+===
+{% set ns = namespace() %}{% set ns._x = 1 %}
+===
+{% set y = 3 %}{% set y.z = 1 %}
+===
+{% set a, b = 1, 2 %}{{ a }}{{ b }} {% set t = (1, 2) %}{{ t }} {% set c, d = 'xy' %}{{ d }}{{ c }}
+===
+{% set block %}  inner {{ 1 + 1 }}  {% endset %}[{{ block }}] {% set b2 | upper | trim %} hi {% endset %}[{{ b2 }}]
+===
+{% macro m(a, b=2, c='x') %}{{ a }}-{{ b }}-{{ c }}{% endmacro %}{{ m(1) }} {{ m(1, 3) }} {{ m(1, c='z') }} {{ m() }}
+===
+{% macro m(a) %}{{ a }}{{ varargs }}{{ kwargs }}{% endmacro %}{{ m(1, 2, 3, k=4) }}
+===
+{% macro m(a) %}{{ a }}{% endmacro %}{{ m(1, 2) }}
+===
+{% macro m(a) %}{{ a }}{% endmacro %}{{ m(1, z=2) }}
+===
+{% macro outer() %}[{{ caller() }}]{% endmacro %}{% call outer() %}body {{ 1 + 1 }}{% endcall %} {% macro lst(xs) %}{% for x in xs %}{{ caller(x) }}{% endfor %}{% endmacro %}{% call(v) lst([1, 2]) %}<{{ v }}>{% endcall %}
+===
+{% macro m() %}{{ y }}{% endmacro %}{% set y = 1 %}{{ m() }}{% set y = 2 %}{{ m() }}{% for y in [5] %}{{ m() }}{% endfor %}
+===
+{% macro fact(n) %}{% if n <= 1 %}1{% else %}{{ n * (fact(n - 1) | int) }}{% endif %}{% endmacro %}{{ fact(6) }}
+===
+{% filter upper %}hello {{ 'world' }}{% endfilter %} {% filter replace('a', 'o') | title %}banana split{% endfilter %}
+===
+{% with a = 1, b = 2 %}{{ a + b }}{% endwith %}{{ a is defined }}
+===
+{{ '  x  ' | trim }}|{{ 'xxhixx' | trim('x') }}|{{ 'Hello World' | lower }}|{{ 'hello' | upper }}|{{ 'hello world-foo(bar) [baz' | title }}|{{ 'hELLO wORLD' | capitalize }}
+===
+{{ 'a-b-c' | replace('-', '+') }} {{ 'aaa' | replace('a', 'b', 2) }} {{ 'abc' | replace('', '.') }} {{ [1, 2, 3] | join }} {{ [1, 2, 3] | join(', ') }} {{ msgs | join('|', attribute='role') }}
+===
+{{ [3, 1, 2] | first }} {{ [3, 1, 2] | last }} {{ [] | first }}|{{ 'abc' | first }} {{ 'abc' | last }} {{ {'a': 1, 'b': 2} | first }} {{ {'a': 1, 'b': 2} | last }}
+===
+{{ 'abc' | list }} {{ {'a': 1} | list }} {{ 42 | string }} {{ none | string }} {{ [1] | string }} {{ 1.0 | string }}
+===
+{{ '42' | int }} {{ '4.7' | int }} {{ 'x' | int }} {{ 'x' | int(7) }} {{ 4.9 | int }} {{ -4.9 | int }} {{ true | int }} {{ none | int }} {{ '0x1A' | int(0, 16) }} {{ ' 12 ' | int }} {{ '1_000' | int }}
+===
+{{ '3.5' | float }} {{ 'x' | float }} {{ 2 | float }} {{ '1e3' | float }} {{ -3 | abs }} {{ -2.5 | abs }} {{ 2.5 | round }} {{ 3.5 | round }} {{ 2.675 | round(2) }} {{ 3 | round }} {{ 2.1 | round(0, 'ceil') }} {{ 2.9 | round(0, 'floor') }} {{ 1234 | round(-2) }}
+===
+{{ [3, 1, 2] | sort }} {{ [3, 1, 2] | sort(reverse=true) }} {{ ['b', 'A', 'c'] | sort }} {{ ['b', 'A', 'c'] | sort(case_sensitive=true) }} {{ msgs | sort(attribute='role') | map(attribute='content') | list }}
+===
+{{ [1, 2, 2, 'a', 'A', 1.0] | unique | list }} {{ [1, 2, 3] | reverse | list }} {{ 'abc' | reverse }} {{ [1, 2, 3] | sum }} {{ [1.5, 2] | sum }} {{ msgs | map(attribute='n') | sum }} {{ [3, 1, 2] | min }} {{ ['b', 'A'] | max }}
+===
+{{ {'b': 2, 'a': 1, 'C': 3} | dictsort }} {{ {'b': 2, 'a': 1} | dictsort(by='value', reverse=true) }} {{ {'b': 1, 'a': 2} | items | list }}
+===
+{{ [1, 2, 3, 4, 5] | batch(2) | list }} {{ [1, 2, 3, 4, 5] | batch(2, 'x') | list }} {{ [1, 2, 3, 4, 5] | slice(2) | list }} {{ [1, 2, 3, 4, 5] | slice(3, 0) | list }}
+===
+{{ 'one two  three' | wordcount }} {{ 'ab' | center(8) }}|{{ 'abc' | center(8) }}| {{ 'hello world this is long' | truncate(12) }} {{ 'hello world this is long' | truncate(12, true) }} {{ 'hello' | truncate(10) }}
+===
+{{ '%s and %s' | format('a', 'b') }} {{ '%(x)s!' | format(x=1) }} {{ '%5.2f|%-4d|%03d|%x|%r' % (3.14159, 7, 5, 255, 'q') }}
+===
+{{ 'line1\nline2\n\nline4' | indent(2) }}|{{ 'a\nb' | indent(2, true) }}|{{ 'a\n\nb' | indent('>>', blank=true) }}|{{ 'x' | indent(first=true) }}
+===
+{{ [1, 2, 3, 4] | select('odd') | list }} {{ [1, 2, 3, 4] | reject('odd') | list }} {{ [0, 1, '', 'a', none] | select | list }} {{ [1, 2, 3] | select('>', 1) | list }} {{ [1, 2, 3] | select('in', [1, 3]) | list }}
+===
+{{ msgs | rejectattr('role', 'equalto', 'user') | map(attribute='role') | list }} {{ msgs | selectattr('n') | list | length }} {{ msgs | map(attribute='missing', default='D') | list }} {{ ['a', 'b'] | map('upper') | list }} {{ [1, 2] | map('string') | join }}
+===
+{{ none | selectattr('x') | list }} {{ none | map('upper') | list }} {{ msgs | selectattr('role', 'equalto', 'user') | length }}
+===
+{{ d | tojson }} {{ d | tojson(indent=2) }} {{ [1, 'é', '"q"', '\n', none, true, 1.5, 1e20] | tojson }} {{ {'b': 1, 'a': 2} | tojson(sort_keys=true) }} {{ 'é' | tojson(ensure_ascii=true) }} {{ {'a': [1, 2]} | tojson(separators=(',', ':')) }} {{ [] | tojson(indent=2) }} {{ 'x\u0001\u007f' | tojson }}
+===
+{{ undefined_var | tojson }}
+===
+{{ "<a href='x'>&</a>" | e }} {{ "<b>" | escape }} {{ "<b>" | safe }} {{ ("<b>" | safe) + "<i>" }} {{ "<i>" + ("<b>" | safe) }} {{ ("<b>%s" | safe) % "<i>" }} {{ ('a' | safe) ~ '<' }}
+===
+{{ 'a,b,,c' .split(',') }} {{ ' a  b c '.split() }} {{ 'a b c'.split(' ', 1) }} {{ 'a,b,c'.rsplit(',', 1) }} {{ ' a  b c '.rsplit(none, 1) }} {{ 'x'.split(',') }}
+===
+{{ '  xy  '.strip() }}|{{ 'xxyx'.strip('x') }}|{{ '  xy'.lstrip() }}|{{ 'xy  '.rstrip() }}|{{ '<<a>>'.lstrip('<') }}|{{ '<<a>>'.rstrip('>') }}
+===
+{{ 'hello'.startswith('he') }} {{ 'hello'.endswith(('x', 'lo')) }} {{ 'hello'.startswith('l', 2) }} {{ 'hello'.find('l') }} {{ 'hello'.rfind('l') }} {{ 'hello'.find('z') }} {{ 'hello'.index('e') }} {{ 'hello'.count('l') }} {{ 'hello'.replace('l', 'L', 1) }}
+===
+{{ 'hello'.index('z') }}
+===
+{{ 'Hello World'.upper() }} {{ 'Hello World'.lower() }} {{ "they're bill's friends".title() }} {{ 'hELLO'.capitalize() }} {{ 'Hello'.swapcase() }} {{ '-'.join(['a', 'b']) }} {{ 'a\nb\r\nc'.splitlines() }} {{ 'ab'.zfill(5) }} {{ '-5'.zfill(4) }}
+===
+{{ '123'.isdigit() }} {{ 'abc'.isalpha() }} {{ 'a1'.isalnum() }} {{ '  '.isspace() }} {{ 'ABC'.isupper() }} {{ 'abc'.islower() }} {{ '123'.islower() }} {{ 'Title Case'.istitle() }} {{ 'a=b'.partition('=') }} {{ 'abc'.removeprefix('a') }}
+===
+{{ '{} and {}'.format('a', 'b') }} {{ '{0}{1}{0}'.format('x', 'y') }} {{ '{name}!'.format(name='n') }} {{ '{:>5}|{:<5}|{:^5}'.format('a', 'b', 'c') }} {{ '{:.2f} {:05d} {:,} {:x} {:e} {:%}'.format(3.14159, 42, 1234567, 255, 12345.678, 0.25) }} {{ '{0[a]} {1.real}'.format({'a': 1}, 3) }}
+===
+{{ [1, 2, 2].count(2) }} {{ [1, 2, 3].index(2) }} {{ ('a', 'b').index('b') }}
+===
+{{ [1, 2].append(3) }}
+===
+{% set l = [1] %}{{ l.append }}|{{ l.append is defined }}
+===
+{{ {'a': 1}.update({'b': 2}) }}
+===
+{{ x is defined }} {{ none is none }} {{ 1 is number }} {{ 1.5 is float }} {{ 1 is integer }} {{ true is integer }} {{ true is boolean }} {{ 'a' is string }} {{ d is mapping }} {{ items is sequence }} {{ items is iterable }} {{ 1 is iterable }} {{ range is callable }} {{ 3 is odd }} {{ 4 is even }} {{ 9 is divisibleby 3 }}
+===
+{{ 'abc' is lower }} {{ 'ABC' is upper }} {{ 'A1' is upper }} {{ 1 is eq 1 }} {{ 1 is equalto 1.0 }} {{ 1 is ne 2 }} {{ 1 is lt 2 }} {{ 2 is gt 1 }} {{ 2 is ge 2 }} {{ 2 is le 1 }} {{ 1 is in [1, 2] }} {{ none is sameas none }} {{ true is sameas true }} {{ false is false }} {{ true is true }} {{ x is undefined }} {{ none is not none }} {{ 'a' is not string }}
+===
+{{ range(5) | list }} {{ range(1, 10, 3) | list }} {{ range(5, 0, -2) | list }} {{ range(0) | list }} {{ range(3) | length }}
+===
+{{ dict(a=1, b=2) }} {{ dict([('x', 1)]) }} {{ dict({'k': 1}, z=2) }} {{ namespace(a=1).a }} {{ dict(a=1) | tojson }}
+===
+{{ strftime_now('%Y-%m-%d %H:%M:%S %A %a %B %b %d %e %j %p %I %y %%') }}
+===
+{% set j = joiner('; ') %}{% for x in [1, 2, 3] %}{{ j() }}{{ x }}{% endfor %}
+===
+{%- for x in [1, 2] -%}
+  {{ x }}
+{%- endfor %}
+done
+===
+  {% if true %}
+    yes
+  {% endif %}
+  {%+ if true %}keep{% endif %}
+  {#- comment -#}
+end
+===
+{% raw %}{{ not parsed }} {% if %}{% endraw %} after
+===
+a {# comment #} b {#- stripped -#} c
+===
+{{ "a" "b" 'c' }} {{ 'tab\there' }} {{ '\u00e9\x41\101' }} {{ 'no\escape' }}
+===
+{{ 0x1F }} {{ 0o17 }} {{ 0b101 }} {{ 1_000_000 }} {{ 1_0.5 }} {{ 2e3 }} {{ 2E-3 }} {{ .5 if false else 'dot' }}
+===
+{{ [1, 2, 3][1:] }} {{ (1, 2, 3)[::-1] }} {{ 'hello'[1:4:2] }} {{ items[100:] }} {{ items[-100:2] }}
+===
+{{ items.0 }} {{ msgs.1.role }} {{ d['a'] ~ d.a }}
+===
+{{ -1 | abs }} {{ - 2 ** 2 }} {{ (-2) ** 2 }} {{ not 1 == 2 }} {{ 1 + 2 * 3 - 4 / 2 }} {{ 10 - 2 - 3 }} {{ 2 * 3 % 4 }} {{ 'a' ~ 1 + 2 }}
+===
+{% if 1 %}a{% elif 2 %}b{% else %}c{% endif %}{% if 0 %}a{% elif 2 %}b{% else %}c{% endif %}{% if 0 %}a{% elif 0 %}b{% else %}c{% endif %}
+===
+{% for row in [[1, 2], [3]] %}{% for c in row %}{{ loop.index }}/{{ loop.depth }}{% endfor %};{% endfor %}
+===
+{% for item in tree recursive %}[{{ item.name }}{% if item.children %}{{ loop(item.children) }}{% endif %}:{{ loop.depth }}]{% endfor %}
+===
+{% for x in [1, 1, 2, 3, 3] %}{% if loop.changed(x) %}{{ x }}{% endif %}{% endfor %}
+===
+{{ msgs[0].content.strip().split(' ')[0] | upper }} {{ (msgs | last).role }} {{ msgs[-1]['role'] }}
+===
+{{ u }} {{ u | length }} {{ u[1] }} {{ u | upper }} {{ u | tojson }} {{ u | reverse }} {{ [u] }}
+===
+{{ 'x' is in 'xyz' }} {{ [1] is iterable }} {{ none is iterable }} {{ 'a' is sequence }} {{ d is sequence }} {{ 1 is sequence }}
+===
+{{ {1: 'a', 2: 'b'}[1] }} {{ {1: 'a', 'x': 2} }} {{ {1: 'a'} | tojson }} {{ {2: 'b', 1: 'a'} | dictsort }} {{ 1 in {1: 'a'} }} {{ {1.0: 'f'}[1] }} {{ {none: 1} }}
+===
+{{ ['a', 'b'] | map('upper') | join(', ') }} {{ [{'a': {'b': 1}}] | map(attribute='a.b') | list }} {{ [[1, 2]] | map(attribute='1') | list }}
+===
+{{ msgs | groupby('role') | list | length }} {% for g in msgs | groupby('role') %}{{ g.grouper }}:{{ g.list | length }};{% endfor %} {% for k, v in msgs | groupby('role') %}{{ k }}{% endfor %}
+===
+{{ [3, 2, 1] | sort | first }} {{ 'Hello' | list | sort | join }} {{ [none, 1] | sort }}
+===
+{{ [1, 'a'] | sort }}
+===
+{{ 'abc' | length }} {{ {'a': 1} | count }} {{ none | length }}
+===
+{{ 'a' < 1 }}
+===
+{{ msgs | selectattr('role', 'equalto', 'user') | first }}
+===
+{{ (msgs | map(attribute='role')) is iterable }} {{ msgs | map(attribute='role') | list | tojson }}
+===
+{{ msgs | map(attribute='role') | tojson }}
+===
+{% for m in msgs %}{% set content = m.content if m.content is string else '' %}{{ loop.index }}:{{ content | trim }}{{ '\n' if not loop.last }}{% endfor %}
+===
+{{ msgs | tojson }}
+===
+{{ "%d items" % 3 }} {{ "%s" % [1, 2] }} {{ "%s-%s" % ('a', 'b') }} {{ "%(a)s" % {'a': 'z'} }} {{ "%.3s" % 'abcdef' }} {{ "%5s|%-5s|" % ('a', 'b') }} {{ "%c" % 65 }} {{ "%%" % () }} {{ "%e" % 1234.5 }} {{ "%g" % 0.0001 }}
+===
+{{ 1 if x is defined else 2 }} {{ [1, 2, 3] | length > 2 }} {{ -items[0] }} {{ +3 }} {{ not not 1 }}
+===
+{%- set x = 1 -%}
+{%- if x == 1 -%}
+    one
+{%- endif -%}
+!
+===
+{{ 'x' }}
+    {% if true %}
+
+  y
+{% endif %}
+===
+{% generation %}gen {{ 1 }}{% endgeneration %} after
+===
+{% for x in items %}{{ x }}{% if not loop.last %},{% endif %}{% endfor %}
+===
+{{ msgs[0] | items | list }}
+===
+{{ 7.0 // 2 }} {{ -7.5 // 2 }} {{ 7.5 % 2 }} {{ -7.5 % 2 }} {{ 2 ** 0.5 }} {{ 10 ** 15 }} {{ 1 / 3 }} {{ 2 / 3 * 3 }} {{ 1e15 + 0.3 }}
+===
+{{ 0.1 | round(1) }} {{ 1.005 | round(2) }} {{ 2.5 | round(0) }} {{ -2.5 | round }} {{ 0.5 | round }} {{ 1.5 | round }} {{ 123.456 | round(-1) }}
+===
+{{ cycler is defined }}{% set c = cycler('a', 'b') %}{{ c.next() }}{{ c.next() }}{{ c.next() }}{{ c.current }}
+===
+{{ 'Ünïcödé ß' | upper }} {{ 'İ' | lower | length }} {{ 'straße'.title() }} {{ 'ǆemal'.capitalize() }}
+===
+{% set x = {'a': {'b': [1, {'c': 'deep'}]}} %}{{ x.a.b[1].c }} {{ x['a']['b'][0] }} {{ x.a.b.1.c }}
+===
+{{ "{{" }} {{ '}}' }} {{ {'a': {'b': 1}} }}
+===
+{%- macro render(m) -%}
+<{{ m.role }}>{{ m.content }}
+{%- endmacro -%}
+{% for m in msgs %}{{ render(m) }}
+{% endfor %}
+===
+{{ msgs[0].content[:3] ~ '...' }} {{ msgs | map(attribute='content') | map('length') | list }}
+===
+{% if msgs[0].tool_calls %}x{% else %}no calls{% endif %} {{ msgs[0].tool_calls is defined }} {{ msgs[0].get('tool_calls', []) | length }}
+===
+{{ 'a' if 'b' else 'c' if 'd' else 'e' }} {{ 1 if 0 else 2 if 0 else 3 }}
+===
+{{ [1, 2, 3] | select('equalto', 2) | first }} {{ [1, 2, 3] | reject('lt', 2) | list }} {{ ['a', '', 'b'] | select | join('-') }}
+===
+{{ {'k': [1, 2]} | string }} {{ (1,) | string }} {{ '%s' % ((1, 2),) }}
+===
+{{ items | join(', ') | length }} {{ items | map('string') | map('length') | sum }}
+===
+{{ 'aXbXc'.split('X', -1) }} {{ 'a  b'.split(' ') }} {{ ''.split() }} {{ ''.split(',') }} {{ '\u3000a\u00a0b'.split() }}
+===
+{{ 1 ** 9223372036854775807 }} {{ (-1) ** 9223372036854775807 }} {{ 0 ** 9223372036854775807 }} {{ 5 ** 0 }} {{ (-9223372036854775807 - 1) % -1 }} {{ (-9223372036854775807 - 1) is divisibleby(-1) }} {{ 9223372036854775807 * [] }} {{ [] * 9223372036854775807 }} {{ '' * 9223372036854775807 }}
+===
+{{ [1, 2, 3][::9223372036854775807] }} {{ [1, 2, 3][::-9223372036854775807] }} {{ 'abc'[-9223372036854775807:9223372036854775807] }} {{ 'abc'|truncate(5, leeway=9223372036854775807) }} {{ 1250|round(-2) }} {{ 1350|round(-2) }} {{ -1250|round(-2) }} {{ 2.5|round }} {{ 1.25|round(1) }}
+===
+{% set ns = namespace() %}{% set ns.me = ns %}{% set ns.l = [ns] %}{{ ns }}|{{ ns.me.me.l[0].me }}|{{ [ns]|string }}|{{ ns == ns.me }}{{ ns.me is sameas ns }}

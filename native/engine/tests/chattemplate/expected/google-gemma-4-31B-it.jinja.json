@@ -1,0 +1,76 @@
+{
+"tokens": {
+"bos_token": "<s>",
+"eos_token": "</s>",
+"unk_token": "<unk>",
+"pad_token": "<pad>"
+},
+"out": [
+{
+"ok": "<s><|turn>user\nHello!<turn|>\n<|turn>model\n<|channel>thought\n<channel|>"
+},
+{
+"ok": "<s><|turn>user\nHello!<turn|>\n"
+},
+{
+"ok": "<s><|turn>system\nYou are a helpful assistant.<turn|>\n<|turn>user\nWhat is 2+2?<turn|>\n<|turn>model\n<|channel>thought\n<channel|>"
+},
+{
+"ok": "<s><|turn>system\nYou are a helpful assistant.<turn|>\n<|turn>user\nHi<turn|>\n<|turn>model\nHello! How can I help?<turn|>\n<|turn>user\nTell me a joke.<turn|>\n<|turn>model\n<|channel>thought\n<channel|>"
+},
+{
+"ok": "<s><|turn>user\nHi<turn|>\n<|turn>model\nHello!<turn|>\n"
+},
+{
+"ok": "<s><|turn>user\nDescribe<|image|>this picture.<turn|>\n<|turn>model\n<|channel>thought\n<channel|>"
+},
+{
+"ok": "<s><|turn>system\n[{'type': 'text', 'text': 'Be brief.'}]<turn|>\n<|turn>user\nHi<turn|>\n<|turn>model\nHello.<turn|>\n<|turn>user\nBye<turn|>\n<|turn>model\n<|channel>thought\n<channel|>"
+},
+{
+"ok": "<s><|turn>system\nYou are a helpful assistant.<|tool>declaration:get_weather{description:<|\"|>Get the current weather in a city.<|\"|>,parameters:{properties:{city:{description:<|\"|>City name, e.g. \"Zürich\"<|\"|>,type:<|\"|>STRING<|\"|>},unit:{enum:[<|\"|>celsius<|\"|>,<|\"|>fahrenheit<|\"|>],type:<|\"|>STRING<|\"|>}},required:[<|\"|>city<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><|tool>declaration:search{description:<|\"|>Search the web.<|\"|>,parameters:{properties:{limit:{type:<|\"|>INTEGER<|\"|>},query:{type:<|\"|>STRING<|\"|>},safe:{type:<|\"|>BOOLEAN<|\"|>},score:{type:<|\"|>NUMBER<|\"|>},tags:{items:{type:<|\"|>STRING<|\"|>},type:<|\"|>ARRAY<|\"|>}},required:[<|\"|>query<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><turn|>\n<|turn>user\nWeather in Zürich?<turn|>\n<|turn>model\n<|channel>thought\n<channel|>"
+},
+{
+"ok": "<s><|turn>system\n<|tool>declaration:get_weather{description:<|\"|>Get the current weather in a city.<|\"|>,parameters:{properties:{city:{description:<|\"|>City name, e.g. \"Zürich\"<|\"|>,type:<|\"|>STRING<|\"|>},unit:{enum:[<|\"|>celsius<|\"|>,<|\"|>fahrenheit<|\"|>],type:<|\"|>STRING<|\"|>}},required:[<|\"|>city<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><|tool>declaration:search{description:<|\"|>Search the web.<|\"|>,parameters:{properties:{limit:{type:<|\"|>INTEGER<|\"|>},query:{type:<|\"|>STRING<|\"|>},safe:{type:<|\"|>BOOLEAN<|\"|>},score:{type:<|\"|>NUMBER<|\"|>},tags:{items:{type:<|\"|>STRING<|\"|>},type:<|\"|>ARRAY<|\"|>}},required:[<|\"|>query<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><turn|>\n<|turn>user\nWeather in Zürich?<turn|>\n<|turn>model\n<|channel>thought\n<channel|>"
+},
+{
+"ok": "<s><|turn>system\n<|tool>declaration:get_weather{description:<|\"|>Get the current weather in a city.<|\"|>,parameters:{properties:{city:{description:<|\"|>City name, e.g. \"Zürich\"<|\"|>,type:<|\"|>STRING<|\"|>},unit:{enum:[<|\"|>celsius<|\"|>,<|\"|>fahrenheit<|\"|>],type:<|\"|>STRING<|\"|>}},required:[<|\"|>city<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><|tool>declaration:search{description:<|\"|>Search the web.<|\"|>,parameters:{properties:{limit:{type:<|\"|>INTEGER<|\"|>},query:{type:<|\"|>STRING<|\"|>},safe:{type:<|\"|>BOOLEAN<|\"|>},score:{type:<|\"|>NUMBER<|\"|>},tags:{items:{type:<|\"|>STRING<|\"|>},type:<|\"|>ARRAY<|\"|>}},required:[<|\"|>query<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><turn|>\n<|turn>user\nWeather in Zürich?<turn|>\n<|turn>model\n<|tool_call>call:get_weather{city:<|\"|>Zürich<|\"|>,unit:<|\"|>celsius<|\"|>}<tool_call|><|tool_response>response:get_weather{value:<|\"|>{\"temp\": 21}<|\"|>}<tool_response|>It is 21 °C.<turn|>\n<|turn>user\nThanks<turn|>\n<|turn>model\n<|channel>thought\n<channel|>"
+},
+{
+"ok": "<s><|turn>system\n<|tool>declaration:get_weather{description:<|\"|>Get the current weather in a city.<|\"|>,parameters:{properties:{city:{description:<|\"|>City name, e.g. \"Zürich\"<|\"|>,type:<|\"|>STRING<|\"|>},unit:{enum:[<|\"|>celsius<|\"|>,<|\"|>fahrenheit<|\"|>],type:<|\"|>STRING<|\"|>}},required:[<|\"|>city<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><|tool>declaration:search{description:<|\"|>Search the web.<|\"|>,parameters:{properties:{limit:{type:<|\"|>INTEGER<|\"|>},query:{type:<|\"|>STRING<|\"|>},safe:{type:<|\"|>BOOLEAN<|\"|>},score:{type:<|\"|>NUMBER<|\"|>},tags:{items:{type:<|\"|>STRING<|\"|>},type:<|\"|>ARRAY<|\"|>}},required:[<|\"|>query<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><turn|>\n<|turn>user\nWeather in Zürich?<turn|>\n<|turn>model\n<|tool_call>call:get_weather{{\"city\": \"Zürich\", \"unit\": \"celsius\"}}<tool_call|><|tool_response>response:get_weather{value:<|\"|>21 degrees<|\"|>}<tool_response|>"
+},
+{
+"ok": "<s><|turn>system\nYou are a helpful assistant.<|tool>declaration:get_weather{description:<|\"|>Get the current weather in a city.<|\"|>,parameters:{properties:{city:{description:<|\"|>City name, e.g. \"Zürich\"<|\"|>,type:<|\"|>STRING<|\"|>},unit:{enum:[<|\"|>celsius<|\"|>,<|\"|>fahrenheit<|\"|>],type:<|\"|>STRING<|\"|>}},required:[<|\"|>city<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><|tool>declaration:search{description:<|\"|>Search the web.<|\"|>,parameters:{properties:{limit:{type:<|\"|>INTEGER<|\"|>},query:{type:<|\"|>STRING<|\"|>},safe:{type:<|\"|>BOOLEAN<|\"|>},score:{type:<|\"|>NUMBER<|\"|>},tags:{items:{type:<|\"|>STRING<|\"|>},type:<|\"|>ARRAY<|\"|>}},required:[<|\"|>query<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><turn|>\n<|turn>user\nWeather and rain?<turn|>\n<|turn>model\n<|tool_call>call:get_weather{city:<|\"|>Zürich<|\"|>,unit:<|\"|>celsius<|\"|>}<tool_call|><|tool_call>call:search{limit:3,query:<|\"|>rain \"days\"<|\"|>,safe:true,score:0.75,tags:[<|\"|>a<|\"|>,<|\"|>b<|\"|>]}<tool_call|><|tool_response>response:get_weather{value:<|\"|>sunny<|\"|>}<tool_response|><|tool_response>response:search{value:<|\"|>130 days<|\"|>}<tool_response|>Let me check.<turn|>\n"
+},
+{
+"ok": "<s><|turn>system\n<|think|>\n<turn|>\n<|turn>user\n2+2?<turn|>\n<|turn>model\n4<turn|>\n<|turn>user\n3+3?<turn|>\n<|turn>model\n"
+},
+{
+"ok": "<s><|turn>user\n2+2?<turn|>\n<|turn>model\n4<turn|>\n"
+},
+{
+"ok": "<s><|turn>user\nHi<turn|>\n<|turn>model\n<|channel>thought\n<channel|>"
+},
+{
+"ok": "<s><|turn>system\n<|think|>\nYou are a helpful assistant.<turn|>\n<|turn>user\nHi<turn|>\n<|turn>model\n"
+},
+{
+"ok": "<s><|turn>user\nWrite a haiku.<turn|>\n<|turn>model\nAutumn moonlight—"
+},
+{
+"ok": "<s><|turn>user\nCount<turn|>\n<|turn>model\nOne, two,"
+},
+{
+"ok": "<s><|turn>user\nHow long is the lake?<turn|>\n<|turn>model\n<|channel>thought\n<channel|>"
+},
+{
+"ok": "<s><|turn>system\nRéponds en français. 日本語も OK. \"quotes\" and 'apostrophes' \\ back\\slash<turn|>\n<|turn>user\nTabs\tand\nnewlines\r\n and emoji 🎉 and <tags> & </s><turn|>\n<|turn>model\n<|channel>thought\n<channel|>"
+},
+{
+"ok": "<s><|turn>user\n<turn|>\n<|turn>model\n<|channel>thought\n<channel|>"
+},
+{
+"ok": "<s><|turn>narrator\nOnce upon a time<turn|>\n<|turn>model\n<|channel>thought\n<channel|>"
+}
+]
+}

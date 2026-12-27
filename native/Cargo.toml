@@ -1,0 +1,37 @@
+# Brahma's native code (docs: native/README is not kept; see the crate docs).
+#
+#   kernels    brahma-kernels: expert matmul kernels, pure Rust, no Python
+#   py         brahma_native: the PyO3 module imported as brahma._native
+#   engine     brahma-engine: the token node's dense layers, KV cache and layer loop (prompt and decode)
+#   onnx       brahma-onnx: ONNX Runtime's C API, loaded at run time (voice, camera, attachments)
+#   senses     brahma-senses: speech to text and text to speech (docs/voice.md)
+#   vision     brahma-vision: the camera: what it sees, on ONNX models (docs/vision.md)
+#   generate   brahma-generate: pictures, video and music on ggml
+#   dataplane  brahma-dataplane and the brahma-expertd binary (added by the data-plane work)
+[workspace]
+resolver = "2"
+members = ["ggml-sys", "kernels", "onnx", "senses", "vision", "engine", "media", "generate", "py", "dataplane", "mobile"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+rust-version = "1.80"
+
+[workspace.dependencies]
+brahma-kernels = { path = "kernels" }
+brahma-ggml-sys = { path = "ggml-sys" }
+brahma-onnx = { path = "onnx" }
+brahma-vision = { path = "vision" }
+brahma-senses = { path = "senses" }
+
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+debug = false
+panic = "unwind"
+
+[profile.bench]
+inherits = "release"

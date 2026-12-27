@@ -1,0 +1,30 @@
+Brahma
+Copyright (C) 2026 Sunil Madhu
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU Affero General Public License as published by the Free Software Foundation, version 3 of
+the License only (SPDX-License-Identifier: AGPL-3.0-only). The full text is in LICENSE.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See
+the GNU Affero General Public License for more details.
+
+Exceptions in this repository:
+
+* brahma/ee/ is not under the AGPL. It is under the Brahma commercial license
+  (SPDX-License-Identifier: LicenseRef-Brahma-Commercial); see brahma/ee/LICENSE.md and
+  COMMERCIAL-LICENSE.md.
+* native/dataplane/src/plugins/packs/ponytail/ is copied unchanged from DietrichGebert/ponytail under the MIT
+  License (native/dataplane/src/plugins/packs/ponytail/LICENSE and NOTICE.md).
+* native/ggml-sys/ggml/ is vendored from ggml-org/ggml (the core and the CPU backend) under the
+  MIT License (native/ggml-sys/ggml/LICENSE; upstream commit in native/ggml-sys/ggml/VENDOR).
+* devices/android/gradlew, gradlew.bat and gradle/wrapper/ are the Gradle wrapper, under the
+  Apache License 2.0.
+* Third-party dependencies and model weights keep their own licenses:
+  docs/licensing/dependencies.md.
+
+A commercial license, for use without the AGPL's obligations, is available from the copyright
+holder: COMMERCIAL-LICENSE.md.
+
+The copyright holder named above is also written in brahma/legal.py (COPYRIGHT_HOLDER); change
+both together. tests/test_legal.py checks that they match.

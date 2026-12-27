@@ -1,0 +1,79 @@
+{
+"tokens": {
+"bos_token": "<s>",
+"eos_token": "</s>",
+"unk_token": "<unk>",
+"pad_token": "<pad>"
+},
+"out": [
+{
+"ok": "<|im_system|>system<|im_middle|>You are Kimi, an AI assistant created by Moonshot AI.<|im_end|>\n<|im_user|>user<|im_middle|>Hello!<|im_end|><|im_assistant|>assistant<|im_middle|>"
+},
+{
+"ok": "<|im_system|>system<|im_middle|>You are Kimi, an AI assistant created by Moonshot AI.<|im_end|>\n<|im_user|>user<|im_middle|>Hello!<|im_end|>"
+},
+{
+"ok": "<|im_system|>system<|im_middle|>You are a helpful assistant.<|im_end|><|im_user|>user<|im_middle|>What is 2+2?<|im_end|><|im_assistant|>assistant<|im_middle|>"
+},
+{
+"ok": "<|im_system|>system<|im_middle|>You are a helpful assistant.<|im_end|><|im_user|>user<|im_middle|>Hi<|im_end|><|im_assistant|>assistant<|im_middle|>Hello! How can I help?<|im_end|><|im_user|>user<|im_middle|>Tell me a joke.<|im_end|><|im_assistant|>assistant<|im_middle|>"
+},
+{
+"ok": "<|im_system|>system<|im_middle|>You are Kimi, an AI assistant created by Moonshot AI.<|im_end|>\n<|im_user|>user<|im_middle|>Hi<|im_end|><|im_assistant|>assistant<|im_middle|>Hello!<|im_end|>"
+},
+{
+"ok": "<|im_system|>system<|im_middle|>You are Kimi, an AI assistant created by Moonshot AI.<|im_end|>\n<|im_user|>user<|im_middle|>Describe<|media_start|>image<|media_content|><|media_pad|><|media_end|>\n this picture.<|im_end|><|im_assistant|>assistant<|im_middle|>"
+},
+{
+"ok": "<|im_system|>system<|im_middle|>Be brief.<|im_end|><|im_user|>user<|im_middle|>Hi<|im_end|><|im_assistant|>assistant<|im_middle|>Hello.<|im_end|><|im_user|>user<|im_middle|>Bye<|im_end|><|im_assistant|>assistant<|im_middle|>"
+},
+{
+"ok": "<|im_system|>tool_declare<|im_middle|>[{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather in a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name, e.g. \\\"Zürich\\\"\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"search\", \"description\": \"Search the web.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\"}, \"limit\": {\"type\": \"integer\", \"default\": 5}, \"score\": {\"type\": \"number\", \"minimum\": 0.5}, \"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"safe\": {\"type\": \"boolean\"}}, \"required\": [\"query\"]}}}]<|im_end|><|im_system|>system<|im_middle|>You are a helpful assistant.<|im_end|><|im_user|>user<|im_middle|>Weather in Zürich?<|im_end|><|im_assistant|>assistant<|im_middle|>"
+},
+{
+"ok": "<|im_system|>tool_declare<|im_middle|>[{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather in a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name, e.g. \\\"Zürich\\\"\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"search\", \"description\": \"Search the web.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\"}, \"limit\": {\"type\": \"integer\", \"default\": 5}, \"score\": {\"type\": \"number\", \"minimum\": 0.5}, \"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"safe\": {\"type\": \"boolean\"}}, \"required\": [\"query\"]}}}]<|im_end|><|im_system|>system<|im_middle|>You are Kimi, an AI assistant created by Moonshot AI.<|im_end|>\n<|im_user|>user<|im_middle|>Weather in Zürich?<|im_end|><|im_assistant|>assistant<|im_middle|>"
+},
+{
+"err": "access to attribute 'append' of 'list' object is unsafe.",
+"kind": "SecurityError"
+},
+{
+"err": "access to attribute 'append' of 'list' object is unsafe.",
+"kind": "SecurityError"
+},
+{
+"err": "access to attribute 'append' of 'list' object is unsafe.",
+"kind": "SecurityError"
+},
+{
+"ok": "<|im_system|>system<|im_middle|>You are Kimi, an AI assistant created by Moonshot AI.<|im_end|>\n<|im_user|>user<|im_middle|>2+2?<|im_end|><|im_assistant|>assistant<|im_middle|>4<|im_end|><|im_user|>user<|im_middle|>3+3?<|im_end|><|im_assistant|>assistant<|im_middle|>"
+},
+{
+"ok": "<|im_system|>system<|im_middle|>You are Kimi, an AI assistant created by Moonshot AI.<|im_end|>\n<|im_user|>user<|im_middle|>2+2?<|im_end|><|im_assistant|>assistant<|im_middle|>4<|im_end|>"
+},
+{
+"ok": "<|im_system|>system<|im_middle|>You are Kimi, an AI assistant created by Moonshot AI.<|im_end|>\n<|im_user|>user<|im_middle|>Hi<|im_end|><|im_assistant|>assistant<|im_middle|>"
+},
+{
+"ok": "<|im_system|>system<|im_middle|>You are a helpful assistant.<|im_end|><|im_user|>user<|im_middle|>Hi<|im_end|><|im_assistant|>assistant<|im_middle|>"
+},
+{
+"ok": "<|im_system|>system<|im_middle|>You are Kimi, an AI assistant created by Moonshot AI.<|im_end|>\n<|im_user|>user<|im_middle|>Write a haiku.<|im_end|><|im_assistant|>assistant<|im_middle|>Autumn moonlight—"
+},
+{
+"ok": "<|im_system|>system<|im_middle|>You are Kimi, an AI assistant created by Moonshot AI.<|im_end|>\n<|im_user|>user<|im_middle|>Count<|im_end|><|im_assistant|>assistant<|im_middle|>One, two,"
+},
+{
+"ok": "<|im_system|>system<|im_middle|>You are Kimi, an AI assistant created by Moonshot AI.<|im_end|>\n<|im_user|>user<|im_middle|>How long is the lake?<|im_end|><|im_assistant|>assistant<|im_middle|>"
+},
+{
+"ok": "<|im_system|>system<|im_middle|>Réponds en français. 日本語も OK. \"quotes\" and 'apostrophes' \\ back\\slash<|im_end|><|im_user|>user<|im_middle|>  Tabs\tand\nnewlines\r\n and emoji 🎉 and <tags> & </s>  <|im_end|><|im_assistant|>assistant<|im_middle|>"
+},
+{
+"ok": "<|im_system|>system<|im_middle|>You are Kimi, an AI assistant created by Moonshot AI.<|im_end|>\n<|im_user|>user<|im_middle|><|im_end|><|im_assistant|>assistant<|im_middle|>"
+},
+{
+"ok": "<|im_system|>system<|im_middle|>You are Kimi, an AI assistant created by Moonshot AI.<|im_end|>\n<|im_system|>narrator<|im_middle|>Once upon a time<|im_end|><|im_assistant|>assistant<|im_middle|>"
+}
+]
+}

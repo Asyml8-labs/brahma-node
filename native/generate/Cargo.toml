@@ -1,0 +1,17 @@
+[package]
+name = "brahma-generate"
+description = "Brahma's picture, video and music models in Rust on ggml"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "brahma_generate"
+
+[dependencies]
+brahma-engine = { path = "../engine" }
+brahma-ggml-sys = { workspace = true }
+memmap2 = "0.9"
+serde_json = "1"

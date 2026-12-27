@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Package metadata for all stores
+# This file is the single source of truth for store metadata.
+
+display-name = "Mybrahma"
+publisher = "Asyml8 Labs"
+short-description = "Mybrahma: run open-weight AI models on your own devices, no GPU needed."
+long-description = "Mybrahma is an open-source AI mesh that runs open-weight Mixture-of-Experts models across laptops, mini PCs, phones and cloud CPUs with no GPU. It brings AI to your hardware, not the other way around."
+homepage = "https://mybrahma.com/"
+support-url = "https://mybrahma.com/support"
+license = "LicenseRef-proprietary"
+privacy-policy-url = "https://mybrahma.com/privacy"
+categories = ["developer-tools", "education", "artificial-intelligence"]
+
+[stores]
+macos = "com.asyml8.mybrahma"
+desktop = "com.asyml8.mybrahma"
+homebrew = "mybrahma"
+winget = "Asyml8.Mybrahma"
+scoop = "mybrahma"
+flathub = "com.asyml8.mybrahma"
+snap = "mybrahma"
+android = "ai.brahma.device"
+apple-bundle-id = "com.asyml8.mybrahma"

@@ -1,0 +1,25 @@
+[package]
+name = "brahma-kernels"
+description = "Expert matmul kernels for Brahma's CPU inference mesh (FP32, FP16, BF16, INT8 Q8)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "brahma_kernels"
+
+[dependencies]
+memmap2 = "0.9"
+serde_json = "1"
+brahma-ggml-sys = { workspace = true }
+
+[target.'cfg(any(target_os = "linux", target_vendor = "apple"))'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+
+[[bin]]
+name = "brahma-kbench"
+path = "src/bin/kbench.rs"

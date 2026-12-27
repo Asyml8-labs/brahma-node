@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "checked": "2026-11-30",
+  "plugins": [
+    {
+      "id": "ponytail",
+      "kind": "skill-pack",
+      "name": "Ponytail",
+      "summary": "Lazy senior dev mode: the smallest change that fully works, and a review that reads the code a change touches.",
+      "publisher": "Dietrich Gebert",
+      "trust": "community",
+      "license": "MIT",
+      "version": "5.3.3",
+      "homepage": "https://github.com/DietrichGebert/ponytail",
+      "source": {
+        "type": "github",
+        "repo": "DietrichGebert/ponytail",
+        "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+        "files_sha256": "7211ab6fd076a99a2aca6d6bbd990dea0d04ed210980dbde441d5730e3d64da2"
+      },
+      "bundled": true,
+      "files": [
+        "LICENSE",
+        "skills/ponytail/SKILL.md",
+        "skills/ponytail-review/SKILL.md",
+        "skills/ponytail-audit/SKILL.md",
+        "skills/ponytail-debt/SKILL.md"
+      ],
+      "mode": {"file": "skills/ponytail/SKILL.md", "levels": ["lite", "full", "ultra"], "default_level": "full"},
+      "commands": [
+        {"name": "ponytail-review", "file": "skills/ponytail-review/SKILL.md"},
+        {"name": "ponytail-audit", "file": "skills/ponytail-audit/SKILL.md"},
+        {"name": "ponytail-debt", "file": "skills/ponytail-debt/SKILL.md"}
+      ],
+      "review_command": "ponytail-review",
+      "system": true,
+      "locked": ["bot", "code"],
+      "defaults": {"chat": false, "bot": true, "code": true}
+    }
+  ]
+}

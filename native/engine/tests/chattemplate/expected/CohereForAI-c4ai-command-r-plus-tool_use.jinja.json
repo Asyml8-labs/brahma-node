@@ -1,0 +1,98 @@
+{
+"tokens": {
+"bos_token": "<s>",
+"eos_token": "</s>",
+"unk_token": "<unk>",
+"pad_token": "<pad>"
+},
+"out": [
+{
+"err": "'NoneType' object is not iterable",
+"kind": "TypeError"
+},
+{
+"err": "'NoneType' object is not iterable",
+"kind": "TypeError"
+},
+{
+"err": "'NoneType' object is not iterable",
+"kind": "TypeError"
+},
+{
+"err": "'NoneType' object is not iterable",
+"kind": "TypeError"
+},
+{
+"err": "'NoneType' object is not iterable",
+"kind": "TypeError"
+},
+{
+"err": "'NoneType' object is not iterable",
+"kind": "TypeError"
+},
+{
+"err": "can only concatenate str (not \"list\") to str",
+"kind": "TypeError"
+},
+{
+"err": "'dict object' has no attribute 'description'",
+"kind": "UndefinedError"
+},
+{
+"err": "'dict object' has no attribute 'description'",
+"kind": "UndefinedError"
+},
+{
+"err": "'dict object' has no attribute 'description'",
+"kind": "UndefinedError"
+},
+{
+"err": "'dict object' has no attribute 'description'",
+"kind": "UndefinedError"
+},
+{
+"err": "'dict object' has no attribute 'description'",
+"kind": "UndefinedError"
+},
+{
+"err": "'NoneType' object is not iterable",
+"kind": "TypeError"
+},
+{
+"err": "'NoneType' object is not iterable",
+"kind": "TypeError"
+},
+{
+"err": "'NoneType' object is not iterable",
+"kind": "TypeError"
+},
+{
+"err": "'NoneType' object is not iterable",
+"kind": "TypeError"
+},
+{
+"err": "'NoneType' object is not iterable",
+"kind": "TypeError"
+},
+{
+"err": "'NoneType' object is not iterable",
+"kind": "TypeError"
+},
+{
+"err": "'NoneType' object is not iterable",
+"kind": "TypeError"
+},
+{
+"err": "'NoneType' object is not iterable",
+"kind": "TypeError"
+},
+{
+"err": "'NoneType' object is not iterable",
+"kind": "TypeError"
+},
+{
+"err": "'NoneType' object is not iterable",
+"kind": "TypeError"
+}
+]
+}

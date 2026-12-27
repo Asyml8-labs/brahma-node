@@ -1,0 +1,84 @@
+{
+"tokens": {
+"bos_token": "<s>",
+"eos_token": "</s>",
+"unk_token": "<unk>",
+"pad_token": "<pad>"
+},
+"out": [
+{
+"ok": "<s><｜User｜>Hello!<｜end▁of▁sentence｜><｜Assistant｜><think>\n"
+},
+{
+"ok": "<s><｜User｜>Hello!<｜end▁of▁sentence｜>"
+},
+{
+"ok": "<s>You are a helpful assistant.<｜User｜>What is 2+2?<｜end▁of▁sentence｜><｜Assistant｜><think>\n"
+},
+{
+"ok": "<s>You are a helpful assistant.<｜User｜>Hi<｜end▁of▁sentence｜><｜Assistant｜>Hello! How can I help?<｜end▁of▁sentence｜><｜User｜>Tell me a joke.<｜end▁of▁sentence｜><｜Assistant｜><think>\n"
+},
+{
+"ok": "<s><｜User｜>Hi<｜end▁of▁sentence｜><｜Assistant｜>Hello!<｜end▁of▁sentence｜>"
+},
+{
+"err": "can only concatenate str (not \"list\") to str",
+"kind": "TypeError"
+},
+{
+"err": "can only concatenate str (not \"list\") to str",
+"kind": "TypeError"
+},
+{
+"err": "Object of type generator is not JSON serializable",
+"kind": "TypeError"
+},
+{
+"err": "Object of type generator is not JSON serializable",
+"kind": "TypeError"
+},
+{
+"err": "Object of type generator is not JSON serializable",
+"kind": "TypeError"
+},
+{
+"err": "Object of type generator is not JSON serializable",
+"kind": "TypeError"
+},
+{
+"err": "Object of type generator is not JSON serializable",
+"kind": "TypeError"
+},
+{
+"ok": "<s><｜User｜>2+2?<｜end▁of▁sentence｜><｜Assistant｜>4<｜end▁of▁sentence｜><｜User｜>3+3?<｜end▁of▁sentence｜><｜Assistant｜><think>\n"
+},
+{
+"ok": "<s><｜User｜>2+2?<｜end▁of▁sentence｜><｜Assistant｜>4<｜end▁of▁sentence｜>"
+},
+{
+"ok": "<s><｜User｜>Hi<｜end▁of▁sentence｜><｜Assistant｜><think>\n"
+},
+{
+"ok": "<s>You are a helpful assistant.<｜User｜>Hi<｜end▁of▁sentence｜><｜Assistant｜><think>\n"
+},
+{
+"ok": "<s><｜User｜>Write a haiku.<｜end▁of▁sentence｜><｜Assistant｜>Autumn moonlight—"
+},
+{
+"err": "can only concatenate str (not \"list\") to str",
+"kind": "TypeError"
+},
+{
+"ok": "<s><｜User｜>How long is the lake?<｜end▁of▁sentence｜><｜Assistant｜><think>\n"
+},
+{
+"ok": "<s>Réponds en français. 日本語も OK. \"quotes\" and 'apostrophes' \\ back\\slash<｜User｜>  Tabs\tand\nnewlines\r\n and emoji 🎉 and <tags> & </s>  <｜end▁of▁sentence｜><｜Assistant｜><think>\n"
+},
+{
+"ok": "<s><｜User｜><｜end▁of▁sentence｜><｜Assistant｜><think>\n"
+},
+{
+"ok": "<s><｜Assistant｜><think>\n"
+}
+]
+}

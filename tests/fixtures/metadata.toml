@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+display-name = "Test App"
+publisher = "Test Org"
+short-description = "Short desc"
+long-description = "Long desc"
+categories = ["test"]

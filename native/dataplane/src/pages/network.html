@@ -1,0 +1,332 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Brahma Network</title>
+<script>try{const t=localStorage.getItem('brahma.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+/* Colours: the Brahma stylebook's product UI tokens (app-bg, app-panel, app-bubble, app-fg, app-mut,
+   app-line) and, for the kinds of node and traffic, its palette: ink for this node, moss for LAN,
+   lake blue for WAN, ochre for WWW, plum for attached devices, stone for probes and unknown places, clay for expert calls
+   (clay is the experts' colour), deep teal for experts moving. Every colour comes with a word. */
+:root{--bg:#faf9f5;--panel:#ffffff;--soft:#f0eee6;--fg:#28261f;--mut:#6f6c62;--line:#e7e4da;--focus:#2c6482;--warn:#b4532a;--self:#2a2520;--lan:#36602d;--wan:#2c6482;--www:#8a6a1c;--dev:#7d4a72;--unk:#736b5d;--call:#a25a28;--reply:#736b5d;--move:#2b6b67;--accent:#7c4f2c;--own:#2f7d32;--gold:#a87b00;--silver:#7a8189;--blue:#2c6482;--grey:#9d978a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#262624;--panel:#30302e;--soft:#3a3a37;--fg:#ecebe4;--mut:#a3a197;--line:#3d3d3a;--focus:#9cc6dc;--warn:#e59a6e;--self:#ece6d7;--lan:#8fbf72;--wan:#7fb1cc;--www:#d9b867;--dev:#c795bb;--unk:#958c7a;--call:#dc9a62;--reply:#958c7a;--move:#72b8af;color-scheme:dark;--accent:#c8905f;--own:#7cc47f;--gold:#e3bb4a;--silver:#bcc2c8;--blue:#7fb1cc;--grey:#7a766c}}
+:root[data-theme="dark"]{--bg:#262624;--panel:#30302e;--soft:#3a3a37;--fg:#ecebe4;--mut:#a3a197;--line:#3d3d3a;--focus:#9cc6dc;--warn:#e59a6e;--self:#ece6d7;--lan:#8fbf72;--wan:#7fb1cc;--www:#d9b867;--dev:#c795bb;--unk:#958c7a;--call:#dc9a62;--reply:#958c7a;--move:#72b8af;color-scheme:dark;--accent:#c8905f;--own:#7cc47f;--gold:#e3bb4a;--silver:#bcc2c8;--blue:#7fb1cc;--grey:#7a766c}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:13.5px/1.45 ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+#globe{position:fixed;top:var(--hh,52px);left:0;right:0;bottom:0;width:100vw;height:calc(100vh - var(--hh,52px));display:block}
+.ui{position:fixed;z-index:2}
+header{top:0;left:0;right:0;display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:10px 20px;background:var(--bg);border-bottom:1px solid var(--line)}
+.logo{font:600 19px/1 ui-serif,Georgia,serif}.logo span{color:var(--accent)}
+.mut{color:var(--mut)}header .sp{flex:1}#sum{font-size:12.5px}
+/*APPNAV_CSS*/
+.chips{top:calc(var(--hh,52px) + 12px);left:18px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100vw - 420px)}
+.chip{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 11px 4px 9px;cursor:pointer;user-select:none;color:var(--fg);font:inherit;font-size:12.5px}
+.chip i{width:9px;height:9px;border-radius:50%;flex:none}.chip b{font-variant-numeric:tabular-nums;font-weight:600}
+.chip[aria-pressed="false"]{color:var(--mut);background:var(--bg)}.chip[aria-pressed="false"] i{opacity:.35}.chip:hover{border-color:var(--mut)}
+#panel{top:calc(var(--hh,52px) + 12px);right:14px;bottom:14px;width:360px;background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
+#panel h2,.view h2{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:0 0 8px;font-weight:600}
+#detail{padding:14px 16px;border-bottom:1px solid var(--line);overflow:auto;max-height:58%}
+#list{padding:10px 8px 12px;overflow:auto;flex:1}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:0}.kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ttl{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:650;margin-bottom:2px}.ttl i{width:10px;height:10px;border-radius:50%;flex:none}
+.sub{color:var(--mut);font-size:12px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:6px;cursor:pointer}
+.row:hover,.row.on{background:var(--soft)}.row i{width:8px;height:8px;border-radius:50%}
+.row .r{color:var(--mut);font-variant-numeric:tabular-nums;font-size:12px}.row small{display:block;color:var(--mut);font-size:11.5px}
+.grp{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);font-weight:600;padding:10px 8px 4px}
+.ctl{left:18px;bottom:18px;display:flex;flex-direction:column;gap:8px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:6px 13px;font:inherit;font-size:12.5px;cursor:pointer}
+button:hover{border-color:var(--mut)}button[aria-pressed="true"]{background:var(--soft);border-color:var(--mut);font-weight:600}
+#ticker{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mut);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px;max-width:min(560px,calc(100vw - 420px))}
+#ticker b{color:var(--fg);font-weight:500}
+.bar{height:5px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:6px}.bar div{height:100%;background:var(--lan)}
+.note{font-size:12px;color:var(--mut);margin-top:10px;max-width:75ch}
+.tabs{display:flex;gap:2px;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--panel)}
+.tabs a{color:var(--mut);text-decoration:none;padding:4px 14px;border-radius:999px;font-size:13px}.tabs a:hover{color:var(--fg)}
+.tabs a[aria-selected="true"]{background:var(--soft);color:var(--fg);font-weight:600}
+.view{top:var(--hh,52px);left:0;right:0;bottom:0;background:var(--bg);overflow:auto;padding:20px 24px 28px}
+.view h2{margin:22px 0 8px}.view h2:first-child{margin-top:0}
+table.t{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--panel);border:1px solid var(--line);border-radius:10px;border-spacing:0}
+table.t th{text-align:left;color:var(--mut);font-weight:600;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}table.t tr:last-child td{border-bottom:0}
+table.t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.t tr.sel td{background:var(--soft)}table.t td small{display:block;color:var(--mut);font-size:11.5px}
+.acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.acts button.bad{border-color:var(--warn);color:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut);padding:4px 8px 8px}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+.pill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600}.pill i{width:8px;height:8px;border-radius:50%}
+body.tabbed .chips,body.tabbed #panel,body.tabbed .ctl,body.tabbed #globe{display:none}
+@media (max-width:820px){header{padding:10px 12px}header .sp{display:none}#sum{display:none}.tabs{order:5;flex-basis:100%}.tabs a{flex:1;text-align:center;padding:4px 8px}.view{padding:14px 12px}table.t{font-size:12px}#panel{top:auto;left:10px;right:10px;bottom:10px;width:auto;height:42vh}.chips{max-width:calc(100vw - 36px)}.ctl{bottom:calc(42vh + 22px)}#ticker{max-width:calc(100vw - 36px)}}
+</style></head><body>
+<canvas id="globe" aria-label="Globe of the nodes this mesh is connected to"></canvas>
+<header class="ui"><div class="logo">Mybrahma<span>.</span></div>
+<nav class="tabs" role="tablist" aria-label="Network views"><a href="#globe" role="tab" id="t-globe" aria-controls="globe">Globe</a><a href="#nodes" role="tab" id="t-nodes" aria-controls="v-nodes">Nodes</a><a href="#links" role="tab" id="t-links" aria-controls="v-links">Links</a></nav>
+<div class="mut" id="sum">connecting…</div><div class="sp"></div>
+<!--APPNAV--></header>
+<section class="ui view" id="v-nodes" role="tabpanel" aria-labelledby="t-nodes" hidden></section>
+<section class="ui view" id="v-links" role="tabpanel" aria-labelledby="t-links" hidden></section>
+<div class="ui chips" id="chips"></div>
+<aside class="ui" id="panel"><div id="detail"></div><div id="list"></div></aside>
+<div class="ui ctl">
+<div class="btns"><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">−</button>
+<button id="home" title="Fly to this node">This node</button><button id="world" title="Whole globe">Globe</button>
+<button id="night" aria-pressed="true" title="Shade the night side from the sun's real position">Night</button>
+<button id="spin" aria-pressed="true" title="Turn slowly when idle">Rotate</button></div>
+<div id="ticker">Waiting for expert calls. Send a prompt in Chat and the links light up.</div></div>
+<script src="/netmap/globe.js"></script>
+<script>/*APPASK*//*APPLIVE*/
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'–').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TIERS={self:['This node','var(--self)'],lan:['LAN','var(--lan)'],wan:['WAN · federated','var(--wan)'],www:['WWW · public','var(--www)'],device:['Devices','var(--dev)']};
+const WHERE={configured:'set by its operator (BRAHMA_GEO)',timezone:'its timezone (city of the zone)',reported:'reported by the node',lan:'on this node\'s LAN',attached:'drawn with the node it is attached to',unknown:'location unknown'};
+let lastSse=0,G=null,map=null,shown={self:1,lan:1,wan:1,www:1,device:1},sel=null,first=true,calls=0,callsAt=performance.now(),rate=0,lastEv='';
+const fmt=(v,u='',d=1)=>v==null||v===''?'–':(typeof v==='number'?(+v.toFixed(d)).toLocaleString():esc(v))+u;
+const bytes=b=>b==null?'–':b>1e9?(b/1e9).toFixed(2)+' GB':b>1e6?(b/1e6).toFixed(1)+' MB':b>1e3?(b/1e3).toFixed(0)+' kB':b+' B';
+function name(n){return n.tier==='device'?n.label:n.mothership?'Mothership '+(n.host||''):n.cluster?(n.cluster+' nodes near '+(n.geo?.place||'here')):n.directory?(n.colour==='own'?(n.label||'Your device'):(COL[n.colour]||['Verified'])[0]+' node'+(n.platform?' · '+n.platform:'')):n.member?('Node '+n.node_id+(n.label?' · '+n.label:'')):('Public peer '+(n.node_id??n.key))}
+// Mybrahma colours (brahma/mybrahma/globe.py decides them): own green, helpers gold or silver, other
+// verified nodes and allowlisted peers blue, unverified public nodes grey, the mothership unchanged
+const COL={own:['Your node','var(--own)'],gold:['Helper · gold','var(--gold)'],silver:['Helper · silver','var(--silver)'],blue:['Verified','var(--blue)'],grey:['Unverified','var(--grey)'],mothership:['Mothership','var(--unk)']};
+function kindOf(n){return n.tier==='self'?'self':n.colour||(n.mothership?'mothership':n.geo?n.tier:'unknown')}
+function colOf(n){return COL[n.colour]?COL[n.colour][1]:TIERS[n.tier][1]}
+function link(n){return (map?.links||[]).find(l=>l.b===n.id)}
+// the globe draws in the page's own colours (the stylebook tokens in the CSS above), light or dark
+const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+const rgb=h=>{h=h.replace('#','');if(h.length===3)h=[...h].map(c=>c+c).join('');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+let CALL=[162,90,40],REPLY=[115,107,93],MOVE=[43,107,103];
+function palette(){const fg=rgb(css('--fg')),pan=rgb(css('--panel'));CALL=rgb(css('--call'));REPLY=rgb(css('--reply'));MOVE=rgb(css('--move'));
+  return [{bg:css('--bg'),sphere:css('--soft'),edge:css('--line'),grid:`rgba(${fg},0.07)`,landLo:rgb(css('--line')),landHi:rgb(css('--mut')),
+    coast:rgb(css('--mut')),ring:css('--fg'),labelBg:`rgba(${pan},0.94)`,labelFg:css('--fg'),labelLine:css('--line')},
+    {self:rgb(css('--own')),lan:rgb(css('--lan')),wan:rgb(css('--wan')),www:rgb(css('--www')),device:rgb(css('--dev')),unknown:rgb(css('--unk')),mothership:rgb(css('--unk')),
+     own:rgb(css('--own')),gold:rgb(css('--gold')),silver:rgb(css('--silver')),blue:rgb(css('--blue')),grey:rgb(css('--grey'))}]}
+
+async function boot(){
+  const geo=await (await fetch('/netmap/geo.json')).json();
+  const [theme,kinds]=palette();
+  G=BrahmaGlobe($('#globe'),geo,{theme,kinds,onSelect:n=>{sel=n?n.id:null;render()}});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{const [t,k]=palette();G.setTheme(t,k)});
+  window.__globe=G;
+  const fit=()=>{G.view.offsetX=innerWidth>820?-Math.min(190,($('#panel').offsetWidth+28)/2):0;G.view.offsetY=innerWidth>820?0:-innerHeight*.2};
+  fit();addEventListener('resize',fit);
+  $('#zin').onclick=()=>G.zoomBy(1.8);$('#zout').onclick=()=>G.zoomBy(1/1.8);
+  $('#world').onclick=()=>{G.select(null);sel=null;G.flyTo(G.view.lat,G.view.lon,1);render()};
+  $('#home').onclick=()=>{if(map){sel=map.self;G.select(sel);render()}};
+  $('#night').onclick=e=>{G.options.night=!G.options.night;e.target.setAttribute('aria-pressed',G.options.night)};
+  $('#spin').onclick=e=>{G.options.autoRotate=!G.options.autoRotate;e.target.setAttribute('aria-pressed',G.options.autoRotate)};
+  changed=live(poll,true);stream();
+}
+
+let changed=()=>{};
+async function poll(){
+  try{map=await (await fetch('/api/netmap',{cache:'no-store'})).json()}catch(e){$('#sum').textContent='node not answering';return}
+  const vis=map.nodes.filter(n=>shown[n.tier]);
+  G.setPoints(vis.map(n=>({id:n.id,lat:n.geo?n.geo.lat:null,lon:n.geo?n.geo.lon:null,kind:kindOf(n),
+    label:(n.tier==='self'?'This node · '+(n.geo?.place||'unknown place'):n.tier==='device'?n.label:n.mothership?'Mothership':n.directory?name(n):(n.member?'Node '+n.node_id:'Public peer')+(n.colour==='grey'?' · unverified':''))+(n.geo||n.tier==='self'?'':' · location unknown'),
+    size:n.tier==='self'?10:n.cluster?Math.min(14,5+Math.log2(n.cluster)):n.member?6.5:n.tier==='device'?5.5:n.directory&&!n.online?3.5:4.5})));
+  const ids=new Set(vis.map(n=>n.id));
+  interactions(ids);
+  const hot=pairs();
+  const tierOf={};map.nodes.forEach(n=>tierOf[n.id]=n.tier);
+  const arcs=map.links.filter(l=>ids.has(l.a)&&ids.has(l.b)).map(l=>{const f=hot[pk(l.a,l.b)];
+    return {a:l.a,b:l.b,kind:l.probe?'mothership':l.tier,dashed:!!l.known||!!l.probe,width:l.samples>0?1.6:1.1,ms:l.live_ms||l.rtt_ms,
+            heat:f?f.heat:0,label:f&&f.rate>0?f.text:null}});
+  // links between two other nodes appear while they talk, and fade once they stop
+  Object.values(hot).forEach(f=>{if(f.a===map.self||f.b===map.self||!ids.has(f.a)||!ids.has(f.b))return;
+    const t=tierOf[f.a]==='lan'&&tierOf[f.b]==='lan'?'lan':tierOf[f.a]==='www'||tierOf[f.b]==='www'?'www':'wan';
+    arcs.push({a:f.a,b:f.b,kind:t,width:1.1,heat:f.heat,label:f.rate>0?f.text:null,ms:f.ms,faint:true})});
+  G.setArcs(arcs);
+  if(first&&map.geo){G.flyTo(map.geo.lat,map.geo.lon,1.25,2200);first=false}
+  const c=map.counts,place=map.geo?esc(map.geo.place)+(map.geo.country?', '+esc(map.geo.country):''):'location unknown';
+  $('#sum').innerHTML=`node ${esc(map.node_id)} · ${place} · epoch ${esc(map.epoch)}`;
+  $('#chips').innerHTML=Object.entries(TIERS).map(([k,[t,col]])=>`<button class="chip" aria-pressed="${shown[k]?'true':'false'}" data-t="${k}" title="Show or hide ${t}"><i style="color:${col};background:${col}"></i>${t} <b>${c[k]||0}</b></button>`).join('');
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{shown[b.dataset.t]=shown[b.dataset.t]?0:1;poll()});
+  render();renderViews();
+}
+
+// -- live interactions ---------------------------------------------------------------------
+// flows are cumulative per caller->host call counters from every node's telemetry (exact, about
+// every 4 s); the difference between two reads is the calls made in between.
+const prevCalls={},rates={},seenMoves=new Set(),moveLog=[];let prevT=0,primed=false;
+const pk=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+function interactions(ids){
+  const t=map.t,dt=prevT?Math.max(0.5,t-prevT):0;prevT=t;
+  (map.flows||[]).forEach(f=>{const k=f.a+'>'+f.b,before=prevCalls[k];prevCalls[k]=f.calls;
+    let r=rates[k]||(rates[k]={a:f.a,b:f.b,rate:0,last:0,total:0});
+    r.ms=f.ms;r.jitter=f.jitter_ms;r.total=f.calls;
+    if(before==null||!dt)return;
+    const d=Math.max(0,f.calls-before);
+    r.rate=d/dt;if(d>0)r.last=performance.now();
+    // this node's own calls to other nodes already light up instantly from the activity stream
+    if(d>0&&(f.a!==map.self||f.b.startsWith('d:'))&&ids.has(f.a)&&ids.has(f.b)){const n=Math.min(6,Math.ceil(Math.log2(1+d)));
+      for(let i=0;i<n;i++){const delay=i*Math.min(dt,4)*1000/n;G.pulse(f.a,f.b,{ms:650,delay,color:CALL,size:7});G.pulse(f.b,f.a,{ms:650,delay:delay+330,color:REPLY,size:5})}}});
+  (map.moves||[]).forEach(m=>{const k=m.t+m.kind+m.expert+m.b;if(seenMoves.has(k))return;seenMoves.add(k);
+    if(primed&&m.a&&ids.has(m.a)&&ids.has(m.b))G.pulse(m.a,m.b,{ms:1600,color:MOVE,size:12});
+    if(primed){moveLog.unshift(m);moveLog.length=Math.min(moveLog.length,8)}});
+  primed=true;
+}
+function pairs(){
+  const out={},now=performance.now();
+  Object.values(rates).forEach(r=>{const fade=Math.max(0,1-(now-r.last)/5000);if(!fade&&!r.rate)return;
+    const k=pk(r.a,r.b),o=out[k]||(out[k]={a:r.a,b:r.b,rate:0,heat:0,ms:null,fade:0});
+    o.rate+=r.rate;o.fade=Math.max(o.fade,fade);if(r.ms!=null)o.ms=o.ms==null?r.ms:Math.max(o.ms,r.ms)});
+  Object.values(out).forEach(o=>{o.heat=Math.min(1,Math.log10(1+o.rate)/2.3)*Math.max(o.fade,o.rate>0?1:0);
+    o.text=(o.rate>=10?o.rate.toFixed(0):o.rate.toFixed(1))+' calls/s'+(o.ms!=null?' · '+fmt(o.ms,' ms'):'')});
+  return out;
+}
+function liveList(){
+  const rows=Object.values(rates).filter(r=>performance.now()-r.last<8000||r.rate>0).sort((x,y)=>y.rate-x.rate).slice(0,10);
+  const nm=id=>{const n=map.nodes.find(x=>x.id===id);return n?(n.tier==='self'?'this node':n.tier==='device'?n.label:'node '+n.node_id):id};
+  let h=`<div class="grp">Live interactions</div>`;
+  h+=rows.length?rows.map(r=>`<div class="row" data-id="${esc(r.b)}"><i style="background:rgb(${CALL})"></i><div>${esc(nm(r.a))} → ${esc(nm(r.b))}<small>${fmt(r.total,'',0)} calls so far</small></div><span class="r">${r.rate>=10?r.rate.toFixed(0):r.rate.toFixed(1)}/s${r.ms!=null?' · '+fmt(r.ms,' ms'):''}</span></div>`).join('')
+    :`<div class="note" style="margin:2px 8px 6px">No expert calls between nodes right now. Send a prompt and they show here and on the globe.</div>`;
+  if(moveLog.length)h+=`<div class="grp">Experts moving</div>`+moveLog.map(m=>`<div class="row" data-id="${esc(m.b)}"><i style="background:rgb(${MOVE})"></i><div>${esc(m.kind)} ${esc(m.expert)}<small>${m.a?esc(nm(m.a))+' → ':''}${esc(nm(m.b))}</small></div><span class="r">${new Date(m.t*1000).toLocaleTimeString()}</span></div>`).join('');
+  return h;
+}
+
+function render(){
+  if(!map)return;
+  const n=map.nodes.find(x=>x.id===sel)||map.nodes.find(x=>x.id===map.self);
+  $('#detail').innerHTML=n?detail(n):'';
+  const groups=Object.keys(TIERS).map(t=>[t,map.nodes.filter(x=>x.tier===t&&!x.directory)]).filter(g=>g[1].length);
+  const all=Object.values(rates),mesh=all.reduce((t,r)=>t+r.rate,0),pairsOn=all.filter(r=>r.rate>0).length;
+  if(mesh>0||performance.now()-lastSse>3000)$('#ticker').innerHTML=mesh>0?`<b>${mesh.toFixed(0)}</b> expert calls/s across the mesh · <b>${pairsOn}</b> node pairs talking`+(lastEv?` · last token here <b>${esc(lastEv)}</b>`:''):'No expert calls between nodes right now. Send a prompt in Chat and the links light up.';
+  $('#list').innerHTML=liveList()+myDevices()+legend()+groups.map(([t,ns])=>`<div class="grp">${TIERS[t][0]} · ${ns.length}</div>`+ns.map(x=>{const l=link(x);const ms=l?(l.live_ms??l.rtt_ms):null;
+    return `<div class="row ${x.id===sel?'on':''}" data-id="${esc(x.id)}"><i style="background:${colOf(x)}"></i><div>${esc(name(x))}<small>${esc(x.tier==='device'?hwName(x):x.geo?(x.geo.place||'')+(x.geo.country?', '+x.geo.country:''):WHERE[x.where]||'')}</small></div><span class="r">${ms!=null?fmt(ms,' ms'):esc(x.status||'')}</span></div>`}).join('')).join('')
+    +(map.public?`<div class="note">Public pool: ${esc(map.public.records)} records, ${esc(map.public.verified)} verified.</div>`:'')
+    +`<div class="note">Places come from each node's own setting or timezone (city level), never from looking up addresses online. Nodes without one orbit as satellites.</div>`;
+  document.querySelectorAll('.row').forEach(r=>r.onclick=()=>{sel=r.dataset.id;G.select(sel);render()});
+  document.querySelectorAll('[data-mb]').forEach(b=>b.onclick=e=>{e.stopPropagation();removeDevice(b.dataset.pk,b.dataset.mb,b.dataset.name,+b.dataset.this||0)});
+}
+// -- Mybrahma: your account's devices, with Unpair and Evict ---------------------------------
+function legend(){const c=map.colours||{};return `<div class="grp">Colours</div><div class="legend">${Object.entries(COL).filter(([k])=>k!=='mothership'||c[k]).map(([k,[t,col]])=>`<span><i style="background:${col}"></i>${t}${c[k]?' '+c[k]:''}</span>`).join('')}</div>`}
+function myDevices(){const mb=map.mybrahma;if(!mb||!mb.activated)return '';const ds=mb.devices||[];if(!ds.length)return '';
+  const pt=pk=>map.nodes.find(x=>x.device&&x.device.public_key===pk);
+  return `<div class="grp">Your devices · ${ds.length}</div>`+ds.map(d=>{const p=pt(d.public_key);
+    return `<div class="row" ${p?`data-id="${esc(p.id)}"`:d.this?`data-id="${esc(map.self)}"`:''}><i style="background:var(--own)"></i><div>${esc(d.name||'device')}${d.this?' · this one':''}<small>${esc(d.platform||'')} · ${d.online?'online':'offline'}</small>${devButtons(d.public_key,d.name,d.this,ds.length)}</div><span class="r"></span></div>`}).join('')}
+function devButtons(pk,nm,self,n){if(self)return `<div class="acts"><button data-mb="unpair" data-pk="${esc(pk)}" data-this="${n}">Unregister</button></div>`;
+  return `<div class="acts"><button data-mb="unpair" data-pk="${esc(pk)}" data-name="${esc(nm||'')}" title="For a device you still have">Unpair</button><button class="bad" data-mb="evict" data-pk="${esc(pk)}" data-name="${esc(nm||'')}" title="For a lost, stolen or dead device: replaces your LAN mesh key">Evict</button></div>`}
+// `self`: how many devices the account has when this device is the one leaving, else 0
+async function removeDevice(pk,mode,nm,self){
+  if(!await ask(self?'Unregister this device? It leaves your account. Your chats and models stay on it. '+(self>1?'To use it again, pair it from another of your devices.'
+    :'It is your only device, so the key from your activation email will work again, here or on another computer. The Mybrahma app stays on its activation screen until you enter it, so check that you still have that email.'):mode==='evict'?`Evict ${nm||'this device'}? Its certificate is revoked now, and your LAN mesh key is replaced on your other devices.`:`Unpair ${nm||'this device'}? It leaves your account and returns to the activation screen.`,{ok:self?'Unregister':mode==='evict'?'Evict':'Unpair'}))return;
+  const r=await fetch('/api/mybrahma/remove',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target:pk,mode})});
+  const j=await r.json().catch(()=>({}));ask(r.ok?(mode==='evict'?'Evicted. Your other devices get the new mesh key.':self?'This device is unregistered.':'Unpaired.'):(j.message||j.error||'Not done'),{no:''});poll()}
+
+function detail(n){
+  const l=link(n),g=n.geo,col=TIERS[n.tier][1],cal=n.tier==='self'?map.calibration:n.mothership?n.net:n.net;
+  const rows=[];const add=(k,v)=>{if(v!=null&&v!=='–')rows.push(`<dt>${k}</dt><dd>${v}</dd>`)};
+  if(n.tier==='device')return deviceDetail(n,add,rows);
+  add('Connection',n.directory?'Mybrahma directory':esc(TIERS[n.tier][0])+(n.member?'':n.mothership?' · probe target':' · known, not connected'));
+  if(n.colour)add('Verified',esc((COL[n.colour]||[n.colour])[0])+(n.mb_status&&n.mb_status!=='certified'&&n.colour==='grey'?' · '+esc(n.mb_status==='none'?'no certificate':n.mb_status==='expired'?'certificate lapsed':n.mb_status):'')+(n.work==='untrusted'?' · untrusted work only':''));
+  if(n.directory&&!n.cluster)add('Online',n.online?'yes':'no');
+  add('Location',g?esc(g.place||'')+(g.country?', '+esc(g.country):''):'unknown');
+  add('Placed by',esc(WHERE[n.where]||n.where));
+  if(g)add('Coordinates',`${g.lat.toFixed(2)}°, ${g.lon.toFixed(2)}°`);
+  add('Address',n.host?esc(n.host)+(n.port?':'+esc(n.port):'')+(n.scope&&n.scope!=='unknown'?' · '+esc(n.scope):''):null);
+  if(l){add('Handshake RTT',l.rtt_ms!=null?fmt(l.rtt_ms,' ms'):null);add('Live call latency',l.live_ms!=null?fmt(l.live_ms,' ms')+' ± '+fmt(l.jitter_ms,' ms'):'no calls timed yet');
+        add('Calls timed',l.samples?fmt(l.samples,'',0)+(l.age_s!=null?' · last '+fmt(l.age_s,' s ago'):''):null)}
+  add('Status',n.status?esc(n.status):null);
+  add('Devices attached',n.devices?fmt(n.devices,'',0):null);
+  add('Board / zone',n.board!=null?esc(n.board)+(n.zone?' · '+esc(n.zone):''):null);
+  add('Capacity',n.capacity!=null?fmt(n.capacity,'',2)+(n.ring_share!=null?' · ring '+(n.ring_share*100).toFixed(1)+'%':''):null);
+  add('Load',n.pressure!=null?`${fmt(n.inflight,'',0)} in flight · pressure ${fmt(n.pressure,'',2)}`:null);
+  add('Tokens generated',n.tokens_generated?fmt(n.tokens_generated,'',0):null);
+  add('Token p50 / p95',n.token_p50_ms!=null?fmt(n.token_p50_ms,' ms')+' / '+fmt(n.token_p95_ms,' ms'):null);
+  const res=Array.isArray(n.resident)?n.resident.length:n.resident;add('Experts in RAM',res!=null?fmt(res,'',0)+(n.max_ram_experts?' of '+fmt(n.max_ram_experts,'',0):''):null);
+  add('Experts hosted',n.hosted!=null?fmt(n.hosted,'',0):null);
+  add('RAM',n.ram_gb!=null?fmt(n.ram_gb,' GB',0)+(n.rss_mb?' · uses '+fmt(n.rss_mb,' MB',0):''):null);
+  add('Kernel',n.kernel?esc(n.kernel):null);
+  add('Sent',n.bytes_out?bytes(n.bytes_out):null);
+  add('Software',n.software?esc(n.software)+(n.protocol?' · protocol '+esc(n.protocol):''):null);
+  add('Key',n.key?esc(n.key)+'…':null);
+  if(cal&&Object.keys(cal).length){add('To mothership',fmt(cal.rtt_ms,' ms')+(cal.jitter_ms!=null?' ± '+fmt(cal.jitter_ms,' ms'):''));
+    add('Hops',cal.hops!=null?fmt(cal.hops,'',0):null);add('Bandwidth',cal.down_mb_s?fmt(cal.down_mb_s,' MB/s')+' down · '+fmt(cal.up_mb_s,' MB/s')+' up':null)}
+  const p=n.pressure!=null?`<div class="bar" title="pressure"><div style="width:${Math.min(100,n.pressure*100)}%;background:${n.pressure>.8?'var(--warn)':n.pressure>.5?'var(--www)':'var(--lan)'}"></div></div>`:'';
+  const own=n.device&&(map.mybrahma?.devices||[]).length>1?devButtons(n.device.public_key,n.device.name,false)
+    :n.colour==='own'&&n.tier!=='self'&&map.mybrahma?.activated?'<div class="note">Unpair or evict your devices from the list below, or under Settings.</div>':'';
+  return `<h2>${n.id===map.self&&!sel?'This node':'Selected'}</h2><div class="ttl"><i style="color:${colOf(n)};background:${colOf(n)}"></i>${esc(name(n))}</div>
+  <div class="sub">${g?esc(g.tz||''):''}</div><dl class="kv">${rows.join('')}</dl>${p}${own}`;
+}
+
+// a phone, tablet or browser attached to this node (devices/hub.py, Session.stats)
+const THERMAL=['nominal','fair','serious','critical'];
+function deviceDetail(n,add,rows){
+  const a=n.attached,h=n.hw||{};
+  add('Connection','attached to this node');
+  add('Device',esc([h.device,h.os].filter(Boolean).join(' · ')||'not reported'));
+  add('Status',esc(n.status));
+  add('Experts held',fmt(n.hosted,'',0)+(a.loading>0?' · '+fmt(a.loading,'',0)+' loading':''));
+  add('Expert data',fmt(a.used_mb,' MB',0)+' of '+fmt(a.budget_mb,' MB',0));
+  add('Calls',fmt(a.calls,'',0)+(a.calls?' · '+fmt(a.timeouts,'',0)+' timed out':''));
+  add('Experts computed',fmt(a.ok,'',0)+' · '+fmt(a.fallbacks,'',0)+' computed here instead');
+  add('Call p50',a.p50_ms!=null?fmt(a.p50_ms,' ms'):null);
+  add('In flight',fmt(n.inflight,'',0));
+  add('Power',a.charging?'charging':'on battery');
+  add('Thermal',esc(THERMAL[a.thermal]||a.thermal));
+  add('Cores',n.cores?fmt(n.cores,'',0):null);
+  add('Attached since',esc(new Date(a.since*1000).toLocaleString()));
+  add('App',n.software?esc(n.software):null);
+  return `<h2>Selected</h2><div class="ttl"><i style="color:var(--dev);background:var(--dev)"></i>${esc(name(n))}</div><div class="sub"></div><dl class="kv">${rows.join('')}</dl>`;
+}
+
+// live expert calls: a light from this node to each node that served one
+function stream(){
+  const es=new EventSource('/api/activity');es.onopen=()=>changed();
+  es.onmessage=m=>{let ev;try{ev=JSON.parse(m.data)}catch(e){return}
+    if(ev.type==='changed')return changed();
+    if(!map||!(ev.type==='token'||ev.type==='prefill'))return;
+    const cs=ev.calls||[],me=map.self,by={};
+    cs.forEach(c=>{by[c.host]=(by[c.host]||0)+1});
+    Object.keys(by).forEach(h=>{const id='n'+h;calls+=by[h];if(id!==me){G.pulse(me,id,{ms:650,color:CALL,size:7});G.pulse(id,me,{ms:650,delay:330,color:REPLY,size:5});const r=rates[me+'>'+id];if(r)r.last=performance.now()}});
+    const now=performance.now();if(now-callsAt>1000){rate=calls*1000/(now-callsAt);calls=0;callsAt=now}
+    if(ev.type==='token')lastEv=ev.text;lastSse=performance.now();
+    const hosts=Object.keys(by);
+    $('#ticker').innerHTML=`<b>${rate.toFixed(0)}</b> expert calls/s · last token <b>${esc(lastEv)}</b>${hosts.length?' · served by node'+(hosts.length>1?'s ':' ')+hosts.map(esc).join(', '):''}`};
+  es.onerror=()=>{es.close();changed();setTimeout(stream,3000)};
+}
+// -- tabs: Globe (the map), Nodes and Links (the same data as tables) ----------------------
+let view='globe';
+// panels start below the header, however many rows it wraps to on a narrow screen
+const fitHeader=()=>document.documentElement.style.setProperty('--hh',$('header').offsetHeight+'px');
+fitHeader();addEventListener('resize',fitHeader);
+function showTab(v,push){view=['globe','nodes','links'].includes(v)?v:'globe';
+  document.body.classList.toggle('tabbed',view!=='globe');
+  ['globe','nodes','links'].forEach(k=>{const t=$('#t-'+k);t.setAttribute('aria-selected',k===view?'true':'false');t.tabIndex=k===view?0:-1});
+  $('#v-nodes').hidden=view!=='nodes';$('#v-links').hidden=view!=='links';
+  if(push)try{history.replaceState(null,'','#'+view)}catch(e){}
+  if(G)G.options.autoRotate=view==='globe'&&$('#spin').getAttribute('aria-pressed')==='true';renderViews()}
+document.querySelectorAll('.tabs a').forEach((a,i,all)=>{a.onclick=e=>{e.preventDefault();showTab(a.getAttribute('href').slice(1),true)};
+  a.onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();const b=all[(i+d+all.length)%all.length];b.focus();b.click()}}});
+addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+const CODE=/^[A-Za-z]+\d+,\d+$/,JUNK=/^(system product name|to be filled|default string|none|unknown)/i;
+function hwName(n){const h=n.hw||{};if(n.tier==='device')return h.device||h.os||'not reported';const dev=h.device&&!CODE.test(h.device)&&!JUNK.test(h.device)?h.device.replace(/ Rev [\d.]+$/,''):'';
+  return dev||h.cpu||(n.mothership?'mothership':n.member?(n.hw_tier?n.hw_tier+' tier':'unknown hardware'):'not reported')}
+function hwLine(n){const h=n.hw||{},b=[];const nm=hwName(n);if(h.cpu&&h.cpu!==nm)b.push(h.cpu);if(h.device&&h.device!==nm&&!b.includes(h.device))b.push(h.device);
+  if(n.cores)b.push(n.cores+' cores');if(h.gpu&&!(h.cpu&&h.gpu.startsWith(h.cpu)))b.push(h.gpu);if(h.os)b.push(h.os+(h.arch?' · '+h.arch:''));
+  if(n.emulated)b.push('simulated '+(n.hw_tier||'')+' tier (demo)');return b.join(' · ')}
+const pill=t=>`<span class="pill"><i style="color:${TIERS[t][1]};background:${TIERS[t][1]}"></i>${TIERS[t][0]}</span>`;
+const nm=id=>{const n=(map?.nodes||[]).find(x=>x.id===id);return n?(n.tier==='self'?'this node':n.tier==='device'?n.label:n.mothership?'mothership':'node '+(n.node_id??''))
+  :id};
+function renderViews(){if(!map||view==='globe')return;
+  if(view==='nodes'){const groups=Object.keys(TIERS).map(t=>[t,map.nodes.filter(x=>x.tier===t&&!x.directory)]).filter(g=>g[1].length);
+    $('#v-nodes').innerHTML=groups.map(([t,ns])=>`<h2>${TIERS[t][0]} · ${ns.length}</h2><table class="t"><tr><th>${t==='device'?'Device':'Node'}</th><th>Hardware</th><th>Location</th><th>Address</th><th>Status</th><th>RAM</th><th>Load</th><th>Experts</th><th>Tokens</th><th>Latency</th><th>Software</th></tr>`+
+      ns.map(n=>{const l=link(n),ms=l?(l.live_ms??l.rtt_ms):null,res=n.tier==='device'?n.hosted:Array.isArray(n.resident)?n.resident.length:n.resident;
+        return `<tr class="${n.id===sel?'sel':''}"><td>${pill(n.tier)}<small>${esc(name(n))}</small></td><td>${esc(hwName(n))}<small>${esc(hwLine(n))}</small></td>
+        <td>${esc(n.tier==='device'?'attached to this node':n.geo?(n.geo.place||'')+(n.geo.country?', '+n.geo.country:''):WHERE[n.where]||'')}</td><td>${n.host?esc(n.host)+(n.port?':'+esc(n.port):''):'–'}<small>${n.scope&&n.scope!=='unknown'?esc(n.scope):''}</small></td>
+        <td>${esc(n.status||'–')}${n.devices?'<small>'+fmt(n.devices,'',0)+(n.devices===1?' device':' devices')+' attached</small>':''}</td><td class="n">${n.ram_gb!=null?fmt(n.ram_gb,' GB',0):'–'}${n.rss_mb?'<small>uses '+fmt(n.rss_mb,' MB',0)+'</small>':''}</td>
+        <td class="n">${n.pressure!=null?fmt(n.pressure,'',2):'–'}${n.inflight?'<small>'+fmt(n.inflight,'',0)+' in flight</small>':''}</td>
+        <td class="n">${res!=null?fmt(res,'',0):'–'}${n.max_ram_experts?'<small>of '+fmt(n.max_ram_experts,'',0)+' in RAM</small>':''}</td>
+        <td class="n">${n.tokens_generated?fmt(n.tokens_generated,'',0):'–'}${n.token_p50_ms!=null?'<small>p50 '+fmt(n.token_p50_ms,' ms')+'</small>':''}</td>
+        <td class="n">${ms!=null?fmt(ms,' ms'):n.tier==='self'?'–':'not timed'}</td><td>${esc(n.software||'–')}<small>${n.protocol?'protocol '+esc(n.protocol):''}</small></td></tr>`}).join('')+'</table>').join('')
+      +`<p class="note">Hardware is what each node reports about itself (device, CPU, GPU, OS, read from its own operating system at start-up). Places come from each node's own setting or timezone, never from looking up addresses online.</p>`;
+    return}
+  const c=map.calibration;
+  const own=(map.links||[]).filter(l=>l.a===map.self).map(l=>{const n=map.nodes.find(x=>x.id===l.b)||{};
+    return `<tr><td>${pill(n.tier||l.tier)}<small>${esc(name(n))}</small></td><td>${esc(hwName(n))}</td><td class="n">${l.rtt_ms?fmt(l.rtt_ms,' ms'):'–'}</td><td class="n">${l.live_ms?fmt(l.live_ms,' ms'):'–'}</td><td class="n">${l.jitter_ms?fmt(l.jitter_ms,' ms'):'–'}</td><td class="n">${l.samples?fmt(l.samples,'',0):'–'}</td><td class="n">${l.age_s!=null?fmt(l.age_s,' s ago'):l.known?'known, not connected':l.probe?'probe':'–'}</td></tr>`}).join('');
+  const fl=Object.values(rates).sort((x,y)=>y.rate-x.rate||y.total-x.total).map(r=>`<tr><td>${esc(nm(r.a))} → ${esc(nm(r.b))}</td><td class="n">${r.rate>=10?r.rate.toFixed(0):r.rate.toFixed(1)} /s</td><td class="n">${fmt(r.total,'',0)}</td><td class="n">${r.ms!=null?fmt(r.ms,' ms'):'–'}</td><td class="n">${r.jitter!=null?fmt(r.jitter,' ms'):'–'}</td></tr>`).join('');
+  $('#v-links').innerHTML=`<h2>This node's connection</h2><p class="note" style="margin-top:0">${c&&Object.keys(c).length?`${fmt(c.rtt_ms,' ms')} to the mothership, jitter ${fmt(c.jitter_ms,' ms')}, ${fmt(c.hops,'',0)} hops, ${fmt(c.down_mb_s,' MB/s')} down / ${fmt(c.up_mb_s,' MB/s')} up.`:'No boot calibration (no mothership set, or not run yet).'}</p>
+    <h2>Links from this node</h2>${own?`<table class="t"><tr><th>To</th><th>Hardware</th><th>Handshake RTT</th><th>Live call latency</th><th>Jitter</th><th>Calls timed</th><th>Last call</th></tr>${own}</table>`:'<p class="note">No other nodes yet.</p>'}
+    <h2>Expert calls across the mesh</h2>${fl?`<table class="t"><tr><th>Caller → host</th><th>Rate</th><th>Calls so far</th><th>Latency</th><th>Jitter</th></tr>${fl}</table>`:'<p class="note">No expert calls between nodes yet. Send a prompt in Chat and they show here.</p>'}
+    <h2>Experts moving</h2>${moveLog.length?`<table class="t"><tr><th>When</th><th>What</th><th>From → to</th></tr>${moveLog.map(m=>`<tr><td>${new Date(m.t*1000).toLocaleTimeString()}</td><td>${esc(m.kind)} ${esc(m.expert)}</td><td>${m.a?esc(nm(m.a))+' → ':''}${esc(nm(m.b))}</td></tr>`).join('')}</table>`:'<p class="note">No migrations or clones since this page opened.</p>'}
+    <p class="note">Live latency is measured on real expert calls (an average that follows recent calls). Rates come from every node's own call counters, refreshed each second.</p>`}
+
+showTab(location.hash.slice(1));
+boot();
+</script></body></html>

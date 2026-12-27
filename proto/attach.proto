@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Brahma attach protocol v1: a light expert host (phone, tablet) connects out to a full node,
+// its parent, over a WebSocket and serves expert calls the parent hands it.
+// The full specification is docs/attach-protocol.md. Field numbers are frozen.
+syntax = "proto3";
+
+package brahma.attach.v1;
+
+option java_package = "ai.brahma.attach.v1";
+option java_multiple_files = true;
+
+// Same values as brahma.cluster.Encoding in cluster_mesh.proto.
+enum Encoding {
+  FP32 = 0;
+  FP16 = 1;
+  INT8 = 2;
+  INT4 = 3;
+}
+
+// Same values as brahma.cluster.DispatchStatus.
+enum Status {
+  OK = 0;
+  NOT_HOSTED = 1;
+  OVERLOADED = 2;
+}
+
+message Tensor {
+  bytes data = 1;
+  Encoding encoding = 2;
+  repeated uint32 shape = 3;
+}
+
+// --- handshake (sent in the clear, seq 0) -----------------------------------------------------
+
+// Device -> parent, first frame.
+message Hello {
+  uint32 version = 1;          // 1
+  string device_id = 2;        // from the pairing link
+  bytes device_nonce = 3;      // 32 random bytes
+  string platform = 4;         // "android", "ios", "ipados", "macos", "python", ...
+  string app_version = 5;
+}
+
+// Parent -> device. The parent proves it holds the device key.
+message Challenge {
+  bytes parent_nonce = 1;      // 32 random bytes
+  bytes parent_proof = 2;      // 32 bytes, see the spec
+  uint32 parent_node_id = 3;
+}
+
+// Device -> parent. The device proves it holds the device key.
+message Proof {
+  bytes device_proof = 1;      // 32 bytes
+}
+
+// --- session (sealed, seq >= 1) ---------------------------------------------------------------
+
+// Device -> parent, first sealed frame, and again whenever its state changes.
+message Capabilities {
+  uint64 memory_budget_bytes = 1;  // bytes of expert weights the device will hold
+  uint32 cores = 2;                // threads it will compute with
+  repeated Encoding encodings = 3; // must contain all four in v1
+  string device_model = 4;         // "SM-S946B", "iPad16,3", ...
+  bool charging = 5;
+  uint32 thermal = 6;              // 0 nominal, 1 fair, 2 serious, 3 critical
+  uint32 max_inflight = 7;         // calls it accepts at once (0 = 1)
+}
+
+message ExpertSpec {
+  string expert_id = 1;        // "L3.E7"
+  uint32 hidden = 2;           // H
+  uint32 ffn = 3;              // F
+  uint64 size = 4;             // bytes of the raw payload = 2 * 3 * H * F
+  bytes sha256 = 5;            // SHA-256 of the raw payload
+}
+
+// Parent -> device: load these experts. Their weights follow as WeightChunk frames.
+message Assign {
+  repeated ExpertSpec experts = 1;
+}
+
+// Parent -> device: one piece of an expert's raw payload (brahma-expert-raw-v1).
+message WeightChunk {
+  string expert_id = 1;
+  uint64 offset = 2;
+  bytes data = 3;              // at most 1 MiB
+  bool last = 4;
+}
+
+// Device -> parent: the expert is loaded and checked (ok), or refused (error says why).
+message Loaded {
+  string expert_id = 1;
+  bool ok = 2;
+  string error = 3;
+}
+
+// Parent -> device: drop these experts.
+message Release {
+  repeated string expert_ids = 1;
+}
+
+message Item {
+  string expert_id = 1;
+  Tensor tensor = 2;           // rows [n, H]
+}
+
+// Parent -> device: one expert batch.
+message Call {
+  uint64 call_id = 1;
+  repeated Item items = 2;
+}
+
+message ItemResult {
+  string expert_id = 1;
+  Status status = 2;
+  Tensor output = 3;           // same encoding and shape as the request; unset unless OK
+}
+
+// Device -> parent: the answer to one Call, items in request order.
+message Result {
+  uint64 call_id = 1;
+  repeated ItemResult items = 2;
+  float compute_ms = 3;
+}
+
+// Either side, every 2 s while idle. A side that hears nothing for 10 s closes.
+message Heartbeat {
+  uint64 time_ms = 1;          // sender's clock, informational
+  bool charging = 2;
+  uint32 thermal = 3;
+}
+
+// Either side, before a clean close.
+message Goodbye {
+  string reason = 1;
+}
+
+// Either side, then close. Allowed in the clear (seq 0) during the handshake.
+message Error {
+  string message = 1;
+}
+
+message Frame {
+  oneof kind {
+    Hello hello = 1;
+    Challenge challenge = 2;
+    Proof proof = 3;
+    Capabilities capabilities = 4;
+    Assign assign = 5;
+    WeightChunk weight_chunk = 6;
+    Loaded loaded = 7;
+    Release release = 8;
+    Call call = 9;
+    Result result = 10;
+    Heartbeat heartbeat = 11;
+    Goodbye goodbye = 12;
+    Error error = 13;
+  }
+}

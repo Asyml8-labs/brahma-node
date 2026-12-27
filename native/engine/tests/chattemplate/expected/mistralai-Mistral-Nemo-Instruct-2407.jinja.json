@@ -1,0 +1,83 @@
+{
+"tokens": {
+"bos_token": "<s>",
+"eos_token": "</s>",
+"unk_token": "<unk>",
+"pad_token": "<pad>"
+},
+"out": [
+{
+"ok": "<s>[INST]Hello![/INST]"
+},
+{
+"ok": "<s>[INST]Hello![/INST]"
+},
+{
+"ok": "<s>[INST]You are a helpful assistant.\n\nWhat is 2+2?[/INST]"
+},
+{
+"ok": "<s>[INST]Hi[/INST]Hello! How can I help?</s>[INST]You are a helpful assistant.\n\nTell me a joke.[/INST]"
+},
+{
+"ok": "<s>[INST]Hi[/INST]Hello!</s>"
+},
+{
+"err": "can only concatenate str (not \"list\") to str",
+"kind": "TypeError"
+},
+{
+"err": "can only concatenate str (not \"list\") to str",
+"kind": "TypeError"
+},
+{
+"ok": "<s>[AVAILABLE_TOOLS][{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather in a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name, e.g. \\\"Zürich\\\"\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"search\", \"description\": \"Search the web.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\"}, \"limit\": {\"type\": \"integer\", \"default\": 5}, \"score\": {\"type\": \"number\", \"minimum\": 0.5}, \"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"safe\": {\"type\": \"boolean\"}}, \"required\": [\"query\"]}}}][/AVAILABLE_TOOLS][INST]You are a helpful assistant.\n\nWeather in Zürich?[/INST]"
+},
+{
+"ok": "<s>[AVAILABLE_TOOLS][{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather in a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name, e.g. \\\"Zürich\\\"\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"search\", \"description\": \"Search the web.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\"}, \"limit\": {\"type\": \"integer\", \"default\": 5}, \"score\": {\"type\": \"number\", \"minimum\": 0.5}, \"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"safe\": {\"type\": \"boolean\"}}, \"required\": [\"query\"]}}}][/AVAILABLE_TOOLS][INST]Weather in Zürich?[/INST]"
+},
+{
+"err": "Tool call IDs should be alphanumeric strings with length 9!",
+"kind": "TemplateError"
+},
+{
+"err": "Tool call IDs should be alphanumeric strings with length 9!",
+"kind": "TemplateError"
+},
+{
+"err": "Tool call IDs should be alphanumeric strings with length 9!",
+"kind": "TemplateError"
+},
+{
+"ok": "<s>[INST]2+2?[/INST]4</s>[INST]3+3?[/INST]"
+},
+{
+"ok": "<s>[INST]2+2?[/INST]4</s>"
+},
+{
+"ok": "<s>[INST]Hi[/INST]"
+},
+{
+"ok": "<s>[INST]You are a helpful assistant.\n\nHi[/INST]"
+},
+{
+"ok": "<s>[INST]Write a haiku.[/INST]Autumn moonlight—"
+},
+{
+"err": "can only concatenate list (not \"str\") to list",
+"kind": "TypeError"
+},
+{
+"ok": "<s>[INST]How long is the lake?[/INST]"
+},
+{
+"ok": "<s>[INST]Réponds en français. 日本語も OK. \"quotes\" and 'apostrophes' \\ back\\slash\n\n  Tabs\tand\nnewlines\r\n and emoji 🎉 and <tags> & </s>  [/INST]"
+},
+{
+"ok": "<s>[INST][/INST]"
+},
+{
+"err": "After the optional system message, conversation roles must alternate user/assistant/user/assistant/...",
+"kind": "TemplateError"
+}
+]
+}

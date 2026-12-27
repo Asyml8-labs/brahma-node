@@ -1,0 +1,77 @@
+{
+"tokens": {
+"bos_token": "<s>",
+"eos_token": "</s>",
+"unk_token": "<unk>",
+"pad_token": "<pad>"
+},
+"out": [
+{
+"ok": "[gMASK]<sop><|user|>\nHello!<|assistant|>"
+},
+{
+"ok": "[gMASK]<sop><|user|>\nHello!"
+},
+{
+"ok": "[gMASK]<sop><|system|>\nYou are a helpful assistant.<|user|>\nWhat is 2+2?<|assistant|>"
+},
+{
+"ok": "[gMASK]<sop><|system|>\nYou are a helpful assistant.<|user|>\nHi<|assistant|>\n<think></think>\nHello! How can I help?<|user|>\nTell me a joke.<|assistant|>"
+},
+{
+"ok": "[gMASK]<sop><|user|>\nHi<|assistant|>\n<think></think>\nHello!"
+},
+{
+"ok": "[gMASK]<sop><|user|>\nDescribe this picture.<|assistant|>"
+},
+{
+"ok": "[gMASK]<sop><|system|>\nBe brief.<|user|>\nHi<|assistant|>\n<think></think>\nHello.<|user|>\nBye<|assistant|>"
+},
+{
+"ok": "[gMASK]<sop><|system|>\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather in a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name, e.g. \\\"Zürich\\\"\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"search\", \"description\": \"Search the web.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\"}, \"limit\": {\"type\": \"integer\", \"default\": 5}, \"score\": {\"type\": \"number\", \"minimum\": 0.5}, \"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"safe\": {\"type\": \"boolean\"}}, \"required\": [\"query\"]}}}\n</tools>\n\nFor each function call, output the function name and arguments within the following XML format:\n<tool_call>{function-name}\n<arg_key>{arg-key-1}</arg_key>\n<arg_value>{arg-value-1}</arg_value>\n<arg_key>{arg-key-2}</arg_key>\n<arg_value>{arg-value-2}</arg_value>\n...\n</tool_call><|system|>\nYou are a helpful assistant.<|user|>\nWeather in Zürich?<|assistant|>"
+},
+{
+"ok": "[gMASK]<sop><|system|>\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather in a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name, e.g. \\\"Zürich\\\"\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"search\", \"description\": \"Search the web.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\"}, \"limit\": {\"type\": \"integer\", \"default\": 5}, \"score\": {\"type\": \"number\", \"minimum\": 0.5}, \"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"safe\": {\"type\": \"boolean\"}}, \"required\": [\"query\"]}}}\n</tools>\n\nFor each function call, output the function name and arguments within the following XML format:\n<tool_call>{function-name}\n<arg_key>{arg-key-1}</arg_key>\n<arg_value>{arg-value-1}</arg_value>\n<arg_key>{arg-key-2}</arg_key>\n<arg_value>{arg-value-2}</arg_value>\n...\n</tool_call><|user|>\nWeather in Zürich?<|assistant|>"
+},
+{
+"ok": "[gMASK]<sop><|system|>\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather in a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name, e.g. \\\"Zürich\\\"\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"search\", \"description\": \"Search the web.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\"}, \"limit\": {\"type\": \"integer\", \"default\": 5}, \"score\": {\"type\": \"number\", \"minimum\": 0.5}, \"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"safe\": {\"type\": \"boolean\"}}, \"required\": [\"query\"]}}}\n</tools>\n\nFor each function call, output the function name and arguments within the following XML format:\n<tool_call>{function-name}\n<arg_key>{arg-key-1}</arg_key>\n<arg_value>{arg-value-1}</arg_value>\n<arg_key>{arg-key-2}</arg_key>\n<arg_value>{arg-value-2}</arg_value>\n...\n</tool_call><|user|>\nWeather in Zürich?<|assistant|>\n<think></think>\n<tool_call>get_weather\n<arg_key>city</arg_key>\n<arg_value>Zürich</arg_value>\n<arg_key>unit</arg_key>\n<arg_value>celsius</arg_value>\n</tool_call><|observation|>\n<tool_response>\n{\"temp\": 21}\n</tool_response><|assistant|>\n<think></think>\nIt is 21 °C.<|user|>\nThanks<|assistant|>"
+},
+{
+"err": "Invalid tool call arguments passed: {\"city\": \"Zürich\", \"unit\": \"celsius\"}",
+"kind": "TemplateError"
+},
+{
+"ok": "[gMASK]<sop><|system|>\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather in a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name, e.g. \\\"Zürich\\\"\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"search\", \"description\": \"Search the web.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\"}, \"limit\": {\"type\": \"integer\", \"default\": 5}, \"score\": {\"type\": \"number\", \"minimum\": 0.5}, \"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"safe\": {\"type\": \"boolean\"}}, \"required\": [\"query\"]}}}\n</tools>\n\nFor each function call, output the function name and arguments within the following XML format:\n<tool_call>{function-name}\n<arg_key>{arg-key-1}</arg_key>\n<arg_value>{arg-value-1}</arg_value>\n<arg_key>{arg-key-2}</arg_key>\n<arg_value>{arg-value-2}</arg_value>\n...\n</tool_call><|system|>\nYou are a helpful assistant.<|user|>\nWeather and rain?<|assistant|>\n<think></think>\nLet me check.\n<tool_call>get_weather\n<arg_key>city</arg_key>\n<arg_value>Zürich</arg_value>\n<arg_key>unit</arg_key>\n<arg_value>celsius</arg_value>\n</tool_call>\n<tool_call>search\n<arg_key>query</arg_key>\n<arg_value>rain \"days\"</arg_value>\n<arg_key>limit</arg_key>\n<arg_value>3</arg_value>\n<arg_key>score</arg_key>\n<arg_value>0.75</arg_value>\n<arg_key>tags</arg_key>\n<arg_value>[\"a\", \"b\"]</arg_value>\n<arg_key>safe</arg_key>\n<arg_value>true</arg_value>\n</tool_call><|observation|>\n<tool_response>\nsunny\n</tool_response>\n<tool_response>\n130 days\n</tool_response><|assistant|>"
+},
+{
+"ok": "[gMASK]<sop><|user|>\n2+2?<|assistant|>\n<think></think>\n4<|user|>\n3+3?<|assistant|>"
+},
+{
+"ok": "[gMASK]<sop><|user|>\n2+2?<|assistant|>\n<think>Simple sum.</think>\n4"
+},
+{
+"ok": "[gMASK]<sop><|user|>\nHi/nothink<|assistant|>\n<think></think>"
+},
+{
+"ok": "[gMASK]<sop><|system|>\nYou are a helpful assistant.<|user|>\nHi<|assistant|>"
+},
+{
+"ok": "[gMASK]<sop><|user|>\nWrite a haiku.<|assistant|>\n<think></think>\nAutumn moonlight—"
+},
+{
+"ok": "[gMASK]<sop><|user|>\nCount<|assistant|>\n<think></think>\nOne, two,"
+},
+{
+"ok": "[gMASK]<sop><|user|>\nHow long is the lake?<|assistant|>"
+},
+{
+"ok": "[gMASK]<sop><|system|>\nRéponds en français. 日本語も OK. \"quotes\" and 'apostrophes' \\ back\\slash<|user|>\n  Tabs\tand\nnewlines\r\n and emoji 🎉 and <tags> & </s>  <|assistant|>"
+},
+{
+"ok": "[gMASK]<sop><|user|>\n<|assistant|>"
+},
+{
+"ok": "[gMASK]<sop><|assistant|>"
+}
+]
+}

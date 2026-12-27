@@ -1,0 +1,16 @@
+[package]
+name = "brahma-ggml-sys"
+description = "ggml's CPU tensor kernels (vendored, MIT) built for Brahma's expert kernels"
+version.workspace = true
+edition.workspace = true
+license = "AGPL-3.0-only AND MIT"
+rust-version.workspace = true
+publish = false
+links = "ggml"
+build = "build.rs"
+
+[lib]
+name = "brahma_ggml_sys"
+
+[build-dependencies]
+cc = "1"

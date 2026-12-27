@@ -1,0 +1,2 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+const pill=(label,status,run)=>`<span class="pill" role="switch" aria-checked="true" aria-disabled="true" title="System plugin: always on, can't be turned off">${esc(label||'On')}</span><span class="st${run?' run':''}">${esc(status||'')}</span>`;const REC='<span class="b rec" title="Built into Brahma and always on">Recommended</span>';

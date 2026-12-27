@@ -1,0 +1,3 @@
+# The maturin that builds the native kernels (install.sh). Regenerate native/maturin.lock with:
+#   uv pip compile native/maturin.in --universal --generate-hashes --python-version 3.11 -o native/maturin.lock
+maturin==1.16.0

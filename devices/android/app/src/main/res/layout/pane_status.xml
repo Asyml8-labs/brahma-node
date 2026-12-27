@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/Section"
+        android:text="@string/status" />
+
+    <TextView
+        android:id="@+id/state"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textAppearance="@android:style/TextAppearance.DeviceDefault.Large" />
+
+    <TextView
+        android:id="@+id/detail"
+        style="@style/Help" />
+
+    <Button
+        android:id="@+id/start_stop"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:minHeight="56dp"
+        android:text="@string/start" />
+
+    <TableLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:stretchColumns="1">
+
+        <TableRow>
+            <TextView style="@style/Label" android:text="@string/label_parent" />
+            <TextView android:id="@+id/v_parent" style="@style/Value" />
+        </TableRow>
+        <TableRow>
+            <TextView style="@style/Label" android:text="@string/label_experts" />
+            <TextView android:id="@+id/v_experts" style="@style/Value" />
+        </TableRow>
+        <TableRow>
+            <TextView style="@style/Label" android:text="@string/label_calls" />
+            <TextView android:id="@+id/v_calls" style="@style/Value" />
+        </TableRow>
+        <TableRow>
+            <TextView style="@style/Label" android:text="@string/label_fallbacks" />
+            <TextView android:id="@+id/v_fallbacks" style="@style/Value" />
+        </TableRow>
+        <TableRow>
+            <TextView style="@style/Label" android:text="@string/label_mean" />
+            <TextView android:id="@+id/v_mean" style="@style/Value" />
+        </TableRow>
+        <TableRow>
+            <TextView style="@style/Label" android:text="@string/label_charging" />
+            <TextView android:id="@+id/v_charging" style="@style/Value" />
+        </TableRow>
+        <TableRow>
+            <TextView style="@style/Label" android:text="@string/label_thermal" />
+            <TextView android:id="@+id/v_thermal" style="@style/Value" />
+        </TableRow>
+        <TableRow>
+            <TextView style="@style/Label" android:text="@string/label_budget" />
+            <TextView android:id="@+id/v_budget" style="@style/Value" />
+        </TableRow>
+    </TableLayout>
+</LinearLayout>

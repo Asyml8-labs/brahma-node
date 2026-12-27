@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "app-screens",
+  "description": "The app's own screens (ui/): its events and commands. The node's pages are remote content and are not listed, so they get no IPC.",
+  "windows": ["main", "computer"],
+  "permissions": ["core:event:default"]
+}

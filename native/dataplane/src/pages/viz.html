@@ -1,0 +1,175 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Brahma Live View</title>
+<!--APPTHEME-->
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 ui-sans-serif,-apple-system,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:8px 12px;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font:600 19px/1 ui-serif,Georgia,serif}.logo span{color:var(--accent)}.mut{color:var(--mut)}
+header .sp{flex:1}/*APPNAV_CSS*/
+main{max-width:1280px;margin:0 auto;padding:16px 20px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.card h2{font-size:12.5px;margin:0 0 8px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.full{grid-column:1/-1}
+form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=text]{flex:1;min-width:220px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:10px 12px;font:inherit}
+button,select{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:9px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--mut)}button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}button.primary:hover{filter:brightness(.94)}
+svg{width:100%;height:auto;display:block}
+.stage{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.step{border:1px solid var(--line);border-radius:10px;padding:7px 8px;font-size:12px;color:var(--mut);transition:all .15s}
+.step b{display:block;color:var(--fg);font-size:12.5px}.step.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--fg)}
+#caption{font-size:13.5px;min-height:42px}
+#tokens{font:14px/1.9 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto}
+#tokens span{border-radius:4px;padding:1px 0;cursor:default}#tokens span.cur{outline:2px solid var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:8px}.kpi .v{font-size:19px;font-weight:650}.kpi .l{font-size:11.5px;color:var(--mut)}
+canvas{width:100%;display:block;border-radius:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+@media (max-width:900px){header{flex-wrap:wrap;padding:10px 14px;gap:8px 10px}header #model{order:5;flex-basis:100%;font-size:12.5px}main{grid-template-columns:1fr;padding:12px 14px}.stage{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header><div class="logo">Mybrahma<span>.</span> live view</div><div class="mut" id="model">connecting…</div><div class="sp"></div>
+<!--APPNAV--></header>
+<main>
+<div class="card full"><form id="f"><input type="text" id="q" placeholder="Type a prompt and watch the mesh process it" value="Explain what a mixture-of-experts model is in one paragraph.">
+<select id="speed" title="Playback"><option value="slow">Slow motion</option><option value="real">Real speed</option></select>
+<select id="max"><option>24</option><option selected>48</option><option>96</option></select>
+<button class="primary" id="run">Run</button><button type="button" id="replay" disabled>Replay</button></form></div>
+
+<div class="card"><h2>The mesh, right now</h2>
+<div class="stage" id="stage"></div>
+<svg id="topo" viewBox="0 0 640 380"></svg>
+<div class="legend" id="tlegend"></div>
+<div id="caption" class="mut" style="margin-top:10px"></div></div>
+
+<div class="card"><h2>Router decisions: which experts fire, per layer</h2>
+<div class="kpis"><div class="kpi"><div class="v" id="k1">–</div><div class="l">tokens generated</div></div><div class="kpi"><div class="v" id="k2">–</div><div class="l">tokens / s (real)</div></div>
+<div class="kpi"><div class="v" id="k3">–</div><div class="l">expert calls</div></div><div class="kpi"><div class="v" id="k4">–</div><div class="l">INT4 over trunk</div></div></div>
+<canvas id="heat"></canvas>
+<div class="legend"><span>rows = layers (top = first) · columns = experts · brightness = how often chosen · colour = network of the hosting node (this node, LAN, WAN, WWW) · white box = chosen for the current token</span></div></div>
+
+<div class="card full"><h2>Generated text: each token tinted by how long it took</h2><div id="tokens" class="mut">Run a prompt to begin.</div></div>
+<div class="card full mut" style="font-size:12.5px">Link latencies, call rates and every node's hardware are on the <a href="/network#links">Network page</a>.</div>
+</main>
+<script>
+const X=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');   // peer-reported values are escaped
+const $=s=>document.querySelector(s);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let info={},net={},nodes=[],pos={},counts={},heat=[],events=[],playing=false,cur=null,stats={tok:0,calls:0,int4:0,cross:0,t0:0,decode:0};
+const STAGES=[['Tokenize','text → token ids'],['Prefill','whole prompt through every layer'],['Attention','on the token node'],['Route + dispatch','top-k experts on remote nodes'],['Sample','LM head picks the next token']];
+$('#stage').innerHTML=STAGES.map((s,i)=>`<div class="step" id="st${i}"><b>${i+1}. ${s[0]}</b>${s[1]}</div>`).join('');
+const stage=i=>STAGES.forEach((_,j)=>$('#st'+j).classList.toggle('on',j===i));
+const cap=t=>$('#caption').innerHTML=t;
+/*APPLIVE*/const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function loadTopo(){const [i,m]=await Promise.all([fetch('api/info').then(r=>r.json()),fetch('api/netmap').then(r=>r.json())]);
+info=i;net=m;nodes=(m.nodes||[]).filter(n=>n.member);sig=nodesSig();
+$('#model').textContent=`${i.model} · ${nodes.length} node${nodes.length==1?'':'s'}`+(i.arch?` · ${i.arch.layers} layers × ${i.arch.experts} experts, top-${i.arch.top_k}${i.arch.shared?' + shared expert':''}`:'');
+if(!heat.length&&i.arch)heat=Array.from({length:i.arch.layers},()=>new Array(i.arch.experts).fill(0));drawTopo();drawHeat()}
+
+// What a node is: the hardware it reports (profiler.hardware()), shortest useful name first.
+const CODE=/^[A-Za-z]+\d+,\d+$/,JUNK=/^(system product name|to be filled|default string|none|unknown)/i;
+function hwName(n){const h=n.hw||{};const dev=h.device&&!CODE.test(h.device)&&!JUNK.test(h.device)?h.device.replace(/ Rev [\d.]+$/,''):'';
+return dev||h.cpu||(n.hw_tier?n.hw_tier+' tier':'unknown hardware')}
+function hwLine(n){const h=n.hw||{},bits=[];const nm=hwName(n);if(h.cpu&&h.cpu!==nm)bits.push(h.cpu);
+if(n.cores)bits.push(n.cores+' cores');if(n.ram_gb)bits.push(Math.round(n.ram_gb)+' GB');if(h.gpu&&!(h.cpu&&h.gpu.startsWith(h.cpu)))bits.push(h.gpu);if(h.os)bits.push(h.os);return bits.join(' · ')}
+const GROUPS=[['self','This node'],['lan','LAN'],['wan','WAN · federated'],['www','WWW · public']];
+const tcol=t=>css('--'+(['self','lan','wan','www'].includes(t)?t:'mut'));
+const tierOf=id=>(nodes.find(n=>n.node_id==id)||{}).tier||'lan';
+let geo={};
+function layout(){pos={};geo={groups:{},hub:null,h:0};const tn=info.token_node,me=nodes.find(n=>n.node_id==tn);
+let y=24;const cx=320;if(me){pos[me.node_id]={x:cx,y:y+34,tier:'self',n:me};y+=96}
+geo.hub={x:cx,y:y};y+=26;
+GROUPS.slice(1).forEach(([t,label])=>{const ns=nodes.filter(n=>n.tier===t&&n.node_id!=tn).sort((a,b)=>a.node_id-b.node_id);if(!ns.length)return;
+const per=Math.min(4,ns.length),rows=Math.ceil(ns.length/per),h=rows*104+34;geo.groups[t]={x0:16,y0:y,w:608,h,label,n:ns.length,port:{x:cx,y:y}};
+ns.forEach((n,k)=>{const r=Math.floor(k/per),c=k%per,cnt=Math.min(per,ns.length-r*per);pos[n.node_id]={x:cx+(c-(cnt-1)/2)*150,y:y+62+r*104,tier:t,n}});y+=h+18});
+geo.h=Math.max(y,180);$('#topo').setAttribute('viewBox',`0 0 640 ${geo.h}`)}
+function drawTopo(){layout();const tn=info.token_node;let h='';const mut=css('--mut'),wire=css('--wire'),fg=css('--fg'),panel=css('--panel');
+if(!nodes.length){$('#topo').innerHTML=`<text x="320" y="90" font-size="13" text-anchor="middle" fill="${mut}">Waiting for this node's network…</text>`;return}
+const me=pos[tn];if(me)h+=`<line x1="${me.x}" y1="${me.y}" x2="${geo.hub.x}" y2="${geo.hub.y}" stroke="${wire}" stroke-width="5" stroke-linecap="round"/>`;
+Object.entries(geo.groups).forEach(([t,g])=>{const c=tcol(t);
+h+=`<line x1="${geo.hub.x}" y1="${geo.hub.y}" x2="${g.port.x}" y2="${g.port.y}" stroke="${wire}" stroke-width="5" stroke-linecap="round"/>`;
+h+=`<rect x="${g.x0}" y="${g.y0}" width="${g.w}" height="${g.h}" rx="14" fill="none" stroke="${c}" stroke-opacity=".55" stroke-dasharray="4 4"/><text x="${g.x0+14}" y="${g.y0+20}" font-size="12" fill="${c}" font-weight="600">${g.label} · ${g.n} node${g.n>1?'s':''}</text>`});
+Object.values(pos).forEach(p=>{if(p.tier!=='self'){const g=geo.groups[p.tier];h+=`<line x1="${g.port.x}" y1="${g.port.y}" x2="${p.x}" y2="${p.y}" stroke="${wire}" stroke-width="1.5" opacity=".7"/>`}});
+if(Object.keys(geo.groups).length)h+=`<circle cx="${geo.hub.x}" cy="${geo.hub.y}" r="5" fill="${panel}" stroke="${mut}"/>`;
+Object.entries(pos).forEach(([id,p])=>{const c=tcol(p.tier),isT=+id===tn,r=isT?24:20,n=p.n,ms=(net.links||[]).find(l=>l.b==='n'+id);const lat=ms?(ms.live_ms??ms.rtt_ms):null;
+h+=`<g id="n${X(id)}"><title>${X('Node '+id+' · '+hwName(n)+(hwLine(n)?' · '+hwLine(n):'')+(n.emulated?' · simulated '+(n.hw_tier||'')+' tier':''))}</title><circle class="glow" cx="${p.x}" cy="${p.y}" r="${r+7}" fill="${c}" opacity="0"/><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${panel}" stroke="${c}" stroke-width="${isT?4:2.5}"/>
+<text x="${p.x}" y="${p.y+4}" font-size="13" font-weight="650" text-anchor="middle" fill="${fg}">${X(id)}</text>
+<text x="${p.x}" y="${p.y-r-8}" font-size="10.5" text-anchor="middle" fill="${isT?css('--accent'):c}" font-weight="600">${X(trim((isT?'token node · ':'')+hwName(n),isT?40:24))}</text>
+<text x="${p.x}" y="${p.y+r+15}" font-size="10" text-anchor="middle" fill="${mut}">${X(trim([n.ram_gb?Math.round(n.ram_gb)+' GB':'',n.cores?n.cores+' cores':'',lat!=null&&!isT?(+lat).toFixed(1)+' ms':''].filter(Boolean).join(' · '),28))}</text>
+<text class="cnt" x="${p.x}" y="${p.y+r+28}" font-size="10" text-anchor="middle" fill="${mut}">${counts[id]||0} calls</text></g>`});
+h+='<g id="pulses"></g>';$('#topo').innerHTML=h;
+const sim=nodes.some(n=>n.emulated);
+$('#tlegend').innerHTML=GROUPS.filter(([t])=>t==='self'||geo.groups[t]).map(([t,l])=>`<span><i style="background:${tcol(t)}"></i>${l}</span>`).join('')+'<span>● FP16 vector &nbsp;◆ INT4 vector (compressed for a slower link)</span>'+(sim?'<span>Some nodes are simulated tiers on this machine (demo mode)</span>':'')}
+const trim=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t;
+function glow(id,a){const g=document.querySelector(`#n${id} .glow`);if(g){g.setAttribute('opacity',a);g.style.transition='opacity .35s'}}
+function bump(id){counts[id]=(counts[id]||0)+1;const t=document.querySelector(`#n${id} .cnt`);if(t)t.textContent=counts[id]+' calls'}
+function path(a,b){const A=pos[a],B=pos[b];if(!A||!B)return null;const pts=[A];
+if(A.tier!=='self'&&geo.groups[A.tier])pts.push(geo.groups[A.tier].port);pts.push(geo.hub);if(B.tier!=='self'&&geo.groups[B.tier])pts.push(geo.groups[B.tier].port);pts.push(B);
+return pts.filter((p,i,arr)=>!i||p.x!==arr[i-1].x||p.y!==arr[i-1].y)}
+function along(pts,t){const seg=[];let L=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);seg.push(d);L+=d}
+let r=t*L;for(let i=0;i<seg.length;i++){if(r<=seg[i]){const f=seg[i]?r/seg[i]:0;return {x:pts[i].x+(pts[i+1].x-pts[i].x)*f,y:pts[i].y+(pts[i+1].y-pts[i].y)*f}}r-=seg[i]}return pts[pts.length-1]}
+function fly(from,to,int4,dur){const pts=path(from,to);if(!pts)return Promise.resolve();const g=$('#pulses');
+const el=document.createElementNS('http://www.w3.org/2000/svg',int4?'rect':'circle');const c=int4?css('--b2'):css('--accent');
+if(int4){el.setAttribute('width',8);el.setAttribute('height',8);el.setAttribute('transform','rotate(45)');el.setAttribute('fill',c)}else{el.setAttribute('r',4.5);el.setAttribute('fill',c)}
+const p0=pts[0];if(int4)el.setAttribute('transform',`translate(${p0.x},${p0.y}) rotate(45)`),el.setAttribute('x',-4),el.setAttribute('y',-4);else{el.setAttribute('cx',p0.x);el.setAttribute('cy',p0.y)}
+g.appendChild(el);const t0=performance.now();
+return new Promise(res=>{function f(now){const t=Math.min(1,(now-t0)/dur);const p=along(pts,t<.5?t*2:2-t*2);
+if(int4){el.setAttribute('x',-4);el.setAttribute('y',-4);el.setAttribute('transform',`translate(${p.x},${p.y}) rotate(45)`)}else{el.setAttribute('cx',p.x);el.setAttribute('cy',p.y)}
+if(t<1)requestAnimationFrame(f);else{el.remove();res()}}requestAnimationFrame(f)})}
+
+const hc=$('#heat');
+function drawHeat(sel){if(!info.arch)return;const L=info.arch.layers,E=info.arch.experts,W=hc.clientWidth||520,cw=W/E,ch=Math.max(6,Math.min(14,cw*1.2));
+hc.width=W*devicePixelRatio;hc.height=L*ch*devicePixelRatio;hc.style.height=L*ch+'px';const x=hc.getContext('2d');x.scale(devicePixelRatio,devicePixelRatio);
+let mx=1;heat.forEach(r=>r.forEach(v=>mx=Math.max(mx,v)));const hostOf=info.hosts||{};
+for(let l=0;l<L;l++)for(let e=0;e<E;e++){const v=heat[l][e],h=(hostOf[`L${l}.E${e}`]||[])[0],tc=tcol(h==info.token_node?'self':tierOf(h));
+x.fillStyle=css('--line');x.globalAlpha=1;x.fillRect(e*cw+.5,l*ch+.5,cw-1,ch-1);if(v){x.fillStyle=tc;x.globalAlpha=.18+.82*Math.sqrt(v/mx);x.fillRect(e*cw+.5,l*ch+.5,cw-1,ch-1)}}
+x.globalAlpha=1;if(sel){x.strokeStyle=css('--fg');x.lineWidth=1.5;sel.forEach(c=>x.strokeRect(c.e*cw+1,c.l*ch+1,cw-2,ch-2))}}
+
+function kpis(){$('#k1').textContent=stats.tok;$('#k2').textContent=stats.decode?(Math.max(0,stats.tok-1)/stats.decode).toFixed(1):'–';
+$('#k3').textContent=stats.calls.toLocaleString();$('#k4').textContent=stats.calls?Math.round(100*stats.int4/stats.calls)+'%':'–'}
+
+async function play(ev,slow){const tn=info.token_node||1;
+if(ev.type==='prefill'){stage(1);const calls=ev.calls||[],byL={};calls.forEach(c=>(byL[c.layer]=byL[c.layer]||[]).push(c));
+cap(`<b>Prefill.</b> The prompt became <b>${X(ev.tokens)} tokens</b>. All of them pass through every layer together: attention runs on node ${tn}, then each token's router picks ${info.arch?.top_k} experts, and rows are batched per hosting node. ${calls.length.toLocaleString()} expert calls in ${X(ev.ms)} ms.`);
+for(const l of Object.keys(byL).sort((a,b)=>a-b)){const cs=byL[l],hosts={};cs.forEach(c=>{hosts[c.host]=c;heat[c.layer][+c.expert.split('.E')[1]]+=c.rows||1;stats.calls++;if(c.enc==='INT4')stats.int4++;bump(c.host)});
+Object.keys(hosts).forEach(h=>glow(h,.35));const fl=Object.values(hosts).map(c=>fly(tn,c.host,c.enc==='INT4',slow?380:120));
+if(slow){drawHeat(cs.map(c=>({l:c.layer,e:+c.expert.split('.E')[1]})));kpis()}await Promise.all(fl);Object.keys(hosts).forEach(h=>glow(h,0))}
+drawHeat();kpis();return}
+if(ev.type==='token'){stats.tok++;const span=document.createElement('span');span.textContent=ev.text;const lat=ev.ms;
+span.title=`token ${ev.step+1} · ${lat} ms · ${ev.calls.length} expert calls`;span.style.background=`color-mix(in srgb,${css('--accent')} ${Math.min(60,lat/12)}%,transparent)`;
+document.querySelectorAll('#tokens span.cur').forEach(s=>s.classList.remove('cur'));span.classList.add('cur');
+if(stats.tok===1)$('#tokens').textContent='';$('#tokens').appendChild(span);$('#tokens').classList.remove('mut');$('#tokens').scrollTop=1e9;
+const calls=ev.calls||[];if(!calls.length){stage(4);cap(`<b>Sample.</b> The LM head on node ${tn} scored the vocabulary; the first token is <code>${X(ev.text)}</code>.`);if(slow)await sleep(500);kpis();return}
+const byL={};calls.forEach(c=>(byL[c.layer]=byL[c.layer]||[]).push(c));const per=slow?Math.max(110,1800/Object.keys(byL).length):Math.max(8,lat/Object.keys(byL).length);
+for(const l of Object.keys(byL).sort((a,b)=>a-b)){const cs=byL[l];stage(slow&&+l%2?2:3);
+if(slow)cap(`<b>Token ${X(ev.step+1)}, layer ${+l+1}/${info.arch?.layers}.</b> Attention on node ${tn} reads the KV cache. The router chose experts ${X(cs.map(c=>c.expert.split('.E')[1]).join(', '))}, hosted on node${cs.length>1?'s':''} ${X([...new Set(cs.map(c=>c.host))].join(', '))}. ${cs.some(c=>c.enc==='INT4')?'Vectors on slower links travel as INT4. ':''}${info.arch?.shared?'The shared expert runs on the token node. ':''}Results are gated and added to the residual stream.`);
+cs.forEach(c=>{heat[c.layer][+c.expert.split('.E')[1]]++;stats.calls++;if(c.enc==='INT4')stats.int4++;bump(c.host);glow(c.host,.45)});
+if(slow)drawHeat(cs.map(c=>({l:c.layer,e:+c.expert.split('.E')[1]})));
+await Promise.all([...new Set(cs.map(c=>c.host))].map(h=>{const c=cs.find(x=>x.host==h);return fly(tn,h,c.enc==='INT4',per*.9)}));cs.forEach(c=>glow(c.host,0))}
+stage(4);if(slow){cap(`<b>Sample.</b> After layer ${info.arch?.layers}, the LM head on node ${tn} produced <code>${X(ev.text)}</code> (${X(lat)} ms on the real mesh).`);await sleep(350)}
+drawHeat();kpis()}}
+
+async function player(slow){if(playing)return;playing=true;while(events.length&&cur.idx<events.length){await play(events[cur.idx++],slow)}playing=false;
+if(cur.done&&cur.idx>=events.length){stage(-1);cap(`<b>Done.</b> ${stats.tok} tokens; ${stats.calls.toLocaleString()} expert calls across ${Object.keys(counts).length} nodes. Hover a token to see its latency. Brighter cells in the heatmap are experts the router used most for this prompt.`)}}
+
+function reset(){counts={};stats={tok:0,calls:0,int4:0,cross:0,decode:0};if(info.arch)heat=Array.from({length:info.arch.layers},()=>new Array(info.arch.experts).fill(0));drawTopo();drawHeat();kpis()}
+$('#f').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim();if(!q)return;await loadTopo();reset();events=[];cur={idx:0,done:false};$('#replay').disabled=true;
+$('#tokens').textContent='';stage(0);cap(`<b>Tokenize.</b> The chat template wraps your message; the tokenizer turns it into ids. Next, the token node runs the whole prompt through ${info.arch?.layers} layers.`);
+const slow=$('#speed').value==='slow';$('#run').disabled=true;
+const r=await fetch('api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:q}],temperature:0.7,max_new:+$('#max').value})});
+const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+while((i=buf.indexOf('\n\n'))>=0){const line=buf.slice(0,i);buf=buf.slice(i+2);if(!line.startsWith('data: '))continue;const ev=JSON.parse(line.slice(6));
+if(ev.type==='done'){stats.decode=ev.new_tokens>1?(ev.new_tokens-1)/ev.tok_s:0;cur.done=true;continue}if(ev.type==='error'){cap('<b>Error.</b> '+X(ev.error));continue}
+if(ev.type==='token'&&ev.calls?.length){}events.push(ev);player(slow)}}
+cur.done=true;player(slow);$('#run').disabled=false;$('#replay').disabled=false};
+$('#replay').onclick=()=>{reset();$('#tokens').textContent='';cur={idx:0,done:true};player($('#speed').value==='slow')};
+window.addEventListener('resize',()=>drawHeat());
+let sig='';
+function nodesSig(){return nodes.map(n=>n.node_id+':'+n.tier+':'+hwName(n)).join(',')}
+// on every change: this node's network (who is connected, over which network, on what hardware)
+async function pollNet(){if(playing)return;try{const [m,s]=await Promise.all([fetch('api/netmap').then(r=>r.json()),fetch('api/state').then(r=>r.json())]);
+net=m;const was=sig;nodes=(m.nodes||[]).filter(n=>n.member);sig=nodesSig();info.hosts=s.experts||info.hosts;
+if(sig!==was)await loadTopo();else drawHeat()}catch(e){}}
+loadTopo().catch(()=>{}).then(()=>live(pollNet));
+</script></body></html>

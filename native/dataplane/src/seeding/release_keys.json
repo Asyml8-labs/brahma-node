@@ -1,0 +1,13 @@
+{
+  "comment": "Asyml8 release public keys (Ed25519 JWK) that sign seeding manifests (docs/seeding.md). scripts/seed_release.py keygen prints an entry to add here.",
+  "keys": [
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "Eie7E4WVwbdrVrwG4PoMJTFDNNTkXDvDiiLkDLmAFc8",
+      "kid": "vOrrp3psGIoSOqY0hWlNXxUmNY3Mc6uyeN9E_qY3SoM",
+      "use": "sig",
+      "alg": "EdDSA"
+    }
+  ]
+}

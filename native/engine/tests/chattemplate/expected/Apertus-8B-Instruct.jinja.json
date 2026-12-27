@@ -1,0 +1,80 @@
+{
+"tokens": {
+"bos_token": "<s>",
+"eos_token": "</s>",
+"unk_token": "<unk>",
+"pad_token": "<pad>"
+},
+"out": [
+{
+"ok": "<s><|system_start|>You are Apertus, a helpful assistant created by the SwissAI initiative.\nKnowledge cutoff: 2024-04\nCurrent date: 2026-03-05<|system_end|><|developer_start|>Deliberation: disabled\nTool Capabilities: disabled<|developer_end|><|user_start|>Hello!<|user_end|><|assistant_start|>"
+},
+{
+"ok": "<s><|system_start|>You are Apertus, a helpful assistant created by the SwissAI initiative.\nKnowledge cutoff: 2024-04\nCurrent date: 2026-03-05<|system_end|><|developer_start|>Deliberation: disabled\nTool Capabilities: disabled<|developer_end|><|user_start|>Hello!<|user_end|>"
+},
+{
+"ok": "<s><|system_start|>You are a helpful assistant.<|system_end|><|developer_start|>Deliberation: disabled\nTool Capabilities: disabled<|developer_end|><|user_start|>What is 2+2?<|user_end|><|assistant_start|>"
+},
+{
+"ok": "<s><|system_start|>You are a helpful assistant.<|system_end|><|developer_start|>Deliberation: disabled\nTool Capabilities: disabled<|developer_end|><|user_start|>Hi<|user_end|><|assistant_start|>Hello! How can I help?<|assistant_end|><|user_start|>Tell me a joke.<|user_end|><|assistant_start|>"
+},
+{
+"ok": "<s><|system_start|>You are Apertus, a helpful assistant created by the SwissAI initiative.\nKnowledge cutoff: 2024-04\nCurrent date: 2026-03-05<|system_end|><|developer_start|>Deliberation: disabled\nTool Capabilities: disabled<|developer_end|><|user_start|>Hi<|user_end|><|assistant_start|>Hello!"
+},
+{
+"err": "Invalid user message: user",
+"kind": "TemplateError"
+},
+{
+"err": "Invalid system message",
+"kind": "TemplateError"
+},
+{
+"ok": "<s><|system_start|>You are a helpful assistant.<|system_end|><|developer_start|>Deliberation: disabled\nTool Capabilities:\n// Get the current weather in a city.\ntype get_weather = (_: {\n// City name, e.g. \"Zürich\"\ncity: string,\nunit?: \"celsius\" | \"fahrenheit\"\n}) => any;\n// Search the web.\ntype search = (_: {\nquery: string,\nlimit?: number, // default: 5,\nscore?: number,\ntags?: string[],\nsafe?: boolean\n}) => any;<|developer_end|><|user_start|>Weather in Zürich?<|user_end|><|assistant_start|>"
+},
+{
+"ok": "<s><|system_start|>You are Apertus, a helpful assistant created by the SwissAI initiative.\nKnowledge cutoff: 2024-04\nCurrent date: 2026-03-05<|system_end|><|developer_start|>Deliberation: disabled\nTool Capabilities:\n// Get the current weather in a city.\ntype get_weather = (_: {\n// City name, e.g. \"Zürich\"\ncity: string,\nunit?: \"celsius\" | \"fahrenheit\"\n}) => any;\n// Search the web.\ntype search = (_: {\nquery: string,\nlimit?: number, // default: 5,\nscore?: number,\ntags?: string[],\nsafe?: boolean\n}) => any;<|developer_end|><|user_start|>Weather in Zürich?<|user_end|><|assistant_start|>"
+},
+{
+"ok": "<s><|system_start|>You are Apertus, a helpful assistant created by the SwissAI initiative.\nKnowledge cutoff: 2024-04\nCurrent date: 2026-03-05<|system_end|><|developer_start|>Deliberation: disabled\nTool Capabilities:\n// Get the current weather in a city.\ntype get_weather = (_: {\n// City name, e.g. \"Zürich\"\ncity: string,\nunit?: \"celsius\" | \"fahrenheit\"\n}) => any;\n// Search the web.\ntype search = (_: {\nquery: string,\nlimit?: number, // default: 5,\nscore?: number,\ntags?: string[],\nsafe?: boolean\n}) => any;<|developer_end|><|user_start|>Weather in Zürich?<|user_end|><|assistant_start|><|tools_prefix|>[{\"get_weather\": {\"city\": \"Zürich\", \"unit\": \"celsius\"}}]<|tools_suffix|>[{\"temp\": 21}]It is 21 °C.<|assistant_end|><|user_start|>Thanks<|user_end|><|assistant_start|>"
+},
+{
+"ok": "<s><|system_start|>You are Apertus, a helpful assistant created by the SwissAI initiative.\nKnowledge cutoff: 2024-04\nCurrent date: 2026-03-05<|system_end|><|developer_start|>Deliberation: disabled\nTool Capabilities:\n// Get the current weather in a city.\ntype get_weather = (_: {\n// City name, e.g. \"Zürich\"\ncity: string,\nunit?: \"celsius\" | \"fahrenheit\"\n}) => any;\n// Search the web.\ntype search = (_: {\nquery: string,\nlimit?: number, // default: 5,\nscore?: number,\ntags?: string[],\nsafe?: boolean\n}) => any;<|developer_end|><|user_start|>Weather in Zürich?<|user_end|><|assistant_start|><|tools_prefix|>[{\"get_weather\": \"{\\\"city\\\": \\\"Zürich\\\", \\\"unit\\\": \\\"celsius\\\"}\"}]<|tools_suffix|>[21 degrees]<|assistant_start|>"
+},
+{
+"ok": "<s><|system_start|>You are a helpful assistant.<|system_end|><|developer_start|>Deliberation: disabled\nTool Capabilities:\n// Get the current weather in a city.\ntype get_weather = (_: {\n// City name, e.g. \"Zürich\"\ncity: string,\nunit?: \"celsius\" | \"fahrenheit\"\n}) => any;\n// Search the web.\ntype search = (_: {\nquery: string,\nlimit?: number, // default: 5,\nscore?: number,\ntags?: string[],\nsafe?: boolean\n}) => any;<|developer_end|><|user_start|>Weather and rain?<|user_end|><|assistant_start|>Let me check.<|tools_prefix|>[{\"get_weather\": {\"city\": \"Zürich\", \"unit\": \"celsius\"}}, {\"search\": {\"query\": \"rain \\\"days\\\"\", \"limit\": 3, \"score\": 0.75, \"tags\": [\"a\", \"b\"], \"safe\": true}}]<|tools_suffix|>[sunny, 130 days]<|assistant_start|>"
+},
+{
+"ok": "<s><|system_start|>You are Apertus, a helpful assistant created by the SwissAI initiative.\nKnowledge cutoff: 2024-04\nCurrent date: 2026-03-05<|system_end|><|developer_start|>Deliberation: enabled\nTool Capabilities: disabled<|developer_end|><|user_start|>2+2?<|user_end|><|assistant_start|>4<|assistant_end|><|user_start|>3+3?<|user_end|><|assistant_start|>"
+},
+{
+"ok": "<s><|system_start|>You are Apertus, a helpful assistant created by the SwissAI initiative.\nKnowledge cutoff: 2024-04\nCurrent date: 2026-03-05<|system_end|><|developer_start|>Deliberation: disabled\nTool Capabilities: disabled<|developer_end|><|user_start|>2+2?<|user_end|><|assistant_start|>4"
+},
+{
+"ok": "<s><|system_start|>You are Apertus, a helpful assistant created by the SwissAI initiative.\nKnowledge cutoff: 2024-04\nCurrent date: 2026-03-05<|system_end|><|developer_start|>Deliberation: disabled\nTool Capabilities: disabled<|developer_end|><|user_start|>Hi<|user_end|><|assistant_start|>"
+},
+{
+"ok": "<s><|system_start|>You are a helpful assistant.<|system_end|><|developer_start|>Deliberation: enabled\nTool Capabilities: disabled<|developer_end|><|user_start|>Hi<|user_end|><|assistant_start|>"
+},
+{
+"ok": "<s><|system_start|>You are Apertus, a helpful assistant created by the SwissAI initiative.\nKnowledge cutoff: 2024-04\nCurrent date: 2026-03-05<|system_end|><|developer_start|>Deliberation: disabled\nTool Capabilities: disabled<|developer_end|><|user_start|>Write a haiku.<|user_end|><|assistant_start|>Autumn moonlight—"
+},
+{
+"err": "can only concatenate str (not \"list\") to str",
+"kind": "TypeError"
+},
+{
+"ok": "<s><|system_start|>You are Apertus, a helpful assistant created by the SwissAI initiative.\nKnowledge cutoff: 2024-04\nCurrent date: 2026-03-05<|system_end|><|developer_start|>Deliberation: disabled\nTool Capabilities: disabled<|developer_end|><|user_start|>How long is the lake?<|user_end|><|assistant_start|>"
+},
+{
+"ok": "<s><|system_start|>Réponds en français. 日本語も OK. \"quotes\" and 'apostrophes' \\ back\\slash<|system_end|><|developer_start|>Deliberation: disabled\nTool Capabilities: disabled<|developer_end|><|user_start|>  Tabs\tand\nnewlines\r\n and emoji 🎉 and <tags> & </s>  <|user_end|><|assistant_start|>"
+},
+{
+"ok": "<s><|system_start|>You are Apertus, a helpful assistant created by the SwissAI initiative.\nKnowledge cutoff: 2024-04\nCurrent date: 2026-03-05<|system_end|><|developer_start|>Deliberation: disabled\nTool Capabilities: disabled<|developer_end|><|user_start|><|user_end|><|assistant_start|>"
+},
+{
+"err": "Invalid message role",
+"kind": "TemplateError"
+}
+]
+}

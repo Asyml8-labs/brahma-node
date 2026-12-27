@@ -1,0 +1,116 @@
+{
+ "comment": "Shared by supabase/functions/tests/node_https_test.ts and tests/test_node_https.py. docs/node-https.md.",
+ "labels": [
+  {
+   "pubkey": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+   "label": "eh7ddx5bksrgcytl7bkai36se4"
+  },
+  {
+   "pubkey": "0000000000000000000000000000000000000000000000000000000000000000",
+   "label": "mzuhvlpymk6xo3epygfy5h4oea"
+  },
+  {
+   "pubkey": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "label": "v6lbg5qpojrv7pnujjnauy6dt4"
+  }
+ ],
+ "addresses": {
+  "allowed_v4": [
+   "10.0.0.1",
+   "10.255.255.255",
+   "172.16.0.1",
+   "172.31.255.254",
+   "192.168.0.1",
+   "192.168.255.255",
+   "169.254.1.1",
+   "100.64.0.1",
+   "100.127.255.254"
+  ],
+  "cgnat_v4": [
+   "100.64.0.1",
+   "100.127.255.254"
+  ],
+  "refused_v4": [
+   "172.15.255.255",
+   "172.32.0.0",
+   "192.169.0.1",
+   "192.167.255.255",
+   "11.0.0.1",
+   "9.255.255.255",
+   "127.0.0.1",
+   "0.0.0.0",
+   "255.255.255.255",
+   "224.0.0.1",
+   "8.8.8.8",
+   "192.0.2.1",
+   "100.63.255.255",
+   "100.128.0.0",
+   "169.253.255.255",
+   "169.255.0.0",
+   "010.0.0.1",
+   "10.0.0.01",
+   "10.0.0",
+   "10.0.0.1.",
+   " 10.0.0.1",
+   "10.0.0.256",
+   "0x0a.0.0.1",
+   "",
+   "10.0.0.1/8",
+   "10.0.0.1:80"
+  ],
+  "allowed_v6": [
+   "fd00::1",
+   "fc00::1",
+   "fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+   "fe80::1",
+   "febf::1",
+   "fd7a:115c:a1e0::1",
+   "fd12:3456:789a::10",
+   "fd00:0:0:1::1",
+   "fd00::1:0:0:1:1",
+   "fd00:0:1:2:3:4:5:6"
+  ],
+  "refused_v6": [
+   "fbff::1",
+   "fec0::1",
+   "::1",
+   "::",
+   "2001:db8::1",
+   "2606:4700::1111",
+   "::ffff:10.0.0.1",
+   "::ffff:a00:1",
+   "64:ff9b::a00:1",
+   "ff02::1",
+   "FD00::1",
+   "fd00:0::1",
+   "fd00:0:0:0:0:0:0:1",
+   "fd00::1%eth0",
+   "[fd00::1]",
+   "fe80::1%2",
+   "fd00::0001",
+   "fd00::1:0:0:0:1",
+   "fd00:0:0:1::1:1",
+   "fd00::1:2:3:4:5:6",
+   "fd00::1::2",
+   "fd00:::1",
+   "fd00::1.2.3.4"
+  ]
+ },
+ "request": {
+  "secret": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+  "fn": "node-dns",
+  "method": "POST",
+  "body": "{\"a\":[\"192.168.1.10\"],\"aaaa\":[\"fd12:3456:789a::10\"]}",
+  "headers": {
+   "x-brahma-node": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+   "x-brahma-ts": "1764000000",
+   "x-brahma-sig": "11459959d30cec4e57229380a45b18c1e86e771bbc835aec0aa31a034b5458b065e9124ed3880e2b45a500122030b66f3d5d3f00483bc3f501cdf8de84b1c30f"
+  }
+ },
+ "csr": {
+  "pubkey": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+  "name": "eh7ddx5bksrgcytl7bkai36se4.node.example",
+  "der": "MIIBATCBpwIBADAAMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAESQYYut6DxNlFTk8b4w8jpkNrLrniIbHd8hRVFiSAPhG4PVRlM48t-lgb_uDLPZbWIypwZYVU2Z52ITVA4tZ-P6BFMEMGCSqGSIb3DQEJDjE2MDQwMgYDVR0RBCswKYInZWg3ZGR4NWJrc3JnY3l0bDdia2FpMzZzZTQubm9kZS5leGFtcGxlMAoGCCqGSM49BAMCA0kAMEYCIQCVc3myRDVMtHuaXf-kS81TKdPUz9TJHpHcy5wSfkoWWQIhAOI1Rob1CoPBDWLyUchoRvBnRdmuUVxg8DEVERpEMkpT",
+  "made_by": "brahma.devices.https.make_csr"
+ }
+}

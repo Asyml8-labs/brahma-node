@@ -1,0 +1,171 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Brahma Connectors</title>
+<!--APPTHEME-->
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 ui-sans-serif,-apple-system,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:8px 12px;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font:600 19px/1 ui-serif,Georgia,serif}.logo span{color:var(--accent)}.sp{flex:1}
+/*APPNAV_CSS*/
+/*TABS_CSS*/
+main{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+.intro{font-size:13.5px;color:var(--mut);background:var(--soft);border-radius:10px;padding:10px 14px;margin-bottom:18px}
+h2{font-size:15px;margin:26px 0 10px;display:flex;align-items:center;gap:10px}h2 .s{font-weight:400;font-size:12.5px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.card h3{margin:0;font-size:14.5px}.card p{margin:0;font-size:13px;color:var(--mut)}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.b{font-size:11px;border-radius:99px;padding:1px 8px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.b.reference{color:var(--head);border-color:var(--head)}.b.vendor{color:var(--ok);border-color:var(--ok)}
+.b.ro{color:var(--ok)}.b.rw,.b.remote{color:var(--warn);border-color:var(--warn)}
+button{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}button:hover{filter:brightness(.94)}
+button.ghost{background:none;color:var(--fg);border:1px solid var(--line)}button.ghost:hover{filter:none;border-color:var(--mut)}button:disabled{opacity:.45;cursor:default}
+input,select{font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg)}
+.filters{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}.filters input{flex:1 1 240px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}code{font:12.5px ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 5px;border-radius:5px;word-break:break-all}
+#installed{overflow-x:auto}
+.empty{font-size:13px;color:var(--mut)}.err{color:var(--bad);font-size:13px}.okc{color:var(--ok)}
+details{font-size:13px;color:var(--mut);margin-top:8px}
+dialog{max-width:620px;width:calc(100% - 24px);border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--fg);padding:18px 20px}
+dialog::backdrop{background:rgba(0,0,0,.35)}dialog h3{margin:0 0 8px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:13px;margin:10px 0}.kv div:nth-child(odd){color:var(--mut)}
+.warn{background:color-mix(in srgb,var(--warn) 10%,transparent);border:1px solid var(--warn);color:var(--fg);border-radius:10px;padding:8px 12px;font-size:13px;margin:8px 0}
+.field{display:flex;flex-direction:column;gap:3px;margin:8px 0}.field label{font-size:13px;font-weight:600}.field small{color:var(--mut);font-size:12px}
+.acts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.consent{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:10px}
+</style></head><body>
+<header><div class="logo">Mybrahma<span>.</span></div><div style="color:var(--mut);font-size:14px">Connectors</div><div class="sp"></div>
+<!--APPNAV--></header>
+<nav class="mtabs" aria-label="Marketplace"><a href="/marketplace">Plugins</a><a href="/connectors" aria-current="page">Connectors</a></nav>
+<main>
+<div class="intro">Connectors are MCP servers that let the chat read from your files, databases and services. They run in a
+separate connector process on this machine, only after you approve them (here or with <code>brahma connectors add</code>). Discovery is passive: Brahma listens for services
+that announce themselves, checks well-known ports on this machine only, and lists mounted network volumes. It never scans other machines.</div>
+
+<h2>Found on your network <span class="s" id="dstat">scanning…</span><button class="ghost" id="rescan">Scan again</button></h2>
+<div class="grid" id="found"></div><details id="other" hidden><summary></summary><table id="othert"></table></details>
+
+<h2>Installed <span class="s" id="istat"></span></h2>
+<div id="installed"></div>
+
+<h2>Marketplace <span class="s" id="mstat"></span></h2>
+<div class="filters"><input id="q" placeholder="Search connectors"><select id="cat"><option value="">All categories</option></select>
+<select id="trust"><option value="">Any publisher</option><option value="reference">Reference</option><option value="vendor">Vendor</option><option value="community">Community</option></select></div>
+<div class="grid" id="market"></div>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dform" autocomplete="off"></form></dialog>
+<script>
+/*APPASK*/const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/*PILL_JS*/
+let CAT=[],BY={};
+async function j(path,body){const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+ const d=await r.json().catch(()=>({error:'bad response'}));if(!r.ok)throw new Error(d.error||r.status);return d}
+const TRUST={reference:'Reference server',vendor:'Official vendor',community:'Community'};
+function badges(c){const a=c.access;return (c.system?REC:'')+`<span class="b ${esc(c.trust)}" title="${esc(c.publisher)}">${esc(TRUST[c.trust])}</span>`+
+ (a.writes?'<span class="b rw" title="Some tools can change data; each use needs your confirmation">can write</span>':'<span class="b ro">read-only</span>')+
+ (a.spends?'<span class="b rw" title="Lookups use credits of your plan; each use needs your confirmation">uses credits</span>':'')+
+ (a.remote_service?`<span class="b remote" title="Data is sent to ${esc(a.remote_service)}">sends data to ${esc(a.remote_service)}</span>`:'')+
+ `<span class="b">${esc(c.category)}</span>`}
+
+function cardHTML(c,extra){return `<div class="card"><div class="row"><h3>${esc(c.name)}</h3><span class="sp"></span></div>
+ <div class="row">${badges(c)}</div><p>${esc(c.description)}</p><p style="font-size:12px">by ${esc(c.publisher)}${c.package.version?' · '+esc(c.package.name)+'@'+esc(c.package.version):''}</p>
+ <div class="row">${extra||''}${!c.system?`<button data-connect="${esc(c.id)}">Connect…</button>`:
+  c.config.some(f=>f.required&&!f.default)?`<button data-connect="${esc(c.id)}">Pick a folder…</button>`:pill('On','Always installed')}</div></div>`}
+
+function renderMarket(){const q=$('#q').value.toLowerCase(),cat=$('#cat').value,tr=$('#trust').value;
+ const list=CAT.filter(c=>(!cat||c.category==cat)&&(!tr||c.trust==tr)&&(!q||(c.name+' '+c.description+' '+c.publisher+' '+c.id).toLowerCase().includes(q)))
+  .sort((a,b)=>(b.system?1:0)-(a.system?1:0));   /* Recommended (system) first */
+ $('#mstat').textContent=`${list.length} of ${CAT.length}`;$('#market').innerHTML=list.map(c=>cardHTML(c)).join('')||'<div class="empty">No connector matches.</div>';wire($('#market'))}
+
+function wire(root){root.querySelectorAll('[data-connect]').forEach(b=>b.onclick=()=>consent(b.dataset.connect,JSON.parse(b.dataset.pre||'{}')))}
+
+const signs=c=>!!(c.endpoint&&c.endpoint.sign_in);
+/* PAGES: the service's sign-in page of each connector that waits for one */
+const PAGES={};let POLL;
+async function signIn(id){delete PAGES[id];try{const {url}=await j('/api/connectors/signin',{id});
+ /* the service chose the address: only a web page is opened or linked */
+ if(!/^https?:\/\//i.test(url))throw new Error('The service gave no web page to sign in on.');
+ PAGES[id]=url;window.open(url,'_blank','noopener')}
+ catch(e){ask(e.message,{no:''})}
+ await loadInstalled();$('#installed').scrollIntoView({block:'nearest'})}
+const signLink=id=>PAGES[id]?`<br><a href="${esc(PAGES[id])}" target="_blank" rel="noopener noreferrer">Open the sign-in page</a>`:'';
+function status(i){if(i.sign_in=='waiting')return 'Waiting for you to sign in, in your browser'+signLink(i.id);
+ if(i.error)return '<span class="err">'+esc(i.error)+'</span>';
+ if(i.sign_in=='needed')return '<span class="err">Not signed in</span>';
+ if(i.system)return pill('On',i.running?'Running':'Ready, starts when used',i.running);
+ return i.running?'<span class="okc">running</span>':i.sign_in=='done'?'<span class="okc">signed in</span>':'idle (starts on first use)'}
+
+const NET={local:'Only this machine',lan:'A server you name on your network',internet:'A service on the internet'};
+function consent(id,pre){const c=BY[id];if(!c)return;const a=c.access;pre=pre||{};
+ const fields=c.config.map(f=>{const v=f.type=='secret'?'':(pre[f.name]??f.default??'');
+  const type=f.type=='secret'?'password':f.type=='port'?'number':'text';
+  return `<div class="field"><label for="f_${esc(f.name)}">${esc(f.label)}${f.required?' *':''}</label>
+  <input id="f_${esc(f.name)}" name="${esc(f.name)}" data-secret="${f.type=='secret'?1:0}" type="${type}" ${f.type=='secret'?'autocomplete="new-password"':'autocomplete="off"'} value="${esc(v)}" ${f.required?'required':''} placeholder="${esc(f.type=='folder'||f.type=='file'?'/absolute/path':'')}">
+  ${f.help?`<small>${esc(f.help)}</small>`:''}${f.type=='secret'?'<small>Stored in your login Keychain (or a private file on Linux). Never shown again.</small>':''}</div>`}).join('');
+ $('#dform').innerHTML=`<h3>Connect ${esc(c.name)}?</h3><div class="row">${badges(c)}</div>
+ <div class="kv"><div>Publisher</div><div>${esc(c.publisher)} · <a href="${esc(c.homepage)}" target="_blank" rel="noopener noreferrer">source</a></div>
+ <div>What will run</div><div><code>${esc(c.runs)}</code><br><small style="color:var(--mut)">${c.transport=='stdio'?'Started as its own process, in its own folder under ~/.brahma/connectors/. The pinned package is downloaded by '+esc(c.launch.command)+' the first time.':'Brahma connects to this HTTP endpoint; nothing is installed.'+(signs(c)?' You sign in on '+esc(a.remote_service)+'\'s own page, in your browser. Brahma never sees your password.':'')}</small></div>
+ <div>What it can access</div><div>${esc(a.summary)}</div>
+ <div>Can it change things?</div><div>${a.writes?'<b>Yes.</b> '+(a.write_tools.length?'Tools that can modify data ('+a.write_tools.map(esc).join(', ')+')':'Some tools can modify data')+'; Brahma asks you before each use of any tool not marked read-only.':'No: it is configured read-only'+(a.read_only_option?' ('+esc(a.read_only_option)+')':'')+'. Brahma still asks before any tool the server does not mark read-only.'}</div>
+ <div>Where it connects</div><div>${esc(NET[a.network]||a.network)}</div>
+ ${a.notes?`<div>Notes</div><div>${esc(a.notes)}</div>`:''}</div>
+ ${a.remote_service?`<div class="warn"><b>Data leaves this machine.</b> What the chat reads or sends through this connector goes to ${esc(a.remote_service)} and is subject to its terms.</div>`:''}
+ ${a.network!='local'&&!a.remote_service?'<div class="warn">The connector talks to the server address you enter below. Results come back to this machine only.</div>':''}
+ ${fields||(signs(c)?'':'<p class="empty">No settings needed.</p>')}
+ <label class="consent"><input type="checkbox" id="agree" required> <span>I want to run this connector. Its results are shown to the chat as data from an untrusted source.</span></label>
+ <div class="err" id="derr"></div><div class="acts"><button class="ghost" value="cancel" formnovalidate>Cancel</button><button id="go" value="ok">${signs(c)?'Connect and sign in':'Connect'}</button></div>`;
+ const dlg=$('#dlg');dlg.showModal();
+ $('#go').onclick=async e=>{e.preventDefault();if(!$('#dform').reportValidity())return;
+  const config={},secrets={};$('#dform').querySelectorAll('input[name]').forEach(i=>{(i.dataset.secret=='1'?secrets:config)[i.name]=i.value});
+  $('#go').disabled=true;$('#derr').textContent='';
+  try{const i=await j('/api/connectors/install',{catalog_id:id,config,secrets});clearSecrets();dlg.close();
+   if(signs(c))signIn(i.id);else loadInstalled()}
+  catch(err){$('#derr').textContent=err.message;$('#go').disabled=false}};
+ dlg.onclose=clearSecrets}
+function clearSecrets(){$('#dform').querySelectorAll('input[data-secret="1"]').forEach(i=>{i.value=''});}
+
+async function loadInstalled(){try{const l=await j('/api/connectors/installed');$('#istat').textContent=l.length?`${l.length} connected`:'';
+ $('#installed').innerHTML=l.length?'<table><tr><th>Connector</th><th>Status</th><th>Tools / resources</th><th>Access</th><th></th></tr>'+l.map(i=>`<tr data-id="${esc(i.id)}">
+ <td><b>${esc(i.name)}</b> ${i.system?REC:''}<br><code>${esc(i.id)}</code></td>
+ <td>${status(i)}</td>
+ <td class="cnt">–</td><td>${i.writes?'<span class="b rw">can write</span>':'<span class="b ro">read-only</span>'}${i.remote_service?' <span class="b remote">'+esc(i.remote_service)+'</span>':''}</td>
+ <td style="white-space:nowrap">${i.sign_in=='needed'||i.sign_in=='waiting'||(i.sign_in&&i.error)?`<button data-signin>${i.sign_in=='waiting'?'Start again':'Sign in'}</button> `:''}${i.sign_in=='needed'||i.sign_in=='waiting'?'':'<button class="ghost" data-inspect>Check</button>'}${i.system?'':' <button class="ghost" data-remove>Disconnect</button>'}</td></tr>`).join('')+'</table>':'<div class="empty">Nothing connected yet.</div>';
+ clearTimeout(POLL);if(l.some(i=>i.sign_in=='waiting'))POLL=setTimeout(loadInstalled,2000);
+ $('#installed').querySelectorAll('[data-signin]').forEach(b=>b.onclick=()=>{b.disabled=true;signIn(b.closest('tr').dataset.id)});
+ $('#installed').querySelectorAll('[data-inspect]').forEach(b=>b.onclick=()=>inspect(b.closest('tr')));
+ $('#installed').querySelectorAll('[data-remove]').forEach(b=>b.onclick=async()=>{const id=b.closest('tr').dataset.id;
+  if(!await ask('Disconnect '+id+'? Its saved settings and secrets are deleted. Files it wrote in ~/.brahma/connectors/'+id+' stay.',{ok:'Disconnect'}))return;
+  try{await j('/api/connectors/remove',{id});loadInstalled()}catch(e){ask(e.message,{no:''})}});
+ }catch(e){$('#installed').innerHTML='<div class="err">'+esc(e.message)+'</div>'}}
+
+async function inspect(tr){const id=tr.dataset.id,cell=tr.querySelector('.cnt');cell.textContent='starting…';
+ try{const t=await j('/api/connectors/tools?id='+encodeURIComponent(id));let r={resources:[]};try{r=await j('/api/connectors/resources?id='+encodeURIComponent(id))}catch(e){}
+  const w=t.filter(x=>x.needs_confirmation).length;
+  cell.innerHTML=`${t.length} tools (${w} need confirmation) · ${r.resources.length} resources<details><summary>tools</summary>${t.map(x=>esc(x.name)+(x.needs_confirmation?' ✎':'')).join(', ')}</details>`;loadInstalledStatus(tr)}
+ catch(e){cell.innerHTML='<span class="err">'+esc(e.message)+'</span>'}}
+function loadInstalledStatus(tr){tr.children[1].innerHTML='<span class="okc">running</span>'}
+
+const SRC={mdns:'announced on the network',ssdp:'UPnP device',localhost:'on this machine',volume:'mounted volume'};
+async function discover(){$('#dstat').textContent='scanning… (about 4 s)';$('#rescan').disabled=true;
+ try{const r=await j('/api/connectors/discover');const hit=r.filter(x=>x.matches.length),rest=r.filter(x=>!x.matches.length);
+  $('#dstat').textContent=`${hit.length} with a matching connector, ${rest.length} other`;
+  $('#found').innerHTML=hit.map((x,k)=>`<div class="card"><h3>${esc(x.name||x.service)}</h3>
+   <p>${esc(SRC[x.source]||x.source)} · ${esc(x.mount||[x.host||x.address,x.port].filter(Boolean).join(':'))} · <code>${esc(x.service)}</code></p>
+   ${['_smb._tcp','_afpovertcp._tcp','_nfs._tcp','_webdav._tcp'].includes(x.service)?'<p>Mount the share first (Finder: Go › Connect to Server); it then appears as a volume you can connect.</p>':''}
+   <div class="row">${x.matches.map(m=>BY[m]?`<button data-connect="${esc(m)}" data-pre='${esc(JSON.stringify(x.prefill[m]||{}))}'>Connect ${esc(BY[m].name)}…</button>`:'').join('')}</div></div>`).join('')||'<div class="empty">No matching services found nearby.</div>';
+  wire($('#found'));
+  const o=$('#other');o.hidden=!rest.length;o.querySelector('summary').textContent=`${rest.length} other devices and services seen (no connector for them)`;
+  $('#othert').innerHTML=rest.map(x=>`<tr><td>${esc(x.source)}</td><td>${esc(x.name)}</td><td>${esc([x.host||x.address,x.port].filter(Boolean).join(':'))}</td><td><code>${esc(x.service)}</code></td></tr>`).join('')}
+ catch(e){$('#dstat').textContent='';$('#found').innerHTML='<div class="err">'+esc(e.message)+'</div>'}
+ $('#rescan').disabled=false}
+
+async function init(){try{CAT=await j('/api/connectors/catalog');CAT.forEach(c=>BY[c.id]=c);
+ [...new Set(CAT.map(c=>c.category))].sort().forEach(c=>$('#cat').insertAdjacentHTML('beforeend',`<option>${esc(c)}</option>`));renderMarket();
+ const to=new URLSearchParams(location.search).get('connect');if(BY[to]){history.replaceState(null,'',location.pathname);consent(to)}}
+ catch(e){$('#market').innerHTML='<div class="err">'+esc(e.message)+'</div>'}
+ loadInstalled();discover()}
+$('#q').oninput=renderMarket;$('#cat').onchange=renderMarket;$('#trust').onchange=renderMarket;$('#rescan').onclick=discover;
+init();
+</script></body></html>

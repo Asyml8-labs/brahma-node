@@ -1,0 +1,2 @@
+# The setuptools install.sh builds Brahma with on an Intel Mac (requirements.lock gets it through torch).
+setuptools==84.2.1

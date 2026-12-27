@@ -1,0 +1,1 @@
+upstream https://github.com/ggml-org/ggml commit 4b326040 (2026-12-04): include/, cmake/, CMakeLists.txt, src/ core files, src/ggml-cpu/ and the GPU backends src/ggml-{metal,vulkan,cuda,hip}/. With the changes in native/ggml-sys/patches/. Refresh with scripts/vendor-ggml.sh.

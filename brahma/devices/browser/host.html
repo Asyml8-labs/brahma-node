@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Brahma device</title>
+<link rel="stylesheet" href="/brahma/host/host.css">
+<script type="module" src="/brahma/host/host.js"></script>
+</head>
+<body data-version="__BRAHMA_VERSION__">
+<main>
+  <h1>Brahma device</h1>
+  <p class="lead">This tab hosts some of your node's experts while it stays open and on screen.
+    It joins only the node that paired it, and never stores or sends what it computes anywhere else.</p>
+
+  <section id="pair" hidden>
+    <label for="link">Pairing link from <code>brahma device pair</code></label>
+    <input id="link" type="password" autocomplete="off" spellcheck="false" placeholder="brahma-attach://...">
+    <p class="note">The link holds this device's key. Paste it only on your own device.</p>
+  </section>
+
+  <section id="ready" hidden>
+    <p>Paired as <strong id="device"></strong> with node <strong id="node"></strong>.</p>
+  </section>
+
+  <section>
+    <label for="budget">Memory for experts</label>
+    <select id="budget">
+      <option value="300">300 MB</option>
+      <option value="500">500 MB</option>
+      <option value="1024">1 GB</option>
+      <option value="2048">2 GB</option>
+    </select>
+    <label class="check"><input id="remember" type="checkbox"> Remember this device in this browser</label>
+  </section>
+
+  <div class="buttons">
+    <button id="start" type="button">Start serving</button>
+    <button id="stop" type="button" hidden>Stop</button>
+    <button id="forget" type="button" class="quiet" hidden>Forget this device</button>
+  </div>
+
+  <dl id="status">
+    <dt>Status</dt><dd id="state">Not started</dd>
+    <dt>Experts held</dt><dd id="experts">0</dd>
+    <dt>Weights in memory</dt><dd id="weights">0 MB</dd>
+    <dt>Calls answered</dt><dd id="calls">0</dd>
+    <dt>Median compute</dt><dd id="p50">-</dd>
+    <dt>Screen kept awake</dt><dd id="wake">No</dd>
+    <dt>Encryption</dt><dd id="crypto">-</dd>
+  </dl>
+  <p id="error" class="error" role="alert"></p>
+  <p id="empty" class="note" role="status" hidden>Connected, but the node has sent this device nothing to work on yet.
+    If that does not change, its Settings page says why under Add a phone or tablet.</p>
+  <p id="wake-note" class="note"></p>
+  <p class="note">Serving stops when this tab is hidden and starts again when you come back to it.
+    Your node computes anything this tab cannot answer, so closing it never breaks a reply.</p>
+
+  <p id="secure" class="note" hidden>This node also has a secure address, where the screen can stay on:
+    <a id="secure-link" href="/brahma/host">open the secure page</a>.</p>
+  <div id="secure-problem" class="note" role="status" hidden>
+    <p id="secure-message"></p>
+    <details id="rebind-help" hidden>
+      <summary>How to allow the name in your router</summary>
+      <p>Some routers block names that point to addresses in your home network. That is called DNS rebinding
+        protection. Allow <code id="rebind-domain">the node domain</code> as an exception:</p>
+      <ul>
+        <li>OpenWrt and other dnsmasq routers: Network, DHCP and DNS, Filter, "Domain whitelist", or
+          <code>rebind-domain-ok=/<span class="rebind-domain">domain</span>/</code> in dnsmasq.conf.</li>
+        <li>pfSense: Services, DNS Resolver, Custom options: <code>server:</code> then
+          <code>private-domain: "<span class="rebind-domain">domain</span>"</code>.</li>
+        <li>AVM FRITZ!Box: Home Network, Network, Network Settings, DNS Rebind Protection: add the domain.</li>
+        <li>Other routers: look for "DNS rebinding protection" and add the domain.</li>
+      </ul>
+      <p>A phone that uses its own DNS (Android Private DNS, a VPN, iCloud Private Relay) can get a different
+        answer. This page keeps working over the plain address meanwhile.</p>
+    </details>
+  </div>
+</main>
+</body>
+</html>

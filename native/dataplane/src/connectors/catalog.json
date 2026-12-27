@@ -1,0 +1,3722 @@
+{
+  "version": 1,
+  "updated": "2026-12-26",
+  "connectors": [
+    {
+      "id": "filesystem",
+      "name": "Files",
+      "publisher": "Asyml8",
+      "trust": "vendor",
+      "category": "files",
+      "system": true,
+      "description": "Read and search files inside one folder you choose, PDF and Office files too.",
+      "homepage": "https://mybrahma.com",
+      "package": {
+        "registry": "none",
+        "name": "brahma-files",
+        "version": "1"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "{brahma}",
+        "args": [
+          "files",
+          "--read-only",
+          "--",
+          "{folder}"
+        ],
+        "env": {}
+      },
+      "config": [
+        {
+          "name": "folder",
+          "label": "Folder",
+          "type": "folder",
+          "required": true,
+          "default": "",
+          "help": "Only this folder (and its subfolders) is visible."
+        }
+      ],
+      "access": {
+        "summary": "Lists, reads and searches files in the chosen folder; started with --read-only, so no write tools are registered.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "--read-only (set by default)",
+        "network": "local",
+        "remote_service": null,
+        "notes": "Part of Brahma: nothing else to install. PDF, Word, Excel and PowerPoint files are read as text. Credential files (.env, keys) are left out."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "network-share",
+      "name": "Network Share",
+      "publisher": "Asyml8",
+      "trust": "vendor",
+      "category": "files",
+      "description": "Read and search files on a mounted network volume (SMB, AFP, NFS or WebDAV).",
+      "homepage": "https://mybrahma.com",
+      "package": {
+        "registry": "none",
+        "name": "brahma-files",
+        "version": "1"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "{brahma}",
+        "args": [
+          "files",
+          "--read-only",
+          "--",
+          "{share}"
+        ],
+        "env": {}
+      },
+      "config": [
+        {
+          "name": "share",
+          "label": "Mounted share",
+          "type": "folder",
+          "required": true,
+          "default": "",
+          "help": "Path where the share is mounted, e.g. /Volumes/NAS on macOS or /mnt/nas on Linux. Mount it first."
+        }
+      ],
+      "access": {
+        "summary": "Lists, reads and searches files on the mounted share; started with --read-only, so no write tools are registered.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "--read-only (set by default)",
+        "network": "lan",
+        "remote_service": null,
+        "notes": "Same server as Files, pointed at a mount point. The OS mounts the share; this server does not connect to the NAS itself or handle its credentials. A search stops after 8 seconds and says so."
+      },
+      "discovery": {
+        "mdns": [
+          "_smb._tcp",
+          "_afpovertcp._tcp",
+          "_nfs._tcp",
+          "_webdav._tcp"
+        ],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": [
+          "smbfs",
+          "afpfs",
+          "nfs",
+          "nfs4",
+          "webdav",
+          "cifs",
+          "davfs"
+        ]
+      }
+    },
+    {
+      "id": "disk",
+      "name": "Disk (read-write)",
+      "publisher": "Asyml8",
+      "trust": "vendor",
+      "category": "files",
+      "system": true,
+      "description": "Read and write files on mounted drives: external disks and network shares, not your home folder or system disk. Every write asks you first.",
+      "homepage": "https://mybrahma.com",
+      "package": {
+        "registry": "none",
+        "name": "brahma-files",
+        "version": "1"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "{brahma}",
+        "args": [
+          "files",
+          "--",
+          "{drives}"
+        ],
+        "env": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Lists, reads, searches and writes files on the drives mounted when it starts: /Volumes/* on macOS (not the boot volume); /media, /run/media and /mnt mounts on Linux (not /mnt on WSL, where it holds the Windows drives).",
+        "writes": true,
+        "write_tools": [
+          "write_file",
+          "append_file",
+          "edit_file",
+          "create_directory",
+          "move_file",
+          "copy_file"
+        ],
+        "read_only_option": "",
+        "network": "local",
+        "remote_service": null,
+        "notes": "A system connector: always installed and can't be removed. Every write tool asks before it runs. With no drive mounted it doesn't start."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "publisher": "Model Context Protocol",
+      "trust": "reference",
+      "category": "dev",
+      "description": "Inspect and work with a local Git repository: status, diffs, log, branches.",
+      "homepage": "https://github.com/modelcontextprotocol/servers/tree/main/src/git",
+      "package": {
+        "registry": "pypi",
+        "name": "mcp-server-git",
+        "version": "2026.11.4"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "uvx",
+        "args": [
+          "mcp-server-git@2026.11.4",
+          "--repository",
+          "{repo}"
+        ],
+        "env": {}
+      },
+      "config": [
+        {
+          "name": "repo",
+          "label": "Repository folder",
+          "type": "folder",
+          "required": true,
+          "default": "",
+          "help": "Any folder inside the Git working tree; the whole repository is admitted."
+        }
+      ],
+      "access": {
+        "summary": "Reads status, diffs, log and branches of the chosen repository, and can stage, commit, reset, branch, checkout and merge.",
+        "writes": true,
+        "write_tools": [
+          "git_add",
+          "git_commit",
+          "git_reset",
+          "git_create_branch",
+          "git_checkout",
+          "git_merge"
+        ],
+        "read_only_option": "",
+        "network": "local",
+        "remote_service": null,
+        "notes": "No read-only mode. --repository is the only confinement; without it the server could touch any repository the process can reach. It does not push to remotes (no push tool)."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "fetch",
+      "name": "Web Fetch",
+      "publisher": "Model Context Protocol",
+      "trust": "reference",
+      "category": "web",
+      "system": true,
+      "description": "Fetch a web page and return its content as Markdown.",
+      "homepage": "https://github.com/modelcontextprotocol/servers/tree/main/src/fetch",
+      "package": {
+        "registry": "pypi",
+        "name": "mcp-server-fetch",
+        "version": "2026.11.4"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "uvx",
+        "args": [
+          "mcp-server-fetch@2026.11.4"
+        ],
+        "env": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Fetches public URLs the model asks for and converts them to Markdown; it does not modify anything.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "the websites it opens",
+        "notes": "Fetches arbitrary URLs from the internet, so requested URLs (and anything placed in them) reach those sites. Private, loopback and link-local addresses are refused by default (--allow-private-ips turns that off); robots.txt is obeyed for model-initiated fetches. --allowed-hosts can restrict it to named hosts. A GET can still have side effects on badly designed sites."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "memory",
+      "name": "Memory",
+      "publisher": "Model Context Protocol",
+      "trust": "reference",
+      "category": "knowledge",
+      "system": true,
+      "description": "A small knowledge graph (entities, relations, observations) stored in a local JSONL file.",
+      "homepage": "https://github.com/modelcontextprotocol/servers/tree/main/src/memory",
+      "package": {
+        "registry": "npm",
+        "name": "@modelcontextprotocol/server-memory",
+        "version": "2.1.0"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@modelcontextprotocol/server-memory@2.1.0"
+        ],
+        "env": {
+          "MEMORY_FILE_PATH": "{workdir}/memory.jsonl"
+        }
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads, searches, creates and deletes entities, relations and observations in the local memory file.",
+        "writes": true,
+        "write_tools": [
+          "create_entities",
+          "create_relations",
+          "add_observations",
+          "delete_entities",
+          "delete_observations",
+          "delete_relations"
+        ],
+        "read_only_option": "",
+        "network": "local",
+        "remote_service": null,
+        "notes": "Set MEMORY_FILE_PATH to a path you own: without it the graph lives inside the npx cache and can be deleted when the package is reinstalled or the cache is cleared. Brahma keeps the memory file in this connector's own folder (~/.brahma/connectors/<id>/memory.jsonl)."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "time",
+      "name": "Time",
+      "publisher": "Model Context Protocol",
+      "trust": "reference",
+      "category": "productivity",
+      "system": true,
+      "description": "Current time and time-zone conversion.",
+      "homepage": "https://github.com/modelcontextprotocol/servers/tree/main/src/time",
+      "package": {
+        "registry": "pypi",
+        "name": "mcp-server-time",
+        "version": "2026.11.4"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "uvx",
+        "args": [
+          "mcp-server-time@2026.11.4"
+        ],
+        "env": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Returns the current time, converts between IANA time zones and computes times in the past.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "local",
+        "remote_service": null,
+        "notes": "Uses the system time zone unless --local-timezone is passed. Touches no data."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "postgres",
+      "name": "PostgreSQL",
+      "publisher": "Google (MCP Toolbox for Databases)",
+      "trust": "vendor",
+      "category": "databases",
+      "description": "Query and inspect a PostgreSQL database using Google's MCP Toolbox prebuilt Postgres toolset.",
+      "homepage": "https://github.com/googleapis/mcp-toolbox",
+      "package": {
+        "registry": "npm",
+        "name": "@toolbox-sdk/server",
+        "version": "1.16.0"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@toolbox-sdk/server@1.16.0",
+          "--prebuilt",
+          "postgres",
+          "--stdio"
+        ],
+        "env": {
+          "POSTGRES_HOST": "{host}",
+          "POSTGRES_PORT": "{port}",
+          "POSTGRES_DATABASE": "{database}",
+          "POSTGRES_USER": "{user}",
+          "POSTGRES_PASSWORD": "{password}"
+        }
+      },
+      "config": [
+        {
+          "name": "host",
+          "label": "Host",
+          "type": "host",
+          "required": true,
+          "default": "127.0.0.1",
+          "help": ""
+        },
+        {
+          "name": "port",
+          "label": "Port",
+          "type": "port",
+          "required": true,
+          "default": "5432",
+          "help": ""
+        },
+        {
+          "name": "database",
+          "label": "Database",
+          "type": "text",
+          "required": true,
+          "default": "",
+          "help": ""
+        },
+        {
+          "name": "user",
+          "label": "User",
+          "type": "text",
+          "required": true,
+          "default": "",
+          "help": "Use a role with only SELECT privileges for read-only access."
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "type": "secret",
+          "required": true,
+          "default": "",
+          "help": ""
+        }
+      ],
+      "access": {
+        "summary": "Lists schemas, tables, indexes, stats and settings, explains queries, and runs any SQL the database role permits via execute_sql.",
+        "writes": true,
+        "write_tools": [
+          "execute_sql"
+        ],
+        "read_only_option": "",
+        "network": "lan",
+        "remote_service": null,
+        "notes": "No server-side read-only switch for the prebuilt toolset: execute_sql runs arbitrary SQL, so writes are limited only by the database role's privileges. Connect with a read-only role. The npm package ships native binaries for macOS (x64, arm64), Linux x64 and Windows only (no Linux arm64)."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [
+          5432
+        ],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "home-assistant",
+      "name": "Home Assistant",
+      "publisher": "Home Assistant",
+      "trust": "vendor",
+      "category": "home",
+      "description": "Home Assistant's built-in Model Context Protocol Server integration.",
+      "homepage": "https://www.home-assistant.io/integrations/mcp_server/",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "{url}/api/mcp",
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "config": [
+        {
+          "name": "url",
+          "label": "Home Assistant URL",
+          "type": "url",
+          "required": true,
+          "default": "http://homeassistant.local:8123",
+          "help": ""
+        },
+        {
+          "name": "token",
+          "label": "Long-lived access token",
+          "type": "secret",
+          "required": true,
+          "default": "",
+          "help": "Create one under your Home Assistant user profile > Security."
+        }
+      ],
+      "access": {
+        "summary": "Exposes the tool sets chosen in the integration: Device control (the Assist tools, only for entities you exposed to voice assistants) and, for admin users, a Home Assistant tool set that reads all entities, logs and history and can perform any action.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "Turn on the integration's Read-only option (applies to the main /api/mcp URL; off by default).",
+        "network": "lan",
+        "remote_service": null,
+        "notes": "You must first add the 'Model Context Protocol' integration in Home Assistant (Settings > Devices & services). Tools can control devices. Exact tool names depend on the enabled tool sets and are not listed in the docs. The current docs describe OAuth sign-in; this entry uses a Bearer long-lived access token, which the endpoint accepts through Home Assistant's standard HTTP auth (checked in the integration source, not stated in the docs). Transport is Streamable HTTP; a legacy SSE endpoint exists at /mcp_server/sse. /api/mcp/assist limits a client to Device control only."
+      },
+      "discovery": {
+        "mdns": [
+          "_home-assistant._tcp"
+        ],
+        "ssdp": [],
+        "ports": [
+          8123
+        ],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "redis",
+      "name": "Redis",
+      "publisher": "Redis",
+      "trust": "vendor",
+      "category": "databases",
+      "description": "Read and write Redis data structures: strings, hashes, lists, sets, sorted sets, streams, JSON, pub/sub.",
+      "homepage": "https://github.com/redis/mcp-redis",
+      "package": {
+        "registry": "pypi",
+        "name": "redis-mcp-server",
+        "version": "0.5.1"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "uvx",
+        "args": [
+          "redis-mcp-server@0.5.1"
+        ],
+        "env": {
+          "REDIS_HOST": "{host}",
+          "REDIS_PORT": "{port}",
+          "REDIS_USERNAME": "{username}",
+          "REDIS_PWD": "{password}"
+        }
+      },
+      "config": [
+        {
+          "name": "host",
+          "label": "Host",
+          "type": "host",
+          "required": true,
+          "default": "127.0.0.1",
+          "help": ""
+        },
+        {
+          "name": "port",
+          "label": "Port",
+          "type": "port",
+          "required": true,
+          "default": "6379",
+          "help": ""
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "type": "text",
+          "required": false,
+          "default": "default",
+          "help": ""
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "type": "secret",
+          "required": false,
+          "default": "",
+          "help": ""
+        }
+      ],
+      "access": {
+        "summary": "Gets and sets keys and data structures, publishes to channels and manages streams on the Redis server.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "lan",
+        "remote_service": null,
+        "notes": "No read-only flag. The README documents tool groups rather than individual tool names, so write_tools is left empty although many tools write. For read-only use, connect as a Redis ACL user limited to +@read -@write."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [
+          6379
+        ],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "mongodb",
+      "name": "MongoDB",
+      "publisher": "MongoDB",
+      "trust": "vendor",
+      "category": "databases",
+      "description": "Query and inspect a MongoDB deployment: find, aggregate, schema, indexes, stats.",
+      "homepage": "https://github.com/mongodb-js/mongodb-mcp-server",
+      "package": {
+        "registry": "npm",
+        "name": "mongodb-mcp-server",
+        "version": "3.3.0"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "mongodb-mcp-server@3.3.0",
+          "--readOnly"
+        ],
+        "env": {
+          "MDB_MCP_CONNECTION_STRING": "{connection_string}",
+          "MDB_MCP_TELEMETRY": "disabled"
+        }
+      },
+      "config": [
+        {
+          "name": "connection_string",
+          "label": "Connection string",
+          "type": "secret",
+          "required": true,
+          "default": "",
+          "help": "e.g. mongodb://user:pass@host:27017/db"
+        }
+      ],
+      "access": {
+        "summary": "Runs find, aggregate, count and explain and describes databases, collections, schemas and indexes; started with --readOnly, so create/update/delete tools are not registered.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "--readOnly or MDB_MCP_READ_ONLY=true (set by default)",
+        "network": "lan",
+        "remote_service": null,
+        "notes": "Read-only by default; without --readOnly it adds insert-many, update-many, delete-many, create-collection, create-index, drop-collection, drop-database, drop-index and rename-collection. Telemetry is turned off here (MDB_MCP_TELEMETRY=disabled; on by default upstream). Atlas tools need separate API credentials and are not configured. The search-knowledge tool queries MongoDB's online documentation service. MDB_MCP_CONNECTION_STRING is marked deprecated upstream in favour of MDB_MCP_CONNECTION_STRINGS but still works."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [
+          27017
+        ],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "mysql",
+      "name": "MySQL",
+      "publisher": "benborla",
+      "trust": "community",
+      "category": "databases",
+      "description": "Inspect schemas and run SQL against a MySQL database.",
+      "homepage": "https://github.com/benborla/mcp-server-mysql",
+      "package": {
+        "registry": "npm",
+        "name": "@benborla29/mcp-server-mysql",
+        "version": "2.0.9"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@benborla29/mcp-server-mysql@2.0.9"
+        ],
+        "env": {
+          "MYSQL_HOST": "{host}",
+          "MYSQL_PORT": "{port}",
+          "MYSQL_USER": "{user}",
+          "MYSQL_PASS": "{password}",
+          "MYSQL_DB": "{database}"
+        }
+      },
+      "config": [
+        {
+          "name": "host",
+          "label": "Host",
+          "type": "host",
+          "required": true,
+          "default": "127.0.0.1",
+          "help": ""
+        },
+        {
+          "name": "port",
+          "label": "Port",
+          "type": "port",
+          "required": true,
+          "default": "3306",
+          "help": ""
+        },
+        {
+          "name": "user",
+          "label": "User",
+          "type": "text",
+          "required": true,
+          "default": "",
+          "help": ""
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "type": "secret",
+          "required": true,
+          "default": "",
+          "help": ""
+        },
+        {
+          "name": "database",
+          "label": "Database",
+          "type": "text",
+          "required": true,
+          "default": "",
+          "help": ""
+        }
+      ],
+      "access": {
+        "summary": "Runs read-only SQL with mysql_query and lists tables and columns; write operations are disabled by default.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "Read-only by default (leave ALLOW_INSERT_OPERATION, ALLOW_UPDATE_OPERATION and ALLOW_DELETE_OPERATION unset).",
+        "network": "lan",
+        "remote_service": null,
+        "notes": "Community server. Setting ALLOW_INSERT_OPERATION / ALLOW_UPDATE_OPERATION / ALLOW_DELETE_OPERATION=true lets mysql_query write. Use a read-only MySQL user as well."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [
+          3306
+        ],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "elasticsearch",
+      "name": "Elasticsearch / OpenSearch",
+      "publisher": "cr7258",
+      "trust": "community",
+      "category": "databases",
+      "description": "Search documents and inspect indices, aliases and cluster health in Elasticsearch.",
+      "homepage": "https://github.com/cr7258/elasticsearch-mcp-server",
+      "package": {
+        "registry": "pypi",
+        "name": "elasticsearch-mcp-server",
+        "version": "2.1.8"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "uvx",
+        "args": [
+          "elasticsearch-mcp-server@2.1.8"
+        ],
+        "env": {
+          "ELASTICSEARCH_HOSTS": "{url}",
+          "ELASTICSEARCH_USERNAME": "{username}",
+          "ELASTICSEARCH_PASSWORD": "{password}",
+          "ELASTICSEARCH_API_KEY": "{api_key}",
+          "DISABLE_HIGH_RISK_OPERATIONS": "true"
+        }
+      },
+      "config": [
+        {
+          "name": "url",
+          "label": "Cluster URL",
+          "type": "url",
+          "required": true,
+          "default": "https://localhost:9200",
+          "help": ""
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "type": "text",
+          "required": false,
+          "default": "elastic",
+          "help": ""
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "type": "secret",
+          "required": false,
+          "default": "",
+          "help": ""
+        },
+        {
+          "name": "api_key",
+          "label": "API key",
+          "type": "secret",
+          "required": false,
+          "default": "",
+          "help": "Use either an API key or username/password."
+        }
+      ],
+      "access": {
+        "summary": "Searches documents and reads indices, mappings, aliases, data streams and cluster health; DISABLE_HIGH_RISK_OPERATIONS=true hides all write tools.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "DISABLE_HIGH_RISK_OPERATIONS=true (set by default)",
+        "network": "lan",
+        "remote_service": null,
+        "notes": "Community server (Elastic's own server is deprecated). With DISABLE_HIGH_RISK_OPERATIONS unset it adds create_index, delete_index, index_document, delete_document, delete_by_query, create_data_stream, delete_data_stream, put_alias, delete_alias and general_api_request. VERIFY_CERTS defaults to false (TLS certificates not verified). For OpenSearch use the OPENSEARCH_* variables instead."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [
+          9200
+        ],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "obsidian",
+      "name": "Obsidian",
+      "publisher": "cyanheads",
+      "trust": "community",
+      "category": "knowledge",
+      "description": "Read, list and search notes and tags in an Obsidian vault.",
+      "homepage": "https://github.com/cyanheads/obsidian-mcp-server",
+      "package": {
+        "registry": "npm",
+        "name": "obsidian-mcp-server",
+        "version": "3.8.0"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "obsidian-mcp-server@3.8.0"
+        ],
+        "env": {
+          "OBSIDIAN_API_KEY": "{api_key}",
+          "OBSIDIAN_BASE_URL": "{base_url}",
+          "OBSIDIAN_READ_ONLY": "true"
+        }
+      },
+      "config": [
+        {
+          "name": "api_key",
+          "label": "Local REST API key",
+          "type": "secret",
+          "required": true,
+          "default": "",
+          "help": "From the Local REST API plugin settings in Obsidian."
+        },
+        {
+          "name": "base_url",
+          "label": "Local REST API URL",
+          "type": "url",
+          "required": true,
+          "default": "https://127.0.0.1:27124",
+          "help": "27124 is the always-on HTTPS port; 27123 is the optional plain-HTTP port."
+        }
+      ],
+      "access": {
+        "summary": "Reads notes, lists folders and tags and searches the vault; OBSIDIAN_READ_ONLY=true denies every write.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "OBSIDIAN_READ_ONLY=true (set by default)",
+        "network": "local",
+        "remote_service": null,
+        "notes": "Needs Obsidian running with the Local REST API community plugin (v4.0.0+) enabled. Without read-only it adds obsidian_write_note, obsidian_append_to_note, obsidian_patch_note, obsidian_replace_in_note, obsidian_manage_frontmatter, obsidian_manage_tags and obsidian_delete_note (deletes without confirmation by default). The plugin's self-signed certificate is accepted (OBSIDIAN_VERIFY_SSL=false by default)."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [
+          27123,
+          27124
+        ],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "publisher": "Notion",
+      "trust": "vendor",
+      "category": "knowledge",
+      "description": "Search, read and edit your Notion pages and databases.",
+      "homepage": "https://developers.notion.com/guides/mcp/mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.notion.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads, creates and edits the pages, databases and comments your Notion account can see.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Notion",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "publisher": "GitHub",
+      "trust": "vendor",
+      "category": "dev",
+      "description": "GitHub's official remote MCP server: repositories, issues, pull requests, Actions and more.",
+      "homepage": "https://github.com/github/github-mcp-server",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://api.githubcopilot.com/mcp/",
+        "headers": {
+          "Authorization": "Bearer {token}",
+          "X-MCP-Readonly": "true"
+        }
+      },
+      "config": [
+        {
+          "name": "token",
+          "label": "Personal access token",
+          "type": "secret",
+          "required": true,
+          "default": "",
+          "help": "A fine-grained PAT scoped to the repositories and permissions you want to expose."
+        }
+      ],
+      "access": {
+        "summary": "Reads repositories, code, issues, pull requests and workflow runs that the token can see; X-MCP-Readonly=true enables only read tools.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "X-MCP-Readonly: true header (set by default), or the /readonly URL path",
+        "network": "internet",
+        "remote_service": "GitHub",
+        "notes": "Hosted by GitHub; requests and results pass through api.githubcopilot.com. Without the read-only header it exposes write tools such as create_or_update_file, push_files, delete_file, create_pull_request, merge_pull_request, issue_write, create_branch, fork_repository and delete_repository. Scope the PAT tightly; it is the real permission boundary."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "publisher": "korotovsky",
+      "trust": "community",
+      "category": "productivity",
+      "description": "Read Slack channels, threads and search results with a user token.",
+      "homepage": "https://github.com/korotovsky/slack-mcp-server",
+      "package": {
+        "registry": "npm",
+        "name": "slack-mcp-server",
+        "version": "1.3.0"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "slack-mcp-server@1.3.0",
+          "--transport",
+          "stdio"
+        ],
+        "env": {
+          "SLACK_MCP_XOXP_TOKEN": "{token}",
+          "SLACK_MCP_ENABLED_TOOLS": "conversations_history,conversations_replies,conversations_search_messages,channels_list,usergroups_list,usergroups_me"
+        }
+      },
+      "config": [
+        {
+          "name": "token",
+          "label": "User OAuth token",
+          "type": "secret",
+          "required": true,
+          "default": "",
+          "help": "xoxp-... token from a Slack app installed to your workspace."
+        }
+      ],
+      "access": {
+        "summary": "Reads channel history, threads, search results, channels and user groups; SLACK_MCP_ENABLED_TOOLS limits it to read tools.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "SLACK_MCP_ENABLED_TOOLS set to read-only tools (set by default)",
+        "network": "internet",
+        "remote_service": "Slack",
+        "notes": "Community server, not made by Slack. Messages are fetched from Slack's cloud API. By default upstream it also registers usergroups_create, usergroups_update and usergroups_users_update; posting (conversations_add_message), reactions and marking read are opt-in env flags. Also supports browser xoxc/xoxd tokens, not used here."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "qdrant",
+      "name": "Qdrant",
+      "publisher": "Qdrant",
+      "trust": "vendor",
+      "category": "databases",
+      "description": "Store and semantically search text memories in a Qdrant collection.",
+      "homepage": "https://github.com/qdrant/mcp-server-qdrant",
+      "package": {
+        "registry": "pypi",
+        "name": "mcp-server-qdrant",
+        "version": "0.8.1"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "uvx",
+        "args": [
+          "mcp-server-qdrant@0.8.1"
+        ],
+        "env": {
+          "QDRANT_URL": "{url}",
+          "QDRANT_API_KEY": "{api_key}",
+          "COLLECTION_NAME": "{collection}"
+        }
+      },
+      "config": [
+        {
+          "name": "url",
+          "label": "Qdrant URL",
+          "type": "url",
+          "required": true,
+          "default": "http://localhost:6333",
+          "help": ""
+        },
+        {
+          "name": "collection",
+          "label": "Collection",
+          "type": "text",
+          "required": true,
+          "default": "",
+          "help": ""
+        },
+        {
+          "name": "api_key",
+          "label": "API key",
+          "type": "secret",
+          "required": false,
+          "default": "",
+          "help": ""
+        }
+      ],
+      "access": {
+        "summary": "Finds stored entries by semantic similarity (qdrant-find) and stores new ones (qdrant-store).",
+        "writes": true,
+        "write_tools": [
+          "qdrant-store"
+        ],
+        "read_only_option": "",
+        "network": "lan",
+        "remote_service": null,
+        "notes": "No read-only flag. Embeddings are computed locally with FastEmbed (default sentence-transformers/all-MiniLM-L6-v2); the model is downloaded on first use."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [
+          6333
+        ],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "chroma",
+      "name": "Chroma",
+      "publisher": "Chroma",
+      "trust": "vendor",
+      "category": "databases",
+      "description": "Manage and query collections in a local persistent Chroma vector database.",
+      "homepage": "https://github.com/chroma-core/chroma-mcp",
+      "package": {
+        "registry": "pypi",
+        "name": "chroma-mcp",
+        "version": "0.2.6"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "uvx",
+        "args": [
+          "chroma-mcp@0.2.6",
+          "--client-type",
+          "persistent",
+          "--data-dir",
+          "{folder}"
+        ],
+        "env": {}
+      },
+      "config": [
+        {
+          "name": "folder",
+          "label": "Data folder",
+          "type": "folder",
+          "required": true,
+          "default": "",
+          "help": "Folder holding the Chroma database files."
+        }
+      ],
+      "access": {
+        "summary": "Lists, queries and reads collections and documents, and can create, modify and delete collections and documents.",
+        "writes": true,
+        "write_tools": [
+          "chroma_create_collection",
+          "chroma_modify_collection",
+          "chroma_delete_collection",
+          "chroma_add_documents",
+          "chroma_update_documents",
+          "chroma_delete_documents"
+        ],
+        "read_only_option": "",
+        "network": "local",
+        "remote_service": null,
+        "notes": "No read-only flag. This entry uses a local persistent store; the server can also connect to a Chroma HTTP server or Chroma Cloud (not configured). Some embedding functions call external APIs if you choose them."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "duckdb",
+      "name": "DuckDB",
+      "publisher": "MotherDuck",
+      "trust": "vendor",
+      "category": "databases",
+      "description": "Query a local DuckDB database file with SQL.",
+      "homepage": "https://github.com/motherduckdb/mcp-server-motherduck",
+      "package": {
+        "registry": "pypi",
+        "name": "mcp-server-motherduck",
+        "version": "1.1.0"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "uvx",
+        "args": [
+          "mcp-server-motherduck@1.1.0",
+          "--db-path",
+          "{db_file}"
+        ],
+        "env": {}
+      },
+      "config": [
+        {
+          "name": "db_file",
+          "label": "Database file",
+          "type": "file",
+          "required": true,
+          "default": "",
+          "help": "Absolute path to a .duckdb file."
+        }
+      ],
+      "access": {
+        "summary": "Lists databases, tables and columns and runs SQL against the file, opened read-only (no --read-write).",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "Read-only by default (omit --read-write)",
+        "network": "local",
+        "remote_service": null,
+        "notes": "Adding --read-write allows writes through execute_query. DuckDB SQL can still read other files the process can reach (e.g. read_csv) even in read-only mode; harden with --init-sql if needed. MotherDuck cloud (md:) is not configured."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "clickhouse",
+      "name": "ClickHouse",
+      "publisher": "ClickHouse",
+      "trust": "vendor",
+      "category": "databases",
+      "description": "List databases and tables and run read-only SQL on a ClickHouse server.",
+      "homepage": "https://github.com/ClickHouse/mcp-clickhouse",
+      "package": {
+        "registry": "pypi",
+        "name": "mcp-clickhouse",
+        "version": "0.7.0"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "uvx",
+        "args": [
+          "mcp-clickhouse@0.7.0"
+        ],
+        "env": {
+          "CLICKHOUSE_HOST": "{host}",
+          "CLICKHOUSE_PORT": "{port}",
+          "CLICKHOUSE_USER": "{user}",
+          "CLICKHOUSE_PASSWORD": "{password}",
+          "CLICKHOUSE_SECURE": "{secure}"
+        }
+      },
+      "config": [
+        {
+          "name": "host",
+          "label": "Host",
+          "type": "host",
+          "required": true,
+          "default": "127.0.0.1",
+          "help": ""
+        },
+        {
+          "name": "port",
+          "label": "HTTP port",
+          "type": "port",
+          "required": true,
+          "default": "8123",
+          "help": "HTTP interface port (8123 plain, 8443 HTTPS)."
+        },
+        {
+          "name": "user",
+          "label": "User",
+          "type": "text",
+          "required": true,
+          "default": "default",
+          "help": ""
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "type": "secret",
+          "required": false,
+          "default": "",
+          "help": ""
+        },
+        {
+          "name": "secure",
+          "label": "Use HTTPS",
+          "type": "text",
+          "required": false,
+          "default": "false",
+          "help": "true or false"
+        }
+      ],
+      "access": {
+        "summary": "Lists databases and tables and runs SQL with run_query, enforced read-only (readonly=1) by default.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "Read-only by default (CLICKHOUSE_ALLOW_WRITE_ACCESS unset)",
+        "network": "lan",
+        "remote_service": null,
+        "notes": "CLICKHOUSE_ALLOW_WRITE_ACCESS=true enables INSERT/DDL; destructive statements additionally need CLICKHOUSE_ALLOW_DROP=true. The ClickHouse user's grants are the real security boundary."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [
+          8123
+        ],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "neo4j",
+      "name": "Neo4j",
+      "publisher": "Neo4j Labs (neo4j-contrib)",
+      "trust": "community",
+      "category": "databases",
+      "description": "Read the schema of and run Cypher read queries on a Neo4j graph database.",
+      "homepage": "https://github.com/neo4j-contrib/mcp-neo4j",
+      "package": {
+        "registry": "pypi",
+        "name": "mcp-neo4j-cypher",
+        "version": "0.6.0"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "uvx",
+        "args": [
+          "mcp-neo4j-cypher@0.6.0",
+          "--transport",
+          "stdio",
+          "--read-only"
+        ],
+        "env": {
+          "NEO4J_URI": "{uri}",
+          "NEO4J_USERNAME": "{username}",
+          "NEO4J_PASSWORD": "{password}",
+          "NEO4J_DATABASE": "{database}"
+        }
+      },
+      "config": [
+        {
+          "name": "uri",
+          "label": "Bolt URI",
+          "type": "url",
+          "required": true,
+          "default": "bolt://localhost:7687",
+          "help": ""
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "type": "text",
+          "required": true,
+          "default": "neo4j",
+          "help": ""
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "type": "secret",
+          "required": true,
+          "default": "",
+          "help": ""
+        },
+        {
+          "name": "database",
+          "label": "Database",
+          "type": "text",
+          "required": true,
+          "default": "neo4j",
+          "help": ""
+        }
+      ],
+      "access": {
+        "summary": "Reads the graph schema and runs Cypher read queries; --read-only removes write_neo4j_cypher.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "--read-only or NEO4J_READ_ONLY=true (set by default)",
+        "network": "lan",
+        "remote_service": null,
+        "notes": "Neo4j Labs project in the neo4j-contrib org: community-supported, not an officially supported Neo4j product. get_neo4j_schema needs the APOC plugin on the database."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [
+          7687
+        ],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "paperless",
+      "name": "Paperless-ngx",
+      "publisher": "tb1337",
+      "trust": "community",
+      "category": "knowledge",
+      "description": "Search and read documents, tags and metadata in a Paperless-ngx instance.",
+      "homepage": "https://github.com/tb1337/paperless-mcp",
+      "package": {
+        "registry": "pypi",
+        "name": "paperless-mcp",
+        "version": "0.1.0"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "uvx",
+        "args": [
+          "paperless-mcp@0.1.0"
+        ],
+        "env": {
+          "PAPERLESS_URL": "{url}",
+          "PAPERLESS_TOKEN": "{token}",
+          "PAPERLESS_MCP_READONLY": "true"
+        }
+      },
+      "config": [
+        {
+          "name": "url",
+          "label": "Paperless URL",
+          "type": "url",
+          "required": true,
+          "default": "",
+          "help": "e.g. http://paperless.local:8000"
+        },
+        {
+          "name": "token",
+          "label": "API token",
+          "type": "secret",
+          "required": true,
+          "default": "",
+          "help": "From your Paperless-ngx user profile."
+        }
+      ],
+      "access": {
+        "summary": "Reads documents and their metadata from Paperless-ngx; PAPERLESS_MCP_READONLY=true hides every write and delete tool.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "PAPERLESS_MCP_READONLY=true (set by default)",
+        "network": "lan",
+        "remote_service": null,
+        "notes": "The README calls it highly experimental (version 0.1.0). Delete tools additionally need PAPERLESS_MCP_ENABLE_DELETE=true."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "zotero",
+      "name": "Zotero",
+      "publisher": "54yyyu",
+      "trust": "community",
+      "category": "knowledge",
+      "description": "Search and read your local Zotero library, notes and PDF annotations.",
+      "homepage": "https://github.com/54yyyu/zotero-mcp",
+      "package": {
+        "registry": "pypi",
+        "name": "zotero-mcp-server",
+        "version": "0.17.0"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "uvx",
+        "args": [
+          "--from",
+          "zotero-mcp-server==0.17.0",
+          "zotero-mcp"
+        ],
+        "env": {
+          "ZOTERO_LOCAL": "true"
+        }
+      },
+      "config": [],
+      "access": {
+        "summary": "Searches and reads items, collections, notes and annotations from the local Zotero library; write tools can add items and manage collections and tags.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "local",
+        "remote_service": null,
+        "notes": "Enable Zotero's local API first (Zotero 7+: Settings > Advanced > 'Allow other applications on this computer to communicate with Zotero'). In local mode reads come from zotero.sqlite; writes only work on Zotero 10+ after running 'zotero-mcp authorize-local', or through the web API with ZOTERO_API_KEY (not configured). Exact write tool names are in the project's docs/tools.md, not the README. Optional semantic search can use OpenAI or Gemini embeddings if you configure them."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [
+          23119
+        ],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "playwright",
+      "name": "Browser (Playwright)",
+      "publisher": "Microsoft",
+      "trust": "vendor",
+      "category": "web",
+      "system": true,
+      "description": "Drive a real web browser: open pages, read the accessibility snapshot, click and type.",
+      "homepage": "https://github.com/microsoft/playwright-mcp",
+      "package": {
+        "registry": "npm",
+        "name": "@playwright/mcp",
+        "version": "0.0.85"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@playwright/mcp@0.0.85",
+          "--isolated"
+        ],
+        "env": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Navigates to any site and can click, type, fill and submit forms, upload files and run page JavaScript.",
+        "writes": true,
+        "write_tools": [
+          "browser_click",
+          "browser_type",
+          "browser_fill_form",
+          "browser_select_option",
+          "browser_press_key",
+          "browser_file_upload",
+          "browser_drag",
+          "browser_drop",
+          "browser_handle_dialog",
+          "browser_mouse_click_xy",
+          "browser_evaluate",
+          "browser_run_code_unsafe",
+          "browser_cookie_set",
+          "browser_localstorage_set",
+          "browser_sessionstorage_set"
+        ],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "the websites it opens",
+        "notes": "Can act on websites (submit forms, post, buy) as whoever is signed in. --isolated keeps the profile in memory so no saved logins are reused. Opens a visible (headed) browser by default; --allowed-origins is explicitly not a security boundary. Playwright may need to install a browser on first use."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "context7",
+      "name": "Context7 Docs",
+      "publisher": "Upstash",
+      "trust": "vendor",
+      "category": "dev",
+      "description": "Look up current library documentation and code examples.",
+      "homepage": "https://github.com/upstash/context7",
+      "package": {
+        "registry": "npm",
+        "name": "@upstash/context7-mcp",
+        "version": "4.6.0"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@upstash/context7-mcp@4.6.0"
+        ],
+        "env": {
+          "CONTEXT7_API_KEY": "{api_key}"
+        }
+      },
+      "config": [
+        {
+          "name": "api_key",
+          "label": "API key",
+          "type": "secret",
+          "required": false,
+          "default": "",
+          "help": "Optional; gives higher rate limits and private repos."
+        }
+      ],
+      "access": {
+        "summary": "Resolves library names (resolve-library-id) and returns documentation snippets (query-docs).",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Context7 (Upstash)",
+        "notes": "Your library names and questions are sent to Context7's hosted service. get-library-docs was renamed query-docs."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "brave-search",
+      "name": "Brave Search",
+      "publisher": "Brave",
+      "trust": "vendor",
+      "category": "web",
+      "search": {"tool": "brave_web_search", "text": ["query"], "more": {"count": 4}},
+      "description": "Web, news, image, video and local search through the Brave Search API.",
+      "homepage": "https://github.com/brave/brave-search-mcp-server",
+      "package": {
+        "registry": "npm",
+        "name": "@brave/brave-search-mcp-server",
+        "version": "2.1.4"
+      },
+      "transport": "stdio",
+      "launch": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@brave/brave-search-mcp-server@2.1.4",
+          "--transport",
+          "stdio"
+        ],
+        "env": {
+          "BRAVE_API_KEY": "{api_key}"
+        }
+      },
+      "config": [
+        {
+          "name": "api_key",
+          "label": "Brave Search API key",
+          "type": "secret",
+          "required": true,
+          "default": "",
+          "help": ""
+        }
+      ],
+      "access": {
+        "summary": "Runs searches (brave_web_search, brave_news_search, brave_image_search, brave_video_search, brave_local_search and others) and returns results.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Brave Search",
+        "notes": "Search queries are sent to Brave's API and count against your plan. Some tools (local/place search, summarizer) need specific API plans."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "atlassian",
+      "name": "Jira and Confluence",
+      "publisher": "Atlassian",
+      "trust": "vendor",
+      "category": "dev",
+      "description": "Find and update Jira issues and Confluence pages.",
+      "homepage": "https://support.atlassian.com/security-and-access-policies/docs/available-atlassian-rovo-mcp-server-domains/",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.atlassian.com/v2/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads and changes the Jira issues, Confluence pages and other Atlassian content your account can see.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Atlassian",
+        "notes": "Works with Atlassian Cloud. Your organization's admin can limit which apps may connect."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "linear",
+      "name": "Linear",
+      "publisher": "Linear",
+      "trust": "vendor",
+      "category": "dev",
+      "description": "Find, create and update Linear issues, projects and comments.",
+      "homepage": "https://linear.app/docs/mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.linear.app/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads and changes the issues, projects, documents and comments in your Linear workspace.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Linear",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "sentry",
+      "name": "Sentry",
+      "publisher": "Sentry",
+      "trust": "vendor",
+      "category": "dev",
+      "description": "Look into the errors and issues of your apps in Sentry.",
+      "homepage": "https://mcp.sentry.dev/",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.sentry.dev/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads errors, issues, releases and projects, and can update issues and project settings.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Sentry",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "netlify",
+      "name": "Netlify",
+      "publisher": "Netlify",
+      "trust": "vendor",
+      "category": "dev",
+      "description": "Create, deploy and manage your Netlify sites.",
+      "homepage": "https://docs.netlify.com/build/build-with-ai/netlify-mcp-server/",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.netlify.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads and changes your Netlify sites, deploys and settings.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Netlify",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare",
+      "publisher": "Cloudflare",
+      "trust": "vendor",
+      "category": "dev",
+      "description": "Search and use the Cloudflare API: Workers, DNS, storage and the rest of your account.",
+      "homepage": "https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.cloudflare.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads and changes what you allow on Cloudflare's sign-in page.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "Choose read permissions only on Cloudflare's sign-in page.",
+        "network": "internet",
+        "remote_service": "Cloudflare",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "supabase",
+      "name": "Supabase",
+      "publisher": "Supabase",
+      "trust": "vendor",
+      "category": "databases",
+      "description": "Look at your Supabase projects, tables and logs, and run read-only SQL.",
+      "homepage": "https://supabase.com/docs/guides/getting-started/mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.supabase.com/mcp?read_only=true",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads your Supabase projects: tables, logs, settings and the results of SQL queries.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "read_only=true in the address (set by default)",
+        "network": "internet",
+        "remote_service": "Supabase",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "neon",
+      "name": "Neon",
+      "publisher": "Neon",
+      "trust": "vendor",
+      "category": "databases",
+      "description": "Look at your Neon Postgres projects and branches, and run read-only SQL.",
+      "homepage": "https://neon.com/docs/ai/neon-mcp-server",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.neon.tech/mcp?readonly=true",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads your Neon projects, branches, tables and the results of SQL queries.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "readonly=true in the address (set by default)",
+        "network": "internet",
+        "remote_service": "Neon",
+        "notes": "Neon advises using it for development and testing, not on production data."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "planetscale",
+      "name": "PlanetScale",
+      "publisher": "PlanetScale",
+      "trust": "vendor",
+      "category": "databases",
+      "description": "Look at your PlanetScale databases, schemas and slow queries, and run SQL.",
+      "homepage": "https://planetscale.com/docs/connect/mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.pscale.dev/mcp/planetscale",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads databases, branches, schemas and query insights, and runs SQL, including writes if you allow them when signing in.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "Grant read-only database access on PlanetScale's sign-in page.",
+        "network": "internet",
+        "remote_service": "PlanetScale",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "huggingface",
+      "name": "Hugging Face",
+      "publisher": "Hugging Face",
+      "trust": "vendor",
+      "category": "dev",
+      "description": "Search models, datasets, Spaces and papers on Hugging Face.",
+      "homepage": "https://huggingface.co/docs/hub/hf-mcp-server",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://huggingface.co/mcp?login",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Searches Hugging Face, and with your account can create repositories and run jobs.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Hugging Face",
+        "notes": "Jobs and some Spaces can cost money on your Hugging Face account."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "posthog",
+      "name": "PostHog",
+      "publisher": "PostHog",
+      "trust": "vendor",
+      "category": "dev",
+      "description": "Ask about your product's usage, errors, feature flags and experiments.",
+      "homepage": "https://posthog.com/docs/model-context-protocol",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.posthog.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads your PostHog analytics and errors, and can change insights, flags and experiments.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "PostHog",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "datadog",
+      "name": "Datadog",
+      "publisher": "Datadog",
+      "trust": "vendor",
+      "category": "dev",
+      "description": "Search your Datadog logs, metrics, traces, monitors and incidents.",
+      "homepage": "https://docs.datadoghq.com/mcp_server/setup/",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://{site}/v1/mcp",
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "config": [
+        {
+          "name": "site",
+          "label": "Datadog address",
+          "type": "host",
+          "required": true,
+          "default": "mcp.datadoghq.com",
+          "help": "US1: mcp.datadoghq.com. Elsewhere: mcp.us3.datadoghq.com, mcp.us5.datadoghq.com, mcp.datadoghq.eu, mcp.ap1.datadoghq.com, mcp.ap2.datadoghq.com or mcp.uk1.datadoghq.com."
+        },
+        {
+          "name": "token",
+          "label": "Access token",
+          "type": "secret",
+          "required": true,
+          "default": "",
+          "help": "A personal access token from Datadog with the mcp_read permission."
+        }
+      ],
+      "access": {
+        "summary": "Reads your logs, metrics, traces, monitors and incidents, and can change them if the token has the mcp_write permission.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "Leave mcp_write out of the token's permissions.",
+        "network": "internet",
+        "remote_service": "Datadog",
+        "notes": "Datadog's government sites are not supported."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "new-relic",
+      "name": "New Relic",
+      "publisher": "New Relic",
+      "trust": "vendor",
+      "category": "dev",
+      "description": "Query your New Relic monitoring data and look into incidents.",
+      "homepage": "https://docs.newrelic.com/docs/agentic-ai/mcp/setup/",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.newrelic.com/mcp/",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads your monitoring data and can act in the account with your role.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "New Relic",
+        "notes": "For accounts in New Relic's US region."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "grafana-cloud",
+      "name": "Grafana Cloud",
+      "publisher": "Grafana Labs",
+      "trust": "vendor",
+      "category": "dev",
+      "description": "Query metrics, logs and traces in Grafana Cloud, and work with dashboards and alerts.",
+      "homepage": "https://grafana.com/docs/grafana-cloud/ai-tools/mcp-servers/cloud-mcp/",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.grafana.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads metrics, logs and traces, and can change dashboards, alerts and incidents.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "Clear 'Write access' on Grafana's sign-in page.",
+        "network": "internet",
+        "remote_service": "Grafana Cloud",
+        "notes": "An admin must turn on Grafana Assistant first. Each person who connects counts as one of its active users, which can cost money."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "postman",
+      "name": "Postman",
+      "publisher": "Postman",
+      "trust": "vendor",
+      "category": "dev",
+      "description": "Work with your Postman collections, workspaces, environments and API specs.",
+      "homepage": "https://github.com/postmanlabs/postman-mcp-server",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.postman.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads and changes your Postman collections, workspaces, environments and specs.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Postman",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "microsoft-learn",
+      "name": "Microsoft Learn",
+      "publisher": "Microsoft",
+      "trust": "vendor",
+      "category": "dev",
+      "description": "Search Microsoft's documentation and code samples. No account needed.",
+      "homepage": "https://learn.microsoft.com/en-us/training/support/mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://learn.microsoft.com/api/mcp",
+        "headers": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Searches and reads Microsoft's public documentation.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Microsoft Learn",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "monday",
+      "name": "monday.com",
+      "publisher": "monday.com",
+      "trust": "vendor",
+      "category": "productivity",
+      "description": "Read and update your monday.com boards, items and forms.",
+      "homepage": "https://developer.monday.com/api-reference/docs/integrate-with-monday-mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.monday.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads and changes boards, items, workflows, dashboards and forms.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "monday.com",
+        "notes": "Your monday.com admin has to approve the connection."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "clickup",
+      "name": "ClickUp",
+      "publisher": "ClickUp",
+      "trust": "vendor",
+      "category": "productivity",
+      "description": "Search, create and update ClickUp tasks, docs and chat.",
+      "homepage": "https://developer.clickup.com/docs/connect-an-ai-assistant-to-clickups-mcp-server",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.clickup.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads your tasks, docs and chat, and creates or updates them. ClickUp says it has no delete tools.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "ClickUp",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "airtable",
+      "name": "Airtable",
+      "publisher": "Airtable",
+      "trust": "vendor",
+      "category": "productivity",
+      "description": "Read and update the bases, tables and records you keep in Airtable.",
+      "homepage": "https://support.airtable.com/docs/using-the-airtable-mcp-server",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.airtable.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads and changes the bases, tables, records and comments your account can edit.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Airtable",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "todoist",
+      "name": "Todoist",
+      "publisher": "Doist",
+      "trust": "vendor",
+      "category": "productivity",
+      "description": "See, add, change and complete your Todoist tasks.",
+      "homepage": "https://github.com/Doist/todoist-mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://ai.todoist.net/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads, adds, edits, completes and deletes your tasks and projects.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Todoist",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "miro",
+      "name": "Miro",
+      "publisher": "Miro",
+      "trust": "vendor",
+      "category": "productivity",
+      "description": "Read Miro boards and add diagrams, notes and documents to them.",
+      "homepage": "https://developers.miro.com/docs/miro-mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.miro.com/",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads your boards, and creates or changes what is on them.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Miro",
+        "notes": "On an Enterprise plan an admin may have to turn it on."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "make",
+      "name": "Make",
+      "publisher": "Make",
+      "trust": "vendor",
+      "category": "productivity",
+      "description": "Run and edit your Make automation scenarios.",
+      "homepage": "https://developers.make.com/mcp-server/connect-using-oauth",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.make.com/v2",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads, runs, creates and changes your scenarios, as far as you allow on Make's sign-in page.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "Choose only the read permissions on Make's sign-in page.",
+        "network": "internet",
+        "remote_service": "Make",
+        "notes": "A scenario can act in every app you connected to Make, and running one uses your Make plan."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "zapier",
+      "name": "Zapier",
+      "publisher": "Zapier",
+      "trust": "vendor",
+      "category": "productivity",
+      "description": "Use the actions you set up in Zapier, in any app connected to it.",
+      "homepage": "https://docs.zapier.com/mcp/get-started/authentication",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.zapier.com/api/v1/connect",
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "config": [
+        {
+          "name": "token",
+          "label": "Connection token",
+          "type": "secret",
+          "required": true,
+          "default": "",
+          "help": "From your MCP server's page at mcp.zapier.com. Zapier shows it once."
+        }
+      ],
+      "access": {
+        "summary": "Runs the actions you added to your Zapier MCP server, in the apps connected to it.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Zapier",
+        "notes": "It can only use the actions you turned on in Zapier. Running them uses your Zapier plan."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "intercom",
+      "name": "Intercom",
+      "publisher": "Intercom",
+      "trust": "vendor",
+      "category": "business",
+      "description": "Search your Intercom conversations and contacts.",
+      "homepage": "https://developers.intercom.com/docs/guides/mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.intercom.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads conversations and contacts, and can add notes, update conversations and edit help articles.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Intercom",
+        "notes": "For Intercom workspaces hosted in the US."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "granola",
+      "name": "Granola",
+      "publisher": "Granola",
+      "trust": "vendor",
+      "category": "productivity",
+      "description": "Search the notes of your Granola meetings.",
+      "homepage": "https://docs.granola.ai/help-center/sharing/integrations/mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.granola.ai/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads your meeting notes and transcripts, and on paid plans can edit notes and folders.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Granola",
+        "notes": "Granola's free plan gives the last 30 days, without transcripts."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "fireflies",
+      "name": "Fireflies",
+      "publisher": "Fireflies.ai",
+      "trust": "vendor",
+      "category": "productivity",
+      "description": "Search the transcripts and summaries of your Fireflies meetings.",
+      "homepage": "https://docs.fireflies.ai/getting-started/mcp-configuration",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://api.fireflies.ai/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads meeting transcripts and summaries, and can share meetings.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Fireflies",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "fathom",
+      "name": "Fathom",
+      "publisher": "Fathom",
+      "trust": "vendor",
+      "category": "productivity",
+      "description": "Read the summaries and transcripts of your Fathom meetings.",
+      "homepage": "https://developers.fathom.ai/mcp-docs",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://api.fathom.ai/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads your meetings, summaries and transcripts.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "Fathom's server only offers reading",
+        "network": "internet",
+        "remote_service": "Fathom",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "egnyte",
+      "name": "Egnyte",
+      "publisher": "Egnyte",
+      "trust": "vendor",
+      "category": "files",
+      "description": "Search, read and add files in your company's Egnyte.",
+      "homepage": "https://helpdesk.egnyte.com/hc/en-us/articles/43305899030797-Egnyte-MCP-Server-Overview",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp-server.egnyte.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads the files your account can open, uploads files, and creates folders, links and comments.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Egnyte",
+        "notes": "Your Egnyte admin has to allow outside AI apps first."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "webflow",
+      "name": "Webflow",
+      "publisher": "Webflow",
+      "trust": "vendor",
+      "category": "web",
+      "description": "Edit the design, content and assets of your Webflow sites.",
+      "homepage": "https://developers.webflow.com/mcp/reference/how-it-works",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.webflow.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads and changes the design, CMS content and assets of your sites, and can publish them.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Webflow",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "wix",
+      "name": "Wix",
+      "publisher": "Wix",
+      "trust": "vendor",
+      "category": "web",
+      "description": "Create, manage and publish your Wix sites.",
+      "homepage": "https://dev.wix.com/docs/api-reference/articles/wix-mcp/about-the-wix-mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.wix.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Creates, changes and publishes your Wix sites and their data.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Wix",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "wordpress-com",
+      "name": "WordPress.com",
+      "publisher": "Automattic",
+      "trust": "vendor",
+      "category": "web",
+      "description": "Write and manage posts, pages and settings on your WordPress.com sites.",
+      "homepage": "https://developer.wordpress.com/docs/mcp/connect-custom-mcp-client/",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://public-api.wordpress.com/wpcom/v2/mcp/v1",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads and changes your sites, posts, pages, domains and account settings.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "WordPress.com",
+        "notes": "For sites on WordPress.com, or connected to it."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "stripe",
+      "name": "Stripe",
+      "publisher": "Stripe",
+      "trust": "vendor",
+      "category": "business",
+      "description": "Look up customers, payments, invoices and subscriptions in Stripe.",
+      "homepage": "https://docs.stripe.com/mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.stripe.com",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads and changes your Stripe account: customers, invoices, refunds and subscriptions. Some tools move money.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "Choose read permissions only on Stripe's sign-in page.",
+        "network": "internet",
+        "remote_service": "Stripe",
+        "notes": "The sign-in ends after 14 days; then sign in again."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "paypal",
+      "name": "PayPal",
+      "publisher": "PayPal",
+      "trust": "vendor",
+      "category": "business",
+      "description": "Work with PayPal invoices, products, subscriptions and disputes.",
+      "homepage": "https://developer.paypal.com/ai-tools/mcp-server",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.paypal.com/http",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads and changes your PayPal invoices, products, subscriptions and disputes, and reads transaction reports.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "PayPal",
+        "notes": "For PayPal business accounts."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "brex",
+      "name": "Brex",
+      "publisher": "Brex",
+      "trust": "vendor",
+      "category": "business",
+      "description": "Look at Brex cards, expenses, limits and reimbursements.",
+      "homepage": "https://developer.brex.com/docs/mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://api.brex.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads and changes cards, expenses and limits, and can approve reimbursements.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Brex",
+        "notes": "A Brex admin has to turn it on first."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "mercury",
+      "name": "Mercury",
+      "publisher": "Mercury",
+      "trust": "vendor",
+      "category": "business",
+      "description": "See your Mercury bank accounts and transactions.",
+      "homepage": "https://docs.mercury.com/docs/connecting-mercury-mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.mercury.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads your accounts and transactions, and with more permissions can request payments, which still need approval in Mercury.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "Allow only reading on Mercury's sign-in page.",
+        "network": "internet",
+        "remote_service": "Mercury",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "attio",
+      "name": "Attio",
+      "publisher": "Attio",
+      "trust": "vendor",
+      "category": "business",
+      "description": "Search and update the records, notes and tasks in your Attio CRM.",
+      "homepage": "https://docs.attio.com/mcp/overview",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.attio.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads and changes records, notes and tasks, and reads emails and call recordings kept in Attio.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Attio",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "close",
+      "name": "Close",
+      "publisher": "Close",
+      "trust": "vendor",
+      "category": "business",
+      "description": "Search and update leads, contacts and deals in your Close CRM.",
+      "homepage": "https://developer.close.com/mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.close.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads leads, contacts, activities and opportunities, and can change or delete them if you allow it when signing in.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "Allow only reading on Close's sign-in page.",
+        "network": "internet",
+        "remote_service": "Close",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "clay",
+      "name": "Clay",
+      "publisher": "Clay",
+      "trust": "vendor",
+      "category": "business",
+      "description": "Find companies and people in Clay and look up their details.",
+      "homepage": "https://university.clay.com/docs/connect-to-clay-mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://api.clay.com/v3/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Searches companies and people, looks up their details and runs your workspace's Clay functions.",
+        "writes": true,
+        "write_tools": [],
+        "spends": true,
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Clay",
+        "notes": "Lookups can use your Clay credits. A workspace admin may have to allow unknown apps."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "apollo",
+      "name": "Apollo.io",
+      "publisher": "Apollo.io",
+      "trust": "vendor",
+      "category": "business",
+      "description": "Find leads in Apollo.io and work with your contacts and sequences.",
+      "homepage": "https://docs.apollo.io/docs/apollo-mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.apollo.io/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Searches leads, creates and changes CRM records, and can send emails and add contacts to sequences.",
+        "writes": true,
+        "write_tools": [],
+        "spends": true,
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Apollo.io",
+        "notes": "Lookups can use your Apollo.io credits."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "klaviyo",
+      "name": "Klaviyo",
+      "publisher": "Klaviyo",
+      "trust": "vendor",
+      "category": "business",
+      "description": "See how your Klaviyo campaigns do, and draft campaigns and templates.",
+      "homepage": "https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.klaviyo.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads reports, profiles and campaigns, and can create campaigns and templates.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Klaviyo",
+        "notes": "An admin of the Klaviyo account has to approve it the first time."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "mailchimp",
+      "name": "Mailchimp",
+      "publisher": "Intuit Mailchimp",
+      "trust": "vendor",
+      "category": "business",
+      "description": "See your Mailchimp audiences and campaigns, and edit or send campaigns.",
+      "homepage": "https://mailchimp.com/developer/mcp/",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.mailchimp.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads audiences and campaign results, and edits or sends campaigns if you allow it when signing in.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "Leave Write and Send off on Mailchimp's sign-in page.",
+        "network": "internet",
+        "remote_service": "Mailchimp",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "semrush",
+      "name": "Semrush",
+      "publisher": "Semrush",
+      "trust": "vendor",
+      "category": "business",
+      "description": "Look up search rankings, keywords, traffic and backlinks in Semrush.",
+      "homepage": "https://developer.semrush.com/api/introduction/semrush-mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.semrush.com/v2/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads Semrush's search, traffic, backlink and market data.",
+        "writes": false,
+        "write_tools": [],
+        "spends": true,
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Semrush",
+        "notes": "Needs a Semrush plan that includes it. Lookups use its API units."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "similarweb",
+      "name": "Similarweb",
+      "publisher": "Similarweb",
+      "trust": "vendor",
+      "category": "business",
+      "description": "Look up the traffic and market data of websites and apps.",
+      "homepage": "https://developers.similarweb.com/docs/similarweb-mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.similarweb.com",
+        "headers": {
+          "api-key": "{api_key}"
+        }
+      },
+      "config": [
+        {
+          "name": "api_key",
+          "label": "API key",
+          "type": "secret",
+          "required": true,
+          "default": "",
+          "help": "From your Similarweb account settings."
+        }
+      ],
+      "access": {
+        "summary": "Reads Similarweb's website, app and market data.",
+        "writes": false,
+        "write_tools": [],
+        "spends": true,
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Similarweb",
+        "notes": "Needs a Similarweb plan with API access. Lookups use its data credits."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "amplitude",
+      "name": "Amplitude",
+      "publisher": "Amplitude",
+      "trust": "vendor",
+      "category": "business",
+      "description": "Ask about how people use your product, from your Amplitude data.",
+      "homepage": "https://amplitude.com/docs/amplitude-ai/amplitude-mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.amplitude.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads your analytics, and can create charts, dashboards and experiments.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Amplitude",
+        "notes": "For Amplitude accounts in the US region."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "mixpanel",
+      "name": "Mixpanel",
+      "publisher": "Mixpanel",
+      "trust": "vendor",
+      "category": "business",
+      "description": "Ask about your product's events, funnels and dashboards in Mixpanel.",
+      "homepage": "https://docs.mixpanel.com/docs/mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.mixpanel.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads your analytics, and can change definitions and dashboards.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Mixpanel",
+        "notes": "For Mixpanel projects in the US region. An admin may have to turn it on."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "gusto",
+      "name": "Gusto",
+      "publisher": "Gusto",
+      "trust": "vendor",
+      "category": "business",
+      "description": "Look up payroll, people and time off in Gusto.",
+      "homepage": "https://gusto.com/product/integrations/gusto-mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.api.gusto.com",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads payroll and staff data, and can log time, add people and run payroll.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Gusto",
+        "notes": "Needs a primary or global admin of the Gusto account."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "carta",
+      "name": "Carta",
+      "publisher": "Carta",
+      "trust": "vendor",
+      "category": "business",
+      "description": "Look up your cap table, fund and company data in Carta.",
+      "homepage": "https://docs.carta.com/api-platform/docs/carta-mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.app.carta.com/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads your cap table, fund and company data. Its sign-in also offers permissions to change it.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Carta",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "parallel",
+      "name": "Parallel Search",
+      "publisher": "Parallel",
+      "trust": "vendor",
+      "category": "web",
+      "search": {"tool": "web_search", "text": ["objective"], "lists": ["search_queries"]},
+      "description": "Search the web and read pages. Works without an account, up to a free limit.",
+      "homepage": "https://docs.parallel.ai/integrations/mcp/quickstart",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.parallel.ai/mcp",
+        "headers": {
+          "Authorization": "Bearer {api_key}"
+        }
+      },
+      "config": [
+        {
+          "name": "api_key",
+          "label": "API key",
+          "type": "secret",
+          "required": false,
+          "default": "",
+          "help": "Optional. Without one, searches work up to a free limit."
+        }
+      ],
+      "access": {
+        "summary": "Sends your search to Parallel and returns pages it found.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Parallel",
+        "notes": "With a key, searches count against your Parallel plan."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "exa",
+      "name": "Exa Search",
+      "publisher": "Exa",
+      "trust": "vendor",
+      "category": "web",
+      "search": {"tool": "web_search_exa", "text": ["query", "objective"], "more": {"numResults": 4}},
+      "description": "Search the web and read pages. Works without an account, up to a free limit.",
+      "homepage": "https://exa.ai/docs/get-started/exa-mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.exa.ai/mcp",
+        "headers": {
+          "x-api-key": "{api_key}"
+        }
+      },
+      "config": [
+        {
+          "name": "api_key",
+          "label": "API key",
+          "type": "secret",
+          "required": false,
+          "default": "",
+          "help": "Optional. Without one, searches work up to a free limit."
+        }
+      ],
+      "access": {
+        "summary": "Sends your search to Exa and returns pages it found.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Exa",
+        "notes": "With a key, searches count against your Exa plan."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "tavily",
+      "name": "Tavily Search",
+      "publisher": "Tavily",
+      "trust": "vendor",
+      "category": "web",
+      "description": "Search the web and pull the text out of pages. Works without an account, up to a free limit.",
+      "homepage": "https://docs.tavily.com/documentation/mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.tavily.com/mcp/",
+        "headers": {
+          "X-Tavily-Access-Mode": "keyless",
+          "Authorization": "Bearer {api_key}"
+        }
+      },
+      "config": [
+        {
+          "name": "api_key",
+          "label": "API key",
+          "type": "secret",
+          "required": false,
+          "default": "",
+          "help": "Optional. Without one, searches work up to a free limit."
+        }
+      ],
+      "access": {
+        "summary": "Sends your search or a page's address to Tavily and returns what it found.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Tavily",
+        "notes": "With a key, searches count against your Tavily plan."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "firecrawl",
+      "name": "Firecrawl",
+      "publisher": "Firecrawl",
+      "trust": "vendor",
+      "category": "web",
+      "search": {"tool": "firecrawl_search", "text": ["query", "objective"], "more": {"limit": 4}},
+      "description": "Search the web and turn pages into clean text. Works without an account, up to a free limit.",
+      "homepage": "https://docs.firecrawl.dev/mcp-server",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.firecrawl.dev/v2/mcp",
+        "headers": {
+          "Authorization": "Bearer {api_key}"
+        }
+      },
+      "config": [
+        {
+          "name": "api_key",
+          "label": "API key",
+          "type": "secret",
+          "required": false,
+          "default": "",
+          "help": "Optional. Without one, searches work up to a free limit."
+        }
+      ],
+      "access": {
+        "summary": "Sends your search or a page's address to Firecrawl, which opens the page and returns its text.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Firecrawl",
+        "notes": "With a key, pages count against your Firecrawl plan."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "bitly",
+      "name": "Bitly",
+      "publisher": "Bitly",
+      "trust": "vendor",
+      "category": "web",
+      "description": "Make short links and QR codes, and see how many people used them.",
+      "homepage": "https://dev.bitly.com/bitly-mcp/",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://api-ssl.bitly.com/v4/mcp",
+        "headers": {},
+        "sign_in": {
+          "scopes": [
+            "mcp.all"
+          ]
+        }
+      },
+      "config": [],
+      "access": {
+        "summary": "Reads and creates the links and QR codes of your Bitly account, and reads their clicks.",
+        "writes": true,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Bitly",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "lunarcrush",
+      "name": "LunarCrush",
+      "publisher": "LunarCrush",
+      "trust": "vendor",
+      "category": "web",
+      "description": "See what social media says about a topic, a stock or a cryptocurrency.",
+      "homepage": "https://lunarcrush.com/en/developers/mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://lunarcrush.ai/mcp",
+        "headers": {
+          "Authorization": "Bearer {api_key}"
+        }
+      },
+      "config": [
+        {
+          "name": "api_key",
+          "label": "API key",
+          "type": "secret",
+          "required": true,
+          "default": "",
+          "help": "From your LunarCrush account."
+        }
+      ],
+      "access": {
+        "summary": "Reads LunarCrush's social and market data.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "LunarCrush",
+        "notes": "Needs a LunarCrush plan with API access."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "consensus",
+      "name": "Consensus",
+      "publisher": "Consensus",
+      "trust": "vendor",
+      "category": "science",
+      "description": "Search peer-reviewed research papers.",
+      "homepage": "https://docs.consensus.app/docs/mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.consensus.app/mcp",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Searches Consensus's index of research papers.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Consensus",
+        "notes": "How much you can search depends on your Consensus plan."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "alphaxiv",
+      "name": "alphaXiv",
+      "publisher": "alphaXiv",
+      "trust": "vendor",
+      "category": "science",
+      "description": "Search arXiv papers and ask about what is in them.",
+      "homepage": "https://www.alphaxiv.org/docs/mcp",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://api.alphaxiv.org/mcp/v1",
+        "headers": {},
+        "sign_in": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Searches and reads arXiv papers through alphaXiv.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "alphaXiv",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "open-targets",
+      "name": "Open Targets",
+      "publisher": "Open Targets",
+      "trust": "vendor",
+      "category": "science",
+      "description": "Look up the evidence linking genes, diseases and drugs. No account needed.",
+      "homepage": "https://platform-docs.opentargets.org/data-access/model-context-protocol",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.platform.opentargets.org/mcp",
+        "headers": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Queries the public Open Targets database.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Open Targets",
+        "notes": "Open Targets calls it experimental; it may change without notice."
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    },
+    {
+      "id": "kiwi",
+      "name": "Kiwi.com Flights",
+      "publisher": "Kiwi.com",
+      "trust": "vendor",
+      "category": "travel",
+      "description": "Search for flights and compare prices. No account needed.",
+      "homepage": "https://www.kiwi.com/ag/pages/mcp/",
+      "package": {
+        "registry": "none",
+        "name": "",
+        "version": ""
+      },
+      "transport": "http",
+      "endpoint": {
+        "url": "https://mcp.kiwi.com",
+        "headers": {}
+      },
+      "config": [],
+      "access": {
+        "summary": "Sends your route and dates to Kiwi.com and returns flights with a booking link. It can't book.",
+        "writes": false,
+        "write_tools": [],
+        "read_only_option": "",
+        "network": "internet",
+        "remote_service": "Kiwi.com",
+        "notes": ""
+      },
+      "discovery": {
+        "mdns": [],
+        "ssdp": [],
+        "ports": [],
+        "fs_types": []
+      }
+    }
+  ]
+}

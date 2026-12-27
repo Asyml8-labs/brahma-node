@@ -1,0 +1,77 @@
+{
+"tokens": {
+"bos_token": "<s>",
+"eos_token": "</s>",
+"unk_token": "<unk>",
+"pad_token": "<pad>"
+},
+"out": [
+{
+"ok": "]~!b[]~b]system\nYou are a helpful assistant.[e~[\n]~b]user\nHello![e~[\n]~b]ai\n<think>\n"
+},
+{
+"ok": "]~!b[]~b]system\nYou are a helpful assistant.[e~[\n]~b]user\nHello![e~[\n"
+},
+{
+"ok": "]~!b[]~b]system\nYou are a helpful assistant.[e~[\n]~b]user\nWhat is 2+2?[e~[\n]~b]ai\n<think>\n"
+},
+{
+"ok": "]~!b[]~b]system\nYou are a helpful assistant.[e~[\n]~b]user\nHi[e~[\n]~b]ai\nHello! How can I help?[e~[\n]~b]user\nTell me a joke.[e~[\n]~b]ai\n<think>\n"
+},
+{
+"ok": "]~!b[]~b]system\nYou are a helpful assistant.[e~[\n]~b]user\nHi[e~[\n]~b]ai\nHello![e~[\n"
+},
+{
+"ok": "]~!b[]~b]system\nYou are a helpful assistant.[e~[\n]~b]user\nDescribe this picture.[e~[\n]~b]ai\n<think>\n"
+},
+{
+"ok": "]~!b[]~b]system\nBe brief.[e~[\n]~b]user\nHi[e~[\n]~b]ai\nHello.[e~[\n]~b]user\nBye[e~[\n]~b]ai\n<think>\n"
+},
+{
+"ok": "]~!b[]~b]system\nYou are a helpful assistant.\n\n# Tools\nYou may call one or more tools to assist with the user query.\nHere are the tools available in JSONSchema format:\n\n<tools>\n<tool>{\"name\": \"get_weather\", \"description\": \"Get the current weather in a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name, e.g. \\\"Zürich\\\"\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}</tool>\n<tool>{\"name\": \"search\", \"description\": \"Search the web.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\"}, \"limit\": {\"type\": \"integer\", \"default\": 5}, \"score\": {\"type\": \"number\", \"minimum\": 0.5}, \"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"safe\": {\"type\": \"boolean\"}}, \"required\": [\"query\"]}}</tool>\n</tools>\n\nWhen making tool calls, use XML format to invoke tools and pass parameters:\n\n<minimax:tool_call>\n<invoke name=\"tool-name-1\">\n<parameter name=\"param-key-1\">param-value-1</parameter>\n<parameter name=\"param-key-2\">param-value-2</parameter>\n...\n</invoke>\n</minimax:tool_call>[e~[\n]~b]user\nWeather in Zürich?[e~[\n]~b]ai\n<think>\n"
+},
+{
+"ok": "]~!b[]~b]system\nYou are a helpful assistant.\n\n# Tools\nYou may call one or more tools to assist with the user query.\nHere are the tools available in JSONSchema format:\n\n<tools>\n<tool>{\"name\": \"get_weather\", \"description\": \"Get the current weather in a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name, e.g. \\\"Zürich\\\"\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}</tool>\n<tool>{\"name\": \"search\", \"description\": \"Search the web.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\"}, \"limit\": {\"type\": \"integer\", \"default\": 5}, \"score\": {\"type\": \"number\", \"minimum\": 0.5}, \"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"safe\": {\"type\": \"boolean\"}}, \"required\": [\"query\"]}}</tool>\n</tools>\n\nWhen making tool calls, use XML format to invoke tools and pass parameters:\n\n<minimax:tool_call>\n<invoke name=\"tool-name-1\">\n<parameter name=\"param-key-1\">param-value-1</parameter>\n<parameter name=\"param-key-2\">param-value-2</parameter>\n...\n</invoke>\n</minimax:tool_call>[e~[\n]~b]user\nWeather in Zürich?[e~[\n]~b]ai\n<think>\n"
+},
+{
+"ok": "]~!b[]~b]system\nYou are a helpful assistant.\n\n# Tools\nYou may call one or more tools to assist with the user query.\nHere are the tools available in JSONSchema format:\n\n<tools>\n<tool>{\"name\": \"get_weather\", \"description\": \"Get the current weather in a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name, e.g. \\\"Zürich\\\"\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}</tool>\n<tool>{\"name\": \"search\", \"description\": \"Search the web.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\"}, \"limit\": {\"type\": \"integer\", \"default\": 5}, \"score\": {\"type\": \"number\", \"minimum\": 0.5}, \"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"safe\": {\"type\": \"boolean\"}}, \"required\": [\"query\"]}}</tool>\n</tools>\n\nWhen making tool calls, use XML format to invoke tools and pass parameters:\n\n<minimax:tool_call>\n<invoke name=\"tool-name-1\">\n<parameter name=\"param-key-1\">param-value-1</parameter>\n<parameter name=\"param-key-2\">param-value-2</parameter>\n...\n</invoke>\n</minimax:tool_call>[e~[\n]~b]user\nWeather in Zürich?[e~[\n]~b]ai\n\n<minimax:tool_call>\n<invoke name=\"get_weather\">\n<parameter name=\"city\">Zürich</parameter>\n<parameter name=\"unit\">celsius</parameter>\n</invoke>\n</minimax:tool_call>[e~[\n]~b]tool\n<response>{\"temp\": 21}</response>[e~[\n]~b]ai\nIt is 21 °C.[e~[\n]~b]user\nThanks[e~[\n]~b]ai\n<think>\n"
+},
+{
+"err": "'str object' has no attribute 'items'",
+"kind": "UndefinedError"
+},
+{
+"ok": "]~!b[]~b]system\nYou are a helpful assistant.\n\n# Tools\nYou may call one or more tools to assist with the user query.\nHere are the tools available in JSONSchema format:\n\n<tools>\n<tool>{\"name\": \"get_weather\", \"description\": \"Get the current weather in a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name, e.g. \\\"Zürich\\\"\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}</tool>\n<tool>{\"name\": \"search\", \"description\": \"Search the web.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\"}, \"limit\": {\"type\": \"integer\", \"default\": 5}, \"score\": {\"type\": \"number\", \"minimum\": 0.5}, \"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"safe\": {\"type\": \"boolean\"}}, \"required\": [\"query\"]}}</tool>\n</tools>\n\nWhen making tool calls, use XML format to invoke tools and pass parameters:\n\n<minimax:tool_call>\n<invoke name=\"tool-name-1\">\n<parameter name=\"param-key-1\">param-value-1</parameter>\n<parameter name=\"param-key-2\">param-value-2</parameter>\n...\n</invoke>\n</minimax:tool_call>[e~[\n]~b]user\nWeather and rain?[e~[\n]~b]ai\nLet me check.\n<minimax:tool_call>\n<invoke name=\"get_weather\">\n<parameter name=\"city\">Zürich</parameter>\n<parameter name=\"unit\">celsius</parameter>\n</invoke>\n<invoke name=\"search\">\n<parameter name=\"query\">rain \"days\"</parameter>\n<parameter name=\"limit\">3</parameter>\n<parameter name=\"score\">0.75</parameter>\n<parameter name=\"tags\">[\"a\", \"b\"]</parameter>\n<parameter name=\"safe\">true</parameter>\n</invoke>\n</minimax:tool_call>[e~[\n]~b]tool\n<response>sunny</response>\n<response>130 days</response>[e~[\n]~b]ai\n<think>\n"
+},
+{
+"ok": "]~!b[]~b]system\nYou are a helpful assistant.[e~[\n]~b]user\n2+2?[e~[\n]~b]ai\n4[e~[\n]~b]user\n3+3?[e~[\n]~b]ai\n<think>\n"
+},
+{
+"ok": "]~!b[]~b]system\nYou are a helpful assistant.[e~[\n]~b]user\n2+2?[e~[\n]~b]ai\n<think>\nSimple sum.\n</think>\n\n4[e~[\n"
+},
+{
+"ok": "]~!b[]~b]system\nYou are a helpful assistant.[e~[\n]~b]user\nHi[e~[\n]~b]ai\n<think>\n"
+},
+{
+"ok": "]~!b[]~b]system\nYou are a helpful assistant.[e~[\n]~b]user\nHi[e~[\n]~b]ai\n<think>\n"
+},
+{
+"ok": "]~!b[]~b]system\nYou are a helpful assistant.[e~[\n]~b]user\nWrite a haiku.[e~[\n]~b]ai\nAutumn moonlight—"
+},
+{
+"ok": "]~!b[]~b]system\nYou are a helpful assistant.[e~[\n]~b]user\nCount[e~[\n]~b]ai\nOne, two,"
+},
+{
+"ok": "]~!b[]~b]system\nYou are a helpful assistant.[e~[\n]~b]user\nHow long is the lake?[e~[\n]~b]ai\n<think>\n"
+},
+{
+"ok": "]~!b[]~b]system\nRéponds en français. 日本語も OK. \"quotes\" and 'apostrophes' \\ back\\slash[e~[\n]~b]user\n  Tabs\tand\nnewlines\r\n and emoji 🎉 and <tags> & </s>  [e~[\n]~b]ai\n<think>\n"
+},
+{
+"ok": "]~!b[]~b]system\nYou are a helpful assistant.[e~[\n]~b]user\n[e~[\n]~b]ai\n<think>\n"
+},
+{
+"ok": "]~!b[]~b]system\nYou are a helpful assistant.[e~[\n]~b]ai\n<think>\n"
+}
+]
+}

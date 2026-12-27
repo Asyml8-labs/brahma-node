@@ -1,0 +1,185 @@
+{
+ "frames": [
+  {
+   "fields": {
+    "hello": {
+     "app_version": "1.0",
+     "device_id": "d-1",
+     "device_nonce": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=",
+     "platform": "android",
+     "version": 1
+    }
+   },
+   "hex": "0a3708011203642d311a2001010101010101010101010101010101010101010101010101010101010101012207616e64726f69642a03312e30",
+   "name": "hello"
+  },
+  {
+   "fields": {
+    "challenge": {
+     "parent_node_id": 300,
+     "parent_nonce": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI=",
+     "parent_proof": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM="
+    }
+   },
+   "hex": "12470a2002020202020202020202020202020202020202020202020202020202020202021220030303030303030303030303030303030303030303030303030303030303030318ac02",
+   "name": "challenge"
+  },
+  {
+   "fields": {
+    "proof": {
+     "device_proof": "BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ="
+    }
+   },
+   "hex": "1a220a200404040404040404040404040404040404040404040404040404040404040404",
+   "name": "proof"
+  },
+  {
+   "fields": {
+    "capabilities": {
+     "charging": true,
+     "cores": 8,
+     "device_model": "SM-X930",
+     "encodings": [
+      "FP32",
+      "FP16",
+      "INT8",
+      "INT4"
+     ],
+     "max_inflight": 4,
+     "memory_budget_bytes": "5000000000",
+     "thermal": 1
+    }
+   },
+   "hex": "221d0880e497d01210081a04000102032207534d2d58393330280130013804",
+   "name": "capabilities"
+  },
+  {
+   "fields": {
+    "assign": {
+     "experts": [
+      {
+       "expert_id": "L3.E7",
+       "ffn": 512,
+       "hidden": 1024,
+       "sha256": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU=",
+       "size": "3145728"
+      }
+     ]
+    }
+   },
+   "hex": "2a360a340a054c332e4537108008188004208080c0012a200505050505050505050505050505050505050505050505050505050505050505",
+   "name": "assign"
+  },
+  {
+   "fields": {
+    "weight_chunk": {
+     "data": "ADwAPAA8ADw=",
+     "expert_id": "L3.E7",
+     "last": true,
+     "offset": "1048576"
+    }
+   },
+   "hex": "32170a054c332e4537108080401a08003c003c003c003c2001",
+   "name": "weight_chunk"
+  },
+  {
+   "fields": {
+    "loaded": {
+     "error": "sha256 mismatch",
+     "expert_id": "L3.E7"
+    }
+   },
+   "hex": "3a180a054c332e45371a0f736861323536206d69736d61746368",
+   "name": "loaded"
+  },
+  {
+   "fields": {
+    "release": {
+     "expert_ids": [
+      "L3.E7",
+      "L4.E0"
+     ]
+    }
+   },
+   "hex": "420e0a054c332e45370a054c342e4530",
+   "name": "release"
+  },
+  {
+   "fields": {
+    "call": {
+     "call_id": "1099511627781",
+     "items": [
+      {
+       "expert_id": "L3.E7",
+       "tensor": {
+        "data": "AQIDBA==",
+        "encoding": "FP16",
+        "shape": [
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "hex": "4a1e0885808080802012150a054c332e4537120c0a040102030410011a020102",
+   "name": "call"
+  },
+  {
+   "fields": {
+    "result": {
+     "call_id": "1099511627781",
+     "compute_ms": 1.5,
+     "items": [
+      {
+       "expert_id": "L3.E7",
+       "output": {
+        "data": "AQIDBA==",
+        "encoding": "FP16",
+        "shape": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "expert_id": "L9.E9",
+       "status": "NOT_HOSTED"
+      }
+     ]
+    }
+   },
+   "hex": "522e0885808080802012150a054c332e45371a0c0a040102030410011a02010212090a054c392e453910011d0000c03f",
+   "name": "result"
+  },
+  {
+   "fields": {
+    "heartbeat": {
+     "thermal": 2,
+     "time_ms": "1700000000000"
+    }
+   },
+   "hex": "5a090880d095ffbc311802",
+   "name": "heartbeat"
+  },
+  {
+   "fields": {
+    "goodbye": {
+     "reason": "app left the screen"
+    }
+   },
+   "hex": "62150a13617070206c656674207468652073637265656e",
+   "name": "goodbye"
+  },
+  {
+   "fields": {
+    "error": {
+     "message": "revoked"
+    }
+   },
+   "hex": "6a090a077265766f6b6564",
+   "name": "error"
+  }
+ ]
+}

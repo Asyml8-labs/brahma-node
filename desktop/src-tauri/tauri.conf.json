@@ -1,0 +1,89 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Mybrahma",
+  "identifier": "com.asyml8.mybrahma",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src ipc: http://ipc.localhost",
+      "capabilities": [
+        "app-screens"
+      ]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "publisher": "Asyml8",
+    "homepage": "https://mybrahma.com",
+    "category": "Utility",
+    "shortDescription": "Mybrahma: one open-weight AI model across the computers you already have",
+    "longDescription": "Mybrahma runs a Brahma node: one open-weight Mixture-of-Experts model spread across ordinary computers. Your prompt and its reply stay on the machine you type on.",
+    "copyright": "Copyright 2026 Asyml8. AGPL-3.0-only.",
+    "licenseFile": "../../LICENSE",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "runtime/": "runtime/",
+      "../../assets/sounds/brahma_startup_full.ogg": "sounds/brahma_startup_full.ogg"
+    },
+    "createUpdaterArtifacts": false,
+    "macOS": {
+      "minimumSystemVersion": "14.0",
+      "hardenedRuntime": true,
+      "entitlements": "entitlements.plist",
+      "dmg": {
+        "appPosition": {
+          "x": 180,
+          "y": 170
+        },
+        "applicationFolderPosition": {
+          "x": 480,
+          "y": 170
+        }
+      }
+    },
+    "linux": {
+      "deb": {
+        "section": "utils",
+        "depends": ["gstreamer1.0-plugins-base", "gstreamer1.0-plugins-good", "libxkbcommon0"]
+      },
+      "rpm": {
+        "release": "1",
+        "depends": ["gstreamer1-plugins-base", "gstreamer1-plugins-good", "libxkbcommon"]
+      },
+      "appimage": {
+        "bundleMediaFramework": true
+      }
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": [
+          "mybrahma"
+        ]
+      }
+    },
+    "updater": {
+      "pubkey": "",
+      "endpoints": [
+        "https://dl.mybrahma.com/mybrahma/latest.json"
+      ]
+    }
+  }
+}

@@ -1,0 +1,76 @@
+The graph allocator's list of free blocks grows instead of ending the process at 256: a layer's experts for several chats at
+once, side by side in one graph, leave more gaps than that.
+
+diff --git a/native/ggml-sys/ggml/src/ggml-alloc.c b/native/ggml-sys/ggml/src/ggml-alloc.c
+index 90082d86..3e4cfd59 100644
+--- a/native/ggml-sys/ggml/src/ggml-alloc.c
++++ b/native/ggml-sys/ggml/src/ggml-alloc.c
+@@ -11,7 +11,7 @@
+ #include <string.h>
+ 
+ #define MAX(a, b) ((a) > (b) ? (a) : (b))
+-#define MAX_FREE_BLOCKS 256
++#define INITIAL_FREE_BLOCKS 256
+ 
+ //#define GGML_ALLOCATOR_DEBUG
+ 
+@@ -111,8 +111,9 @@ struct free_block {
+ };
+ 
+ struct tallocr_chunk {
+-    struct free_block free_blocks[MAX_FREE_BLOCKS];
++    struct free_block * free_blocks; // grows as needed
+     int n_free_blocks;
++    int max_free_blocks;
+     size_t max_size;
+ };
+ 
+@@ -131,7 +132,11 @@ struct ggml_dyn_tallocr {
+ };
+ 
+ static void ggml_dyn_tallocr_insert_block(struct tallocr_chunk * chunk, size_t offset, size_t size) {
+-    GGML_ASSERT(chunk->n_free_blocks < MAX_FREE_BLOCKS && "out of free blocks");
++    if (chunk->n_free_blocks == chunk->max_free_blocks) {
++        chunk->max_free_blocks *= 2;
++        chunk->free_blocks = realloc(chunk->free_blocks, chunk->max_free_blocks * sizeof(struct free_block));
++        GGML_ASSERT(chunk->free_blocks != NULL);
++    }
+     // insert the new block in the correct position to keep the array sorted by address (to make merging blocks faster)
+     int insert_pos = 0;
+     while (insert_pos < chunk->n_free_blocks && chunk->free_blocks[insert_pos].offset < offset) {
+@@ -160,6 +165,8 @@ static int ggml_dyn_tallocr_new_chunk(struct ggml_dyn_tallocr * alloc, size_t mi
+         return -1;
+     }
+     struct tallocr_chunk * chunk = calloc(1, sizeof(struct tallocr_chunk));
++    chunk->max_free_blocks = INITIAL_FREE_BLOCKS;
++    chunk->free_blocks = calloc(chunk->max_free_blocks, sizeof(struct free_block));
+     chunk->n_free_blocks = 1;
+     chunk->free_blocks[0].offset = 0;
+     // available space in a chunk is limited to max_chunk_size, but can be higher if:
+@@ -347,9 +354,16 @@ static void ggml_dyn_tallocr_free_bytes(struct ggml_dyn_tallocr * alloc, struct
+     ggml_dyn_tallocr_insert_block(chunk, addr.offset, size);
+ }
+ 
++static void ggml_dyn_tallocr_free_chunk(struct tallocr_chunk * chunk) {
++    if (chunk != NULL) {
++        free(chunk->free_blocks);
++        free(chunk);
++    }
++}
++
+ static void ggml_dyn_tallocr_reset(struct ggml_dyn_tallocr * alloc) {
+     for (int i = 0; i < GGML_VBUFFER_MAX_CHUNKS; i++) {
+-        free(alloc->chunks[i]);
++        ggml_dyn_tallocr_free_chunk(alloc->chunks[i]);
+         alloc->chunks[i] = NULL;
+     }
+     alloc->n_chunks = 0;
+@@ -381,7 +395,7 @@ static struct ggml_dyn_tallocr * ggml_dyn_tallocr_new(size_t alignment, size_t m
+ 
+ static void ggml_dyn_tallocr_free(struct ggml_dyn_tallocr * alloc) {
+     for (int i = 0; i < alloc->n_chunks; ++i) {
+-        free(alloc->chunks[i]);
++        ggml_dyn_tallocr_free_chunk(alloc->chunks[i]);
+     }
+     free(alloc);
+ }

@@ -1,0 +1,3 @@
+# Extra packages the CI suite installs on top of pyproject.toml's extras (see requirements-ci.lock).
+# scripts/nightly_gate.py and its tests use zoneinfo; Windows has no system time zone database.
+tzdata ; sys_platform == "win32"

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- WebSocket to the parent node on the LAN. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Serving runs in a foreground service with an ongoing notification. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Partial wake lock while serving, so the CPU keeps answering with the screen off. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Voice input in the chat, asked for on the first tap of Speak. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:resizeableActivity="true"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Brahma">
+
+        <!-- The chat: the computer's node over Wi-Fi, this phone's own model away from it. -->
+        <activity
+            android:name=".ChatActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- The computer's "Use on your phone" QR code for the app: mybrahma://phone?link=... -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="mybrahma" android:host="phone" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ChatSettingsActivity"
+            android:exported="false"
+            android:label="@string/chat_settings" />
+
+        <provider
+            android:name=".CaptureProvider"
+            android:authorities="${applicationId}.capture"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <!-- Lending this phone's memory to a node (the light expert host), from the chat's Settings. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Tapping (or scanning, with the camera app) a pairing link opens the app, which asks before pairing. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="brahma-attach" />
+            </intent-filter>
+        </activity>
+
+        <!--
+            specialUse rather than connectedDevice: the work is compute for the user's own computer,
+            not driving an external device, and connectedDevice on Android 14+ would need an
+            unrelated permission (CHANGE_NETWORK_STATE, Bluetooth, USB...) only to pass its check.
+            Neither type has the daily time limit dataSync has on Android 15+.
+        -->
+        <service
+            android:name=".ServeService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Computes parts of an AI model (mixture-of-experts layers) for the user's own Brahma node on their local network, only after the user taps Start, while this notification is shown." />
+        </service>
+
+        <!-- The full node (docs/android-node.md): its own process, since CPython starts once per process. -->
+        <service
+            android:name=".NodeService"
+            android:exported="false"
+            android:process=":node"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Runs the user's own Brahma AI node on this phone (chat with a local model), only after the user taps Start, while this notification is shown." />
+        </service>
+    </application>
+</manifest>

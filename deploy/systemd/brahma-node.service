@@ -1,0 +1,19 @@
+[Unit]
+Description=Brahma mesh node (gRPC engine, plasticity router)
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+RequiresMountsFor=/mnt/nvme0n1/cluster_ai_data
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/brahma/deploy
+EnvironmentFile=/opt/brahma/deploy/.env
+ExecStart=/usr/bin/docker compose up --no-recreate brahma-node
+ExecStop=/usr/bin/docker compose stop brahma-node
+Restart=always
+RestartSec=5s
+SyslogIdentifier=brahma-node
+
+[Install]
+WantedBy=multi-user.target

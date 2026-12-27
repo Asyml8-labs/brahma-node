@@ -1,0 +1,173 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// cluster_mesh.proto — wire contract for the graph-native non-matrix mesh.
+//
+// Changes from the design doc's draft (Section 17.1):
+//  * Tensors travel as packed bytes with an explicit encoding. `repeated float`
+//    always costs 4 bytes per element on the wire, so INT4 would save nothing.
+//  * Expert ids are carried on every dispatch, with the caller's routing version,
+//    so a host can answer NOT_HOSTED and the caller can re-resolve (fix #9).
+//  * Storage, expert-transfer and control RPCs were added.
+syntax = "proto3";
+
+package cluster_mesh;
+
+service ClusterMeshService {
+  // Data plane: every expert one layer needs from this host, in one round trip.
+  rpc DispatchExpertBatch (ExpertBatch) returns (ExpertBatchResult);
+  // Hexastore: write rows into the permutation tables this node owns.
+  rpc InsertTriples (TripleBatch) returns (Ack);
+  // Hexastore: prefix scan of one permutation table.
+  rpc ScanIndex (ScanRequest) returns (TripleBatch);
+  // Expert weight streaming for migration / sprouting (two-phase move, fix #6).
+  rpc FetchExpert (ExpertRef) returns (stream ExpertChunk);
+  // Vertex compute on the owner shard: one call per (layer, owner) per token step.
+  rpc VertexBlock (VertexBlockRequest) returns (VertexBlockResult);
+  // Everything else (registry, plasticity, admin) as typed JSON envelopes.
+  rpc Control (ControlRequest) returns (ControlResponse);
+}
+
+enum Encoding {
+  FP32 = 0;
+  FP16 = 1;
+  INT8 = 2;
+  INT4 = 3;   // group-wise symmetric, 2 values per byte, FP16 scale per 64 values
+  INT4H = 4;  // INT4 after a 64-point Hadamard rotation of each group (spreads outlier channels);
+              // what nodes send each other under the int4 wire policy
+  FP8 = 5;    // E4M3 of each value over its group's FP16 scale (absmax / 448), 64 values per group;
+              // only with --prefill-compress fp8, to LAN members on another board
+}
+
+// The kernel precision that computed an expert result (verify.py picks the spot-check tolerance
+// by kernel and wire). Unset (KERNEL_UNKNOWN) when a paired device or a NOT_HOSTED item answers.
+enum KernelPrecision {
+  KERNEL_UNKNOWN = 0;
+  KERNEL_FP32 = 1;
+  KERNEL_FP16 = 2;
+  KERNEL_BF16 = 3;
+  KERNEL_INT8 = 4;
+  // ggml block formats (Rust kernels, quantized from the FP16 expert file at load). Spot checks
+  // recompute the expert at the same format, so these get a same-precision tolerance.
+  KERNEL_Q8_0 = 5;
+  KERNEL_Q6_K = 6;
+  KERNEL_Q5_K = 7;
+  KERNEL_Q4_K = 8;
+  KERNEL_MXFP4 = 9;   // stored at MXFP4 (expert file version 3)
+}
+
+message Tensor {
+  bytes data = 1;
+  Encoding encoding = 2;
+  repeated uint32 shape = 3;
+}
+
+enum DispatchStatus {
+  OK = 0;
+  NOT_HOSTED = 1;     // caller's route is stale; re-resolve and retry
+  OVERLOADED = 2;     // ingress queue over this tier's threshold (backpressure)
+}
+
+message ExpertWork {
+  string expert_id = 1;
+  Tensor tensor = 2;
+  uint64 routing_version = 3;
+  reserved 4;           // was row: an index into ExpertBatch.rows (shared decode rows, before protocol 5)
+  uint32 frame_rows = 5; // this item's rows in ExpertBatch.frame (tensor unset); 0: not framed
+}
+
+message ExpertBatch {
+  repeated ExpertWork items = 1;
+  uint32 source_shard_id = 2;
+  uint32 source_board_id = 3;
+  uint32 layer_index = 4;
+  reserved 5;                 // was rows: shared decode rows (before protocol 5)
+  // Every item's rows as one tensor [total rows, hidden], in item order: each item's frame_rows
+  // rows, encoded exactly as its own Tensor would be (grouped encodings keep each item's scales
+  // with its values). Sent with --expert-frames on.
+  Tensor frame = 6;
+}
+
+message ExpertResult {
+  string expert_id = 1;
+  Tensor output = 2;
+  DispatchStatus status = 3;
+  bool on_device = 4;   // answered by a paired phone or tablet of this node (devices/hub.py)
+  KernelPrecision kernel = 5;   // what computed `output` (unset: unknown, e.g. a paired device)
+}
+
+message ExpertBatchResult {
+  repeated ExpertResult items = 1;
+  float compute_ms = 2;
+  uint32 queue_depth = 3;
+  reserved 4, 6;        // were shared_rows and frames (capability bits before protocol 4)
+  Tensor frame = 5;     // answer to a framed request: the OK items' outputs in item order (output unset)
+}
+
+message Triple {
+  string a = 1;   // leading term of the permutation
+  string b = 2;
+  string c = 3;
+}
+
+message TripleBatch {
+  string perm = 1;              // spo | sop | pso | pos | osp | ops
+  repeated Triple rows = 2;
+}
+
+message ScanRequest {
+  string perm = 1;
+  string lead = 2;
+  string second = 3;            // optional second-term filter
+  uint32 limit = 4;
+}
+
+message ExpertRef {
+  string expert_id = 1;
+}
+
+message ExpertChunk {
+  bytes data = 1;
+  string checksum = 2;          // blake2b of the full blob, set on the last chunk
+  bool last = 3;
+}
+
+// The token node's request to a vertex owner (brahma/shard_forward.py).
+//   attn        q/k/v for the owned KV groups and their query heads, append k/v to this
+//               shard's cache slice, attend; returns the partial W_o message sum.
+//   attn_stats  phase 1 of full Q/K RMSNorm: returns per-row sums of squares of q and k
+//               ([T, 2]) and keeps q/k/v until the matching `attn` (with norm_sums) arrives.
+//   neurons     summed SwiGLU message of the owned neuron groups of `component`.
+//   end         free the session's cache slices.
+message VertexBlockRequest {
+  string op = 1;
+  string session = 2;
+  uint32 layer = 3;
+  uint32 position = 4;          // position of the first row of x (= cache length before it)
+  repeated uint32 groups = 5;   // KV-group or neuron-group indices this owner holds
+  Tensor x = 6;                 // [T, hidden], already normed
+  Tensor norm_sums = 7;         // attn after attn_stats: summed (ssq, ssk), [T, 2]
+  string component = 8;         // neurons: shared_expert | mlp
+  string model = 9;             // shard_forward.model_fingerprint; the owner refuses a mismatch
+}
+
+message VertexBlockResult {
+  Tensor out = 1;               // [T, hidden] partial message, or [T, 2] sums for attn_stats
+  float compute_ms = 2;
+  string error = 3;             // empty when ok
+}
+
+message ControlRequest {
+  string op = 1;
+  string json = 2;
+}
+
+message ControlResponse {
+  bool ok = 1;
+  string json = 2;
+  string error = 3;
+}
+
+message Ack {
+  bool ok = 1;
+  uint32 count = 2;
+  string error = 3;
+}

@@ -1,0 +1,17 @@
+# Budgets for Brahma installers and runtime packs
+# All sizes in bytes
+
+[artifacts]
+# Installers
+"Brahma-1.0.0-macos-arm64.dmg" = 26214400   # 25 MB
+"Brahma-1.0.0-macos-x86_64.dmg" = 26214400  # 25 MB
+"Brahma-1.0.0-windows-x64.exe" = 15728640   # 15 MB
+"Brahma-1.0.0-linux-x86_64.AppImage" = 20971520  # 20 MB
+"Brahma-1.0.0-linux-arm64.AppImage" = 20971520  # 20 MB
+
+# Core packs (measured sizes marked as measured-only)
+"core-pack-macos-arm64" = 241172480   # 230 MB - measured-only
+"core-pack-macos-x86_64" = 251658240  # 240 MB - measured-only
+"core-pack-windows-x64" = 225419264   # 215 MB - measured-only
+"core-pack-linux-x86_64" = 293601280  # 280 MB - measured-only
+"core-pack-linux-arm64" = 293601280   # 280 MB - measured-only

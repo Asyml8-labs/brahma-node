@@ -1,0 +1,957 @@
+[
+ {
+  "url": "https://asyml8.com/",
+  "title": "What are Brahma, Mybrahma and Asyml8?",
+  "text": "Asyml8 is the company that makes Brahma and the Mybrahma app. Brahma is open-source software that runs AI models across ordinary computers (Macs, mini PCs, Raspberry Pis) as one mesh, with no GPU."
+ },
+ {
+  "url": "https://mybrahma.com/",
+  "title": "How do I link my devices?",
+  "text": "In the app, open Settings. Under \"Devices on your Wi-Fi\" it finds your other computers with Brahma on the same network. Press Link, check that both screens show the same code, and approve on both. If one isn't found, add it there by its IP address, or use the link under \"Add a device\". To chat from a phone or tablet, choose \"Show a code\" under \"Use on your phone\" and scan it. To lend a phone's memory and processor to this computer, use \"Add a phone or tablet\". In a terminal, `brahma join` adds a machine on your network and `brahma peer add` links one outside it."
+ },
+ {
+  "url": "https://mybrahma.com/",
+  "title": "Are my chats private?",
+  "text": "Yes. Your messages and the replies stay on your own computers: this one, or another of yours on the same network when this one is busy. Other machines that help get lists of numbers, not your text. By default only machines you trust help. If you switch a chat to mesh mode, machines you don't own can help too, and they also get numbers, not text. Your text goes to an online service only if you turn one on, such as a connector."
+ },
+ {
+  "url": "https://mybrahma.com/",
+  "title": "Which models does it run?",
+  "text": "Brahma runs open-weight Mixture-of-Experts models. The app starts with MiniCPM5 15B (a 10.5 GB download), or with Marco-Nano 8B on a computer with less than 16 GB of memory. On a computer with 48 GB of memory or more and about 53 GB of free disk, it downloads Qwen4-35B (39 GB) in the background and uses it from the next start. Settings > Models lists the others: which ones this computer can run, which can be added now, and which are coming soon. Amazon's Ergo can be added too, but it is a 622 GB download and needs about 625 GB of memory, on one machine or across linked ones."
+ },
+ {
+  "url": "https://mybrahma.com/",
+  "title": "How fast is it?",
+  "text": "That depends on your computer and the model. A small model on a recent computer is the fastest. A model bigger than the computer's memory runs slower. See https://mybrahma.com for more."
+ },
+ {
+  "url": "https://mybrahma.com/",
+  "title": "What can I run it on?",
+  "text": "Macs with Apple silicon (macOS 14 or later), Intel Macs (macOS 13 or later), and Windows and Linux PCs with any recent CPU. No GPU is needed. The live camera works on all of them, and voice on all but Intel Macs. Phones and tablets can chat through your computer or lend it their power."
+ },
+ {
+  "url": "https://mybrahma.com/",
+  "title": "Why does my Mac ask about incoming connections for brahma-expertd-fast?",
+  "text": "brahma-expertd-fast is Brahma's engine, part of the Mybrahma app. A Mac with its firewall turned on asks this when the engine starts listening for your other computers and phones. Choose Allow if you want to link them. If you choose Deny, chat on this Mac keeps working, but other computers and phones can't reach it. You can change it later in System Settings > Network > Firewall > Options. The Mac may ask again after an update."
+ },
+ {
+  "url": "https://mybrahma.com/",
+  "title": "How long can a chat or a reply be?",
+  "text": "A reply has no length limit: it ends when the model is done. How much of a chat the model can keep in mind depends on the model. For the starter model, MiniCPM5 15B, it is up to 524,288 tokens, or as many as a quarter of the computer's memory holds. For Marco-Nano 8B it is up to 32,768."
+ },
+ {
+  "url": "https://mybrahma.com/",
+  "title": "Can I use Brahma in other apps?",
+  "text": "Yes. Turn on Settings > \"Use Brahma in other apps\". Apps on this computer that speak OpenAI's API can then use the model running here. Nothing outside this computer can connect. Agents such as OpenCode and Hermes work best with a larger model than the starter, such as Qwen4-35B."
+ },
+ {
+  "url": "https://mybrahma.com/",
+  "title": "Can Brahma work with my files or run commands?",
+  "text": "Yes. Tools, beside the message box, is on until you turn it off; choose a folder there. The model can then read web pages, read and change files in that folder and run commands there. Each step shows in the chat. It asks before it reads or changes files or runs a command, and you can allow that for the folder; deleting, sending and spending ask every time. In the desktop app it can also work in the other apps on this computer (Computer use, with its switch in Settings), and asks before it uses each app. Stop ends it at once, and Undo puts changed files back. Hermes and OpenCode can do the job instead, on the model running here, if they are installed. Settings lists what you allowed. Small models make mistakes with tools; a larger one such as Qwen4-35B does better."
+ },
+ {
+  "url": "https://mybrahma.com/",
+  "title": "Does it cost anything?",
+  "text": "No. The app and the node are free and open source under AGPL-3.0, for good. There is nothing to buy today. A hosted Pro plan and a pay-per-token API are planned, not available yet."
+ },
+ {
+  "url": "https://mybrahma.com/",
+  "title": "Does Brahma learn from my chats?",
+  "text": "After a reply, Brahma keeps the plain facts in it and in files you attached, such as \"Lisbon is a city\". They stay on this computer. When a question names something from your files or imported chats, the reply gets the fact. A fact goes when it has not come up for 90 days, or for a year if it came from a file. To turn this off or delete the facts, open Settings > \"What Brahma learns from your chats\". Deleting a chat does not delete its facts."
+ },
+ {
+  "url": "https://mybrahma.com/",
+  "title": "Can I bring my chats from Claude or ChatGPT?",
+  "text": "Yes. A new Mybrahma asks once whether to bring your chats from Claude or ChatGPT. Later it's in Settings, under Bring your chats. Export your data from Claude or ChatGPT, then choose the .zip file you get by email. The file is read on your computer and goes nowhere else. Text is imported, not pictures or files. Brahma also keeps the plain facts it finds in the chats on your computer, unless you turned that off in Settings."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "",
+  "text": "Join the beta waitlist on https://asyml8.com/#waitlist or https://mybrahma.com (one list). Places open mostly in signup order, and friends who join with your link can move you up. When a place opens, the person gets an email from beta-no-reply@asyml8.com with an activation key and the steps to install."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "",
+  "text": "How to install: download Mybrahma for your computer from https://mybrahma.com/download (the one download page; until the downloads are published it says they are coming soon). Open the app and enter the activation key from your email. In a terminal, the one-line bootstrap installs a node instead: `curl -fsSL https://mybrahma.com/install.sh | sh` on macOS and Linux, `irm https://mybrahma.com/install.ps1 | iex` on Windows. There is no repository checkout to clone or install from: the public source repository opens after the beta."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "",
+  "text": "Bugs and tech support: email help@asyml8.com with what you did, what you expected, what happened, the output of `brahma status`, and the end of `brahma logs` if it crashed."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "",
+  "text": "Privacy and Confidentiality: https://asyml8.com/privacy.html. Terms of Service: https://asyml8.com/terms.html. Both pages have an \"In plain language\" switch at the top."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Run AI on the devices you already have.",
+  "text": "Brahma runs open-weight Mixture-of-Experts models as a graph spread over your Mac, PC, Raspberry Pi or cloud box. The experts hold most of the weights and are spread over the machines, so none of them needs a GPU or the whole model. For every token, it shows you which parts did the work.\nJoin the beta waitlist\nRead the white paper\nYour laptop. Your words stay here; only numbers leave it."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Amazon Ergo runs end to end on Brahma",
+  "text": "On 1 December Amazon released Ergo, an open-weights Mixture-of-Experts model with 1.1 trillion parameters, 55 billion of them active per token. Models this size are what Brahma is built for: the 16,128 experts are spread over many ordinary machines, so none of them needs a GPU or the whole model.\nDone: Brahma converted Ergo's weights and, on 6 December, ran it end to end on four AWS Graviton machines.\n4-bit experts on ggml kernels work today: about 608 GB for all 16,128 of them. Next: we'll publish the numbers from a 4-bit run.\nErgo on the models page\nAnnouncement · 3 Dec 2026"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "The Brahma paper is out",
+  "text": "Our paper explains how Brahma runs a Mixture-of-Experts model as a graph spread over ordinary machines, and what we measured. It's free to read and reuse under CC BY 4.0. The code is open source under AGPL-3.0.\nRead it on Zenodo"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Your prompt and the reply",
+  "text": "Stay on the node running the chat: your own machine today, or the mothership once hosted Brahma launches. Some features can send text to other machines or services; each one is listed below.\n0.12 −0.8 …"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Hidden vectors",
+  "text": "What experts receive: lists of numbers for one layer of one token. Each node sees only the slices it hosts, and in mesh mode each outside operator works under a share cap.\nTLS"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Encrypted, key-pinned links",
+  "text": "Each node has an Ed25519 key. Internet peers connect over TLS pinned to that key, and only keys you allowlist get in. Your LAN runs mutual TLS keyed by your mesh key.\n✓"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Checked work",
+  "text": "For federated peers, the chat's node recomputes a sample of their expert calls and signs receipts for verified work. A peer that returns wrong results loses reputation and traffic.\nEvery privacy detail, including when text can leave the chat's node → · Privacy in the white paper →\nA first look"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "What the beta looks like",
+  "text": "These clips are recorded from a Brahma node on my MacBook, running Qwen1.5-MoE-A2.7B on the CPU alone. Nothing here is a mock-up. It's what beta testers will install and run on their own machines.\nChat"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Chat that stays on your machine",
+  "text": "The chat runs on your own node, or, when that node is already busy, on another of your own LAN machines. Your prompt and the reply stay there; only number vectors go to the machines that host the experts. Every reply says how it was made: tokens, speed, time to first token, how many nodes and expert calls it took, and how much went over INT4. Open the mesh trace and you get each token's latency and, for the last step, which node ran each routed expert in every layer. When a chat decodes alone, one step can produce several tokens: the trace then shows the experts for all of them, and the step's time is split evenly over the tokens it produced."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Chat that stays on your machine",
+  "text": "Under each reply sits a badge with its privacy mode. \"Private · your trusted machines only\" is the default. Switch a request to mesh mode and the badge lists each outside operator and its share of the work.\nVoice-first, with on-device speech to text and text to speech\nAttach files: converted to text on your machine and framed as data, not instructions\nConnectors (MCP servers) for read-only context you pick\nMake pictures, short video clips, music and speech on your own machine (/image, /video, /music, /speak)\n127.0.0.1/chat"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "See why every token was chosen",
+  "text": "For one token: which heads, experts and neurons fired, the path through the chosen experts, and the logit lens. Real speed.\nLive view"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Watch the mesh work, live",
+  "text": "The live view plays a generation step by step: tokenize, prefill, attention on the token node, route and dispatch to the experts' hosts, sample. In slow motion, the default playback, a narration says what is happening right now, for example \"Token 20, layer 11/24. The router chose experts 35, 34, 33, 29\".\nOn the right, a heatmap of router decisions: rows are layers, columns are experts, brightness is how often each one was chosen, and in slow motion a white box marks the experts picked for the current token. Underneath, the generated text, each token tinted by how long it took."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Ask the model about itself",
+  "text": "Every vertex, tensor and placement is a fact in the hexastore, so the mesh can answer questions about its own structure. Describe any entity, match any subject–predicate–object pattern, or ask which node an expert runs on.\nHere it describes query head 5 of layer 3: its index, the layer, block and model it belongs to, and the KV head it reads. The banner shows the scale. On this Mac, Qwen1.5-MoE is 69,557 facts (25,000 of them inferred) and 155,274 vertices.\n127.0.0.1/graph\nDescribing one attention head: seven facts, including the inferred partOf links. Real speed.\nReasoner"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "A reasoner you can check",
+  "text": "The OWL reasoner that materialises the graph also proves things on demand, and shows its work. Ask whether expert 0 of layer 0 is a component. The tableau prover assumes it isn't, then applies the asserted fact (it is a routed expert) and the class rules (a routed expert is an expert, an expert is a component) until it reaches a contradiction. So the fact is entailed.\nThis is the same approach I used for regulated ML years ago: if you can't audit it, you can't trust it.\n127.0.0.1/graph\nA tableau proof that a routed expert is a component, step by step. Real speed."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "One download",
+  "text": "Get Mybrahma for your computer from mybrahma.com/download, open it and enter your activation key. It fetches the model and starts a node as a service."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Add machines",
+  "text": "brahma join adds a machine on your LAN; brahma peer add links one outside it by key, over pinned TLS."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Private by default",
+  "text": "Private mode uses only your trusted machines. Every reply reports which machines computed it and their share."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Settings and capabilities",
+  "text": "Turn built-in capabilities such as Brahma Perception (camera and microphone) on or off per machine."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Operator page",
+  "text": "Signed receipts of verified work, reputation and uptime. Accounting only for now; payouts come later."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Brahma's unique features",
+  "text": "Everything here works today in the beta. What comes next is on the roadmap."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Your words stay put",
+  "text": "on the chat's node\nYour prompt and the reply stay on the machine running the chat. Only number vectors travel. Text leaves it in five cases:\na busy machine hands a new chat to another of your LAN machines\nyou turn on prompt reading (off by default) on a LAN machine you name\na LAN machine of yours speaks a reply aloud\nyou let trusted machines share picture, clip, music and speech making (off by default)\na connector to a remote service reads data through it\nThe first three never reach a federated peer."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Private mode by default",
+  "text": "per request\nThe default uses only your trusted machines, and the layers that leak the most stay on them. In mesh mode, each outside operator sees a capped share, and every reply names who computed it."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Locked links",
+  "text": "encrypted\nLAN links use mutual TLS keyed by your mesh key. Internet peers need a key you allowlisted, and you can revoke it at once."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Safe model files",
+  "text": "data, not code\nWeight files are plain data and can't run code. An expert sent between machines is checked against the model's signed release, when it has one."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Checked work",
+  "text": "federated peers\nPeers outside your LAN get spot checks, signed receipts and a reputation. Accounting only for now; payouts come later."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Placement without your text",
+  "text": "LAN only\nExperts that are picked together get grouped using only which experts each token chose, never your text, and only from your own LAN machines."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "All-local chats",
+  "text": "off by default\nA machine that holds the whole model can work out every step of its own chats itself, in every privacy mode, and still serve its share of the mesh to others."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Voice",
+  "text": "on device\nSpeech to text, text to speech and voice detection all run on your machine. Listening stays off until you turn it on."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Eyes",
+  "text": "local models\nLocal vision models turn the camera into a short text report. People are counted, never identified. The camera stays off until you turn it on, and other machines use it only if you allow it."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Attachments",
+  "text": "to text\nPDFs, images and WAV files become text on the chat's node, marked as data, not instructions. The files stay there, unless you let trusted machines redraw a picture."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Connectors",
+  "text": "read-only\nMCP servers from a curated catalog add read-only context to a message, marked as untrusted data. A connector for a remote service sends data off the machine."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Experts that work together, together",
+  "text": "on by default\nExperts often picked for the same token share a machine, so each token waits on fewer machines. Measured on 8 machines simulated on one Mac with a simulated network delay; not yet on separate machines."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Busy machine, new chat",
+  "text": "on by default\nA new chat can start on a less busy LAN machine, with the same reply in the same page. On AWS, 14 of 16 chats sent at once to one machine ran on others."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Machines come and go",
+  "text": "self-healing\nWhen a machine leaves or stops answering, the machines that remain serve its experts."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Replies that repeat earlier text",
+  "text": "several tokens a step\nWhen a reply copies, reformats or edits text from its prompt, one step can produce several tokens, with the same text as one at a time."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Precision chosen per machine",
+  "text": "automatic\nEach machine picks the number format for its experts to fit its memory and run fast. We check every format token by token against full precision."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Every reply explains itself",
+  "text": "mesh trace\nTokens, speed, time to first token, how many machines and expert calls it took, and each token's latency."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "The explorer",
+  "text": "per token\nWhich heads, experts and neurons fired for each token, its path through the experts, and the logit lens. Try it below."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Live view and Network page",
+  "text": "real machines\nA generation played step by step on the machines your node is connected to, and a globe of every machine with its hardware, place, load and link latency."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Knowledge from your chats",
+  "text": "off by default\nTurn it on and your machine keeps the facts stated in your chats and documents, each with its source, and a reasoner works out what follows. The facts never leave that machine."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "A model that answers questions about itself",
+  "text": "checkable\nEvery part of the model is a fact in a graph you can query, and a reasoner proves what follows, showing each step. See the tour.\nHidden vectors are not plain text, but research on model inversion shows they can leak some information, which is why the layer rule, the private mode and the per-operator cap above exist. The probes nodes use to measure their network links are not encrypted. Details are in the white paper."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "They draw a lot of power",
+  "text": "Large GPU clusters need dedicated power and cooling, and each new generation asks for more of both. That cost lands on grids, water supplies and the climate."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "They concentrate control",
+  "text": "When only a handful of companies can afford the hardware, they decide who gets access, at what price, and what the models will and won't do."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Meanwhile, our machines sit idle",
+  "text": "Laptops, desktops, home servers and spare cloud instances spend most of the day waiting. Together they are a large pool of compute nobody is using.\nBrahma is an attempt at the other path: AI inference on hardware people already own, close to the people who use it, with lower energy use and less dependence on GPU datacenters. The network becomes the AI computer."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "How it works",
+  "text": "A normal inference engine loads the whole model onto one device. In Brahma no device needs the whole model. The model becomes a graph, and a forward pass becomes messages between its vertices. By default the node running the chat still runs attention and the dense layers as matrices."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Decompose into vertices",
+  "text": "Tokens, attention heads, KV heads, neuron groups and routed experts each become a vertex. The experts are spread over the machines; heads and neuron groups can be too (opt-in)."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Place them on a self-sizing ring",
+  "text": "Machines find each other, measure their CPU and memory, and take a share that fits. Outside machines join by allowlisted key. Experts drift to the machines that use them, and work moves off slow links."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Run by message passing",
+  "text": "Each token flows through the graph as messages between vertices, wherever they live. The result matches the ordinary matrix forward pass to about one part in a million."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Explain what fired",
+  "text": "Because every step is a message between named vertices, Brahma can show you exactly which heads, experts and neurons took part in producing each token.\nModel facts (which vertex is which, where it lives, how it connects) are kept in a sharded six-way hexastore with an OWL reasoner, so the mesh can answer questions about its own structure."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "One mesh, three shapes",
+  "text": "Pause\nWhat changes is where the compute comes from: your own machines, your business's machines, hosted machines run by Asyml8, or a public mesh of volunteer and paid node operators. Start with the devices in your house. Link the machines at work when you want more. Later, add hosted capacity in the cloud. It's the same mesh each time; only who is in it changes. (The public pool is opt-in today, and paying operators comes later.)\nHomeYour laptopRuns the chat. Your prompt and the reply stay on your own machines.\nHomeThe desktop in the studyHosts experts on its spare cores.\nHomeA Raspberry Pi on the shelfTakes the share of the model that fits it.\nHomeYour tabletPairs as a light expert host."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "One mesh, three shapes",
+  "text": "HomeYour phonePairs as a light expert host too."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "1 Your home: an assistant that lives in the house works today",
+  "text": "Talk to it, show it things through the camera, hand it your files. Your laptop, the desktop in the study, the Raspberry Pi on the shelf, tablets and phones find each other on your Wi-Fi and share the model between them. Your words stay on your own machines.\nHome LANYour home meshLaptop, desktop, Pi, tablets and phones.\nBusiness WANThe office serverJoins by allowlisted key, from another city.\nBusiness WANA colleague's workstationLends its idle cores to the mesh.\nLinkEncrypted, key-pinned linksNo certificate authority to trust.\nPrivacyPrivate by defaultOnly machines you trust see your vectors."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "2 Home and work, together over the internet works today",
+  "text": "Link your home mesh with your business's machines in another office or city. Both owners allowlist each other's node keys, and every link is encrypted and pinned to those keys. In private mode, the chat's default, only machines you trust do the work; in mesh mode, each outside operator's share is capped and shown under the reply. Upgrade both meshes to the same release: an internet link now takes expert work in small pieces, and a node on an older release that sends larger ones is refused.\nCloudThe mothershipHosted Brahma on AWS. Planned.\nHome LANYour home meshThe devices you already have.\nBusiness WANYour business's machinesLinked by allowlisted keys."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "2 Home and work, together over the internet works today",
+  "text": "CloudPay-per-token APIThe same open-weight models, no servers to run. Planned."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "3 Add the mothership: hosted Brahma in the cloud planned",
+  "text": "Hosted Brahma puts a mothership in the cloud: chat and a pay-per-token API on the hosted mesh, with your home and business machines alongside it. It isn't live yet; join the waitlist to hear when it is."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "See inside every token",
+  "text": "Run brahma open explore and a live view opens next to your chat. Pick any generated token and see:\nAttention heads by layer, shaded by how strongly they fired\nRouted experts the router chose, and their weights\nNeuron groups that activated in the feed-forward blocks\nWhich machine each of those vertices ran on\nThe panel here is an illustration with made-up activations. It steps through the reply one token at a time; pick a token to stop on it.\nbrahma explore\nAttention heads\nExperts routed\nNeuron groups"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Roadmap",
+  "text": "What we're building next, and where each item stands. \"Next\" is queued for the coming test runs, \"planned\" is scoped but not started, and \"design\" is on paper. The full list, with what each item needs, is in the white paper.\nBigger and more models\nAmazon Ergo (1.1 trillion parameters) on an AWS cluster. Converted, and run end to end on four Graviton machines on 6 December (status: works today)\n4-bit experts on ggml kernels, so big models need far less memory (status: works today)\nA Rust token loop on every node, with ggml doing the math, replacing the Python decode path. Brahma's Python keeps the mesh, placement and trust (status: works today)"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Roadmap",
+  "text": "Home meshes where machines run different models: experts stay with machines on the same model, and you choose the model when two meet (status: next)\nRerun the newest defaults across separate machines on AWS: experts placed together, multi-token steps for repeated text and batching. Reading ahead while you type, prompt scheduling and new chats on less busy machines were measured there on 17 and 18 November (status: next)"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Roadmap",
+  "text": "The full node inside the Android app, then an Android tablet. A Galaxy S26 Ultra already ran the node from a command line and joined a Mac's mesh over home Wi-Fi. The iPhone and iPad app pairs with your node: choose Start node to chat, or Start serving to lend the device's compute (status: next)\nFaster on Apple Silicon, with an MLX backend as an option (status: planned)\nFaster free-text replies with a small draft model (status: planned)\nA browser tab as an expert host, using WebGPU where available (status: planned)\nHosted Brahma and the public mesh\nHosted Brahma: chat and a pay-per-token API on a mothership on AWS (status: planned)"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Roadmap",
+  "text": "A consumer app, and private meshes for enterprises (status: planned)\nPayouts to operators for verified work (the operator page and accounting already work) (status: planned)\nA public mesh that machines behind home routers can join directly, with public seed nodes and a public log of work receipts (status: design)\nConfidential-computing enclaves for public capacity (status: design)\nKnowledge shared between meshes run by different groups, on terms both set, with conclusions drawn from both bound by both groups' terms (the Brahma Mesh Policy, a draft open standard) (status: design)\nThe chat"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Roadmap",
+  "text": "Install the chat as an app on a Mac, a PC, a phone or a tablet, from Chrome, Edge or Safari. Built; now being tried on real devices (status: next)\nConnectors the model can call on its own (today the chat attaches only what you pick) (status: planned)\nImage understanding spread across the mesh, and the speech and vision models split up the way the language model is (status: planned)\nA plugin marketplace with Plugins and Connectors tabs. Listings are picked by Asyml8, starting with the Ponytail code-review pack. Plugins are text only: rules and slash commands, with no code run (status: next)\nAttach HEIC photos, compressed audio, video and Office files (status: next)"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Roadmap",
+  "text": "Ask for a picture, clip or music in a plain message (today you ask with /image, /video, /music or /speak) (status: next)\nPictures, clips, music and speech measured on NVIDIA and AMD GPUs (status: planned)"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Join the beta",
+  "text": "Private beta, places open mostly in queue order\nTesters get the installer and an activation key by email. The public source repository isn't open yet; it opens after the beta. You'll run a node on an Apple silicon Mac or a Windows or Linux PC (any recent CPU), add a second machine, and tell me what breaks.\nSign up and you get a place in the queue. Places open mostly in the order people joined, and friends who join with your link can move you up. When your place opens, you get an email with your key and the steps to install. The same list runs on mybrahma.com, so join on either site.\nWant to see it first? Watch it run or read the white paper.\nFull name\nEmail\nWhat do you want to try?"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Join the beta",
+  "text": "Share your link to move up the queue:\nCopy link\nPrivacy. Your name, email address and selected interests are used only to manage your beta access and to send you updates about Brahma. They are kept confidential and are never sold, rented or shared with third parties for their own use. Role, age band and organisation size are optional and used only in aggregate. To have your details removed at any time, email help@asyml8.com."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Who it's for",
+  "text": "Hobbyists and homelabs\nTurn the laptop, the old desktop and the Pi on the shelf into one model server you understand end to end.\nPeople who want privacy\nPrompts and answers stay on machines you control. Nothing has to leave your network.\nResearchers\nInterpretability comes built in: every head, expert and neuron group is an addressable vertex you can watch, query and move.\nBusinesses\nRun a private mesh on devices you already have, with enterprise support and a commercial license when AGPL doesn't fit."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Plans",
+  "text": "Self-hosting is free, always. It opens to beta testers first; hosted plans come later, with pricing at launch."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Free",
+  "text": "Private beta\nRun Brahma yourself on your own machines. Open source under AGPL-3.0-only, free for good. Share a node with your team, signing in with passkeys, Google or Microsoft.\nJoin the beta waitlist"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Pro",
+  "text": "Coming soon\nConsumer chat on the hosted mesh, with higher limits and the explorer built in.\nJoin the waitlist"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "API",
+  "text": "Coming soon\nPay per token on the hosted mesh. Same open-weight models, no servers to run.\nJoin the waitlist"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Enterprise",
+  "text": "Contact us\nPrivate meshes on your hardware, SAML single sign-on and Verifiable Credentials sign-in, support, and a commercial license.\nTalk to us"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Earn for the compute you share",
+  "text": "Coming soon\nI plan to let node operators contribute spare capacity to the hosted mesh and earn rewards for the work their machines do. The accounting is built: signed receipts of verified work. Payouts are still being designed, and they wait on legal review.\nJoin the waitlist and tick \"Share spare capacity\" to hear first."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "License",
+  "text": "Brahma is AGPL-3.0-only. If you run a modified version as a service, you share your changes. A commercial license is available for teams that can't."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Contribute",
+  "text": "Contributions are welcome once the repository opens. We ask contributors to sign a CLA so the project can keep offering the commercial license that funds it."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "Sponsor",
+  "text": "Sponsorship pays for development and test hardware. If you or your company want to help, get in touch.\nFollow @Asyml8HQ on X"
+ },
+ {
+  "url": "https://asyml8.com/about.html",
+  "title": "Open source, where AI innovation belongs",
+  "text": "Brahma will always be free and open source. Beta testers get the installer first, and the public repository opens after the beta."
+ },
+ {
+  "url": "https://asyml8.com/about.html",
+  "title": "The hardware we already have",
+  "text": "Most of our machines sit idle most of the time. A Napster-like mesh puts them to work, so we save resources instead of building more datacenters."
+ },
+ {
+  "url": "https://asyml8.com/about.html",
+  "title": "The best experts, in parallel",
+  "text": "The aim: give everyone a way to host and run the best of the best experts from a layered mixture of experts, in parallel across a distributed network, with scale that grows close to linearly as nodes join.\nThat design gives us the privacy we need to run our prompts and models by default. It's great for enthusiasts, researchers and small businesses alike. Enterprise use that needs dedicated support and special services will require a commercial license; see plans."
+ },
+ {
+  "url": "https://asyml8.com/about.html",
+  "title": "What is Brahma?",
+  "text": "Free, open-source AI that runs on the computers you already own. It spreads an open-weight Mixture-of-Experts model over your Macs, Linux machines and Raspberry Pis, so none of them needs a GPU or the whole model."
+ },
+ {
+  "url": "https://asyml8.com/about.html",
+  "title": "Can my business use it?",
+  "text": "Yes. You can run it under AGPL-3.0, which asks you to share your changes if you offer a modified version as a service. If that doesn't fit, a commercial license comes with private meshes on your own hardware, SAML single sign-on and support. Send us a message."
+ },
+ {
+  "url": "https://asyml8.com/about.html",
+  "title": "Do I need a GPU?",
+  "text": "No. Brahma runs on ordinary CPUs. It is measured on Apple Silicon, AWS Graviton, Intel Xeon and AMD EPYC, including meshes that mix them."
+ },
+ {
+  "url": "https://asyml8.com/about.html",
+  "title": "Where do my prompts go?",
+  "text": "By default the chat runs on your own node, and your prompt and the reply stay there. Only number vectors travel to the machines that hold the experts. Every reply carries a badge that shows its privacy mode. The details are in the white paper."
+ },
+ {
+  "url": "https://asyml8.com/about.html",
+  "title": "Does it run Amazon Ergo?",
+  "text": "Yes. Amazon released Ergo, a 1.1-trillion-parameter model, on 1 December 2026. Brahma converted its weights and ran it end to end on four AWS Graviton machines on 6 December. 4-bit experts work today and bring its experts down to about 608 GB."
+ },
+ {
+  "url": "https://asyml8.com/about.html",
+  "title": "Where can I see known issues?",
+  "text": "The issue log lists every open issue with when it came in, its priority and its target. Report a problem there to the support bot, or write to help@asyml8.com."
+ },
+ {
+  "url": "https://asyml8.com/about.html",
+  "title": "Why compare it to Napster?",
+  "text": "For its shape. As with Napster, every machine that joins makes the network stronger. Brahma shares compute, not anyone's files, and it only runs open-weight models whose licenses allow it."
+ },
+ {
+  "url": "https://asyml8.com/about.html",
+  "title": "How do I get it?",
+  "text": "Join the beta. When your place opens, you get an email with your activation key and the steps to install."
+ },
+ {
+  "url": "https://asyml8.com/about.html",
+  "title": "Contact us",
+  "text": "Questions, press, partnerships, investment or an enterprise license: send a message or write to hello@asyml8.com. Either way it comes to me.\nHelp with a beta install or a bug? The Help button at the bottom of the page answers from the docs, or write to help@asyml8.com.\nSend us a message"
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "Abstract",
+  "text": "Brahma runs open-weight Mixture-of-Experts (MoE) language models as a graph of small vertices spread over ordinary machines: Macs, PCs, Raspberry Pis and cloud instances. The experts, which hold most of the weights, are spread over the machines, so no machine needs a GPU or enough RAM for the whole model. The promise is AI inference on hardware people already own, with lower energy use and less dependence on GPU datacenters. The difference is where the compute comes from. Brahma can serve tokens from Asyml8's own machines, from a customer's machines, or from a public mesh of volunteer and paid node operators. The network becomes the AI computer. Today it runs on machines you own and peers you allowlist: the public pool is opt-in and has had no public seeds yet, paying operators is still design, and I haven't measured energy use."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "Abstract",
+  "text": "I convert a model into vertices (tokens, attention heads, KV heads, neuron groups and routed experts): between 50,000 and 160,000 of them for the three models I've counted so far. A forward pass becomes messages between those vertices, and it matches the ordinary matrix forward pass to about one part in a million. By default the token node computes attention and the dense layers itself, and only expert work crosses the network. Machines find each other, profile their own capacity and take a matching share of a weighted consistent-hash ring, and experts migrate toward the machines that call them."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "Abstract",
+  "text": "Your prompt and the reply stay on the node running the chat, apart from a few exceptions (section 7). Otherwise the only thing that travels is hidden vectors, over mutual TLS keyed by the mesh key on the LAN and over TLS pinned to Ed25519 node keys across the internet, and a per-request privacy mode decides which machines get to see them. When machines you don't own take part, the token node spot-checks their results, keeps a reputation score per key and signs a tamper-evident record of the work it could verify."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "Abstract",
+  "text": "And because every step is a message between named vertices, Brahma can show you which heads, experts and neurons produced each token. Below I walk through the design, why I made the choices I did, what I've measured so far, on one MacBook and on a mesh of up to 24 cloud machines, and what's still open.\nContents\nWhy I'm building this\nDesign goals and non-goals\nThe model as a graph\nStoring the graph\nHow nodes organise themselves\nExecution and the wire\nThe privacy model\nSecure communication between nodes\nVerifying work and the work record\nSybil and abuse resistance\nWhat I've measured\nHow Brahma differs from exo and others\nScientific research: when meshes meet\nDesign choices and trade-offs"
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "Abstract",
+  "text": "Limitations and open questions\nWhat's built and what's design\nTry it: the beta"
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "1Why I'm building this",
+  "text": "The industry's plan for AI capacity is to keep building bigger GPU datacenters. They need their own power and cooling, and they leave a handful of companies deciding who gets access, at what price, and what the models will and won't do. Meanwhile most of the world's general-purpose computers (laptops, desktops, home servers, spare cloud instances) sit idle for most of the day. I'm old enough to remember SETI@home putting idle screensaver time to work, and I think the same trick can work for AI."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "1Why I'm building this",
+  "text": "Two things make that idle pool more useful than it looks. Open-weight models are now good enough for most everyday work, and their weights are public and fixed. And the best of them are sparse: a Mixture-of-Experts layer sends each token to 4 to 8 of its 32 to 60 experts, so most of the model sits idle for any one token. If a system only moves work to the parts that fire, wherever they happen to live, nobody needs a single device big enough for the whole model."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "What I set out to do",
+  "text": "No device needs the whole model. Each vertex has its own weight block, and the experts are spread over the machines, so you add capacity by adding machines instead of buying a bigger one. (By default the token node still runs attention and the dense layers as matrices; an opt-in setting spreads those too.)\nDistribution must not change the model's answer beyond floating-point rounding.\nPrivate by default: your prompt and the generated text never leave machines you trust.\nZero configuration on a LAN. Machines should find each other, size themselves and rebalance without anyone babysitting them.\nOnce machines you don't control join in, wrong results have to be detectable and costly."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "What I set out to do",
+  "text": "Discovery, routing and the work record shouldn't depend on one company's server, mine included. The hosted service I'm planning will be one participant among many.\nInterpretability for free. If every step is a named message, the system can explain which parts of the model produced each token."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "What I'm deliberately not doing yet",
+  "text": "Training, for now. Brahma does inference only today. Next I want the same mesh to train small expert models that a frontier model teaches, so a company or a home lab can get a model for its own domain without sending its data to someone else's training cluster. That's design, not code.\nBeating a GPU on one machine. On a single box the graph formulation costs overhead. The point is what many small boxes can do together.\nA token, a coin or proof-of-work. The work record is an append-only signed log for accounting. It isn't a blockchain asset and I don't want it to become one.\nDense frontier models. The design pays off on sparse MoE models, where most vertices are idle for each token."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "What I'm deliberately not doing yet",
+  "text": "Figure 1. Brahma at a glance. The chat's machine keeps the text and coordinates the work; the other machines hold slices of the model and answer with numbers."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "3The model as a graph",
+  "text": "The converter reads a Hugging Face MoE checkpoint and cuts it into vertices of five kinds: tokens, query heads, KV heads, groups of neurons in the shared expert, and routed experts. Each vertex holds only the parameters it needs to compute its own message. In this graph form a weight matrix exists only as the union of many vertices' blocks, and no vertex holds one whole. (At run time the token node still runs attention and the dense layers as matrices by default, as described below.)"
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "3The model as a graph",
+  "text": "Figure 4. What happens to one expert call. A host with different weights refuses the work, and a host that drops out leaves its share to the token node, so the tokens come out the same either way."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "5How nodes organise themselves",
+  "text": "None of this needs an operator. A new node creates its key, measures its hardware, finds the mesh and gets admitted. Then it takes its share of the work, and the layout keeps shifting with the traffic after that.\nFigure 6. A new node joining, step by step. Nobody configures it, and the last step keeps running for as long as the node is up."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "5.1 Discovery and membership",
+  "text": "On a LAN, nodes announce themselves with beacons signed under the mesh key, so a machine without the key can't join or pose as a member. If a node goes quiet, its work moves to the others and generation carries on.\nAcross the internet (what I call federation P1), a machine joins by key, one allowlisted pair at a time: both owners add each other's node key. A peer only becomes a member once every member can reach it, and a node never acts on an address another site reports for a member until it has verified that member itself."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "5.1 Discovery and membership",
+  "text": "The public pool (P2) is opt-in. Nodes find each other through seeds and peer exchange, and a distributed lookup tells them which machine hosts a given piece of a model, with no coordinator involved. Showing up in the pool gets you nothing on its own: joining a mesh, sending it work or receiving its hidden vectors still takes both owners' allowlists.\nFigure 7. How sites connect. Inside your LAN the mesh key gates membership; between sites the only authority is each owner's allowlist of keys. The public pool helps nodes find each other and grants nothing."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "5.1 Discovery and membership",
+  "text": "Figure 8. The three ways in, as decisions. Only the mesh key or a pair of allowlists ever grants membership; the public pool only helps nodes find each other."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "5.2 Sizing itself: profiling and the ring",
+  "text": "Each node measures its CPU, disk and RAM and turns them into a capacity score. Experts and other vertices are spread over a consistent-hash ring weighted by that score, with spare copies, so a stronger machine takes a bigger share, and when a machine joins or leaves, only the work next to it moves. A shared registry records where each expert lives.\nFigure 9. The ring, simplified to one arc per machine with illustrative capacities. A bigger machine owns a bigger stretch of keyspace, so it hosts more experts."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "5.3 Network-aware placement",
+  "text": "Tokens pass through the layers one after another, so a slow link that a token crosses costs latency on every layer. Placement groups machines into network zones and measures the round trip, jitter, loss and bandwidth between them. It keeps the experts a token needs at the same moment close together, and the nearest, fastest zones take the most work. The measurements refresh in the background, off the startup path, and routing follows the reply times each node sees on its own calls."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "5.3 Network-aware placement",
+  "text": "Placement also follows the links as they change. A zone whose links slow down hands part of its work to the other zones, and earns it back only once its links have stayed better for a while. Small changes in a link never move anything. Shifting work never gives a zone more of the model than its machines' memory can hold, and a move never changes the number format a layer is sent in, so the answers stay the same.\nFigure 10. Placement across network zones, illustrative. Work collects where the links are fastest, and experts used together stay together."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "5.4 Plasticity",
+  "text": "The coordinator watches traffic and adapts the layout. Experts move toward the machines that call them, busy experts get extra copies on idle machines, idle machines free their memory, and when a machine leaves, its experts are re-homed."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "5.4 Plasticity",
+  "text": "On a LAN mesh the layout also learns which experts work together. The node running each chat keeps only which experts were chosen, never the text, the tokens or their positions. The coordinator then moves experts that are picked together for the same token onto the same machine, so a token waits on fewer machines at each layer. It moves a bounded share of the experts at a time while chats keep running, stays within each machine's capacity and memory, and keeps the sensitive layers on trusted machines. A machine that is much slower to reach than its peers is given less of the work. What it learns, and the layout, survive a coordinator restart."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "5.4 Plasticity",
+  "text": "Figure 11. Plasticity as a loop. The coordinator keeps reshaping the layout as traffic changes, and a departing machine's experts are re-homed without anyone stepping in."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "6Execution and the wire",
+  "text": "Mesh traffic is gRPC. Tensors travel as packed bytes in FP32, FP16, INT8 or group-wise INT4. By default a node sends FP32 to machines on its own network, where a decode step's few kilobytes per expert cost little, and FP16 to machines across the internet. INT4 is a quarter of the bytes of FP16 and is meant for slow links, but it's sent only when you choose it. The smaller formats cost a small error, which I've measured and verification allows for (section 9).\nFigure 12. One token's trip through one layer. Only the hosts of the experts the router picks see the hidden vector, and the text never leaves the token node."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "6Execution and the wire",
+  "text": "Figure 13. A hedged call inside one layer. Expert calls are pure functions, so racing a copy is safe; the first answer per expert wins."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "6Execution and the wire",
+  "text": "Figure 14. Left, the size of each wire encoding; by default Brahma sends FP32 on its own network and FP16 across the internet, and INT4 only when you choose it. Right, at this block size one thread beats twelve."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "7The privacy model",
+  "text": "Figure 15. What each ring of machines may see. Only hidden vectors cross the inner boundary.\nData\nWhere it goes\nPrompt text and generated text\nThe token node only, apart from the exceptions at the end of this section\nToken embeddings, attention, the KV cache\nThe token node, or your own trusted machines (optional)\nHidden vectors sent to experts\nThe vertex nodes chosen for that layer, within the request's privacy mode\nExpert outputs\nBack to the token node\nHidden vectors aren't plain text, but the research on model inversion shows they can leak information, and I take that seriously. So I layer three mitigations, all built, with a fourth still in design:"
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "7The privacy model",
+  "text": "The layers that leak the most are only ever placed on trusted machines. Every way the layout can change (rebalancing, migration, extra copies, the Sybil caps) follows the same rule, and if a machine stops being trusted, those experts move off it.\nIn mesh mode, outside machines are grouped into operators by network prefix, and no operator gets more than a capped share of the work in any token step. Work over the cap runs on a trusted copy or on the token node."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "7The privacy model",
+  "text": "Every request runs in either private or mesh mode, and private is the chat's default. In private mode no untrusted machine computes anything. If every copy of an expert is on an untrusted machine, the token node runs it itself: slower, but it neither fails nor leaks. An unknown mode is an error; it never quietly falls back to mesh.\nStill design: run public capacity inside confidential-computing enclaves (AWS Nitro Enclaves, AMD SEV, Intel TDX).\nFigure 16. Where one expert computes. Private mode never uses an untrusted machine, and mesh mode keeps the leakiest layers on trusted machines and caps each outside operator's share."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "7The privacy model",
+  "text": "The trusted set is this node, the LAN members it can verify itself, and the allowlisted peers you explicitly mark as trusted. Allowlisting a peer doesn't make it trusted. Every reply comes with an exposure report showing the mode and how much of the work each operator did, and the chat shows it as a badge under the reply."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "7The privacy model",
+  "text": "I want to be clear about what this doesn't do. It can't tell whether a trusted peer is honest. Hosts still see which experts a token chose. Grouping machines into operators is a heuristic, and operators who collude across networks can get around it. And nothing encrypts a vector from the machine that's computing on it. There are also five deliberate exceptions to \"text stays on the token node\". When the node you chat with is busy, a chat that arrives then may run on another of your own LAN machines that it trusts, never on a federated peer, and that machine then holds the chat's text, earlier turns included. If you turn on prompt reading by another machine (it's off by default), a long prompt's tokens go to one trusted machine of your own LAN, never a federated peer, which reads the prompt and hands back its attention cache. A node without text-to-speech may send reply text to a member of its own LAN mesh to be spoken, never to a federated peer. If you let your own trusted machines share picture, clip, music and speech making (it's off by default), a request this machine has no model for may go to one of them, never to a machine you haven't trusted, and that machine then sees the prompt and any picture you attached. And a connector to a remote service sends whatever the chat reads through it to that service."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "8.1 Identity",
+  "text": "Each node has its own Ed25519 keypair, and its id comes from the public key. As far as the mesh is concerned, a peer is its key. There is no certificate authority anywhere on the internet path."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "8.2 The LAN path",
+  "text": "The shared mesh key controls who can become a member, and the same key protects the LAN port with mutual TLS. You don't create or copy certificate files, and a caller without the key can't connect at all. The installed service always runs this way. Without a mesh key, a node won't open a plaintext LAN port beyond loopback unless you explicitly ask for one on a throwaway test network. A beacon from a machine whose clock is far off is refused, so keep the machines' clocks within a minute of each other and upgrade every machine of a mesh together."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "8.2 The LAN path",
+  "text": "There are limits. Anyone who holds the mesh key is a full member. The default key is long and random, but a weak custom key can be guessed offline. The LAN port is meant for your own network only."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "8.3 Federation: key-pinned TLS and a signed handshake",
+  "text": "The federation port presents the node's Ed25519 key. The dialer checks it against the allowlisted key and pins the connection to it, and each side then proves it holds its own key. Both owners have to allowlist each other, and the allowlist is the only authority. A caller who never finishes the handshake can't use up the node's resources, and every message is size-checked and rate-limited. An allowlisted peer with a session can make the node hold only a bounded amount of its requests at a time."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "8.3 Federation: key-pinned TLS and a signed handshake",
+  "text": "Figure 17. Connecting to a federated peer. The allowlist is the only authority: the dialer pins the key it already trusts, then each side proves it holds its key. A relay only carries the encrypted stream."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "8.4 Least privilege for sessions",
+  "text": "A session tells the node who is calling. It doesn't give the caller the right to reconfigure the node. Sessions get a fixed, minimal set of operations, placement changes are only accepted from the coordinator this node follows, and an expert received from an untrusted machine is checked against the signed release or, without one, rebuilt from the local model files rather than taken from the sender. Removing a peer ends its sessions immediately."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "8.5 Versions and relays",
+  "text": "I version the Brahma protocol separately from the software. A peer on a different major version is refused, and one that differs only in the minor version is accepted with a warning. Upgrade every node of a mesh together all the same: a node on an older release can send an internet peer more expert work at once than it accepts, and that work is refused. A node behind NAT can be reached through a relay that only splices encrypted streams. The pinned TLS runs end to end inside, so the relay sees ciphertext."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "8.6 The local boundary",
+  "text": "The dashboard listens only on this machine and refuses requests from other sites. Serving the chat to a team (off by default) adds a separate HTTPS listener where every page needs a passkey, Google or Microsoft sign-in, and members get only the chat. Anything that touches devices or third-party servers, such as voice, the camera and MCP connectors, runs in its own local process. The camera stays off until you turn it on, and it's never served to federated peers.\nFigure 18. The local boundary. The dashboard stays on this machine, the team chat sits behind sign-in, and voice, the camera and connectors each run in their own local process."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "9Verifying work and the work record",
+  "text": "Open-weight models have public, fixed weights, so for any input, an honest node's output is predictable to within rounding. That makes checking work cheap. None of this runs on your own LAN mesh; it applies to federated peers."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "9Verifying work and the work record",
+  "text": "The main tool is spot checks. A sample of a peer's results is recomputed later, in the background, so the token never waits, and compared in the same encoding the peer used. I measured honest error in each encoding and set every tolerance well above it, so compression is never mistaken for fraud, and the tolerances still flag wrong results. Other checks feed the same picture: inputs whose answers the node already knows, timed capacity challenges, and signed digests that pin which model release a peer runs."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "9Verifying work and the work record",
+  "text": "Reputation is stored per key and comes only from verified work. A new key starts low, verified work raises it slowly, a wrong answer cuts it sharply, and a key that keeps failing is banned. Routing weights every copy of an expert by its host's reputation, so a node that cheats loses traffic as well as standing.\nFigure 19. Spot checks. Results are used at once and checked later, so verification never slows the token, and reputation earned only from verified work decides how much traffic each peer gets next."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "9Verifying work and the work record",
+  "text": "Then there's the work record. The token node regularly signs receipts for the work it could verify, and they become the leaves of RFC 6962 Merkle trees, the structure Certificate Transparency uses, in an append-only, hash-chained log that anyone holding a copy can check end to end. Logs can be published and mirrored, and a mirror sees a rewritten history as a fork. Credits are counted in verified GFLOP. For now this is accounting only. No payouts, no token, and no money moves.\nFigure 20. The work record. Receipts for verified work go into Merkle trees and an append-only log that anyone can mirror, so a rewritten history shows up as a fork."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "9Verifying work and the work record",
+  "text": "There are two gaps I know about. Until verifiers co-sign the record, an issuer can sign receipts for work that never happened. And attention and neuron-group work isn't spot-checked yet, so it earns no credit."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "10Sybil and abuse resistance",
+  "text": "Reputation only comes from verified work, so a fresh identity starts over near the bottom.\nA new key is on probation until it has done enough verified work and is old enough. Until then it gets less work than it claims it can do and is checked more often.\nNo single key, and no single network, can host more than a capped share of a layer's experts.\nA peer can claim only a bounded capacity, and an outside peer can't coordinate your machines, redirect their traffic or have its copy of an expert taken on trust unless you mark it trusted.\nThe public pool limits requests and records per source and per network, and its records can't be used to point public nodes at a private LAN."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "10Sybil and abuse resistance",
+  "text": "If spot checks turn out not to be enough, I've designed optional bonded tiers, with deposits forfeited on proven fraud. None of that is built.\nFigure 21. Reputation over time, illustrative and not to scale. Trust builds slowly from verified work and falls fast after a wrong answer, and a fresh identity starts over near the bottom."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "12How Brahma differs from exo and other projects",
+  "text": "Brahma isn't the only project that splits a model across machines. The one people ask me about most is exo, from EXO Labs, so I start there. After that I cover the newer projects, and a few that sound similar but aim at something else. Everything I say about other projects comes from their own READMEs and documentation as of November 2026. If I've got something wrong, tell me and I'll fix it."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "12.1 exo",
+  "text": "exo's fast path is Apple Silicon. The README says that on Linux, exo runs on the CPU, with GPU support still in development, and that Macs and Linux machines don't join the same cluster. Running a frontier-size model means buying several high-memory Mac Studios. Brahma starts from the CPUs people already own: old laptops, desktops, Raspberry Pis and cloud instances, of any make, in one mesh, though I haven't yet measured a mesh of separate physical machines (section 11). Phones and tablets can also pair as light expert hosts. That part is built, but I've only measured it with test devices running on the same Mac, not on a real phone yet, and the iPhone and iPad app hasn't been compiled yet. An MoE model gets cut into 50,000 to 155,000 vertices, so each machine takes a share sized to its measured capacity, and no machine has to hold them all."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "12.1 exo",
+  "text": "exo gets its speed from the cable. Its RDMA mode needs every device connected to every other device with Thunderbolt 5, on matching macOS and exo versions. Without RDMA, its devices have to be on the same network. That fits a desk or a server room. It doesn't fit an office in another city, a partner's data centre, or a volunteer's spare laptop. Brahma assumes links will be slow and uneven from the start. MoE sparsity keeps traffic in proportion to active parameters. Placement measures the links and keeps work close together, data is compressed on slow links, and hedging routes around slow hosts (sections 5 and 6). It costs latency (section 14 explains why, and section 15 says what I haven't measured yet), but it's built for the links an organisation actually has."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "12.1 exo",
+  "text": "exo treats its network as trusted. Its README doesn't describe authentication or encryption between nodes, and it doesn't describe running across sites or over the internet. Independent reviews report that its API listens on every network interface with no sign-in. That's a reasonable choice for one person's cables. It rules exo out the moment a machine you don't control joins. In Brahma, the ports that carry model data are authenticated and encrypted: mutual TLS under the mesh key on the LAN, and TLS pinned to Ed25519 node keys across the internet (section 8). The prompt and the reply stay on the token node, apart from the exceptions in section 7. Private mode keeps every vector on machines you trust, and in mesh mode the layers that leak the most stay on trusted machines while each outside operator's share of the work is capped (section 7). Work from machines you don't own is spot-checked, scored and signed into receipts (section 9)."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "12.1 exo",
+  "text": "Scale and collaboration\nAn exo cluster belongs to one owner in one place. Brahma is built to grow past that. Several offices can federate their meshes, partner organisations can share capacity under allowlists that both sides control, and peers found in the public pool can be added the same way, under both owners' allowlists. The exposure report under each reply shows which operators computed rows for it. That's the enterprise case, and the case for researchers who want to pool hardware without pooling their data.\nSeeing inside the model"
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "12.1 exo",
+  "text": "Because every step in Brahma is a message between named vertices, it can show which heads, experts and neurons produced each token. exo runs the model as dense tensors, so it has nothing comparable."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "12.2 Newer and alternative projects",
+  "text": "Several other projects are working on this problem, and some of them are early. Here's how I see the ones closest to Brahma.\nProject\nHow it splits the work\nWhere it runs\nTrust between nodes\nParallax (Gradient)\nPipeline parallel: each node gets a run of layers\nGPUs (SGLang, vLLM) and Macs (MLX), peer to peer across locations; version 0.0.1 shipped in October 2025\nThe README doesn't describe privacy, encryption or checking peers' work\nMesh LLM\nA request goes whole to a peer that holds the model; a model too big for one machine is split into two or three runs of layers. It removed serving experts across machines"
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "12.2 Newer and alternative projects",
+  "text": "GPUs and CPUs (CUDA, ROCm, Vulkan, Metal and CPU builds), with iOS and Android SDKs; public meshes are listed on Nostr, private ones join by invite\nLinks are encrypted hop by hop, so the serving node reads the prompt and the reply; its private-routing notes say this doesn't hide requests from the listed nodes. Replies are checked for being empty, cut off or repetitive, not for being correct, and proof of inference is on its roadmap\nPetals\nBlocks of layers served by volunteers in a swarm\nVolunteer GPUs over the internet\nThe project's own guidance says peers could recover your inputs or alter outputs, and not to use the public swarm for sensitive data\ndistributed-llama\nTensor parallel across 2n nodes"
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "12.2 Newer and alternative projects",
+  "text": "CPUs on a switched Ethernet LAN, including Raspberry Pis\nThe README has no security notes\nllama.cpp RPC\nLayers offloaded to remote ggml backends\nAny machine running the RPC server\nIts README calls it \"fragile and insecure\" and says never to run it on an open network"
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "12.2 Newer and alternative projects",
+  "text": "They have one thing in common. Each one either sends the whole request to one machine or splits a dense model into slices of layers or tensors and moves activations between a fixed set of slices. None of them gives you a per-request rule for which machines may see your data, or checks the work of machines it doesn't trust. In Brahma, the expert is the unit of placement. Placement weighs trust as well as speed, and private mode never quietly falls back to machines you haven't trusted."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "12.2 Newer and alternative projects",
+  "text": "Figure 34. Three ways to split a model. Pipeline and tensor parallelism cut a dense model into fixed slices of layers or matrices. In Brahma the expert is the unit of placement, so machines of different sizes hold different numbers of experts and a token’s vector goes only to the experts it picks.\nSome projects sound similar but aim at something else."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "12.2 Newer and alternative projects",
+  "text": "Nodle calls itself a digital trust network. It's a network of phones that certifies where data and content came from, such as photos, video and AI decisions, and records that on a blockchain. Users earn the NODL token. Its AI assistant runs entirely on one phone, and a partnership with Acurast rents out the compute on phones. None of that splits one model across devices. Nodle's trust is about provenance, meaning proof of where something came from. Brahma's trust is about computation, meaning proof that a stranger's machine did the arithmetic correctly. Brahma has no token, on purpose (section 14)."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "12.2 Newer and alternative projects",
+  "text": "Token-incentive inference networks (for example, Bittensor subnets and Inference.net) send each request to one provider that runs the whole model, and use staking or validators to keep providers honest. Those providers need GPUs big enough for the model, and the provider sees your prompt. In Brahma, your prompt stays on your own token node, apart from the exceptions in section 7."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "13.1 Knowledge beside the model",
+  "text": "With knowledge turned on, a node reads facts out of each finished chat and out of the documents in it, and keeps them in a local store. A fact is a subject, a predicate and an object, and it keeps where it came from: whose chat, which privacy mode, which model, whether a person supplied it or a model said it, and how confident the mesh is in it. A fact is kept only if it is grounded in the text it was read from. Facts never leave the machine: they aren't written to the sharded graph store, they aren't in telemetry, and no network call reads them."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "13.1 Knowledge beside the model",
+  "text": "A reasoner then adds what follows from them. It handles RDFS (subclasses, subproperties, domains and ranges), the OWL features most ontologies use (transitive, symmetric and inverse properties, equivalent and disjoint classes, defined classes), OWL 2 property chains, and Datalog rules in a SWRL-like syntax. A group can extend all of this with its own ontology file and rule files, without touching code. A rule like candidate_for(?d, ?t) :- inhibits(?d, ?g), overexpressed_in(?g, ?t). derives a fact and records which rule did it and which facts it rested on. Rules can't invent new entities and have no negation, so evaluation always finishes and new facts never take an old conclusion back."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "13.2 A cancer research mesh meets a pharmaceutical mesh",
+  "text": "Here is the example that made me write this section. A group studying one cancer runs a mesh whose graph holds genes, pathways, tumour subtypes and their findings: for instance, that the ERBB2 gene is overexpressed in a subtype of breast cancer. A pharmaceutical team runs a mesh whose graph holds compounds, their targets and assay results: for instance, that a compound inhibits ERBB2. Neither fact is new to its owner. Joined, a rule derives one that neither held: the compound is a candidate for that subtype.\nOn Brahma that would work like this:"
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "13.2 A cancer research mesh meets a pharmaceutical mesh",
+  "text": "Each mesh publishes a signed manifest (its key, its steward, the ontologies and identifier schemes it uses) and a policy saying what it will share, with whom, for what purpose, and on what terms.\nWhen the meshes connect over Brahma's federation (pinned keys, least-privilege sessions), each computes the agreement their two policies allow, and both sign it.\nFacts flow only inside that agreement, each carrying its lineage and confidence. Both sides keep signed receipts of what was exchanged."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "13.2 A cancer research mesh meets a pharmaceutical mesh",
+  "text": "The pharmaceutical mesh's reasoner runs the candidate rule over its own facts and the imported ones. The derived fact records both premises, both source meshes, the rule, and a confidence that combines the premises' confidences with how much the importer trusts each source.\nThe derived fact is marked a hypothesis. It inherits the strictest terms of its premises, so if the cancer group said \"tell us when our facts are used to derive something\", it is told: the conclusion and the rule, never the pharmaceutical mesh's own data."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "13.3 Policies that travel with knowledge",
+  "text": "The hard part isn't the reasoning; it's the terms. If two groups each allow narrow use of their data, a conclusion drawn from both can quietly escape both policies. Existing standards cover pieces of this. W3C ODRL expresses permissions and duties, PROV-O expresses lineage, SKOS and OWL align vocabularies, GA4GH's Data Use Ontology names research purposes, and Verifiable Credentials sign statements. None of them says what happens to knowledge that is derived when graphs meet.\nSo I've drafted an open standard, the Brahma Mesh Policy (BMP 0.1), that ties those together and adds that missing rule. It's written so that any system can implement it, not only Brahma.\nManifest"
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "13.3 Policies that travel with knowledge",
+  "text": "A mesh's signed self-description: its key, its steward and contact, the ontologies and identifier schemes it uses, and the rule sets it offers, each with a version and a hash.\nPolicy\nExports and imports. An export names what may leave, to whom, for which purposes, and on what terms, such as classes that never leave (patients, participants), onward sharing, retention, whether it may be used to derive new facts, and duties such as attribution. An import names a source, what it accepts and how much it trusts that source.\nAgreement"
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "13.3 Policies that travel with knowledge",
+  "text": "When two meshes connect, the two policies are met field by field, always taking the stricter value, and both sides sign the result. If there's no purpose in common, nothing flows. Either side can revoke it, which starts the other side's deletion duties.\nDerived terms\nThe new rule. A fact derived from several premises inherits the strictest terms of all of them: the common purposes only, the most limited onward sharing, the shortest retention, and every duty. If any premise forbids derivation, the fact isn't derived. If any asks to be told, its source is told.\nCompute-to-data"
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "13.3 Policies that travel with knowledge",
+  "text": "A mesh can answer a partner's rule with conclusions only, without exporting the facts it used. Two meshes can find candidates together while neither sees the other's raw data.\nThe draft, its JSON Schema and a worked example of the two meshes above are in the Brahma repository, together with reference code that computes the agreement and the derived terms. The tests check that the example produces exactly the terms described here."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "13.4 What has to be true for this to work",
+  "text": "Shared identifiers. If one mesh says HER2 and the other ERBB2, nothing joins. Scientific meshes need standard identifiers (HGNC and UniProt for genes, ChEBI or DrugBank for compounds, NCIt and MeSH for diseases) or signed alignments between vocabularies. Only exact matches join by default, because a near-match can derive a wrong conclusion with full confidence.\nGood sources. Inference multiplies errors as readily as truths. Curated databases and people should supply the facts that matter, and model-extracted facts should start with low confidence, as they do on Brahma today."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "13.4 What has to be true for this to work",
+  "text": "Hypotheses, not findings. A derived fact stays a hypothesis until a separate, signed validation (an assay, a trial, a curator's review) says otherwise.\nInference attacks. Enough permitted conclusions can sometimes reconstruct excluded data. Volume limits, minimum group sizes and, later, differential privacy are part of the answer; this is an open problem I want help with.\nEvidence it helps. Before anyone should rely on it, I'd measure it on a public drug-repurposing graph such as Hetionet: hide known drug–disease links, split the rest between two meshes, and count how many hidden links the join recovers among its top-ranked candidates."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "13.5 Other meshes that could meet",
+  "text": "The cancer and pharmaceutical example is one case of a general pattern: two groups, each holding half of an inference, neither able to pool data. A few more I think Brahma could support:\nMeshes that meet\nWhat each holds\nWhat the join could derive\nRare-disease clinics and genomics labs\nPatients' phenotypes, kept by each clinic; variant–gene–phenotype findings, kept by the labs\nCandidate diagnoses for undiagnosed patients, returned to their own clinic only. Patient records never leave (compute-to-data).\nHospitals and wastewater labs\nAdmissions and syndromes, as counts over groups; pathogen signals by sewershed\nEarly outbreak flags by area, from aggregates only, with a minimum group size on every count."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "13.5 Other meshes that could meet",
+  "text": "Farm cooperatives and seed breeders\nSoil, microclimate and yield records per field; variety trial results and traits\nWhich varieties suit which fields, without farmers handing their field data to a seed company.\nBattery labs and computational chemists\nSynthesis attempts and measured results, published and not; simulated properties of candidate materials\nElectrolyte or cathode candidates worth making, with the lab told whenever its unpublished results feed a conclusion.\nManufacturers and auditors\nSupplier and sub-supplier graphs; sanctions, forced-labour and audit findings\nExposure flags in a supply chain, without the manufacturer publishing its suppliers or the auditor its findings."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "13.5 Other meshes that could meet",
+  "text": "Security teams at different companies\nIncident graphs (hosts, indicators, techniques); vendor vulnerability and exploit data\nLinks between incidents that suggest one campaign, shared with attribution and no onward sharing.\nEcologists and land agencies\nField sightings and environmental-DNA results; land-use and permit records\nSpecies at risk from planned land-use changes, early enough to act."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "13.6 Why Brahma",
+  "text": "Each piece exists somewhere: knowledge graphs, reasoners, usage policies, federated queries. What's unusual is having them together in the system that also runs the model, on machines the groups already own:\nThe knowledge stays on its owners' machines. Most AI services today work by pooling data with a provider. Here, each mesh keeps its facts and computes its own conclusions.\nThe policy is enforced by the software that holds the data, with signed identities, signed agreements and signed receipts, not only by a contract.\nDerived knowledge carries its lineage and the strictest terms of its premises, so what two groups create together can only be used the way both allowed."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "13.6 Why Brahma",
+  "text": "The model and the knowledge live on the same mesh. A later step links concepts in the knowledge graph to the experts in each model that fire on them, so a question about a topic can go to the models, and the experts within them, that know it.\nIt runs on ordinary CPUs. A lab doesn't need a GPU cluster to join, and a GPU only makes it faster.\nThe policy standard is open. A mesh doesn't have to run Brahma to take part, only to speak BMP."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "13.7 What's built and what's design",
+  "text": "Built today: the local fact store with provenance, confidence and scope; the reasoner with RDFS, OWL, OWL 2 property chains and Datalog-style rules, extensible by configuration; mesh identity, pinned keys, least-privilege sessions and signed receipts; and reference code for BMP agreements and derived terms. It's all off by default. Design: exchanging facts between meshes under an agreement, vocabulary alignment, compute-to-data, revocation, and the Hetionet measurement above."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "14Design choices and trade-offs",
+  "text": "Why a graph instead of pipeline or tensor parallelism?\nPipeline and tensor parallelism split dense matrices across a fixed set of accelerators and assume fast, uniform links between them. With a vertex graph, machines of different sizes can each hold the blocks that fit, hot parts can move and clone on their own, and every step has an address. That addressability is what makes per-token interpretability and per-vertex verification possible. The price is more messages, each of them smaller.\nWhy MoE first?"
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "14Design choices and trade-offs",
+  "text": "Tokens go through the layers in sequence, so internet round trips add up on every layer. That's why placement measures the links and keeps work close together, and why slow hosts are hedged. It's also why I expect public capacity to suit batch work, long-context retrieval and overflow before it suits interactive chat across regions.\nWhy offer INT4 for slow links?\nIt cuts the bytes by four where bandwidth is scarcest. It isn't the default; you turn it on with the wire setting. I've measured the error, and verification allows for it, so it never mistakes quantisation for fraud.\nWhy gRPC over TLS now, and QUIC later?"
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "14Design choices and trade-offs",
+  "text": "gRPC is mature and easy to lock down with pinned certificates. QUIC would bring connection migration, better NAT traversal and per-link control.\nWhy pinned keys rather than a CA?\nA mesh is a set of keys its owner chose. With pinning, the allowlist is the only authority, and there's no third party that could issue a certificate for somebody else's node.\nWhy accounting before payouts, and why no token?\nYou can't pay for work until you know it happened, so verified, signed, mirrored receipts come first. Payouts through ordinary payment rails come after legal review. A speculative token would give people reasons to game the system and add nothing to verification.\nWhat does TLS on the LAN port cost?"
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "15Limitations and open questions",
+  "text": "In one cloud region, total throughput grows much more slowly than the machine count, and the slowest tokens get slower with it. At 24 machines with chats on every machine, the newest build also mistakes busy machines for missing ones and fails. A first pass now keeps replies moving while a node reads other chats' prompts, and can run a chat that arrives at a busy node on a less busy machine of your own LAN; the first is measured on one machine only, and the second is not yet measured across machines. Scheduling token and expert work across machines, and telling busy from gone, are still open."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "15Limitations and open questions",
+  "text": "With the earlier kernels, FP16 on ARM Linux, which includes Raspberry Pis, was very slow. The 16-bit (BF16) and 8-bit paths were fast on Graviton, but automatic precision didn't always pick the fastest: on Qwen1.5-MoE it stayed at full precision and ran at half the speed of 16-bit. Brahma's own CPU kernels now take over FP16 there too, and automatic precision runs them at 16 bits, but they haven't been measured on ARM Linux or cloud machines yet; so far they're measured on one Mac only.\nHow much do hidden vectors actually leak for these models, and is keeping the leakiest layers on trusted machines enough? I'd welcome inversion experiments against the published design."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "15Limitations and open questions",
+  "text": "An operator who controls many networks can get around the per-operator cap. Enclaves are still design.\nIn the public pool, an operator who generates many keys could try to sit close to a given item. The caps reduce that risk but don't rule it out.\nThere's no NAT hole punching yet, so a node behind NAT is only reachable through a relay. No public seeds are run or shipped yet either.\nUntil verifiers co-sign, receipts only prove what the token node claims, and there's no public anchor for log heads."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "15Limitations and open questions",
+  "text": "Brahma does inference only so far, and chat generation runs on one token node. The other nodes serve experts and, optionally, attention and neuron groups. Pictures, clips, music and speech are made whole on one machine, not spread over the mesh, and they haven't been measured on NVIDIA or AMD GPUs.\nI haven't decided who maintains the seed list and the verifier set. A foundation is one option."
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "16What's built and what's design",
+  "text": "Piece\nState\nModel-as-graph forward pass, converter, graph store with reasoner\nbuilt\nLAN mesh: discovery, weighted ring, placement, plasticity\nbuilt\nHedged expert calls, expert replicas, local fast path\nbuilt\nAttention and neuron groups on other machines\nbuilt, off by default\nFederation P1: Ed25519 keys, key-pinned TLS, allowlists, least-privilege sessions\nbuilt\nFederation P2: public pool, relays, probation, Sybil caps\nbuilt, opt-in\nPrivacy modes, trusted sensitive layers, per-operator cap, exposure report\nbuilt\nSpot checks, reputation, signed releases\nbuilt\nSigned work record, mirrors, operator accounting\nbuilt\nNetwork calibration feeding placement and routing"
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "16What's built and what's design",
+  "text": "built (federated zones; zone plan follows measured links)\nExperts used together placed together; placement that follows changing links\nbuilt (measured on one Mac only)\nSeveral models per machine and per mesh, with a model picked for each chat\nbuilt (measured on one Mac only)\nPrompt memory kept on disk, so a conversation picks up quickly after a restart\nbuilt (measured on one Mac only)\nPictures, short video, music and speech on one machine; a supported GPU used when present, never required\nbuilt (measured on an Apple M4 Max and on Intel and Graviton CPUs; an NVIDIA or AMD GPU needs a torch build you install yourself and hasn't been measured)"
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "16What's built and what's design",
+  "text": "Knowledge from chats with provenance; RDFS, OWL, OWL 2 property chains and Datalog-style rules\nbuilt, off by default\nBrahma Mesh Policy (draft standard): agreements and derived terms\nreference code\nKnowledge shared between meshes, vocabulary alignment, compute-to-data (status: design)\nQUIC, NAT hole punching, per-link traffic control (status: design)\nVerifier co-signing, a public log, public seeds (status: design)\nLong prompts read layer by layer from disk, with the attention cache streamed to the node that writes the reply\nbuilt, off by default (measured on one Mac only)\nApproximate prompt passes\nbuilt, off by default (each one changed some answers)"
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "16What's built and what's design",
+  "text": "Trust rings: your own devices, invited meshes and the mothership for interactive work\ndesign (tested in a simulator only)\nCredits for seeding and verified work, with no cash value (status: design)\nCash payouts, mothership enclaves, bonded tiers\ndesign (payouts only after written gates pass)\nAny open-weights model, dense, mixture-of-experts, hybrid or multimodal, each checked against its reference implementation (status: planned)\nToday's largest open models: Qwen3.8, DeepSeek-V4-Pro, Kimi K3 (1.6 to 2.8 trillion parameters) (status: planned)\nTraining small expert models, taught by a frontier model, on the mesh (status: planned)"
+ },
+ {
+  "url": "https://asyml8.com/whitepaper.html",
+  "title": "17Try it: the beta",
+  "text": "Open source\nIssue log\nContact\nJoin the beta\nmybrahma.com\nX\nLinkedIn"
+ }
+]

@@ -1,0 +1,278 @@
+{
+ "issuer": "6c1f2506656bfe744f3fbf9c30cb040d878c4630538d8b8979cd0be9b235dc8d",
+ "w2": "f0e51e91382442075a40a6f21e20392a78e4c6964329402b2efb6e5d28d1809c",
+ "verify": {
+  "path": "/tmp/rcfix/out/node/receipts/log.jsonl",
+  "ok": true,
+  "batches": 3,
+  "receipts": 6,
+  "issuer": "6c1f2506656bfe744f3fbf9c30cb040d878c4630538d8b8979cd0be9b235dc8d",
+  "head": {
+   "seq": 2,
+   "root": "6504e08b0756c8288d16e2b0c330888179b14d579c08d1693a9e58ed8e02ab23"
+  },
+  "errors": []
+ },
+ "accounting": {
+  "notice": "Accounting only: no payouts, no token, no money movement. Payouts need legal review.",
+  "formula": "credits = sum over receipts and kinds of verified_rows[kind] x kflop_per_row[kind] / 1e6 (verified GFLOP); unverified rows earn 0",
+  "operators": {
+   "f0e51e91382442075a40a6f21e20392a78e4c6964329402b2efb6e5d28d1809c": {
+    "node": 2,
+    "receipts": 3,
+    "rows": 45,
+    "verified_rows": 9,
+    "gflop": 0.105,
+    "verified_gflop": 0.027,
+    "issuers": [
+     "6c1f2506656bfe744f3fbf9c30cb040d878c4630538d8b8979cd0be9b235dc8d"
+    ],
+    "models": [
+     "gra\u00f1ite-\u6a21\u578b"
+    ],
+    "verified_share": 0.2,
+    "credits": 0.027
+   },
+   "node:3": {
+    "node": 3,
+    "receipts": 3,
+    "rows": 15,
+    "verified_rows": 0,
+    "gflop": 0.012,
+    "verified_gflop": 0.0,
+    "issuers": [
+     "6c1f2506656bfe744f3fbf9c30cb040d878c4630538d8b8979cd0be9b235dc8d"
+    ],
+    "models": [
+     "m\"q\\\n"
+    ],
+    "verified_share": 0.0,
+    "credits": 0.0
+   }
+  },
+  "total_credits": 0.027
+ },
+ "cosigned": {
+  "cosigs": [
+   {
+    "key": "f0e51e91382442075a40a6f21e20392a78e4c6964329402b2efb6e5d28d1809c",
+    "sig": "5818968f8274632cddfe2e22301e96d70e153db2338697768864a8ceac97ce8b32b2d1d3d059c5cb7cf16e922f805dd206c91da81902fd48ab6052c89a5d0b0d"
+   }
+  ],
+  "header": {
+   "count": 2,
+   "issuer": "6c1f2506656bfe744f3fbf9c30cb040d878c4630538d8b8979cd0be9b235dc8d",
+   "issuer_node": 7,
+   "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+   "root": "f21a1a639b82b401cceefa1040cf83e3c225a1fd5bc2234baf29fc074dd4836e",
+   "seq": 0,
+   "v": 1,
+   "window": [
+    1700000000,
+    1700000000
+   ]
+  },
+  "receipts": [
+   {
+    "body": {
+     "batch": 0,
+     "calls": 2,
+     "issuer": "6c1f2506656bfe744f3fbf9c30cb040d878c4630538d8b8979cd0be9b235dc8d",
+     "issuer_node": 7,
+     "kflop_per_row": {
+      "attn": 500,
+      "expert": 3000
+     },
+     "model": "gra\u00f1ite-\u6a21\u578b",
+     "rows": {
+      "attn": 4,
+      "expert": 10
+     },
+     "v": 1,
+     "verified": {
+      "expert": 3
+     },
+     "vertices": {
+      "count": 71,
+      "digest": "8c49515ae1a4ae3ca8ea98ba26fd15076b301250d29c7c69f674b1d135bb8347",
+      "ids": [
+       "L0.E0",
+       "L0.E1",
+       "L0.E10",
+       "L0.E11",
+       "L0.E12",
+       "L0.E13",
+       "L0.E14",
+       "L0.E15",
+       "L0.E16",
+       "L0.E17",
+       "L0.E18",
+       "L0.E19",
+       "L0.E2",
+       "L0.E20",
+       "L0.E21",
+       "L0.E22",
+       "L0.E23",
+       "L0.E24",
+       "L0.E25",
+       "L0.E26",
+       "L0.E27",
+       "L0.E28",
+       "L0.E29",
+       "L0.E3",
+       "L0.E30",
+       "L0.E31",
+       "L0.E32",
+       "L0.E33",
+       "L0.E34",
+       "L0.E35",
+       "L0.E36",
+       "L0.E37",
+       "L0.E38",
+       "L0.E39",
+       "L0.E4",
+       "L0.E40",
+       "L0.E41",
+       "L0.E42",
+       "L0.E43",
+       "L0.E44",
+       "L0.E45",
+       "L0.E46",
+       "L0.E47",
+       "L0.E48",
+       "L0.E49",
+       "L0.E5",
+       "L0.E50",
+       "L0.E51",
+       "L0.E52",
+       "L0.E53",
+       "L0.E54",
+       "L0.E55",
+       "L0.E56",
+       "L0.E57",
+       "L0.E58",
+       "L0.E59",
+       "L0.E6",
+       "L0.E60",
+       "L0.E61",
+       "L0.E62",
+       "L0.E63",
+       "L0.E64",
+       "L0.E65",
+       "L0.E66"
+      ],
+      "more": false
+     },
+     "window": [
+      1700000000,
+      1700000000
+     ],
+     "worker": {
+      "key": "f0e51e91382442075a40a6f21e20392a78e4c6964329402b2efb6e5d28d1809c",
+      "node": 2
+     }
+    },
+    "sig": "150a618278d904a3794612b6eaa916a91f583c15bd1c04b0e6b4c969b3c13aeb765ccd14bdbd048d958e71189a278c70d0002f0b271430dfe80d9e98161dbb0b"
+   },
+   {
+    "body": {
+     "batch": 0,
+     "calls": 1,
+     "issuer": "6c1f2506656bfe744f3fbf9c30cb040d878c4630538d8b8979cd0be9b235dc8d",
+     "issuer_node": 7,
+     "kflop_per_row": {
+      "neurons": 800
+     },
+     "model": "m\"q\\\n",
+     "rows": {
+      "neurons": 5
+     },
+     "v": 1,
+     "verified": {
+      "attn": 0
+     },
+     "vertices": {
+      "count": 1,
+      "digest": "ee642bbdf6810db0a19f57d2d43db2181ca9064333ecfe39d8c6e51acb2df21d",
+      "ids": [
+       "L1/n0"
+      ],
+      "more": false
+     },
+     "window": [
+      1700000000,
+      1700000000
+     ],
+     "worker": {
+      "key": null,
+      "node": 3
+     }
+    },
+    "sig": "ee7e7887c4714d83c9bf63c84427c804f3bd1ec04543f5226cd6b5d65a43528082ae9683fee12951aea56bcd742d712fa5b95c93891711b1c8567671c505150b"
+   }
+  ],
+  "sig": "822f98fec1e5a2b382505b55812068352668f9825a03981f18f49be6bb1cc7244302f7bd92bc87e28e178e8fdd52ab636e4d7885527364afd939b720f159a801"
+ },
+ "proof": {
+  "receipt": {
+   "body": {
+    "batch": 1,
+    "calls": 1,
+    "issuer": "6c1f2506656bfe744f3fbf9c30cb040d878c4630538d8b8979cd0be9b235dc8d",
+    "issuer_node": 7,
+    "kflop_per_row": {
+     "neurons": 800
+    },
+    "model": "m\"q\\\n",
+    "rows": {
+     "neurons": 5
+    },
+    "v": 1,
+    "verified": {
+     "attn": 0
+    },
+    "vertices": {
+     "count": 1,
+     "digest": "ee642bbdf6810db0a19f57d2d43db2181ca9064333ecfe39d8c6e51acb2df21d",
+     "ids": [
+      "L1/n0"
+     ],
+     "more": false
+    },
+    "window": [
+     1700000060,
+     1700000060
+    ],
+    "worker": {
+     "key": null,
+     "node": 3
+    }
+   },
+   "sig": "ec173632edf1f1c6af18880594dcadb44e99191f35e7c4b9c96ddd728de984f0dbc05a440339fdb66183d35f773c441627b1a235caef7715b80908d09a548a07"
+  },
+  "index": 1,
+  "header": {
+   "count": 2,
+   "issuer": "6c1f2506656bfe744f3fbf9c30cb040d878c4630538d8b8979cd0be9b235dc8d",
+   "issuer_node": 7,
+   "prev": "f21a1a639b82b401cceefa1040cf83e3c225a1fd5bc2234baf29fc074dd4836e",
+   "root": "1d4acbc0dae4fdfa2b5a5686ed4f516b88fb152bdc067d93673531685f6358b6",
+   "seq": 1,
+   "v": 1,
+   "window": [
+    1700000060,
+    1700000060
+   ]
+  },
+  "sig": "080ae5bfa62e5affff80d039b447d807b7eb0b75860912a384818ee8ee2342e43526054f91dd4d0c842f0dadeec840b6d3bebf3f888be5790a1737d65a0dd807",
+  "path": [
+   "ca225504c709fd09e3544608b7c26691e4dcbf2f5f2444c5e69c4b5359107366"
+  ]
+ },
+ "receipt_canon": "{\"batch\":0,\"calls\":2,\"issuer\":\"6c1f2506656bfe744f3fbf9c30cb040d878c4630538d8b8979cd0be9b235dc8d\",\"issuer_node\":7,\"kflop_per_row\":{\"attn\":500,\"expert\":3000},\"model\":\"gra\\u00f1ite-\\u6a21\\u578b\",\"rows\":{\"attn\":4,\"expert\":10},\"v\":1,\"verified\":{\"expert\":3},\"vertices\":{\"count\":71,\"digest\":\"8c49515ae1a4ae3ca8ea98ba26fd15076b301250d29c7c69f674b1d135bb8347\",\"ids\":[\"L0.E0\",\"L0.E1\",\"L0.E10\",\"L0.E11\",\"L0.E12\",\"L0.E13\",\"L0.E14\",\"L0.E15\",\"L0.E16\",\"L0.E17\",\"L0.E18\",\"L0.E19\",\"L0.E2\",\"L0.E20\",\"L0.E21\",\"L0.E22\",\"L0.E23\",\"L0.E24\",\"L0.E25\",\"L0.E26\",\"L0.E27\",\"L0.E28\",\"L0.E29\",\"L0.E3\",\"L0.E30\",\"L0.E31\",\"L0.E32\",\"L0.E33\",\"L0.E34\",\"L0.E35\",\"L0.E36\",\"L0.E37\",\"L0.E38\",\"L0.E39\",\"L0.E4\",\"L0.E40\",\"L0.E41\",\"L0.E42\",\"L0.E43\",\"L0.E44\",\"L0.E45\",\"L0.E46\",\"L0.E47\",\"L0.E48\",\"L0.E49\",\"L0.E5\",\"L0.E50\",\"L0.E51\",\"L0.E52\",\"L0.E53\",\"L0.E54\",\"L0.E55\",\"L0.E56\",\"L0.E57\",\"L0.E58\",\"L0.E59\",\"L0.E6\",\"L0.E60\",\"L0.E61\",\"L0.E62\",\"L0.E63\",\"L0.E64\",\"L0.E65\",\"L0.E66\"],\"more\":false},\"window\":[1700000000,1700000000],\"worker\":{\"key\":\"f0e51e91382442075a40a6f21e20392a78e4c6964329402b2efb6e5d28d1809c\",\"node\":2}}",
+ "weights": {
+  "expert": 3145,
+  "neurons": 786,
+  "attn": 786
+ }
+}

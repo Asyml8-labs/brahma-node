@@ -1,0 +1,80 @@
+{
+"tokens": {
+"bos_token": "<s>",
+"eos_token": "</s>",
+"unk_token": "<unk>",
+"pad_token": "<pad>"
+},
+"out": [
+{
+"ok": "<|user|>\nHello!<|end|>\n<|assistant|>\n"
+},
+{
+"ok": "<|user|>\nHello!<|end|>\n</s>"
+},
+{
+"ok": "<|system|>\nYou are a helpful assistant.<|end|>\n<|user|>\nWhat is 2+2?<|end|>\n<|assistant|>\n"
+},
+{
+"ok": "<|system|>\nYou are a helpful assistant.<|end|>\n<|user|>\nHi<|end|>\n<|assistant|>\nHello! How can I help?<|end|>\n<|user|>\nTell me a joke.<|end|>\n<|assistant|>\n"
+},
+{
+"ok": "<|user|>\nHi<|end|>\n<|assistant|>\nHello!<|end|>\n</s>"
+},
+{
+"err": "can only concatenate str (not \"list\") to str",
+"kind": "TypeError"
+},
+{
+"err": "can only concatenate str (not \"list\") to str",
+"kind": "TypeError"
+},
+{
+"ok": "<|system|>\nYou are a helpful assistant.<|end|>\n<|user|>\nWeather in Zürich?<|end|>\n<|assistant|>\n"
+},
+{
+"ok": "<|user|>\nWeather in Zürich?<|end|>\n<|assistant|>\n"
+},
+{
+"ok": "<|user|>\nWeather in Zürich?<|end|>\n<|assistant|>\n<|end|>\n<|assistant|>\nIt is 21 °C.<|end|>\n<|user|>\nThanks<|end|>\n<|assistant|>\n"
+},
+{
+"err": "can only concatenate str (not \"NoneType\") to str",
+"kind": "TypeError"
+},
+{
+"ok": "<|system|>\nYou are a helpful assistant.<|end|>\n<|user|>\nWeather and rain?<|end|>\n<|assistant|>\nLet me check.<|end|>\n<|assistant|>\n"
+},
+{
+"ok": "<|user|>\n2+2?<|end|>\n<|assistant|>\n4<|end|>\n<|user|>\n3+3?<|end|>\n<|assistant|>\n"
+},
+{
+"ok": "<|user|>\n2+2?<|end|>\n<|assistant|>\n4<|end|>\n</s>"
+},
+{
+"ok": "<|user|>\nHi<|end|>\n<|assistant|>\n"
+},
+{
+"ok": "<|system|>\nYou are a helpful assistant.<|end|>\n<|user|>\nHi<|end|>\n<|assistant|>\n"
+},
+{
+"ok": "<|user|>\nWrite a haiku.<|end|>\n<|assistant|>\nAutumn moonlight—"
+},
+{
+"err": "can only concatenate str (not \"list\") to str",
+"kind": "TypeError"
+},
+{
+"ok": "<|user|>\nHow long is the lake?<|end|>\n<|assistant|>\n"
+},
+{
+"ok": "<|system|>\nRéponds en français. 日本語も OK. \"quotes\" and 'apostrophes' \\ back\\slash<|end|>\n<|user|>\n  Tabs\tand\nnewlines\r\n and emoji 🎉 and <tags> & </s>  <|end|>\n<|assistant|>\n"
+},
+{
+"ok": "<|user|>\n<|end|>\n<|assistant|>\n"
+},
+{
+"ok": "<|assistant|>\n"
+}
+]
+}

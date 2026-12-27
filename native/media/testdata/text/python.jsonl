@@ -1,0 +1,300 @@
+{"data": "424d787878787878787878787878340000001a", "mime": "text/x-java", "name": "p.jpg", "sniff": "bmp"}
+{"data": "ffe0fffe3cd889df0000680065006c006c006f000a000b0009000d00fffe0d0070656e630d000a008500", "mime": "text/x-python", "name": "x/makefile", "sniff": "binary"}
+{"data": "61", "kind": "code", "meta": {"chars": 1, "encoding": "utf-8", "lang": "rust", "lines": 1}, "mime": "text/x-csrc", "name": "\u00e9vil__.rs", "sniff": "text", "text": "a", "warnings": []}
+{"data": "feff87", "kind": "code", "meta": {"chars": 1, "encoding": "utf-16", "lang": "javascript", "lines": 1}, "mime": "application/javascript", "name": "noext", "sniff": "text", "text": "\ufffd", "warnings": []}
+{"data": "6161616161616161616161616161616161616161", "kind": "code", "meta": {"chars": 20, "encoding": "utf-8", "lang": "python", "lines": 1}, "mime": "text/x-java", "name": "C.PY", "sniff": "text", "text": "aaaaaaaaaaaaaaaaaaaa", "warnings": []}
+{"data": "1a45dfa380ec37bc9712dd2e6aaeb94bae8d2f9fa29c5a28", "mime": "text/x-csrc", "name": "notes.md", "sniff": "mp4"}
+{"data": "424defbbbfc3a900e280a809c2850b0d0ac3a9c3a9776f7264201c0a0d0a0d0a0bf09f8e890d0be280a8", "mime": "text/x-shellscript", "name": "Dockerfile", "sniff": "binary"}
+{"data": "fffe0d85776f7264201c776f726420092020776f7264203f0d0a3f3f0d776f7264201c0d3f3f776f7264", "kind": "code", "meta": {"chars": 20, "encoding": "utf-16", "lang": "python", "lines": 1}, "mime": "application/javascript", "name": "b.py", "sniff": "text", "text": "\u850d\u6f77\u6472\u1c20\u6f77\u6472\u0920\u2020\u6f77\u6472\u3f20\u0a0d\u3f3f\u770d\u726f\u2064\u0d1c\u3f3f\u6f77\u6472", "warnings": []}
+{"data": "0061610061", "mime": "text/x-java", "name": "C.PY", "sniff": "binary"}
+{"data": "00680065006c006c006f", "mime": "text/x-shellscript", "name": "t\\u.go", "sniff": "binary"}
+{"data": "b6b28cb0d1b358e6baab485565b9f49028d557d79a8a0e6451e15c705c15f173541b4438a25cf763", "kind": "code", "meta": {"chars": 40, "encoding": "latin-1", "lang": "rust", "lines": 1}, "mime": "text/x-shellscript", "name": "n\u0085.rs", "sniff": "text", "text": "\u00b6\u00b2\u008c\u00b0\u00d1\u00b3X\u00e6\u00ba\u00abHUe\u00b9\u00f4\u0090(\u00d5W\u00d7\u009a\u008a\u000edQ\u00e1\\p\\\u0015\u00f1sT\u001bD8\u00a2\\\u00f7c", "warnings": ["Not valid UTF-8; read as Latin-1, so some characters may be wrong."]}
+{"data": "1c0020002000850000000d00e9000a00680065006c006c006f00000070656e63fffe282020002000", "mime": "IMAGE/PNG", "name": "a.txt", "sniff": "binary"}
+{"data": "47494638376125a360efc475f433006350392fab4dbc35e1a55d34bb34216469a5bf58ea2a7dceeec0023cbf4301", "mime": "text/x-java", "name": "notes.md", "sniff": "gif"}
+{"data": "424d7878787878787878787878786c00000000090077006f007200640020000a0000000d", "mime": "IMAGE/PNG", "name": "\u0130.TS", "sniff": "bmp"}
+{"data": "4944330b002820", "mime": "text/x-shellscript", "name": "n\u0085.rs", "sniff": "mp3"}
+{"data": "f09f8e891cf09f8e89f09f8e8920200dc3a9efbbbf0d1c09f09f8e890b1cf09f8e892020e695b0e6", "mime": "IMAGE/PNG", "name": "p.jpg", "sniff": "binary"}
+{"data": "6100d80000", "mime": "application/javascript", "name": "..", "sniff": "binary"}
+{"data": "424d7878787878787878787878780c0000006161616161", "mime": "text/x-python", "name": "\u00e9vil<>.rs", "sniff": "bmp"}
+{"data": "00dc00dc6100dc000061610000dc00dcd800dc00d80000dc00d8d80000d800d800dc00610061d800", "mime": "text/x-java", "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.py", "sniff": "binary"}
+{"data": "47494638396100c3a90bc2852020", "mime": "text/x-python", "name": "b.py", "sniff": "gif"}
+{"data": "00d800", "mime": "application/javascript", "name": "\u00e9vil<>.rs", "sniff": "binary"}
+{"data": "5249464631323334574156451c003cd889dffffefffe850009000d000a000d000a008500282009000d000d000b00680065006c00", "mime": "text/x-python", "name": "\u00e9vil<>.rs", "sniff": "wav"}
+{"data": "474946383961", "mime": "text/x-shellscript", "name": "q.wav", "sniff": "gif"}
+{"data": "00efbbbf0a776f726420e280a80a0d0a68656c6c6f68656c6c6ff09f8e89efbbbf0b68656c6c6fc2", "mime": "text/x-python", "name": "q.wav", "sniff": "binary"}
+{"data": "000000186674797000200020000b00e9008500e9000d00e90000000b000d000a000a202800006570636e000b000d0000", "mime": "IMAGE/PNG", "name": "t\\u.go", "sniff": "mp4"}
+{"data": "424d", "kind": "code", "meta": {"chars": 2, "encoding": "utf-8", "lang": "makefile", "lines": 1}, "mime": "text/x-java", "name": "makefile", "sniff": "text", "text": "BM", "warnings": []}
+{"data": "003f3f093f2020e93f3f3f0d003f0b3f090b0b000d68656c6c6f1ce93f0a0b776f7264203f0b0a3f", "mime": "text/x-java", "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.py", "sniff": "binary"}
+{"data": "8a0d6336d5500aa8820d0bb7df3a705ea39368ca5246f793cbe8a487a1a91191caf1798626372a35", "kind": "code", "meta": {"chars": 40, "encoding": "latin-1", "lang": "makefile", "lines": 2}, "mime": "IMAGE/PNG", "name": "makefile", "sniff": "text", "text": "\u008a\rc6\u00d5P\n\u00a8\u0082\r\u000b\u00b7\u00df:p^\u00a3\u0093h\u00caRF\u00f7\u0093\u00cb\u00e8\u00a4\u0087\u00a1\u00a9\u0011\u0091\u00ca\u00f1y\u0086&7*5", "warnings": ["Not valid UTF-8; read as Latin-1, so some characters may be wrong."]}
+{"data": "49492a00458eb028aa", "mime": "application/javascript", "name": "p.jpg", "sniff": "tiff"}
+{"data": "61616161610a6161206161616161616161616161", "kind": "code", "meta": {"chars": 20, "encoding": "utf-8", "lang": "makefile", "lines": 2}, "mime": "application/javascript", "name": "makefile", "sniff": "text", "text": "aaaaa\naa aaaaaaaaaaa", "warnings": []}
+{"data": "000d0d0a0d090b776f726420c285000d0bc3a90d0a0de280a80a68656c6c6f20200aefbbbf68656c", "mime": "application/typescript", "name": "..", "sniff": "binary"}
+{"data": "0161610a61616161616102616161616163616161", "mime": "text/x-shellscript", "name": "a.txt", "sniff": "binary"}
+{"data": "fff16161616161616163616361616161616161626161", "kind": "code", "meta": {"chars": 22, "encoding": "latin-1", "lang": "dockerfile", "lines": 1}, "mime": "text/x-shellscript", "name": "Dockerfile", "sniff": "text", "text": "\u00ff\u00f1aaaaaaacacaaaaaaabaa", "warnings": ["Not valid UTF-8; read as Latin-1, so some characters may be wrong."]}
+{"data": "3f3f091c0d0a0b0a68656c6c6f776f7264201c0d0a3f3fe90d20202020853f3f68656c6c6f0d3f3f", "mime": "text/x-shellscript", "name": "Dockerfile", "sniff": "binary"}
+{"data": "0d000a00", "mime": "IMAGE/PNG", "name": "t\\u.go", "sniff": "binary"}
+{"data": "10", "mime": "text/x-csrc", "name": "q.wav", "sniff": "binary"}
+{"data": "fffe090077006f00720064002000", "kind": "code", "meta": {"chars": 6, "encoding": "utf-16", "lang": "makefile", "lines": 1}, "mime": "text/x-shellscript", "name": "makefile", "sniff": "text", "text": "\tword ", "warnings": []}
+{"data": "fffe09000a000d0000000a00", "kind": "code", "meta": {"chars": 4, "encoding": "utf-16", "lang": "python", "lines": 3}, "mime": null, "name": "b.py", "sniff": "text", "text": "\t\n\r\n", "warnings": ["The file is empty."]}
+{"data": "1a45dfa3000d2028feff000d000b000000680065006c006c006f008500090000000b6570636e6570636e000d", "mime": "application/javascript", "name": "x/makefile", "sniff": "mp4"}
+{"data": "a1b63c7eb050db6465f683a6e7f5d28085909b62", "kind": "code", "meta": {"chars": 20, "encoding": "latin-1", "lang": "java", "lines": 1}, "mime": "text/x-java", "name": "q.wav", "sniff": "text", "text": "\u00a1\u00b6<~\u00b0P\u00dbde\u00f6\u0083\u00a6\u00e7\u00f5\u00d2\u0080\u0085\u0090\u009bb", "warnings": ["Not valid UTF-8; read as Latin-1, so some characters may be wrong."]}
+{"data": "ff6161", "kind": "code", "meta": {"chars": 3, "encoding": "latin-1", "lang": "c", "lines": 1}, "mime": "text/x-csrc", "name": "p.jpg", "sniff": "text", "text": "\u00ffaa", "warnings": ["Not valid UTF-8; read as Latin-1, so some characters may be wrong."]}
+{"data": "6161616161616161616161616361616161616162", "kind": "code", "meta": {"chars": 20, "encoding": "utf-8", "lang": "typescript", "lines": 1}, "mime": "IMAGE/PNG", "name": "\u0130.TS", "sniff": "text", "text": "aaaaaaaaaaaacaaaaaab", "warnings": []}
+{"data": "0000001866747970686569636161616161", "mime": "application/javascript", "name": "Dockerfile", "sniff": "heic"}
+{"data": "c9d6a915f00d64f526beaa7031f25465f219ed79b33811641054f028cfe03faf7b60815b6379c2db", "mime": null, "name": "b.py", "sniff": "binary"}
+{"data": "524946463132333457415645", "mime": "text/x-java", "name": "notes.md", "sniff": "wav"}
+{"data": "0900680065006c006c006f0009001c008500090077006f007200640020003cd889df0d000a002000", "mime": "application/javascript", "name": "C.PY", "sniff": "binary"}
+{"data": "5cc623ee5514d5c52c97ac27131bb5b0b8d028426393ba7433d05923aebb121dba29380fbe442a45", "mime": "text/x-shellscript", "name": "p.jpg", "sniff": "binary"}
+{"data": "000000186674797069736f6d2020776f726420e9850b3f3fe91c003f853f3f0a68656c6c6f3fe9003f", "mime": "application/javascript", "name": "t\\u.go", "sniff": "mp4"}
+{"data": "1a45dfa36161616161", "mime": "text/x-python", "name": "p.jpg", "sniff": "mp4"}
+{"data": "2000200070656e632820200020000d00282020002000680065006c006c006f00fffefffe09006800", "mime": "text/x-shellscript", "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.py", "sniff": "binary"}
+{"data": "424d78787878787878787878787828000000d800dc00", "mime": "application/typescript", "name": "C.PY", "sniff": "bmp"}
+{"data": "fffe77006f007200640020000d000a00", "kind": "code", "meta": {"chars": 6, "encoding": "utf-16", "lang": "shell", "lines": 2}, "mime": "text/x-shellscript", "name": "q.wav", "sniff": "text", "text": "word \n", "warnings": []}
+{"data": "61000061d8", "mime": "text/x-python", "name": "\u0130.TS", "sniff": "binary"}
+{"data": "70656e630d000a002000200070656e630900", "mime": "text/x-csrc", "name": "..", "sniff": "binary"}
+{"data": "6161616161616161616161616161616261020a61", "kind": "code", "meta": {"chars": 20, "encoding": "utf-8", "lang": "shell", "lines": 2}, "mime": "text/x-shellscript", "name": "..", "sniff": "text", "text": "aaaaaaaaaaaaaaaba\u0002\na", "warnings": []}
+{"data": "0061d80000d8d800006100dc00dc6100dc000061d800006100dcdc00d80000d800d8d800610000d8", "mime": null, "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.py", "sniff": "binary"}
+{"data": "feffc285", "kind": "text", "meta": {"chars": 1, "encoding": "utf-16", "format": "plain", "lines": 1}, "mime": null, "name": "q.wav", "sniff": "text", "text": "\uc285", "warnings": []}
+{"data": "fffe0a00fffe", "kind": "code", "meta": {"chars": 2, "encoding": "utf-16", "lang": "javascript", "lines": 2}, "mime": "application/javascript", "name": "..", "sniff": "text", "text": "\n\ufeff", "warnings": []}
+{"data": "006100610061610000dc0061d80000dcdc0000d800616100dc000061d800d80000dc00d8dc006100", "mime": "application/javascript", "name": "t\\u.go", "sniff": "binary"}
+{"data": "6ac4f831f4e353c9c25bb67257dd81310a55b908430fa0cbe221bf236d5186cc0f4bba650285443e", "mime": "text/x-csrc", "name": "\u00e9vil<>.rs", "sniff": "binary"}
+{"data": "4f6767530a776f7264203f68656c6c6f0a0d0a090a0d0d003f0a3f3f776f7264203f0d202068656c6c6fe90b", "mime": "application/javascript", "name": "..", "sniff": "ogg"}
+{"data": "00000018667479704d3441201c00776f726420000a0a68656c6c6fe9851c09e91c20200de90d0a1c1c776f7264200d0a0d0d3f1c", "mime": "IMAGE/PNG", "name": "n\u0085.rs", "sniff": "m4a"}
+{"data": "504b03040085", "mime": "IMAGE/PNG", "name": "\u00e9vil<>.rs", "sniff": "zip"}
+{"data": "6161616161", "kind": "text", "meta": {"chars": 5, "encoding": "utf-8", "format": "json", "lines": 1}, "mime": "text/x-python", "name": "a.b.c.JSON", "sniff": "text", "text": "aaaaa", "warnings": []}
+{"data": "000b000d202800200020000dd83cdf89000dd83cdf89d83cdf89000d00006570636e2028000b0085", "mime": "text/x-python", "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.py", "sniff": "binary"}
+{"data": "f0", "kind": "text", "meta": {"chars": 1, "encoding": "latin-1", "format": "plain", "lines": 1}, "mime": null, "name": "a.", "sniff": "text", "text": "\u00f0", "warnings": ["Not valid UTF-8; read as Latin-1, so some characters may be wrong."]}
+{"data": "20002000fffe0a003cd889df2820090070656e632000200020002000200020000b000d000a000000", "mime": "application/javascript", "name": "C.PY", "sniff": "binary"}
+{"data": "424d7878787878787878787878787c000000a2", "mime": "text/x-python", "name": "t\\u.go", "sniff": "bmp"}
+{"data": "ab09e64be00c57c03b6a996d20f34a380b3795fa", "kind": "text", "meta": {"chars": 20, "encoding": "latin-1", "format": "plain", "lines": 1}, "mime": null, "name": "  .txt", "sniff": "text", "text": "\u00ab\t\u00e6K\u00e0\fW\u00c0;j\u0099m \u00f3J8\u000b7\u0095\u00fa", "warnings": ["Not valid UTF-8; read as Latin-1, so some characters may be wrong."]}
+{"data": "61", "kind": "code", "meta": {"chars": 1, "encoding": "utf-8", "lang": "python", "lines": 1}, "mime": "application/javascript", "name": "b.py", "sniff": "text", "text": "a", "warnings": []}
+{"data": "85850b1c776f726420e90d0a0d0d0ae9000be968656c6c6f1c3f3f2020e93f", "mime": "text/x-csrc", "name": "a.txt", "sniff": "binary"}
+{"data": "424d7878787878787878787878783400000000d800", "mime": "text/x-python", "name": "p.jpg", "sniff": "bmp"}
+{"data": "504b0304", "mime": "IMAGE/PNG", "name": "n\u0085.rs", "sniff": "zip"}
+{"data": "6100", "mime": null, "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.py", "sniff": "binary"}
+{"data": "424d7878787878787878787878780c000000e280a8e695b0e68dae090000", "mime": "IMAGE/PNG", "name": "p.jpg", "sniff": "bmp"}
+{"data": "4944333f3f", "mime": "text/x-python", "name": "n\u0085.rs", "sniff": "mp3"}
+{"data": "424d78787878787878787878787834000000", "mime": "IMAGE/PNG", "name": "  .txt", "sniff": "binary"}
+{"data": "e909e90d0a1c0d1c1c3f850968656c6c6f0a0b853f851c3f1c", "mime": "IMAGE/PNG", "name": "x/makefile", "sniff": "binary"}
+{"data": "0d3f", "kind": "code", "meta": {"chars": 2, "encoding": "utf-8", "lang": "dockerfile", "lines": 1}, "mime": "text/x-shellscript", "name": "Dockerfile", "sniff": "text", "text": "\r?", "warnings": []}
+{"data": "85", "kind": "code", "meta": {"chars": 1, "encoding": "latin-1", "lang": "typescript", "lines": 1}, "mime": "text/x-shellscript", "name": "\u0130.TS", "sniff": "text", "text": "\u0085", "warnings": ["Not valid UTF-8; read as Latin-1, so some characters may be wrong.", "The file is empty."]}
+{"data": "dc0061006100d80000d861000061d800006100d8610000dc00d8dc00dc0000d8dc00006100d800dc", "mime": "text/x-java", "name": "noext", "sniff": "binary"}
+{"data": "00d861", "mime": "IMAGE/PNG", "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.py", "sniff": "binary"}
+{"data": "0a61616161616161636161612061616161610261016161616161616163616161610a616161616161", "kind": "code", "meta": {"chars": 40, "encoding": "utf-8", "lang": "java", "lines": 3}, "mime": "text/x-java", "name": "p.jpg", "sniff": "text", "text": "\naaaaaaacaaa aaaaa\u0002a\u0001aaaaaaacaaaa\naaaaaa", "warnings": []}
+{"data": "00d800dcd800d800dc00dc00d8006100dc006100dc0061000061dc00d8006100d800d80000616100", "mime": "text/x-shellscript", "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.py", "sniff": "binary"}
+{"data": "00dcdc00dc0000d8610000", "mime": "text/x-python", "name": "a.", "sniff": "binary"}
+{"data": "fb4a489885b389dbba03bf3f0f666807b395eae0b4a7ef06eb41b8dded7a5e9171c91d1480faa387", "mime": "text/x-shellscript", "name": "Dockerfile", "sniff": "binary"}
+{"data": "424d787878787878787878787878380000006163616163", "mime": "text/x-shellscript", "name": "\u0130.TS", "sniff": "bmp"}
+{"data": "00e9001cfeff000000856570636e000d0077006f007200640020000d000a000bfeff008500200020", "mime": null, "name": "a.b.c.JSON", "sniff": "binary"}
+{"data": "4f676753efbbbfe280a8776f72642000c3a968656c6c6fe280a8c3a9e280a8f09f8e890d0a0b202009f09f8e", "mime": "IMAGE/PNG", "name": "..", "sniff": "ogg"}
+{"data": "0bf09f8e89776f726420efbbbf776f7264200d09f09f8e8968656c6c6f000df09f8e89000d0ae280", "mime": "text/x-csrc", "name": "Dockerfile", "sniff": "binary"}
+{"data": "424df09f8e89f09f8e89f09f8e89000a", "mime": null, "name": "..", "sniff": "binary"}
+{"data": "1e6120a919", "mime": "application/javascript", "name": "..", "sniff": "binary"}
+{"data": "424d7878787878787878787878780c0000002706e984b8e7c4a15f0d957152382bcd83cad73b", "mime": "text/x-shellscript", "name": "a.txt", "sniff": "bmp"}
+{"data": "00d8006161", "mime": "text/x-csrc", "name": "noext", "sniff": "binary"}
+{"data": "feff293f3f3570", "kind": "code", "meta": {"chars": 3, "encoding": "utf-16", "lang": "python", "lines": 1}, "mime": "text/x-shellscript", "name": "C.PY", "sniff": "text", "text": "\u293f\u3f35\ufffd", "warnings": []}
+{"data": "524946463132333457415645fffe", "mime": "text/x-java", "name": "a.txt", "sniff": "wav"}
+{"data": "00d800", "mime": "text/x-shellscript", "name": "t\\u.go", "sniff": "binary"}
+{"data": "fffe77006f00720064002000", "kind": "text", "meta": {"chars": 5, "encoding": "utf-16", "format": "plain", "lines": 1}, "mime": "application/javascript", "name": "  .txt", "sniff": "text", "text": "word ", "warnings": []}
+{"data": "0befbbbf776f726420e280a8c285e280a8c3a90a1c1ce695b0e68daef09f8e89c3a91c09776f7264", "mime": "application/javascript", "name": "b.py", "sniff": "binary"}
+{"data": "47494638376100dc00d80061610000dcd8", "mime": "application/typescript", "name": "C.PY", "sniff": "gif"}
+{"data": "70656e6328203cd889df28201c0020002000200020000b000a008500282070656e6385003cd889df", "mime": null, "name": "notes.md", "sniff": "binary"}
+{"data": "524946463132333457415645c3a9c285", "mime": "text/x-java", "name": "p.jpg", "sniff": "wav"}
+{"data": "4f676753000a00200020", "mime": "IMAGE/PNG", "name": "b.py", "sniff": "ogg"}
+{"data": "0a0b0b0d3f3f003f3f3f3f0a093f0a0d0d1c2020000a00", "mime": "text/x-java", "name": "\u00e9vil<>.rs", "sniff": "binary"}
+{"data": "424d7878787878787878787878783800000048fed63d788f1bc3323136318f034f61e5fbb921", "mime": "text/x-csrc", "name": "a.", "sniff": "bmp"}
+{"data": "255044462d312e3460da3211bd", "mime": "application/typescript", "name": "C.PY", "sniff": "pdf"}
+{"data": "5249464631323334574542501c09c3a9776f726420c285", "mime": "text/x-java", "name": "Dockerfile", "sniff": "webp"}
+{"data": "feff", "kind": "code", "meta": {"chars": 0, "encoding": "utf-16", "lang": "rust", "lines": 0}, "mime": null, "name": "\u00e9vil__.rs", "sniff": "text", "text": "", "warnings": ["The file is empty."]}
+{"data": "fffefffefffe70656e63e9000d00000070656e630a001c0009001c000b00200020000d001c0085008500", "kind": "code", "meta": {"chars": 19, "encoding": "utf-16", "lang": "java", "lines": 2}, "mime": "text/x-java", "name": "..", "sniff": "text", "text": "\ufeff\ufeff\u6570\u636e\u00e9\r\u6570\u636e\n\u001c\t\u001c\u000b  \r\u001c\u0085\u0085", "warnings": []}
+{"data": "5249464631323334415649206570636e", "mime": "IMAGE/PNG", "name": "b.py", "sniff": "mp4"}
+{"data": "ef4a12f2d71bb613224970cbd2e6775601330336c2e7682658c8cd63414d5b1d820b4872f89887dc", "mime": "application/typescript", "name": "a.", "sniff": "binary"}
+{"data": "fff1616162616161022061616161616161610a6161616161616161616161616161610261616161616161", "kind": "text", "meta": {"chars": 42, "encoding": "latin-1", "format": "plain", "lines": 2}, "mime": null, "name": "p.jpg", "sniff": "text", "text": "\u00ff\u00f1aabaaa\u0002 aaaaaaaa\naaaaaaaaaaaaaaa\u0002aaaaaaa", "warnings": ["Not valid UTF-8; read as Latin-1, so some characters may be wrong."]}
+{"data": "474946383761", "mime": "text/x-csrc", "name": "a.txt", "sniff": "gif"}
+{"data": "6161616101", "mime": "text/x-csrc", "name": "..", "sniff": "binary"}
+{"data": "ea3ac797817041519faa5c57cd3c0e39b63b9892", "kind": "code", "meta": {"chars": 20, "encoding": "latin-1", "lang": "python", "lines": 1}, "mime": "text/x-csrc", "name": "b.py", "sniff": "text", "text": "\u00ea:\u00c7\u0097\u0081pAQ\u009f\u00aa\\W\u00cd<\u000e9\u00b6;\u0098\u0092", "warnings": ["Not valid UTF-8; read as Latin-1, so some characters may be wrong."]}
+{"data": "1ce93f0d0a3f3f0a3f0d090d3f3f0d1c3f3f3f3f0d0a003f0d0a0d", "mime": "application/javascript", "name": "a.txt", "sniff": "binary"}
+{"data": "8500680065006c006c006f000b0077006f007200640020008500", "mime": "text/x-shellscript", "name": "a.", "sniff": "binary"}
+{"data": "6161636101616161616161616161616102616161", "mime": "text/x-shellscript", "name": "b.py", "sniff": "binary"}
+{"data": "504b00d8dc0000dcd800dc0000dcd800d8000061d800d800610000610061d80000d800d8d8000061dc00", "mime": "text/x-shellscript", "name": "q.wav", "sniff": "binary"}
+{"data": "4f67675361", "mime": "text/x-java", "name": "  .txt", "sniff": "ogg"}
+{"data": "ff2e", "kind": "code", "meta": {"chars": 2, "encoding": "latin-1", "lang": "go", "lines": 1}, "mime": "application/typescript", "name": "u.go", "sniff": "text", "text": "\u00ff.", "warnings": ["Not valid UTF-8; read as Latin-1, so some characters may be wrong."]}
+{"data": "000d851c3f0ae91c3f0d3f091c003f3f0a20203f0968656c6c6f20200a850d0d0a1c2020e9776f72", "mime": "text/x-shellscript", "name": "notes.md", "sniff": "binary"}
+{"data": "000b850a0be91c0d0a0b68656c6c6f000985e909e9776f7264200b3f0d0a0ae9776f7264200d3f3f", "mime": "text/x-csrc", "name": "  .txt", "sniff": "binary"}
+{"data": "524946463132333457454250", "mime": null, "name": "t\\u.go", "sniff": "webp"}
+{"data": "00e9001c000a000d000a00680065006c006c006f00e900680065006c006c006f000d000a001c000a", "mime": "text/x-shellscript", "name": "b.py", "sniff": "binary"}
+{"data": "0d48f0e7edc8dbb3b4391100200ebf38df39a12494771c0339bb9fe0fb7ed8be070cd527435c3a47", "mime": "text/x-csrc", "name": "..", "sniff": "binary"}
+{"data": "76a1", "kind": "code", "meta": {"chars": 2, "encoding": "latin-1", "lang": "go", "lines": 1}, "mime": "IMAGE/PNG", "name": "u.go", "sniff": "text", "text": "v\u00a1", "warnings": ["Not valid UTF-8; read as Latin-1, so some characters may be wrong."]}
+{"data": "0d0a1c", "mime": null, "name": "C.PY", "sniff": "binary"}
+{"data": "ffd8ff6161026161616161616161616161616161616161", "mime": "text/x-java", "name": "noext", "sniff": "jpeg"}
+{"data": "00e280a8", "mime": "text/x-java", "name": "x/makefile", "sniff": "binary"}
+{"data": "000000186674797069736f6d", "mime": "IMAGE/PNG", "name": "q.wav", "sniff": "mp4"}
+{"data": "4f0398d2d476ffd931778f0655a1d333110a10a5", "mime": "application/javascript", "name": "p.jpg", "sniff": "binary"}
+{"data": "424d7878787878787878787878786c000000e9000d000a00fffe0d001c000d000a003cd889df3cd889df77006f007200640020000b0020002000", "mime": null, "name": "a.txt", "sniff": "bmp"}
+{"data": "6161", "kind": "text", "meta": {"chars": 2, "encoding": "utf-8", "format": "json", "lines": 1}, "mime": "text/x-csrc", "name": "a.b.c.JSON", "sniff": "text", "text": "aa", "warnings": []}
+{"data": "00000018667479704d344120fffee900", "mime": "IMAGE/PNG", "name": "p.jpg", "sniff": "m4a"}
+{"data": "00610061006100d86100dc00006100d8610000d80061d80000dc0061610000dc0061dc00d800dc00", "mime": "application/javascript", "name": "noext", "sniff": "binary"}
+{"data": "fffee90070656e63", "kind": "code", "meta": {"chars": 3, "encoding": "utf-16", "lang": "dockerfile", "lines": 1}, "mime": null, "name": "Dockerfile", "sniff": "text", "text": "\u00e9\u6570\u636e", "warnings": []}
+{"data": "424d713208bbacad89097fb9fe443f1e876be84125e481b5b05db82e6156b743626eecbff76db1abadcf", "kind": "text", "meta": {"chars": 42, "encoding": "latin-1", "format": "markdown", "lines": 1}, "mime": "IMAGE/PNG", "name": "notes.md", "sniff": "text", "text": "BMq2\b\u00bb\u00ac\u00ad\u0089\t\u007f\u00b9\u00feD?\u001e\u0087k\u00e8A%\u00e4\u0081\u00b5\u00b0]\u00b8.aV\u00b7Cbn\u00ec\u00bf\u00f7m\u00b1\u00ab\u00ad\u00cf", "warnings": ["Not valid UTF-8; read as Latin-1, so some characters may be wrong."]}
+{"data": "feffd1bd", "kind": "code", "meta": {"chars": 1, "encoding": "utf-16", "lang": "dockerfile", "lines": 1}, "mime": "IMAGE/PNG", "name": "Dockerfile", "sniff": "text", "text": "\ud1bd", "warnings": []}
+{"data": "524946463132333457454250", "mime": "text/x-java", "name": "a.", "sniff": "webp"}
+{"data": "612002616120616161616161630a616162616161610a616161616361616161610a61616161616161", "kind": "text", "meta": {"chars": 40, "encoding": "utf-8", "format": "plain", "lines": 4}, "mime": "IMAGE/PNG", "name": "..", "sniff": "text", "text": "a \u0002aa aaaaaac\naabaaaa\naaaacaaaaa\naaaaaaa", "warnings": []}
+{"data": "68656c6c6f1c09e695b0e68daec3a9", "mime": "text/x-shellscript", "name": "b.py", "sniff": "binary"}
+{"data": "00000018667479704d34412009000900", "mime": "IMAGE/PNG", "name": "a.b.c.JSON", "sniff": "m4a"}
+{"data": "1a45dfa3", "mime": "application/typescript", "name": "b.py", "sniff": "mp4"}
+{"data": "090d0a0d0a091c09090d0a776f7264200d3f3f0ae9093f1c0d0a0d0a1c0d3f3f3f3f68656c6c6f3f", "mime": "application/typescript", "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.py", "sniff": "binary"}
+{"data": "bf47", "kind": "code", "meta": {"chars": 2, "encoding": "latin-1", "lang": "c", "lines": 1}, "mime": "text/x-csrc", "name": "p.jpg", "sniff": "text", "text": "\u00bfG", "warnings": ["Not valid UTF-8; read as Latin-1, so some characters may be wrong."]}
+{"data": "4f676753f686", "mime": "text/x-shellscript", "name": "x/makefile", "sniff": "ogg"}
+{"data": "fffe70656e63", "kind": "code", "meta": {"chars": 2, "encoding": "utf-16", "lang": "shell", "lines": 1}, "mime": "text/x-shellscript", "name": "noext", "sniff": "text", "text": "\u6570\u636e", "warnings": []}
+{"data": "0061d800d8000061dc00d8000061610000dc6100610000dc00d800dc610000d8dc00610000d800d8", "mime": "text/x-csrc", "name": "Dockerfile", "sniff": "binary"}
+{"data": "6161", "kind": "code", "meta": {"chars": 2, "encoding": "utf-8", "lang": "shell", "lines": 1}, "mime": "text/x-shellscript", "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "sniff": "text", "text": "aa", "warnings": []}
+{"data": "1a45dfa361", "mime": "text/x-python", "name": "noext", "sniff": "mp4"}
+{"data": "68656c6c6f", "kind": "code", "meta": {"chars": 5, "encoding": "utf-8", "lang": "typescript", "lines": 1}, "mime": "application/typescript", "name": "a.", "sniff": "text", "text": "hello", "warnings": []}
+{"data": "e93f776f7264200d0a853f0d0a3f68656c6c6f001c8568656c6c6f3f0d0a3f0020203f20201c8585", "mime": "text/x-shellscript", "name": "..", "sniff": "binary"}
+{"data": "89504e470d0a1a0a4a9468127b02878620f60dcc51c4e4a66872a769", "mime": null, "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.py", "sniff": "png"}
+{"data": "ffd8ff6161616161", "mime": "application/typescript", "name": "a.b.c.JSON", "sniff": "jpeg"}
+{"data": "feff0c3de0142d1b9911840fd3e6be6d70375d31196c331db429c496893d6eb818ac6e22659888a5f382", "kind": "code", "meta": {"chars": 20, "encoding": "utf-16", "lang": "javascript", "lines": 1}, "mime": "application/javascript", "name": "..", "sniff": "text", "text": "\u0c3d\ue014\u2d1b\u9911\u840f\ud3e6\ube6d\u7037\u5d31\u196c\u331d\ub429\uc496\u893d\u6eb8\u18ac\u6e22\u6598\u88a5\uf382", "warnings": []}
+{"data": "3f0d0a850b0d0a00853f3f68656c6c6f0d0a3f3fe90020203f000b3f3f0968656c6c6f3f3f850b85", "mime": "text/x-python", "name": "noext", "sniff": "binary"}
+{"data": "001c001c001c000d0077006f0072006400206570636e00200020001cfeff00e9000afeff001c000d", "mime": "text/x-java", "name": "  .txt", "sniff": "binary"}
+{"data": "fffb12b9d231bd7e5a1d70aafb1285c99a998aedfd51", "mime": "application/typescript", "name": "a.txt", "sniff": "mp3"}
+{"data": "89504e470d0a1a0ae90d", "mime": "IMAGE/PNG", "name": "  .txt", "sniff": "png"}
+{"data": "504b0d000a0009000b008500fffefffee900680065006c006c006f00fffe0a000d000a003cd889df0000", "mime": "text/x-python", "name": "..", "sniff": "binary"}
+{"data": "000de9090a0d0d0a850be968656c6c6f0a0d0a3f850b0d0a0a2020003f776f7264200a003f202077", "mime": "text/x-shellscript", "name": "\u0130.TS", "sniff": "binary"}
+{"data": "fffe0d000a00", "kind": "code", "meta": {"chars": 1, "encoding": "utf-16", "lang": "javascript", "lines": 2}, "mime": "application/javascript", "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "sniff": "text", "text": "\n", "warnings": ["The file is empty."]}
+{"data": "fffe680065006c006c006f000b00282077006f007200640020000a0028203cd889df77006f007200", "kind": "code", "meta": {"chars": 18, "encoding": "utf-16", "lang": "shell", "lines": 2}, "mime": "text/x-shellscript", "name": "p.jpg", "sniff": "text", "text": "hello\u000b\u2028word \n\u2028\ud83c\udf89wor", "warnings": []}
+{"data": "1e34468532d0fc2371ddb990448e09e1b52b9db76dff120ac2ce7e1325f1779f4c9e7b075fe818a7", "mime": "text/x-python", "name": "  .txt", "sniff": "binary"}
+{"data": "b8fcddaf7b", "kind": "code", "meta": {"chars": 5, "encoding": "latin-1", "lang": "python", "lines": 1}, "mime": "text/x-shellscript", "name": "C.PY", "sniff": "text", "text": "\u00b8\u00fc\u00dd\u00af{", "warnings": ["Not valid UTF-8; read as Latin-1, so some characters may be wrong."]}
+{"data": "202009", "kind": "code", "meta": {"chars": 3, "encoding": "utf-8", "lang": "python", "lines": 1}, "mime": "text/x-shellscript", "name": "C.PY", "sniff": "text", "text": "  \t", "warnings": ["The file is empty."]}
+{"data": "4749463839610b0000002820fffe0a000000e90020002000000000002820fffe090085000a000b001c0009000d00", "mime": "text/x-csrc", "name": "a.", "sniff": "gif"}
+{"data": "61616161616161616361206161616161616161610261616161616161616163616161616161616161", "kind": "code", "meta": {"chars": 40, "encoding": "utf-8", "lang": "makefile", "lines": 1}, "mime": "IMAGE/PNG", "name": "makefile", "sniff": "text", "text": "aaaaaaaaca aaaaaaaaa\u0002aaaaaaaaacaaaaaaaaa", "warnings": []}
+{"data": "6570636e000000e920280077006f007200640020001c000d000a000a2028000d000a0077006f0072", "mime": null, "name": "x/makefile", "sniff": "binary"}
+{"data": "fffefffe3cd889dffffe77006f007200640020003cd889df0900090077006f007200640020003cd8", "kind": "code", "meta": {"chars": 17, "encoding": "utf-16", "lang": "python", "lines": 1}, "mime": "IMAGE/PNG", "name": "C.PY", "sniff": "text", "text": "\ufeff\ud83c\udf89\ufeffword \ud83c\udf89\t\tword \ufffd", "warnings": []}
+{"data": "00000018667479704d34412001616361626161206161610a6161616161616161", "mime": "text/x-java", "name": "\u0130.TS", "sniff": "m4a"}
+{"data": "47", "kind": "text", "meta": {"chars": 1, "encoding": "utf-8", "format": "plain", "lines": 1}, "mime": null, "name": "a.", "sniff": "text", "text": "G", "warnings": []}
+{"data": "003f3f0b0b0d", "mime": "text/x-python", "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.py", "sniff": "binary"}
+{"data": "feff", "kind": "text", "meta": {"chars": 0, "encoding": "utf-16", "format": "plain", "lines": 0}, "mime": "application/typescript", "name": "  .txt", "sniff": "text", "text": "", "warnings": ["The file is empty."]}
+{"data": "664c614300dcd800d80000616100006100dcdc0000d8dc0000dcdc00006100d800d800d86100d800dc006100", "mime": "application/typescript", "name": "a.", "sniff": "flac"}
+{"data": "424d003f003f776f7264203f776f726420093f68656c6c6f1c00e93f0d1c850b0b0d", "mime": "application/javascript", "name": "p.jpg", "sniff": "binary"}
+{"data": "680065006c006c006f0070656e63", "mime": "application/javascript", "name": "noext", "sniff": "binary"}
+{"data": "0000001866747970e695b0e68daec2852020e695b0e68daec2850bf09f8e890d0a0b20200909f09f8e890d0d0a0a0bc3", "mime": "application/javascript", "name": "\u00e9vil<>.rs", "sniff": "mp4"}
+{"data": "fffe", "kind": "code", "meta": {"chars": 0, "encoding": "utf-16", "lang": "rust", "lines": 0}, "mime": "text/x-python", "name": "n\u0085.rs", "sniff": "text", "text": "", "warnings": ["The file is empty."]}
+{"data": "4749463837610b000a000d000a001c008500", "mime": "text/x-java", "name": "t\\u.go", "sniff": "gif"}
+{"data": "fffe0a00c285f09f8e890af09f8e891ce280a8e695b0e68dae0b202020201c00e280a80bf09f8e896865", "kind": "code", "meta": {"chars": 20, "encoding": "utf-16", "lang": "makefile", "lines": 2}, "mime": "text/x-python", "name": "makefile", "sniff": "text", "text": "\n\u85c2\u9ff0\u898e\uf00a\u8e9f\u1c89\u80e2\ue6a8\ub095\u8de6\u0bae\u2020\u2020\u001c\u80e2\u0ba8\u9ff0\u898e\u6568", "warnings": []}
+{"data": "fffe70656e630900", "kind": "code", "meta": {"chars": 3, "encoding": "utf-16", "lang": "rust", "lines": 1}, "mime": null, "name": "\u00e9vil__.rs", "sniff": "text", "text": "\u6570\u636e\t", "warnings": []}
+{"data": "1c2020776f7264202020e91c0ae93f3f0b000b090b3f003f3f1c0b1c0d3f3f1c3f1c3f3f008500e9", "mime": "IMAGE/PNG", "name": "a.", "sniff": "binary"}
+{"data": "fffe70656e633cd889df70656e633cd889df1c0020002000850070656e631c0000001c000d007065", "kind": "code", "meta": {"chars": 16, "encoding": "utf-16", "lang": "python", "lines": 1}, "mime": "text/x-shellscript", "name": "b.py", "sniff": "text", "text": "\u6570\u636e\ud83c\udf89\u6570\u636e\ud83c\udf89\u001c  \u0085\u6570\u636e\u001c\u001c\r\u6570", "warnings": []}
+{"data": "0a00", "mime": null, "name": "a.txt", "sniff": "binary"}
+{"data": "e67c891c0d9d9659ef2323a9d087281f04090961e19567f8ea5f60465635d25bca9193aceae7a123", "mime": "application/typescript", "name": "q.wav", "sniff": "binary"}
+{"data": "61026161616161206161616261616161616161616161616161616161016161616161616161206162", "kind": "text", "meta": {"chars": 40, "encoding": "utf-8", "format": "plain", "lines": 1}, "mime": "IMAGE/PNG", "name": "..", "sniff": "text", "text": "a\u0002aaaaa aaabaaaaaaaaaaaaaaaa\u0001aaaaaaaa ab", "warnings": []}
+{"data": "efbbbf", "kind": "code", "meta": {"chars": 0, "encoding": "utf-8", "lang": "python", "lines": 0}, "mime": "text/x-shellscript", "name": "b.py", "sniff": "text", "text": "", "warnings": ["The file is empty."]}
+{"data": "504b0304093f3f0d0a3f09", "mime": "text/x-java", "name": "Dockerfile", "sniff": "zip"}
+{"data": "000d000a001c00680065006c006c006f0000000b0077006f00720064002000680065006c006c006f", "mime": "text/x-csrc", "name": "a.txt", "sniff": "binary"}
+{"data": "424d7878787878787878787878780c0000003f", "mime": "IMAGE/PNG", "name": "noext", "sniff": "bmp"}
+{"data": "efbbbf", "kind": "code", "meta": {"chars": 0, "encoding": "utf-8", "lang": "javascript", "lines": 0}, "mime": "application/javascript", "name": "q.wav", "sniff": "text", "text": "", "warnings": ["The file is empty."]}
+{"data": "fffee9003cd889df20002000fffe28200d000000e9000d0070656e633cd889df090028200d000d00", "kind": "code", "meta": {"chars": 16, "encoding": "utf-16", "lang": "rust", "lines": 1}, "mime": "text/x-java", "name": "n\u0085.rs", "sniff": "text", "text": "\u00e9\ud83c\udf89  \ufeff\u2028\r\u00e9\r\u6570\u636e\ud83c\udf89\t\u2028\r\r", "warnings": []}
+{"data": "ffd8ff", "mime": "text/x-python", "name": "..", "sniff": "jpeg"}
+{"data": "424de90d20200d0a776f7264200b1c0d0a00776f726420776f7264203f776f726420850085e90a000a", "mime": "text/x-python", "name": "Dockerfile", "sniff": "binary"}
+{"data": "3f776f726420", "kind": "code", "meta": {"chars": 6, "encoding": "utf-8", "lang": "java", "lines": 1}, "mime": "text/x-java", "name": "noext", "sniff": "text", "text": "?word ", "warnings": []}
+{"data": "504b006161", "mime": "text/x-csrc", "name": "Dockerfile", "sniff": "binary"}
+{"data": "00d800dc0061610000d8", "mime": "text/x-java", "name": "p.jpg", "sniff": "binary"}
+{"data": "424d7878787878787878787878787c000000f09f8e89776f726420", "mime": "IMAGE/PNG", "name": "\u00e9vil<>.rs", "sniff": "bmp"}
+{"data": "52494646313233344156492000d80061d800dc00d80000dcdc006100610000dc6100dc000061006100d8dc0000d800d800d8d800", "mime": "IMAGE/PNG", "name": "x/makefile", "sniff": "mp4"}
+{"data": "4d4d002a09090d0a3fe9", "mime": "text/x-python", "name": "n\u0085.rs", "sniff": "tiff"}
+{"data": "424d787878787878787878787878290000000d85001ce93fe968656c6c6f2020e90d3f20203f3f3f3f0b2020000b3f0b0909000d0a776f726420", "mime": "application/typescript", "name": "n\u0085.rs", "sniff": "binary"}
+{"data": "aa981b8084b1f3c625e3efbf7672bdbce6476697", "kind": "text", "meta": {"chars": 20, "encoding": "latin-1", "format": "plain", "lines": 1}, "mime": null, "name": "p.jpg", "sniff": "text", "text": "\u00aa\u0098\u001b\u0080\u0084\u00b1\u00f3\u00c6%\u00e3\u00ef\u00bfvr\u00bd\u00bc\u00e6Gf\u0097", "warnings": ["Not valid UTF-8; read as Latin-1, so some characters may be wrong."]}
+{"data": "424d78787878787878787878787838000000", "mime": "text/x-python", "name": "a.b.c.JSON", "sniff": "binary"}
+{"data": "4749463837614cc27867dc121454f691f18b302e6dedb3b0bf5f2ac91e1586776cbcc4724cc674ac3600eed68131", "mime": null, "name": "notes.md", "sniff": "gif"}
+{"data": "feffdc00dc0061006100006161", "kind": "code", "meta": {"chars": 6, "encoding": "utf-16", "lang": "python", "lines": 1}, "mime": "text/x-java", "name": "b.py", "sniff": "text", "text": "\ufffd\ufffd\u6100\u6100a\ufffd", "warnings": []}
+{"data": "494433a81fa39ed9b55cc1e6d8e918a5e88c24e3587d1b676f9a3839e566b871df21962c1f56916bf2cf5a", "mime": "text/x-csrc", "name": "b.py", "sniff": "mp3"}
+{"data": "616161616161610161616161616162610a616161", "kind": "code", "meta": {"chars": 20, "encoding": "utf-8", "lang": "rust", "lines": 2}, "mime": "application/javascript", "name": "n\u0085.rs", "sniff": "text", "text": "aaaaaaa\u0001aaaaaaba\naaa", "warnings": []}
+{"data": "40846a6c97695bf7245a12f8647552fa6ba1c3c012ba73c3ac903805c574fe572f7a7b7c2645a91c", "mime": "text/x-python", "name": "n\u0085.rs", "sniff": "binary"}
+{"data": "524946463132333441564920fffe090085000b0028202820090085000d000a003cd889dffffe0d000a001c0070656e6300007065", "mime": "IMAGE/PNG", "name": "a.b.c.JSON", "sniff": "mp4"}
+{"data": "776f7264200900efbbbfe280a81ce695b0e68dae0ae280a8efbbbf1cefbbbf0a090de695b0e68dae", "mime": "text/x-python", "name": "notes.md", "sniff": "binary"}
+{"data": "61616161616161616161610a61616161016161616161616161626161616161616161616161026161", "kind": "code", "meta": {"chars": 40, "encoding": "utf-8", "lang": "java", "lines": 2}, "mime": "text/x-java", "name": "noext", "sniff": "text", "text": "aaaaaaaaaaa\naaaa\u0001aaaaaaaabaaaaaaaaaaa\u0002aa", "warnings": []}
+{"data": "6161616102", "mime": "text/x-java", "name": "notes.md", "sniff": "binary"}
+{"data": "dc0000dc61", "mime": "text/x-python", "name": "Dockerfile", "sniff": "binary"}
+{"data": "fff1", "kind": "text", "meta": {"chars": 2, "encoding": "latin-1", "format": "plain", "lines": 1}, "mime": null, "name": "a.txt", "sniff": "text", "text": "\u00ff\u00f1", "warnings": ["Not valid UTF-8; read as Latin-1, so some characters may be wrong."]}
+{"data": "424d7878787878787878787878780c000000d6e88c9090", "mime": "text/x-java", "name": "x/makefile", "sniff": "bmp"}
+{"data": "0a61616161616161616161616161616161616161206102616161610a616361616120616161616161", "kind": "code", "meta": {"chars": 40, "encoding": "utf-8", "lang": "javascript", "lines": 3}, "mime": "application/javascript", "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "sniff": "text", "text": "\naaaaaaaaaaaaaaaaaaa a\u0002aaaa\nacaaa aaaaaa", "warnings": []}
+{"data": "524946463132333457415645090d0aefbbbf09f09f8e89e695b0e68daee280a81c000d0ac28568656c6c6fe280a868656c6c6f00", "mime": "text/x-csrc", "name": "noext", "sniff": "wav"}
+{"data": "fffb00e280a8e280a868656c6c6f0d0a0df09f8e8920202020e695b0e68dae0d0ac3a9c2851cc285e695", "mime": "text/x-python", "name": "\u0130.TS", "sniff": "mp3"}
+{"data": "02", "mime": "application/typescript", "name": "\u00e9vil<>.rs", "sniff": "binary"}
+{"data": "efbbbf616161610a61616161626161610a2061616161610161616161616161616161616161636161616161", "kind": "code", "meta": {"chars": 40, "encoding": "utf-8", "lang": "typescript", "lines": 3}, "mime": "application/typescript", "name": "noext", "sniff": "text", "text": "aaaa\naaaabaaa\n aaaaa\u0001aaaaaaaaaaaaacaaaaa", "warnings": []}
+{"data": "424d7878787878787878787878783800000000dc00dc610000dc0061d80000dc610000dc0061dc000061d80000d8610000dc0061610061000061", "mime": "text/x-shellscript", "name": "p.jpg", "sniff": "bmp"}
+{"data": "61026161616161616161616162616101616161616161206162616161026161610261616161626162", "mime": "application/javascript", "name": "..", "sniff": "binary"}
+{"data": "424d78787878787878787878787828000000e365d2845cc0cebd1897072efe9805b598af8b9aac209b76ab694d70c957561db4bc8f628c48224a", "mime": "IMAGE/PNG", "name": "\u0130.TS", "sniff": "bmp"}
+{"data": "1a45dfa32002026161616162616161616161616161616161", "mime": "text/x-python", "name": "t\\u.go", "sniff": "mp4"}
+{"data": "090d0ae695b0e68dae09776f72642000c2850d68656c6c6fc285c285776f72642000c3a9c3a9e695", "mime": "application/javascript", "name": "..", "sniff": "binary"}
+{"data": "52494646e93f20203f3f093f1c0d1c3f776f7264200ae9003f3f3f3f0d202068656c6c6f3f3f0a3f1c1c0085", "mime": "text/x-shellscript", "name": "b.py", "sniff": "binary"}
+{"data": "4944331c3f", "mime": "application/typescript", "name": "n\u0085.rs", "sniff": "mp3"}
+{"data": "f2df4c2f4fdae6840f3211b89caf9d43b83d48ba51c8a02d16aab82ec79ea0f1e25955efff5c9b97", "mime": "application/typescript", "name": "..", "sniff": "binary"}
+{"data": "424d78787878787878787878787829000000776f72642009776f72642009c3a9", "mime": "text/x-csrc", "name": "notes.md", "sniff": "binary"}
+{"data": "6100006100d800616100610000d8006100dc00dc6100006100d800dcdc00d80000d800dc00dcd800", "mime": "text/x-csrc", "name": "q.wav", "sniff": "binary"}
+{"data": "e695b0e68dae68656c6c6f0d0a0d0ac285", "kind": "text", "meta": {"chars": 10, "encoding": "utf-8", "format": "plain", "lines": 3}, "mime": "text/x-python", "name": "  .txt", "sniff": "text", "text": "\u6570\u636ehello\n\n\u0085", "warnings": []}
+{"data": "bcf01334371b2f17ca9b4ae8e43a9299ba53689e025e6f2147924102e26078e5f85d36723c3f0956", "mime": "IMAGE/PNG", "name": "b.py", "sniff": "binary"}
+{"data": "3cd889df680065006c006c006f003cd889df0b00e9000d001c000900e9001c00e90020002000e900", "mime": "text/x-python", "name": "  .txt", "sniff": "binary"}
+{"data": "524946463132333441564920d800006100dc61000061d8", "mime": "text/x-java", "name": "\u0130.TS", "sniff": "mp4"}
+{"data": "504b00d8dc000061d800d80000dc6100006100dcd80000d861000061dc006100d80000dc00d8d800d800", "mime": "text/x-python", "name": "q.wav", "sniff": "binary"}
+{"data": "d8", "kind": "code", "meta": {"chars": 1, "encoding": "latin-1", "lang": "rust", "lines": 1}, "mime": "text/x-python", "name": "n\u0085.rs", "sniff": "text", "text": "\u00d8", "warnings": ["Not valid UTF-8; read as Latin-1, so some characters may be wrong."]}
+{"data": "6101616161016161616161616161616101616161616161610a616161610a6161610a616161016161", "mime": null, "name": "  .txt", "sniff": "binary"}
+{"data": "efbbbfdc0061", "kind": "text", "meta": {"chars": 5, "encoding": "latin-1", "format": "plain", "lines": 1}, "mime": "text/x-csrc", "name": "  .txt", "sniff": "text", "text": "\u00ef\u00bb\u00bf\u00dca", "warnings": ["Not valid UTF-8; read as Latin-1, so some characters may be wrong."]}
+{"data": "dc0000dc61006100d8006100dc0000dc61006100610000dcdc000061d800d800dc00d80000dc00dc", "mime": "IMAGE/PNG", "name": "\u00e9vil<>.rs", "sniff": "binary"}
+{"data": "494433ee8d", "mime": null, "name": "p.jpg", "sniff": "mp3"}
+{"data": "fffe0a00680065006c006c006f000a0070656e630d000a000d000a00e90000003cd889dffffe0a00", "kind": "code", "meta": {"chars": 15, "encoding": "utf-16", "lang": "makefile", "lines": 6}, "mime": "IMAGE/PNG", "name": "makefile", "sniff": "text", "text": "\nhello\n\u6570\u636e\n\n\u00e9\ud83c\udf89\ufeff\n", "warnings": []}
+{"data": "424d787878787878787878787878340000006101616161616120616161616161616161616161616161616161610a616161616161626161616161", "mime": null, "name": "x/makefile", "sniff": "bmp"}
+{"data": "000d000b0085d83cdf89d83cdf8900680065006c006c006f0077006f007200640020001c2028feff", "mime": null, "name": "n\u0085.rs", "sniff": "binary"}
+{"data": "090befbbbf090000e280a820200defbbbff09f8e89776f7264200dc2851c0d0a0009f09f8e89c285", "mime": "text/x-python", "name": "\u00e9vil<>.rs", "sniff": "binary"}
+{"data": "d800dc00d80000dc006100d861006100dc000061dc00d800d80000d800d86100dc00610000dc0061", "mime": "text/x-csrc", "name": "a.txt", "sniff": "binary"}
+{"data": "524946463132333457454250fa8b", "mime": "IMAGE/PNG", "name": "b.py", "sniff": "webp"}
+{"data": "0a", "kind": "code", "meta": {"chars": 1, "encoding": "utf-8", "lang": "java", "lines": 2}, "mime": "text/x-java", "name": "p.jpg", "sniff": "text", "text": "\n", "warnings": ["The file is empty."]}
+{"data": "fffb2020776f72642068656c6c6fc3a90d0a", "mime": "text/x-java", "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.py", "sniff": "mp3"}
+{"data": "424d7878787878787878787878787c0000000900e900", "mime": "text/x-csrc", "name": "\u00e9vil<>.rs", "sniff": "bmp"}
+{"data": "6161616161616161616161616161616161206161", "kind": "code", "meta": {"chars": 20, "encoding": "utf-8", "lang": "dockerfile", "lines": 1}, "mime": "application/javascript", "name": "Dockerfile", "sniff": "text", "text": "aaaaaaaaaaaaaaaaa aa", "warnings": []}
+{"data": "7c5aeadf9ca8ab65e52ad40a1a2a18219d927a99f8ecc83e5251cc7285b7df184dd6c2da5b8b80ac", "mime": "text/x-java", "name": "  .txt", "sniff": "binary"}
+{"data": "4944336161616361", "mime": "application/javascript", "name": "\u00e9vil<>.rs", "sniff": "mp3"}
+{"data": "feffdc00dc0000dc00d800d8dc006100610000dc006100d800616100610000dcd8000061006100dc0061", "kind": "code", "meta": {"chars": 20, "encoding": "utf-16", "lang": "python", "lines": 1}, "mime": "text/x-csrc", "name": "C.PY", "sniff": "text", "text": "\ufffd\ufffd\u00dc\u00d8\u00d8\ufffd\u6100\u6100\u00dca\u00d8a\u6100\u6100\u00dc\ufffdaa\u00dca", "warnings": []}
+{"data": "fefffffe", "kind": "text", "meta": {"chars": 1, "encoding": "utf-16", "format": "plain", "lines": 1}, "mime": null, "name": "a.", "sniff": "text", "text": "\ufffe", "warnings": []}
+{"data": "ffd8ff006161", "mime": "application/javascript", "name": "t\\u.go", "sniff": "jpeg"}
+{"data": "89504e470d0a1a0afffe0a00", "mime": "application/typescript", "name": "q.wav", "sniff": "png"}
+{"data": "6161", "kind": "code", "meta": {"chars": 2, "encoding": "utf-8", "lang": "python", "lines": 1}, "mime": "text/x-python", "name": "q.wav", "sniff": "text", "text": "aa", "warnings": []}
+{"data": "6161206161", "kind": "code", "meta": {"chars": 5, "encoding": "utf-8", "lang": "rust", "lines": 1}, "mime": "text/x-shellscript", "name": "\u00e9vil__.rs", "sniff": "text", "text": "aa aa", "warnings": []}
+{"data": "424d787878787878787878787878380000006161616120", "mime": null, "name": "\u0130.TS", "sniff": "bmp"}
+{"data": "4d4d002a8827db8e64e4d943055cdf94340049257bd90ce51cb80206b01ad3d974d49424dccca2ea4ec6ae91", "mime": null, "name": "Dockerfile", "sniff": "tiff"}
+{"data": "61206161616162616161616162616161610161616161616161616161616120016163616161616201", "mime": "application/typescript", "name": "\u00e9vil<>.rs", "sniff": "binary"}
+{"data": "1c20200b000a", "mime": "IMAGE/PNG", "name": "p.jpg", "sniff": "binary"}
+{"data": "dc0000d8d80000d800dc00dc00dc610061000061dc000061d8006100d8000061610000d8dc0000dc", "mime": "text/x-python", "name": "x/makefile", "sniff": "binary"}
+{"data": "94e2", "kind": "code", "meta": {"chars": 2, "encoding": "latin-1", "lang": "python", "lines": 1}, "mime": "text/x-python", "name": "p.jpg", "sniff": "text", "text": "\u0094\u00e2", "warnings": ["Not valid UTF-8; read as Latin-1, so some characters may be wrong."]}
+{"data": "504b0304dc00dc00610000d8dc000061d800d800dc0000d8dc00006100610061006100d80061dc0000d800dc", "mime": "text/x-python", "name": "C.PY", "sniff": "zip"}
+{"data": "776f72642000e695b0e68dae20201c", "mime": "application/javascript", "name": "a.b.c.JSON", "sniff": "binary"}
+{"data": "008500e90077006f007200640020000a2028", "mime": null, "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.py", "sniff": "binary"}
+{"data": "6161616161616261616161616161026101616161610a616161616163616161026120616161616161", "mime": "application/javascript", "name": "noext", "sniff": "binary"}
+{"data": "0061006100d8dc006100dc0000d8006100dcd800d800006100d861006100d80000d8dc00006100d8", "mime": "application/typescript", "name": "t\\u.go", "sniff": "binary"}
+{"data": "424d78787878787878787878787829000000c4ff9f7cf8", "mime": "text/x-shellscript", "name": "..", "sniff": "binary"}
+{"data": "090000858520203f3f0a3f776f7264203f093f0d0be90be93f1c68656c6c6f68656c6c6f3f0a3f77", "mime": "text/x-shellscript", "name": "x/makefile", "sniff": "binary"}
+{"data": "52494646313233345745425025ceab6c1c51284e377f194c07aeee0611705fc0d9c5af3bdbcd19909977f8c3b4a5e1c3c3492d27", "mime": "text/x-python", "name": "p.jpg", "sniff": "webp"}
+{"data": "0d000a00200020000900680065006c006c006f00fffe282085008500fffe1c000900680065006c00", "mime": "text/x-csrc", "name": "..", "sniff": "binary"}
+{"data": "0b776f726420", "mime": "text/x-shellscript", "name": "a.txt", "sniff": "binary"}
+{"data": "52494646bf4dfb1552f340c412b8a61d02f766004d72d9269f819c652a33f5c54bbc2d37f1d7d2099c156e7f", "mime": "text/x-python", "name": "\u00e9vil<>.rs", "sniff": "binary"}
+{"data": "4d4d002a0b", "mime": "application/javascript", "name": "q.wav", "sniff": "tiff"}
+{"data": "202000", "mime": null, "name": "..", "sniff": "binary"}
+{"data": "610061000061610000d800dcd8006100d80000dc6100d800d800dc000061d8006100610000d800d8", "mime": "text/x-python", "name": "q.wav", "sniff": "binary"}
+{"data": "fffe61", "kind": "code", "meta": {"chars": 1, "encoding": "utf-16", "lang": "typescript", "lines": 1}, "mime": "application/typescript", "name": "a.", "sniff": "text", "text": "\ufffd", "warnings": []}
+{"data": "0061dc0061", "mime": "IMAGE/PNG", "name": "Dockerfile", "sniff": "binary"}
+{"data": "6261612061", "kind": "text", "meta": {"chars": 5, "encoding": "utf-8", "format": "plain", "lines": 1}, "mime": null, "name": "a.txt", "sniff": "text", "text": "baa a", "warnings": []}
+{"data": "6161616161626361616161616161616161616161", "kind": "code", "meta": {"chars": 20, "encoding": "utf-8", "lang": "typescript", "lines": 1}, "mime": null, "name": "\u0130.TS", "sniff": "text", "text": "aaaaabcaaaaaaaaaaaaa", "warnings": []}
+{"data": "680065006c006c006f00200020000a00200020000b00", "mime": "application/javascript", "name": "n\u0085.rs", "sniff": "binary"}
+{"data": "39b9ff0ffc3e4656253936b1f70a560a1788fbf509e7d96622f949a906fb09a9880804beb5a66164", "mime": "text/x-java", "name": "a.", "sniff": "binary"}
+{"data": "4d4d002ab1cb0f6c845928e928d5c7fc86b7f523eee599e9789fad441aee377993becf95e508a93823b36238", "mime": "text/x-shellscript", "name": "  .txt", "sniff": "tiff"}
+{"data": "89504e470d0a1a0ac3a9efbbbfc3a92020e695b0e68daec2850ae280a8f09f8e890af09f8e8968656c6c6fefbbbfc285", "mime": "application/javascript", "name": "noext", "sniff": "png"}
+{"data": "36f801172d", "mime": "text/x-java", "name": "noext", "sniff": "binary"}
+{"data": "09", "kind": "code", "meta": {"chars": 1, "encoding": "utf-8", "lang": "python", "lines": 1}, "mime": "application/typescript", "name": "C.PY", "sniff": "text", "text": "\t", "warnings": ["The file is empty."]}
+{"data": "1a45dfa372528fe5acec79f0342f64cb7192930f56501773798790b9fd3de30536af66e6dc0f5523cb0c18e7", "mime": null, "name": "a.b.c.JSON", "sniff": "mp4"}
+{"data": "00000018667479704d344120e280a820200de280a800e695b0e68daec285efbbbf20200d0ac285776f726420000a0dc3a968656c", "mime": "IMAGE/PNG", "name": "C.PY", "sniff": "m4a"}
+{"data": "ffd8ff000a00e9", "mime": "text/x-python", "name": "t\\u.go", "sniff": "jpeg"}
+{"data": "424d7878787878787878787878787c000000616161616161206161616161616161616161026102016161626161616161616161616261610a6161", "mime": "text/x-java", "name": "Dockerfile", "sniff": "bmp"}
+{"data": "4749463837610427", "mime": "text/x-shellscript", "name": "p.jpg", "sniff": "gif"}
+{"data": "ffe0e9e58ddf65a8051168bf3188d86c3f1351aed962f70f68eeac02820bf9c7cecccd4c1f3f722a66d3", "mime": "text/x-python", "name": "t\\u.go", "sniff": "binary"}
+{"data": "000000186674797077006f00720064002000", "mime": "text/x-shellscript", "name": "t\\u.go", "sniff": "mp4"}
+{"data": "ffd8ffc2850d00776f726420efbbbf776f726420002020e280a80a2020efbbbf776f726420000b0d2020e2", "mime": "text/x-shellscript", "name": "a.", "sniff": "jpeg"}
+{"data": "c6a3", "kind": "text", "meta": {"chars": 1, "encoding": "utf-8", "format": "plain", "lines": 1}, "mime": "IMAGE/PNG", "name": "  .txt", "sniff": "text", "text": "\u01a3", "warnings": []}
+{"data": "424d787878787878787878787878290000007bf8f9037f64f4b40cc904b2b63b0f510c31d5ee", "mime": "IMAGE/PNG", "name": "..", "sniff": "binary"}

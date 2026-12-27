@@ -1,0 +1,30 @@
+[package]
+name = "brahma_native"
+description = "Brahma's native kernels for Python (imported as brahma._native)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "_native"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+brahma-kernels = { workspace = true }
+brahma-ggml-sys = { path = "../ggml-sys" }      # ggml_dequantize: GGUF tensors read back to FP32
+brahma-dataplane = { path = "../dataplane" }    # data plane: DataPlane.dispatch_layer (src/dataplane.rs)
+brahma-engine = { path = "../engine" }          # token-node engine: Engine (src/engine.rs)
+tokio = { version = "1", features = ["rt-multi-thread"] }
+rustls-pki-types = "1"
+serde_json = "1"                                # the coordinator policy's JSON (src/policy.rs)
+serde = "1"                                     # the account store's records as JSON (src/auth.rs)
+pyo3 = { version = "0.30", features = ["abi3-py311"] }
+
+[features]
+default = []
+extension-module = ["pyo3/extension-module"]
+
+[build-dependencies]
+pyo3-build-config = "0.30"

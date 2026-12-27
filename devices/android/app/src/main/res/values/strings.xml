@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Brahma</string>
+    <string name="tagline">Serve experts for your Brahma node over Wi-Fi</string>
+
+    <string name="node_section">This phone as a node</string>
+    <string name="node_help">Runs a full Brahma node on this phone with the model in %1$s. Stops the light host while it runs.</string>
+    <string name="node_start">Start node</string>
+    <string name="node_stop">Stop node</string>
+    <string name="node_stopped">Stopped</string>
+    <string name="node_starting">Starting</string>
+    <string name="node_stopping">Stopping</string>
+    <string name="node_running">Running</string>
+    <string name="node_no_runtime">This build has no node runtime (devices/android/node/build_runtime.py).</string>
+    <string name="node_no_model">No model yet: copy one to %1$s.</string>
+    <string name="node_detail">Model %1$s, loaded: %2$s. Nodes in the mesh: %3$d. Brahma %4$s. Chat on 127.0.0.1:%5$d.</string>
+    <string name="node_channel">Brahma node</string>
+    <string name="node_notif_title">Brahma node</string>
+    <string name="node_notif_starting">Starting</string>
+    <string name="node_notif_running">Running on this phone</string>
+
+    <string name="status">Status</string>
+    <string name="start">Start serving</string>
+    <string name="stop">Stop serving</string>
+    <string name="not_paired">Pair with a node to start.</string>
+    <string name="label_parent">Parent</string>
+    <string name="label_experts">Experts held</string>
+    <string name="label_calls">Calls served</string>
+    <string name="label_fallbacks">Fallbacks</string>
+    <string name="label_mean">Mean compute</string>
+    <string name="label_charging">Charging</string>
+    <string name="label_thermal">Thermal</string>
+    <string name="label_budget">Memory budget</string>
+
+    <string name="pairing">Pairing</string>
+    <string name="pair_hint">Paste a brahma-attach:// link</string>
+    <string name="pair_help">On your computer run brahma device pair, then paste the link here, or tap it, or scan its QR code with the camera app.</string>
+    <string name="paste">Paste</string>
+    <string name="pair">Pair</string>
+    <string name="forget">Forget pairing</string>
+    <string name="unpaired">Not paired.</string>
+
+    <string name="settings">Settings</string>
+    <string name="charging_only">Serve only while charging</string>
+    <string name="budget_label">Memory budget (MiB)</string>
+    <string name="budget_help">The app holds at most this much, and never more than half of the memory Android reports free. Android 17 may cap apps at 4 GB with the screen off.</string>
+    <string name="battery_settings">Battery settings</string>
+    <string name="battery_help">On Samsung: Settings, Apps, Brahma, Battery: Unrestricted; and add Brahma to Never sleeping apps.</string>
+
+    <string name="confirm_pair_title">Pair with this node?</string>
+    <string name="confirm_pair_body">Parent: %1$s\nThis device: %2$s\nDevice id: %3$s\n\nOnly accept links you made with brahma device pair on your own computer.</string>
+    <string name="confirm_forget_title">Forget this pairing?</string>
+    <string name="confirm_forget_body">The app stops serving and deletes the link. You will need a new link to pair again.</string>
+    <string name="yes_pair">Pair</string>
+    <string name="cancel">Cancel</string>
+    <string name="yes_forget">Forget</string>
+    <string name="paired">Paired.</string>
+    <string name="clipboard_empty">The clipboard has no text.</string>
+
+    <string name="v_experts">%1$d (%2$d MiB)</string>
+    <string name="v_calls">%1$d (%2$d items)</string>
+    <string name="v_fallbacks">%1$d  (not held %2$d, busy %3$d, dropped %4$d)</string>
+    <string name="v_mean">%1$.2f ms per call</string>
+    <string name="v_budget_running">%1$d MiB (setting %2$d)</string>
+    <string name="v_budget_setting">%1$d MiB setting</string>
+    <string name="v_paired">%1$s  ·  %2$s</string>
+    <string name="v_paired_named">This device: %1$s\n%2$s  ·  %3$s</string>
+    <string name="yes">yes</string>
+    <string name="no">no</string>
+    <string name="none">-</string>
+    <string name="number">%1$d</string>
+
+    <string name="channel_name">Serving</string>
+    <string name="channel_desc">Shown while the app serves experts for your node.</string>
+    <string name="notif_title">Serving experts</string>
+    <!-- Chat (ChatActivity, ChatSettingsActivity) -->
+    <string name="chat_settings">Settings</string>
+    <string name="chat_photo">Photo</string>
+    <string name="chat_photo_ready">Photo ✓</string>
+    <string name="chat_hint">Message Brahma</string>
+    <string name="chat_mic">Speak</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_stop">Stop</string>
+    <string name="chat_on_computer">On your computer</string>
+    <string name="chat_on_phone">On this phone (%1$s)</string>
+    <string name="chat_none">Pair with your computer or download the default model in Settings.</string>
+    <string name="chat_none_away">Your computer is out of reach. Download the default model in Settings to chat away from it.</string>
+    <string name="chat_photo_needs_computer">Photos need your computer. Connect to its Wi-Fi to send one.</string>
+    <string name="chat_no_speech">This phone has no speech recognition.</string>
+    <string name="chat_speech_error">Didn\'t catch that (error %1$d).</string>
+    <string name="chat_listening">Listening…</string>
+    <string name="set_computer">Your computer</string>
+    <string name="set_paired">Paired with the computer at %1$s. On its Wi-Fi, replies come from it.</string>
+    <string name="set_forget">Forget this computer</string>
+    <string name="set_pair_help">On the computer, open Brahma, then Settings, Use on your phone. Scan its QR code with this phone\'s camera, or paste its link here.</string>
+    <string name="set_pair_hint">http://…/phone?code=…</string>
+    <string name="set_pair">Pair</string>
+    <string name="set_pair_bad">That isn\'t a pairing link from Brahma on a computer.</string>
+    <string name="set_model">Model</string>
+    <string name="set_model_help">Every node starts on the default model. You can pick any model this phone runs on its own. Larger ones need assist from devices you link.</string>
+    <string name="set_in_use">in use</string>
+    <string name="fit_ram">runs in this phone\'s memory</string>
+    <string name="fit_disk">runs from this phone\'s storage</string>
+    <string name="fit_assist">needs assist: link more devices</string>
+    <string name="set_download">Download (%1$d MB, Wi-Fi)</string>
+    <string name="set_use">Use this model</string>
+    <string name="set_downloading">Downloading: %1$d%%</string>
+    <string name="set_download_failed">Download stopped: %1$s. Tap Download to resume.</string>
+    <string name="set_wifi_only">Models download on Wi-Fi only.</string>
+    <string name="set_voice">Voice</string>
+    <string name="set_speak">Speak replies aloud</string>
+    <string name="set_lend">Lend this phone\'s memory</string>
+    <string name="set_lend_help">Hold part of a bigger model for your computer while this phone charges.</string>
+    <string name="set_lend_open">Open</string>
+    <string name="pair_title">Pair with this computer?</string>
+    <string name="pair_message">This phone will chat through Brahma on the computer at %1$s while on its Wi-Fi.</string>
+</resources>

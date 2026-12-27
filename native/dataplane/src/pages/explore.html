@@ -1,0 +1,150 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Brahma Explorer</title>
+<!--APPTHEME-->
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 ui-sans-serif,-apple-system,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font:600 19px/1 ui-serif,Georgia,serif}.logo span{color:var(--accent)}.sp{flex:1}
+.chip{font-size:12.5px;color:var(--mut);background:var(--soft);padding:3px 10px;border-radius:99px}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dim);margin-right:6px;vertical-align:0}
+.live.on{background:var(--b0);box-shadow:0 0 0 0 var(--b0);animation:pl 1.6s infinite}@keyframes pl{70%{box-shadow:0 0 0 7px transparent}}
+/*APPNAV_CSS*/
+.bar{display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap;align-items:center}
+.bar input[type=text]{flex:1 1 260px;min-width:0;font:14px inherit;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg)}
+button{font:13.5px inherit;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--mut)}button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}button.pri:hover{filter:brightness(.94)}button:disabled{opacity:.4;cursor:default}
+label.t{font-size:13px;color:var(--mut);display:flex;gap:6px;align-items:center}
+#tokens{display:flex;flex-wrap:wrap;gap:4px;padding:0 16px 10px;max-height:120px;overflow-y:auto}
+.tk{font:12.5px ui-monospace,Menlo,monospace;padding:2px 7px;border-radius:6px;background:var(--soft);cursor:pointer;white-space:pre;border:1px solid transparent}
+.tk.p{color:var(--mut);cursor:default;background:none;padding:2px 0;white-space:normal}.tk.sel{border-color:var(--accent);color:var(--accent)}
+.wrap{display:flex;gap:14px;padding:0 16px 30px;align-items:flex-start}
+#cv-box{flex:1;min-width:0;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;position:relative}
+canvas{display:block}
+#tip{position:absolute;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12px;padding:4px 8px;border-radius:6px;display:none;white-space:nowrap;z-index:2}
+aside{width:320px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;max-height:calc(100vh - 230px);overflow-y:auto}
+aside h4{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}aside h4:first-child{margin-top:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12.5px}.kv b{font-weight:500;color:var(--mut)}
+.pred{display:grid;grid-template-columns:90px 1fr 46px;gap:4px 8px;align-items:center;font:12px ui-monospace,Menlo,monospace}
+.pred i{display:block;height:7px;border-radius:4px;background:var(--accent)}.pred .c{color:var(--accent);font-weight:700}
+.facts{font:11.5px/1.45 ui-monospace,Menlo,monospace;word-break:break-all}.facts div{padding:2px 0;border-bottom:1px solid var(--line)}
+.e{color:var(--b1);cursor:pointer}.l{color:var(--b0)}
+#find{display:flex;gap:6px}#find input{flex:1;min-width:0;font:12px ui-monospace,Menlo,monospace;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut);padding:8px 12px;border-top:1px solid var(--line)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.stats{font-size:12.5px;color:var(--mut);padding:0 16px 8px}
+@media (max-width:900px){.wrap{flex-direction:column}aside{width:100%;max-height:none}}
+@media (prefers-reduced-motion:reduce){.live.on{animation:none}}
+</style></head><body>
+<header><div class="logo">Mybrahma<span>.</span></div><span class="chip" id="model">connecting…</span>
+<span class="chip"><span class="live" id="live"></span><span id="feed">waiting for a prompt</span></span>
+<div class="sp"></div><!--APPNAV--></header>
+<div class="bar"><input type="text" id="q" placeholder="Ask the mesh, or chat in /chat and watch it here" autocomplete="off">
+<button class="pri" id="go">Run</button><button id="stop" disabled>Stop</button>
+<label class="t"><input type="checkbox" id="lens"> Logit lens</label>
+<label class="t">Max tokens <select id="max"><option>24</option><option selected>64</option><option>192</option></select></label>
+<button id="follow" title="Follow the newest token">Follow live</button></div>
+<div id="tokens"></div><div class="stats" id="stats"></div>
+<div class="wrap"><div id="cv-box"><canvas id="cv"></canvas><div id="tip"></div>
+<div class="legend"><span><i style="background:var(--head)"></i>attention head (message size)</span><span><i style="background:var(--b1)"></i>expert on Board 1</span><span><i style="background:var(--b2)"></i>expert on Board 2</span><span><i style="background:var(--b0)"></i>expert on super-compute</span><span><i style="background:var(--neu)"></i>neuron group (shared FFN)</span><span>lines: the token's path through chosen experts · bottom: logit lens</span></div></div>
+<aside id="side"><div id="info"><h4>How to use</h4><div style="font-size:13px;color:var(--mut)">Each column is a decoder layer. Every dot is a graph vertex: query heads, KV heads, routed experts and neuron groups. When a token is generated, the vertices that fired light up in layer order. Click a dot to see its graph facts; click a token above to replay it.</div></div>
+<h4>Explore the graph</h4><div id="find"><input id="ent" placeholder="any entity, e.g. node:3"><button id="desc">Describe</button></div><div id="facts" class="facts"></div></aside></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+/*APPLIVE*/let A=null,M='',hosts={},boards={},changed=()=>{},run=null,toks=[],sel=-1,follow=true,es=null,ctrl=null,anim=0,dots=[],hover=null,pick=null,lay=null;
+function gate(st,ev){if(ev.type==='start'){st.runs.add(ev.run);return false}if(ev.type==='done'||ev.type==='error'){st.runs.delete(ev.run);if(st.runs.size||!st.held)return false;st.held=false;return true}if(ev.type==='changed'){if(st.runs.size){st.held=true;return false}return true}return false}
+const G={runs:new Set(),held:false};
+const cv=$('#cv'),cx=cv.getContext('2d'),tip=$('#tip');
+async function boot(){const i=await (await fetch('api/info')).json();A=i.arch;M=i.graph_model||'';
+$('#model').textContent=(A.name||i.model)+' · '+A.layers+' layers · '+i.nodes+' nodes';A.groups=A.groups||Array(A.layers).fill(0);
+await state();changed=live(state,true);layout();draw(1);connect()}
+async function state(){try{const s=await (await fetch('api/state')).json();hosts=s.experts||{};boards={};(s.nodes||[]).forEach(n=>boards[n.node_id]=n.board)}catch(e){}}
+function connect(){if(es)es.close();es=new EventSource('api/activity'+($('#lens').checked?'?lens=3':''));
+es.onopen=()=>{$('#live').classList.add('on');changed()};es.onerror=()=>{$('#live').classList.remove('on')};
+es.onmessage=e=>{const ev=JSON.parse(e.data);if(gate(G,ev))changed();
+if(ev.type==='changed')return;
+if(ev.type==='start'){run=ev.run;if(!ev.continue)toks=[{prompt:ev.prompt}];sel=-1;follow=true;feed(`run ${ev.run} · ${ev.source}`);paintTokens()}
+else if(ev.run!==run)return;
+else if(ev.type==='token'&&ev.act){toks.push({text:ev.text,act:ev.act,calls:ev.calls||[]});if(follow){sel=toks.length-1;play()}paintTokens()}
+else if(ev.type==='done'){feed(`run ${run} done · ${ev.new_tokens} tokens · ${ev.tok_s} tok/s`);setBusy(false)}
+else if(ev.type==='error'){feed('error: '+ev.error);setBusy(false)}}}
+function feed(t){$('#feed').textContent=t}
+function setBusy(b){$('#go').disabled=b;$('#stop').disabled=!b}
+function paintTokens(){const el=$('#tokens');el.innerHTML=toks.map((t,i)=>t.prompt!==undefined?`<span class="tk p">“${esc(t.prompt.slice(0,160))}” →</span>`:
+`<span class="tk${i===sel?' sel':''}" data-i="${i}">${esc(t.text||'·')}</span>`).join('');const s=el.querySelector('.sel');if(s&&follow)s.scrollIntoView({block:'nearest'})}
+$('#tokens').onclick=e=>{const t=e.target.closest('.tk[data-i]');if(!t)return;sel=+t.dataset.i;follow=false;paintTokens();play()};
+$('#follow').onclick=()=>{follow=true;sel=toks.length-1;paintTokens();play()};
+$('#lens').onchange=connect;
+$('#go').onclick=send;$('#q').onkeydown=e=>{if(e.key==='Enter')send()};
+$('#stop').onclick=()=>{ctrl&&ctrl.abort();setBusy(false)};
+async function send(){const q=$('#q').value.trim();if(!q||$('#go').disabled)return;setBusy(true);ctrl=new AbortController();
+try{const r=await fetch('api/chat',{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:q}],source:'explore',max_new:+$('#max').value,temperature:0.7,lens:$('#lens').checked?3:0})});
+const rd=r.body.getReader();for(;;){const {done}=await rd.read();if(done)break}}catch(e){}setBusy(false)}
+// -- layout: one column per layer, sections of vertices in a 4-wide grid
+function layout(){const L=A.layers,box=$('#cv-box').clientWidth,padL=64,maxG=Math.max(0,...A.groups);
+const secs=[['heads',A.heads],['KV',A.kv_heads],['experts',A.router==='dense'?A.experts:A.experts],['neurons',maxG]].filter(s=>s[1]>0);
+let s=Math.max(6,Math.min(12,Math.floor((box-padL-10)/L/5)));const cw=s*4+s,top=34;let y=top,sec={};
+secs.forEach(([n,c])=>{sec[n]={y,rows:Math.ceil(c/4),n:c};y+=Math.ceil(c/4)*s+s*1.6});
+const lensY=y+4,H=lensY+(A.layers?70:0),W=padL+L*cw+10;lay={s,cw,padL,top,sec,lensY,W,H};
+const dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';cx.setTransform(dpr,0,0,dpr,0,0)}
+function pos(l,secName,i){const {s,cw,padL,sec}=lay,S=sec[secName];return [padL+l*cw+(i%4)*s+s/2,S.y+Math.floor(i/4)*s+s/2]}
+function play(){anim=performance.now();requestAnimationFrame(tick)}
+function tick(t){const p=Math.min(1,(t-anim)/700);draw(p);if(p<1)requestAnimationFrame(tick)}
+function boardColor(b){return b===2?css('--b2'):b===0?css('--b0'):css('--b1')}
+function hostOf(l,e,calls){const id=`L${l}.E${e}`;const c=(calls||[]).find(c=>c.expert===id);if(c)return [c.host,c.board];const h=(hosts[id]||[])[0];return [h,boards[h]]}
+function draw(p){if(!lay)return;const {s,cw,padL,top,sec,lensY,W,H}=lay;cx.clearRect(0,0,W,H);dots=[];
+const T=sel>=0?toks[sel]:null,act=T&&T.act,LY=act?act.layers:[];const dim=css('--dim'),mut=css('--mut'),fg=css('--fg');
+const mxH=Math.max(1e-9,...LY.flatMap(r=>r.heads||[])),mxG=Math.max(1e-9,...LY.flatMap(r=>r.groups||[])),mxR=Math.max(1e-9,...LY.map(r=>r.resid||0));
+cx.font='11px ui-sans-serif,system-ui';cx.fillStyle=mut;cx.textAlign='right';
+Object.entries(sec).forEach(([n,S])=>cx.fillText(n,padL-10,S.y+8));
+const shown=l=>p>=1||l<=p*A.layers;
+// path lines through chosen experts
+if(act){cx.lineWidth=1.2;for(let l=0;l+1<A.layers;l++){if(!shown(l+1))break;const a=LY[l].experts||[],b=LY[l+1].experts||[];
+const ma=Math.max(1e-9,...a.map(x=>x[1])),mb=Math.max(1e-9,...b.map(x=>x[1]));
+for(const [e1,g1] of a)for(const [e2,g2] of b){const [x1,y1]=pos(l,'experts',e1),[x2,y2]=pos(l+1,'experts',e2);cx.strokeStyle=css('--accent');cx.globalAlpha=.08+.5*(g1/ma)*(g2/mb);cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke()}}cx.globalAlpha=1}
+for(let l=0;l<A.layers;l++){const r=LY[l]||{},on=act&&shown(l),x0=padL+l*cw;
+cx.textAlign='center';cx.fillStyle=mut;cx.font='10px ui-sans-serif,system-ui';cx.fillText('L'+l,x0+s*2,top-20);
+if(on&&r.resid){cx.fillStyle=css('--accent');cx.globalAlpha=.55;const w=(s*4-2)*r.resid/mxR;cx.fillRect(x0+1,top-13,w,3);cx.globalAlpha=1}
+const rep=A.heads/A.kv_heads,kvv=Array(A.kv_heads).fill(0);
+for(let i=0;i<A.heads;i++){const v=on&&r.heads?r.heads[i]/mxH:0;kvv[Math.floor(i/rep)]=Math.max(kvv[Math.floor(i/rep)],v);dot(l,'heads',i,v,css('--head'),{kind:'head',l,i,v:r.heads&&r.heads[i]})}
+for(let g=0;g<A.kv_heads;g++)dot(l,'KV',g,kvv[g]*.8,css('--head'),{kind:'kv',l,i:g});
+const ch={};(r.experts||[]).forEach(([e,g])=>ch[e]=g);const mg=Math.max(1e-9,...Object.values(ch));
+for(let e=0;e<A.experts;e++){const g=on&&e in ch?ch[e]:null,[h,b]=hostOf(l,e,T&&T.calls);dot(l,'experts',e,g!=null?.35+.65*g/mg:0,boardColor(b),{kind:'expert',l,i:e,v:g,host:h,board:b},g!=null)}
+if(sec.neurons)for(let j=0;j<(A.groups[l]||0);j++){const v=on&&r.groups?r.groups[j]/mxG:0;dot(l,'neurons',j,v,css('--neu'),{kind:'group',l,i:j,v:r.groups&&r.groups[j]})}
+if(on&&r.lens){cx.save();cx.translate(x0+s*2,lensY+4);cx.rotate(Math.PI/3);cx.textAlign='left';cx.fillStyle=fg;cx.globalAlpha=.35+.65*r.lens[1];cx.font='11px ui-monospace,Menlo,monospace';cx.fillText(JSON.stringify(r.lens[0]).slice(1,-1).slice(0,10),0,0);cx.restore();cx.globalAlpha=1}}
+if(!act){cx.fillStyle=mut;cx.textAlign='left';cx.font='13px ui-sans-serif,system-ui';cx.fillText('Run a prompt to see which vertices fire.',padL,lensY+24)}
+if(p>=1)side(T)}
+function dot(l,secName,i,v,col,meta,ring){const [x,y]=pos(l,secName,i),r=lay.s*.36;dots.push({x,y,r:lay.s/2,meta});
+cx.beginPath();cx.arc(x,y,r,0,7);if(v>0){cx.fillStyle=col;cx.globalAlpha=.18+.82*Math.min(1,v)}else{cx.fillStyle=css('--dim');cx.globalAlpha=1}cx.fill();cx.globalAlpha=1;
+const pk=pick&&pick.kind===meta.kind&&pick.l===l&&pick.i===i;if(ring||pk){cx.lineWidth=pk?2:1;cx.strokeStyle=pk?css('--fg'):col;cx.stroke()}}
+function ent(m){const L=`${M}:L${m.l}`;return m.kind==='head'?`${L}/attn/h${m.i}`:m.kind==='kv'?`${L}/attn/kv${m.i}`:m.kind==='expert'?`${L}.E${m.i}`:`${L}/shared_expert/n${m.i}`}
+function hit(e){const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;return dots.find(d=>Math.abs(d.x-x)<d.r&&Math.abs(d.y-y)<d.r)}
+cv.onmousemove=e=>{hover=hit(e);
+if(!hover){tip.style.display='none';cv.style.cursor='default';return}cv.style.cursor='pointer';const m=hover.meta;
+tip.textContent=`${ent(m).split(':').slice(1).join(':')}${m.v!=null?' · '+(+m.v).toFixed(3):''}${m.host!=null?' · node '+m.host:''}`;
+tip.style.display='block';tip.style.left=(hover.x+12-$('#cv-box').scrollLeft)+'px';tip.style.top=(hover.y-8)+'px'};
+cv.onmouseleave=()=>{tip.style.display='none'};
+cv.onclick=e=>{hover=hit(e);if(!hover)return;pick=hover.meta;draw(1);describe(ent(pick))};
+function side(T){let h='';
+if(T&&T.act){const a=T.act,LY=a.layers,heads=LY.flatMap(r=>r.heads||[]),mh=Math.max(...heads,1e-9);
+const fired=LY.reduce((s,r)=>s+(r.fired||0),0),neur=LY.reduce((s,r)=>s+(r.neurons||0),0);
+$('#stats').textContent=`token ${JSON.stringify(T.text)} · ${heads.filter(v=>v>.25*mh).length}/${heads.length} heads strong · ${LY.reduce((s,r)=>s+(r.experts||[]).length,0)} expert calls · ${neur?fired.toLocaleString()+'/'+neur.toLocaleString()+' shared neurons fired (>10% of the layer max)':''}`;
+const inTop=a.top.some(x=>x[2]===a.chosen);
+h+=`<h4>Next-token prediction</h4><div class="pred">${a.top.map(([t,p,id])=>`<span class="${id===a.chosen?'c':''}">${esc(JSON.stringify(t))}</span><i style="width:${Math.max(2,100*p)}%"></i><span>${(100*p).toFixed(1)}%</span>`).join('')}</div>
+<div style="font-size:12px;color:var(--mut);margin-top:6px">Sampled: <b style="color:var(--accent)">${esc(JSON.stringify(a.chosen_text||T.text))}</b>${inTop?'':' (outside the top 5)'} · highlighted above</div>`}
+if(pick){const m=pick,r=T&&T.act?T.act.layers[m.l]||{}:{};h+=`<h4>Selected vertex</h4><div class="kv"><b>entity</b><span>${esc(ent(m))}</span><b>layer</b><span>${m.l}</span>`;
+if(m.kind==='head')h+=`<b>message</b><span>${r.heads?r.heads[m.i].toFixed(4):'–'}</span><b>reads</b><span>kv${Math.floor(m.i/(A.heads/A.kv_heads))}</span>`;
+if(m.kind==='expert'){const c=(r.experts||[]).find(x=>x[0]===m.i),[hh,bb]=hostOf(m.l,m.i,T&&T.calls);h+=`<b>gate</b><span>${c?c[1].toFixed(4):'not chosen'}</span><b>host</b><span>node ${esc(hh??'?')} · board ${esc(bb??'?')}</span>`}
+if(m.kind==='group'){const lo=m.i*128,top=(r.top_neurons||[]).filter(([n])=>n>=lo&&n<lo+128);h+=`<b>activation</b><span>${r.groups?r.groups[m.i].toFixed(4):'–'}</span><b>neurons</b><span>${lo}–${lo+127}</span><b>top fired</b><span>${top.length?top.map(([n,v])=>`#${n} ${v.toFixed(3)}`).join(', '):'none in the layer top 12'}</span>`}
+h+=`</div>`}
+if(h)$('#info').innerHTML=h}
+$('#desc').onclick=()=>describe($('#ent').value.trim());$('#ent').onkeydown=e=>{if(e.key==='Enter')describe($('#ent').value.trim())};
+$('#facts').onclick=e=>{const t=e.target.closest('.e');if(t)describe(t.dataset.e)};
+const term=t=>t.startsWith('"')?`<span class="l">${esc(t)}</span>`:`<span class="e" data-e="${esc(t)}">${esc(t)}</span>`;
+async function describe(e){if(!e)return;$('#ent').value=e;$('#facts').innerHTML='…';
+try{const r=await (await fetch('api/graph?'+new URLSearchParams({describe:e,limit:60}))).json();
+$('#facts').innerHTML=(r.out||[]).map(t=>`<div>${esc(t[1])} ${term(t[2])}</div>`).join('')+((r.in||[]).length?`<div style="color:var(--mut);padding-top:8px">incoming (${r.in_total})</div>`+(r.in||[]).map(t=>`<div>${term(t[0])} ${esc(t[1])}</div>`).join(''):'')||'<div>no facts (is the model graph ingested?)</div>'}
+catch(x){$('#facts').textContent=String(x)}}
+addEventListener('resize',()=>{if(A){layout();draw(1)}});
+boot();
+</script></body></html>

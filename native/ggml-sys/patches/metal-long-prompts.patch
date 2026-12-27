@@ -1,0 +1,250 @@
+What a long prompt needs on Metal: the attention that reads the keys once for 64 queries also takes a causal mask, which it
+works out rather than reads (ggml_flash_attn_ext_set_causal), keys and values in FP16, and query heads that share a K/V head;
+and the residency requests, which hold the lock that making a buffer takes, come every 100 ms rather than every 5.
+Applies on top of metal-generate.patch.
+
+diff --git a/native/ggml-sys/ggml/include/ggml.h b/native/ggml-sys/ggml/include/ggml.h
+index a223d69f..34bf3726 100644
+--- a/native/ggml-sys/ggml/include/ggml.h
++++ b/native/ggml-sys/ggml/include/ggml.h
+@@ -2311,6 +2311,12 @@ extern "C" {
+             struct ggml_tensor * a,
+             int32_t              n_kv_max);
+ 
++    // The mask hides just the later keys: row i of q sees the first n_kv + i rows of K/V, and all of those.
++    // A backend may then leave the mask unread. Set 0 to disable.
++    GGML_API void ggml_flash_attn_ext_set_causal(
++            struct ggml_tensor * a,
++            int32_t              n_kv);
++
+     GGML_API void ggml_flash_attn_ext_set_sinks(
+             struct ggml_tensor * a,
+             struct ggml_tensor * sinks);
+diff --git a/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-device.cpp b/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-device.cpp
+index ac371257..6d65e578 100644
+--- a/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-device.cpp
++++ b/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-device.cpp
+@@ -2066,7 +2066,10 @@ ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_flash_attn_ext_w
+ 
+     char name[256];
+ 
+-    snprintf(name, 256, "kernel_flash_attn_ext_wide_%d", (int) op->src[0]->ne[0]);
++    // quantized K/V comes dequantized to F16
++    snprintf(name, 256, "kernel_flash_attn_ext_wide_%s_%d",
++            op->src[1]->type == GGML_TYPE_F32 ? "f32" : "f16",
++            (int) op->src[0]->ne[0]);
+ 
+     ggml_metal_pipeline_with_params res = ggml_metal_library_get_pipeline(lib, name);
+     if (!res.pipeline) {
+diff --git a/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-device.m b/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-device.m
+index 50e8fd93..340f5f6c 100644
+--- a/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-device.m
++++ b/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-device.m
+@@ -989,7 +989,9 @@ ggml_metal_rsets_t ggml_metal_rsets_init(ggml_metal_device_t dev) {
+         res->keep_alive_s = 3*60;
+     }
+ 
+-    res->time_per_loop_ms = 5;
++    // every loop holds the lock that making and freeing a buffer takes, for a request per buffer: with a model's
++    // thousands of experts, each in its own, loops 5 ms apart held it nearly half of the time
++    res->time_per_loop_ms = 100;
+     res->loops_per_s = 1000/res->time_per_loop_ms;
+ 
+     GGML_LOG_INFO("%s: creating a residency set collection (keep_alive = %d s)\n", __func__, res->keep_alive_s);
+diff --git a/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-impl.h b/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-impl.h
+index 5ffeb3a1..9a7fbbf8 100644
+--- a/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-impl.h
++++ b/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-impl.h
+@@ -486,6 +486,7 @@ typedef struct {
+     float    m1;
+     int32_t  n_head_log2;
+     float    logit_softcap;
++    int32_t  causal; // wide only: query i sees the first causal + i keys (0: all of them)
+ } ggml_metal_kargs_flash_attn_ext;
+ 
+ typedef struct {
+diff --git a/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-ops.cpp b/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-ops.cpp
+index c007f2ed..0ee3e2cd 100644
+--- a/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-ops.cpp
++++ b/native/ggml-sys/ggml/src/ggml-metal/ggml-metal-ops.cpp
+@@ -3683,18 +3683,18 @@ static bool ggml_metal_op_flash_attn_ext_use_wide(const ggml_tensor * op) {
+ 
+     const int32_t * p = (const int32_t *) op->op_params;
+ 
+-    // no mask, sinks, rows, bias or cap (0.0f is all zeros)
+-    if (op->src[3] || op->src[4] || op->src[5] || p[1] != 0 || p[2] != 0) {
++    // no mask but a causal one (ggml_flash_attn_ext_set_causal), no sinks, rows, bias or cap (0.0f is all zeros)
++    if ((op->src[3] && p[5] == 0) || op->src[4] || op->src[5] || p[1] != 0 || p[2] != 0) {
+         return false;
+     }
+ 
+-    for (const ggml_tensor * t : { q, k, v }) {
+-        if (t->type != GGML_TYPE_F32 || t->nb[0] != sizeof(float) || t->ne[0] != q->ne[0]) {
+-            return false;
+-        }
++    // K/V in F32 or F16, or dequantized to F16 before
++    if (q->type != GGML_TYPE_F32 || k->type != v->type || k->ne[0] != q->ne[0] || v->ne[0] != q->ne[0] ||
++        (k->type != GGML_TYPE_F32 && k->type != GGML_TYPE_F16 && !ggml_metal_op_flash_attn_ext_use_kv_f16(op))) {
++        return false;
+     }
+ 
+-    return (q->ne[0] == 64 || q->ne[0] == 128) && q->ne[1] >= 32;
++    return (q->nb[0] == sizeof(float)) && (q->ne[0] == 64 || q->ne[0] == 128) && q->ne[1] >= 32;
+ }
+ 
+ int ggml_metal_op_flash_attn_ext(ggml_metal_op_t ctx, int idx) {
+@@ -3980,7 +3980,7 @@ int ggml_metal_op_flash_attn_ext(ggml_metal_op_t ctx, int idx) {
+         }
+     }
+ 
+-    const bool use_wide = ggml_metal_op_flash_attn_ext_use_wide(op) &&
++    const bool use_wide = !use_sparse && ggml_metal_op_flash_attn_ext_use_wide(op) &&
+         ggml_metal_pipeline_max_theads_per_threadgroup(ggml_metal_library_get_pipeline_flash_attn_ext_wide(lib, op)) >= OP_FLASH_ATTN_EXT_WIDE_NSG*32;
+ 
+     if (!use_sparse && ggml_metal_op_flash_attn_ext_use_tensor(op, props_dev->has_tensor)) {
+@@ -4081,21 +4081,23 @@ int ggml_metal_op_flash_attn_ext(ggml_metal_op_t ctx, int idx) {
+         ggml_metal_kargs_flash_attn_ext args = {};
+ 
+         args.ne01    = ne01;
++        args.ne02    = ne02;
+         args.nb01    = nb01;
+         args.nb02    = nb02;
+         args.nb03    = nb03;
+         args.ne11    = ne11;
+         args.ne_12_2 = ne12;
+         args.ne_12_3 = ne13;
+-        args.nb11    = nb11;
+-        args.nb12    = nb12;
+-        args.nb13    = nb13;
+-        args.nb21    = nb21;
+-        args.nb22    = nb22;
+-        args.nb23    = nb23;
++        args.nb11    = nb11_attn;
++        args.nb12    = nb12_attn;
++        args.nb13    = nb13_attn;
++        args.nb21    = nb21_attn;
++        args.nb22    = nb22_attn;
++        args.nb23    = nb23_attn;
+         args.ne1     = ne1;
+         args.ne2     = ne2;
+         args.scale   = scale;
++        args.causal  = ggml_get_op_params_i32(op, 5);
+ 
+         const int nqptg = OP_FLASH_ATTN_EXT_WIDE_NQPTG;
+         const int ncptg = OP_FLASH_ATTN_EXT_WIDE_NCPTG;
+@@ -4111,8 +4113,8 @@ int ggml_metal_op_flash_attn_ext(ggml_metal_op_t ctx, int idx) {
+         ggml_metal_encoder_set_pipeline(enc, pipeline);
+         ggml_metal_encoder_set_bytes   (enc, &args, sizeof(args), 0);
+         ggml_metal_encoder_set_buffer  (enc, bid_src0, 1);
+-        ggml_metal_encoder_set_buffer  (enc, bid_src1, 2);
+-        ggml_metal_encoder_set_buffer  (enc, bid_src2, 3);
++        ggml_metal_encoder_set_buffer  (enc, bid_k,    2);
++        ggml_metal_encoder_set_buffer  (enc, bid_v,    3);
+         ggml_metal_encoder_set_buffer  (enc, bid_dst,  4);
+ 
+         ggml_metal_encoder_set_threadgroup_memory_size(enc, smem, 0);
+diff --git a/native/ggml-sys/ggml/src/ggml-metal/kernels/fa_aux.metal b/native/ggml-sys/ggml/src/ggml-metal/kernels/fa_aux.metal
+index becb3ac4..ab8159d4 100644
+--- a/native/ggml-sys/ggml/src/ggml-metal/kernels/fa_aux.metal
++++ b/native/ggml-sys/ggml/src/ggml-metal/kernels/fa_aux.metal
+@@ -558,8 +558,8 @@ template [[host_name("kernel_lightning_indexer_q5_0")]] kernel kernel_lightning_
+ template [[host_name("kernel_lightning_indexer_q5_1")]] kernel kernel_lightning_indexer_t kernel_lightning_indexer<block_q5_1, 2, dequantize_q5_1>;
+ template [[host_name("kernel_lightning_indexer_q8_0")]] kernel kernel_lightning_indexer_t kernel_lightning_indexer<block_q8_0, 2, dequantize_q8_0>;
+ 
+-// softmax(Q*K^T*scale)*V in FP32, for many queries and no mask: 64 queries share each block of keys and values that is
+-// read, where kernel_flash_attn_ext reads them again for every 8
++// softmax(Q*K^T*scale)*V in FP32, for many queries and no mask but a causal one: 64 queries share each block of keys and
++// values that is read, where kernel_flash_attn_ext reads them again for every 8
+ // - 4 pairs of simdgroups with 16 queries each; each of a pair takes half of the width, and they add their scores
+ // - queries, scores and results stay in registers. The loops over tiles have to be unrolled for that: with an index known
+ //   only at run time the tiles go to memory, and the kernel takes 4 times as long
+@@ -577,7 +577,7 @@ static inline float kernel_flash_attn_ext_wide_sum(float x) {
+     return x + simd_shuffle_xor(x, ushort(8));
+ }
+ 
+-template <short D>
++template <short D, typename T4>
+ [[max_total_threads_per_threadgroup(OP_FLASH_ATTN_EXT_WIDE_NSG*32)]]
+ kernel void kernel_flash_attn_ext_wide(
+         constant ggml_metal_kargs_flash_attn_ext & args,
+@@ -616,8 +616,9 @@ kernel void kernel_flash_attn_ext_wide(
+     threadgroup float2 * ss = (threadgroup float2 *) (shmem + NK*LD*(2*sizeof(float))); // scores of each half
+ 
+     q += iq2*args.nb02 + iq3*args.nb03;
+-    k += (iq2%args.ne_12_2)*args.nb12 + (iq3%args.ne_12_3)*args.nb13;
+-    v += (iq2%args.ne_12_2)*args.nb22 + (iq3%args.ne_12_3)*args.nb23;
++    const int ikv2 = iq2/(args.ne02/args.ne_12_2); // query heads next to each other share a K/V head
++    k += ikv2*args.nb12 + (iq3%args.ne_12_3)*args.nb13;
++    v += ikv2*args.nb22 + (iq3%args.ne_12_3)*args.nb23;
+ 
+     // of an 8x8 tile a thread holds two numbers, in columns col and col + 1 of its row
+     const short row = ((tiisg >> 2) & 4) + ((tiisg >> 1) & 3);
+@@ -640,15 +641,18 @@ kernel void kernel_flash_attn_ext_wide(
+         sum[t] = 0.0f;
+     }
+ 
+-    for (int ik = 0; ik < args.ne11; ik += NK) {
++    // the keys that the last query of the 64 sees
++    const int ne11 = args.causal == 0 ? args.ne11 : min(args.ne11, args.causal + min(int(tgpig[0] + 1)*(WM*8*QT), int(args.ne01)) - 1);
++
++    for (int ik = 0; ik < ne11; ik += NK) {
+         threadgroup_barrier(mem_flags::mem_threadgroup);
+ 
+         for (short i = tiitg; i < NK*D4; i += NT) {
+             const int r = ik + i/D4;
+-            const bool in = r < args.ne11;
++            const bool in = r < ne11;
+             const short at = (i/D4)*(LD/4) + i%D4;
+-            ((threadgroup float4 *) sk)[at] = in ? ((device const float4 *) (k + r*args.nb11))[i%D4] : float4(0.0f);
+-            ((threadgroup float4 *) sv)[at] = in ? ((device const float4 *) (v + r*args.nb21))[i%D4] : float4(0.0f);
++            ((threadgroup float4 *) sk)[at] = in ? float4(((device const T4 *) (k + r*args.nb11))[i%D4]) : float4(0.0f);
++            ((threadgroup float4 *) sv)[at] = in ? float4(((device const T4 *) (v + r*args.nb21))[i%D4]) : float4(0.0f);
+         }
+ 
+         threadgroup_barrier(mem_flags::mem_threadgroup);
+@@ -687,10 +691,11 @@ kernel void kernel_flash_attn_ext_wide(
+ 
+         FOR_UNROLL (short t = 0; t < QT; ++t) {
+             float m = FIRST;
++            const int seen = args.causal == 0 ? ne11 : min(ne11, args.causal + iq1 + 8*t + row);
+             FOR_UNROLL (short c = 0; c < KT; ++c) {
+                 thread float2 & e = reinterpret_cast<thread float2 &>(s[t][c].thread_elements());
+                 const int2 at = ik + 8*c + col + int2(0, 1);
+-                e = select(float2(NONE), e*scale, at < args.ne11);
++                e = select(float2(NONE), e*scale, at < seen);
+                 m = max(m, max(e.x, e.y));
+             }
+             m = max(ref[t], kernel_flash_attn_ext_wide_max(m));
+@@ -733,7 +738,9 @@ kernel void kernel_flash_attn_ext_wide(
+     }
+ }
+ 
+-typedef decltype(kernel_flash_attn_ext_wide<64>) kernel_flash_attn_ext_wide_t;
++typedef decltype(kernel_flash_attn_ext_wide<64, float4>) kernel_flash_attn_ext_wide_t;
+ 
+-template [[host_name("kernel_flash_attn_ext_wide_64")]]  kernel kernel_flash_attn_ext_wide_t kernel_flash_attn_ext_wide<64>;
+-template [[host_name("kernel_flash_attn_ext_wide_128")]] kernel kernel_flash_attn_ext_wide_t kernel_flash_attn_ext_wide<128>;
++template [[host_name("kernel_flash_attn_ext_wide_f32_64")]]  kernel kernel_flash_attn_ext_wide_t kernel_flash_attn_ext_wide<64,  float4>;
++template [[host_name("kernel_flash_attn_ext_wide_f32_128")]] kernel kernel_flash_attn_ext_wide_t kernel_flash_attn_ext_wide<128, float4>;
++template [[host_name("kernel_flash_attn_ext_wide_f16_64")]]  kernel kernel_flash_attn_ext_wide_t kernel_flash_attn_ext_wide<64,  half4>;
++template [[host_name("kernel_flash_attn_ext_wide_f16_128")]] kernel kernel_flash_attn_ext_wide_t kernel_flash_attn_ext_wide<128, half4>;
+diff --git a/native/ggml-sys/ggml/src/ggml.c b/native/ggml-sys/ggml/src/ggml.c
+index dff1f319..1a659ae1 100644
+--- a/native/ggml-sys/ggml/src/ggml.c
++++ b/native/ggml-sys/ggml/src/ggml.c
+@@ -5621,6 +5621,15 @@ void ggml_flash_attn_ext_set_n_kv_max(
+     ggml_set_op_params_i32(a, 4, n_kv_max);
+ }
+ 
++void ggml_flash_attn_ext_set_causal(
++        struct ggml_tensor * a,
++        int32_t              n_kv) {
++    GGML_ASSERT(a->op == GGML_OP_FLASH_ATTN_EXT);
++    GGML_ASSERT(n_kv >= 0);
++
++    ggml_set_op_params_i32(a, 5, n_kv);
++}
++
+ void ggml_flash_attn_ext_set_sinks(
+         struct ggml_tensor * a,
+         struct ggml_tensor * sinks) {

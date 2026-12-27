@@ -1,0 +1,79 @@
+{
+"tokens": {
+"bos_token": "<s>",
+"eos_token": "</s>",
+"unk_token": "<unk>",
+"pad_token": "<pad>"
+},
+"out": [
+{
+"ok": "<｜start▁of▁sentence｜><|System|>\nyou are a helpful assistant.<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>Hello!<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|><think>"
+},
+{
+"ok": "<｜start▁of▁sentence｜><|System|>\nyou are a helpful assistant.<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>Hello!<｜end▁of▁sentence｜>"
+},
+{
+"ok": "<｜start▁of▁sentence｜><|System|>\nyou are a helpful assistant.\n\nYou are a helpful assistant.<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>What is 2+2?<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|><think>"
+},
+{
+"ok": "<｜start▁of▁sentence｜><|System|>\nyou are a helpful assistant.\n\nYou are a helpful assistant.<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>Hi<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|></think>Hello! How can I help?<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>Tell me a joke.<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|><think>"
+},
+{
+"ok": "<｜start▁of▁sentence｜><|System|>\nyou are a helpful assistant.<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>Hi<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|></think>Hello!<｜end▁of▁sentence｜>"
+},
+{
+"err": "Unsupported user content block type: image",
+"kind": "TemplateError"
+},
+{
+"ok": "<｜start▁of▁sentence｜><|System|>\nyou are a helpful assistant.\n\nBe brief.<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>Hi<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|></think>Hello.<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>Bye<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|><think>"
+},
+{
+"ok": "<｜start▁of▁sentence｜><|System|>\nyou are a helpful assistant.## Tools\nYou have access to the following functions:\n<tools>\n{\"name\": \"get_weather\", \"description\": \"Get the current weather in a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name, e.g. \\\"Zürich\\\"\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}\n{\"name\": \"search\", \"description\": \"Search the web.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\"}, \"limit\": {\"type\": \"integer\", \"default\": 5}, \"score\": {\"type\": \"number\", \"minimum\": 0.5}, \"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"safe\": {\"type\": \"boolean\"}}, \"required\": [\"query\"]}}\n</tools>\n\nYou are a helpful assistant.<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>Weather in Zürich?<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|><think>"
+},
+{
+"ok": "<｜start▁of▁sentence｜><|System|>\nyou are a helpful assistant.## Tools\nYou have access to the following functions:\n<tools>\n{\"name\": \"get_weather\", \"description\": \"Get the current weather in a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name, e.g. \\\"Zürich\\\"\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}\n{\"name\": \"search\", \"description\": \"Search the web.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\"}, \"limit\": {\"type\": \"integer\", \"default\": 5}, \"score\": {\"type\": \"number\", \"minimum\": 0.5}, \"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"safe\": {\"type\": \"boolean\"}}, \"required\": [\"query\"]}}\n</tools><｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>Weather in Zürich?<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|><think>"
+},
+{
+"ok": "<｜start▁of▁sentence｜><|System|>\nyou are a helpful assistant.## Tools\nYou have access to the following functions:\n<tools>\n{\"name\": \"get_weather\", \"description\": \"Get the current weather in a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name, e.g. \\\"Zürich\\\"\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}\n{\"name\": \"search\", \"description\": \"Search the web.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\"}, \"limit\": {\"type\": \"integer\", \"default\": 5}, \"score\": {\"type\": \"number\", \"minimum\": 0.5}, \"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"safe\": {\"type\": \"boolean\"}}, \"required\": [\"query\"]}}\n</tools><｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>Weather in Zürich?<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|></think><tool_call>get_weather<arg_key>city</arg_key><arg_value>Zürich</arg_value><arg_key>unit</arg_key><arg_value>celsius</arg_value></tool_call><｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Tool|><tool_response>{\"temp\": 21}</tool_response><｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|></think>It is 21 °C.<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>Thanks<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|><think>"
+},
+{
+"err": "tool_call.function.arguments must be a dictionary; normalize JSON strings before apply_chat_template",
+"kind": "TemplateError"
+},
+{
+"ok": "<｜start▁of▁sentence｜><|System|>\nyou are a helpful assistant.## Tools\nYou have access to the following functions:\n<tools>\n{\"name\": \"get_weather\", \"description\": \"Get the current weather in a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name, e.g. \\\"Zürich\\\"\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}\n{\"name\": \"search\", \"description\": \"Search the web.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\"}, \"limit\": {\"type\": \"integer\", \"default\": 5}, \"score\": {\"type\": \"number\", \"minimum\": 0.5}, \"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"safe\": {\"type\": \"boolean\"}}, \"required\": [\"query\"]}}\n</tools>\n\nYou are a helpful assistant.<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>Weather and rain?<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|></think>Let me check.<tool_call>get_weather<arg_key>city</arg_key><arg_value>Zürich</arg_value><arg_key>unit</arg_key><arg_value>celsius</arg_value></tool_call><tool_call>search<arg_key>query</arg_key><arg_value>rain \"days\"</arg_value><arg_key>limit</arg_key><arg_value>3</arg_value><arg_key>score</arg_key><arg_value>0.75</arg_value><arg_key>tags</arg_key><arg_value>[\"a\", \"b\"]</arg_value><arg_key>safe</arg_key><arg_value>true</arg_value></tool_call><｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Tool|><tool_response>sunny</tool_response><tool_response>130 days</tool_response><｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|><think>"
+},
+{
+"ok": "<｜start▁of▁sentence｜><|System|>\nyou are a helpful assistant.<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>2+2?<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|><think>Two plus two is four.</think>4<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>3+3?<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|><think>"
+},
+{
+"ok": "<｜start▁of▁sentence｜><|System|>\nyou are a helpful assistant.<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>2+2?<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|><think>Simple sum.</think>4<｜end▁of▁sentence｜>"
+},
+{
+"ok": "<｜start▁of▁sentence｜><|System|>\nyou are a helpful assistant.<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>Hi<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|></think>"
+},
+{
+"ok": "<｜start▁of▁sentence｜><|System|>\nyou are a helpful assistant.\n\nYou are a helpful assistant.<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>Hi<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|><think>"
+},
+{
+"ok": "<｜start▁of▁sentence｜><|System|>\nyou are a helpful assistant.<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>Write a haiku.<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|></think>Autumn moonlight—"
+},
+{
+"ok": "<｜start▁of▁sentence｜><|System|>\nyou are a helpful assistant.<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>Count<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|></think>One, two,"
+},
+{
+"ok": "<｜start▁of▁sentence｜><|System|>\nyou are a helpful assistant.<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>How long is the lake?<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|><think>"
+},
+{
+"ok": "<｜start▁of▁sentence｜><|System|>\nyou are a helpful assistant.\n\nRéponds en français. 日本語も OK. \"quotes\" and 'apostrophes' \\ back\\slash<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|>  Tabs\tand\nnewlines\r\n and emoji 🎉 and <tags> & </s>  <｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|><think>"
+},
+{
+"ok": "<｜start▁of▁sentence｜><|System|>\nyou are a helpful assistant.<｜end▁of▁sentence｜><｜start▁of▁sentence｜><|User|><｜end▁of▁sentence｜><｜start▁of▁sentence｜><|Bot|><think>"
+},
+{
+"err": "Unsupported message role: narrator",
+"kind": "TemplateError"
+}
+]
+}

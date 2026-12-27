@@ -1,0 +1,283 @@
+<section class="cap" id="dm" aria-labelledby="h-dm"><div class="top"><div class="grow"><h2 id="h-dm">Models</h2>
+<p id="dm-sum">Loading…</p></div></div><div id="dm-body"></div><div class="err" id="dm-err" role="alert"></div><div id="smodel"></div></section>
+<!--CHAT_SETTINGS-->
+<section class="cap" id="ph" aria-labelledby="h-ph"><div class="top"><div class="grow"><h2 id="h-ph">Use on your phone</h2>
+<p>Chat with this computer's models from your phone or tablet's browser, on the same Wi-Fi. Nothing to install.</p></div>
+<div class="acts"><button id="ph-add">Show a code</button></div></div><div id="ph-qr"></div><div id="ph-body"></div><div class="err" id="ph-err" role="alert"></div></section><section class="cap" id="mb" aria-labelledby="h-mb"><div class="top"><div class="grow"><h2 id="h-mb">This device and your account</h2>
+<p id="mb-sum">Loading…</p></div></div><div id="mb-body"></div><div class="err" id="mb-err" role="alert"></div></section><section class="cap" id="lan" aria-labelledby="h-lan"><div class="top"><div class="grow"><h2 id="h-lan">Devices on your Wi-Fi</h2>
+<p id="lan-sum">Loading…</p></div><div class="acts"><button id="lan-search">Search again</button></div></div><div id="lan-find"></div><div id="lan-body"></div><div id="lan-forms"></div><div class="err" id="lan-err" role="alert"></div></section><section class="cap" id="apps" aria-labelledby="h-apps"><div class="top"><div class="grow"><h2 id="h-apps">Use Brahma in other apps</h2>
+<p>Lets coding agents and chat apps on this computer, such as OpenCode and Hermes, use the model running here. Nothing outside this computer can connect.</p></div>
+<button class="sw" role="switch" id="apps-on" aria-checked="false" aria-label="Use Brahma in other apps" disabled></button></div><div id="apps-body"></div><div class="err" id="apps-err" role="alert"></div></section><section class="cap" id="agents" aria-labelledby="h-agents"><div class="top"><div class="grow"><h2 id="h-agents">Tools and agents</h2>
+<p>With Tools on in the chat, an agent can work with files and commands on this computer. It asks first. Sending, deleting and spending money are asked about every time.</p></div></div><div id="agents-found"></div><div id="agents-computer"></div><div id="agents-may"></div><div class="err" id="agents-err" role="alert"></div></section><section class="cap" id="import" aria-labelledby="h-import"><div class="top"><div class="grow"><h2 id="h-import">Bring your chats</h2>
+<p>Add your chats from Claude or ChatGPT to the ones here. The file is read on this computer and goes nowhere else. Brahma also keeps the plain facts it finds in them, such as "Lisbon is a city", unless you turn that off below.</p></div>
+<div class="acts"><button data-import="claude">From Claude</button><button data-import="chatgpt">From ChatGPT</button></div></div><div id="import-body"></div><input type="file" id="import-file" accept=".zip,application/zip" hidden><div class="err" id="import-err" role="alert"></div></section><section class="cap" id="know" aria-labelledby="h-know"><div class="top"><div class="grow"><h2 id="h-know">What Brahma learns from your chats</h2>
+<p>After a reply, Brahma keeps the plain facts in it and in the files you attached, such as "Lisbon is a city". They stay on this computer. When a question names something from your files or imported chats, the reply gets the fact.</p></div>
+<button class="sw" role="switch" id="know-on" aria-checked="false" aria-label="Keep facts from your chats" disabled></button></div><div id="know-body"></div><div class="err" id="know-err" role="alert"></div></section><section class="cap" id="devs" aria-labelledby="h-devs"><div class="top"><div class="grow"><h2 id="h-devs">Borrow power from a phone or tablet</h2>
+<p>A phone or tablet on this Wi-Fi can lend its memory and processor to this computer while its browser tab is open. Nothing to install: scan the code with its camera.</p></div>
+<div class="acts"><button id="dev-add">Add a phone or tablet</button></div></div>
+<div id="dev-qr"></div><div id="dev-list"></div><div class="err" id="dev-err" role="alert"></div></section><div id="warn"></div><div class="err" id="err" role="alert"></div><div id="caps">Loading…</div>
+<script>
+(()=>{const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function sw(ref,on,label,disabled){return `<button class="sw" role="switch" aria-checked="${on}" aria-label="${esc(label)}" data-ref="${esc(ref)}" ${disabled?'disabled':''}></button>`}
+function render(j){const caps=j.capabilities||[];
+  
+  $('#warn').innerHTML=caps.some(c=>c.settings_broken)?'<div class="warn">The settings file cannot be read, so every capability is off. Fix or remove it, then reload.</div>':'';
+  $('#caps').innerHTML=caps.length?caps.map(c=>`<section class="cap" aria-labelledby="h-${esc(c.id)}">
+  <div class="top"><div class="grow"><h2 id="h-${esc(c.id)}">${esc(c.title)}${c.builtin?'':'<span class="b">installed extension</span>'}</h2><p>${esc(c.summary)}</p>
+  ${c.docs?`<a class="doc" href="https://github.com/Asyml8-labs/brahma-node/blob/main/${esc(c.docs)}" target="_blank" rel="noopener">How it works</a>`:''}</div>
+  ${sw(c.id,c.enabled,c.title,c.settings_broken)}</div>
+  ${c.parts.length?`<div class="parts">${c.parts.map(p=>`<div class="part"><div class="grow"><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p>${p.unsupported||p.status?`<div class="st" ${p.add?`data-adding="${esc(p.add.key)}"`:''}>${esc(p.unsupported||p.status)}</div>`:''}${p.add&&!p.unsupported?`<div class="acts" style="margin-top:8px"><button class="dm-add" data-key="${esc(p.add.key)}">${esc(p.add.label)}</button></div>`:''}</div>
+  ${sw(p.ref,p.enabled,c.title+': '+p.title,c.settings_broken||!c.enabled||!!p.unsupported)}</div>`).join('')}</div>`:''}</section>`).join(''):'<p>No capabilities are installed.</p>'}
+async function load(){try{const r=await fetch('api/capabilities');render(await r.json())}catch(e){$('#err').textContent='Could not load settings: '+e.message}}
+document.addEventListener('click',async e=>{const b=e.target.closest('.sw[data-ref]');if(!b||b.disabled)return;
+  const on=b.getAttribute('aria-checked')!=='true';b.disabled=true;$('#err').textContent='';
+  try{const r=await fetch('api/capabilities',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref:b.dataset.ref,enabled:on})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||j.message||('HTTP '+r.status));render(j);sReload()}
+  catch(x){$('#err').textContent='Could not change it: '+x.message;b.disabled=false}});
+document.addEventListener('caps',load);document.addEventListener('settings',load)})();
+</script><script>
+(()=>{const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const NAME={claude:'Claude',chatgpt:'ChatGPT'},HOW={
+  claude:'<li>Open <a href="https://claude.ai/settings/data-privacy-controls" target="_blank" rel="noopener">Claude\'s privacy settings</a> and choose Export data.</li><li>Claude emails you a link. Download the .zip file.</li>',
+  chatgpt:'<li>Open <a href="https://chatgpt.com/#settings/DataControls" target="_blank" rel="noopener">ChatGPT\'s data controls</a> and choose Export data.</li><li>OpenAI emails you a link, sometimes a day later. Download the .zip file.</li>'};
+let from=null,busy=false;const buttons=()=>document.querySelectorAll('[data-import]');
+const line=t=>{$('#import-body').innerHTML=`<p class="note" role="status">${esc(t)}</p>`};
+const lock=b=>{busy=b;buttons().forEach(x=>{x.disabled=b})};
+function ask(k){from=k;$('#import-err').textContent='';
+  $('#import-body').innerHTML=`<ol class="note">${HOW[k]}<li>Come back here and choose that file.</li></ol><p><button id="import-pick">Choose the ${NAME[k]} file</button></p>`;
+  $('#import-pick').onclick=()=>$('#import-file').click()}
+buttons().forEach(b=>{b.onclick=()=>ask(b.dataset.import)});
+const answer=async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.error||'HTTP '+r.status);return j};
+const fail=e=>{lock(false);if(from)ask(from);else $('#import-body').innerHTML='';$('#import-err').textContent=e.message};
+$('#import-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||busy)return;$('#import-err').textContent='';lock(true);
+  try{const step=8<<20;if(!f.size)throw new Error('This file is empty.');
+    for(let at=0;at<f.size;at+=step){line(`Copying the file: ${Math.floor(100*at/f.size)}%`);
+      await answer(await fetch(`api/import/upload?offset=${at}&total=${f.size}`,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:f.slice(at,at+step)}))}
+    show(await answer(await fetch('api/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from})})))}
+  catch(x){fail(x)}};
+const count=(n,one,many)=>`${n.toLocaleString()} ${n===1?one:many}`;
+function show(s){const j=s.job;if(!j)return;
+  if(j.state==='running'){lock(true);line(j.line+'…');setTimeout(poll,1000);return}
+  from=j.from;if(j.state==='failed'){fail(new Error(j.line));return}
+  lock(false);const more=[j.updated?`${count(j.updated,'chat','chats')} updated`:'',j.full?`${count(j.full,'older chat','older chats')} did not fit and ${j.full===1?'is':'are'} in the archive`:''].filter(Boolean);
+  $('#import-body').innerHTML=`<p class="note" role="status">${count(j.added,'chat','chats')} added from ${NAME[j.from]}${more.length?', '+more.join(', '):''}.${j.facts===undefined?'':` ${count(j.facts,'new fact','new facts')} kept.`}</p><p><button id="import-open">Open your chats</button></p>`;
+  $('#import-open').onclick=()=>{location.href='chat'}}
+async function poll(){try{show(await answer(await fetch('api/import')))}catch(e){fail(e)}}
+document.addEventListener('settings',()=>{poll();const h=location.hash.match(/^#import-(claude|chatgpt)$/);if(h){ask(h[1]);$('#import').scrollIntoView()}});
+})();
+</script><script>
+(()=>{const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sw=$('#know-on'),err=t=>{$('#know-err').textContent=t};
+async function call(body){const r=await fetch('api/knowledge',body&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.error||'HTTP '+r.status);return j}
+function render(s){const n=s.facts,broken=n===null;sw.disabled=false;sw.setAttribute('aria-checked',String(!!s.on));
+  err(broken?`The facts can't be read (${s.error}). Forget all starts again with none.`:s.error?`${s.on?'It is on, but not reading':'That did not work'}: ${s.error}`:'');
+  $('#know-body').innerHTML=`<div class="parts"><div class="part"><div class="grow"><h3>${broken?'Facts':n===0?'No facts yet':esc(n.toLocaleString())+(n===1?' fact':' facts')}</h3>
+    <p>A fact goes when it has not come up for 90 days, or for a year if it came from a file. Deleting a chat does not delete its facts. Chats by other people or other apps are not read.</p></div>
+    <div class="acts"><button id="know-forget"${n===0?' disabled':''}>Forget all</button></div></div></div>`}
+sw.addEventListener('click',async()=>{sw.disabled=true;err('');
+  try{render(await call({on:sw.getAttribute('aria-checked')!=='true'}))}catch(x){err('Could not change it: '+x.message);sw.disabled=false}});
+$('#know-body').addEventListener('click',async e=>{const b=e.target.closest('#know-forget');if(!b||b.disabled)return;
+  if(!await ask('Forget every fact, also those from imported chats? This cannot be undone. Your chats stay.',{ok:'Forget all'}))return;
+  b.disabled=true;err('');try{render(await call({forget:true}))}catch(x){err('Could not forget them: '+x.message);b.disabled=false}});
+document.addEventListener('settings',()=>call().then(render).catch(e=>err('Could not load this: '+e.message)));
+})();
+</script><script>
+(()=>{const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const HERMES_NEEDS=64000;   /* Hermes refuses a model with a smaller context window */
+const field=(name,v)=>`<div class="part"><div class="grow"><h3>${name}</h3><p><code>${esc(v)}</code></p></div><div class="acts"><button class="apps-copy" data-copy="${esc(v)}">Copy</button></div></div>`;
+const file=(name,where,v)=>`<div class="part"><div class="grow"><h3>${name}</h3><p>${where}</p></div><div class="acts"><button class="apps-copy" data-copy="${esc(v)}">Copy settings</button></div></div>`;
+function render(s){const b=$('#apps-on');b.disabled=false;b.setAttribute('aria-checked',String(!!s.on));$('#apps-err').textContent=s.on&&s.error?`It is on, but ${s.error}. Close that program, then turn this off and on again.`:'';
+  if(!s.on||s.error){$('#apps-body').innerHTML='';return}
+  if(!s.model){$('#apps-body').innerHTML='<p class="note">The model is still loading.</p>';setTimeout(load,3000);return}
+  const ctx=s.context||32768,
+    oc=JSON.stringify({$schema:'https://opencode.ai/config.json',model:`brahma/${s.model}`,provider:{brahma:{npm:'@ai-sdk/openai-compatible',name:'Brahma',options:{baseURL:s.url},models:{[s.model]:{name:s.model,tool_call:true,limit:{context:ctx,output:Math.min(8192,ctx>>2)}}}}}},null,2),
+    he=`model:\n  provider: custom\n  base_url: ${s.url}\n  default: ${s.model}\n  context_length: ${ctx}\n`;
+  $('#apps-body').innerHTML=`<div class="parts">${field('Address',s.url)}${field('Model',s.model)}
+    ${file('OpenCode','Paste into <code>opencode.json</code> in your project folder, then start OpenCode there.'+(ctx<HERMES_NEEDS?` ${esc(s.model)} is small: it chats well here but often fails at coding tasks. For those, add a larger model above.`:''),oc)}
+    ${ctx<HERMES_NEEDS?`<div class="part"><div class="grow"><h3>Hermes</h3><p>Hermes needs a model that remembers at least ${HERMES_NEEDS.toLocaleString()} tokens. ${esc(s.model)} remembers ${ctx.toLocaleString()}, so pick a model with a longer memory above.</p></div></div>`
+      :file('Hermes','Put into <code>~/.hermes/config.yaml</code>, in place of its <code>model:</code> section.',he)}</div>
+    <p class="note">Other apps: choose an OpenAI-compatible provider, enter the address and the model, and leave the API key empty. If an app insists on a key, type anything.</p>`}
+async function load(){try{const r=await fetch('api/apps');const j=await r.json();if(!r.ok)throw new Error(j.message||j.error||'HTTP '+r.status);render(j)}catch(e){$('#apps-err').textContent='Could not load this: '+e.message}}
+$('#apps-on').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;$('#apps-err').textContent='';
+  try{const r=await fetch('api/apps',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({on:b.getAttribute('aria-checked')!=='true'})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.error||'HTTP '+r.status);render(j)}
+  catch(x){$('#apps-err').textContent='Could not change it: '+x.message;b.disabled=false}});
+$('#apps-body').addEventListener('click',async e=>{const b=e.target.closest('.apps-copy');if(!b)return;const was=b.textContent;
+  try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied'}
+  catch(x){const a=document.createElement('textarea');a.value=b.dataset.copy;document.body.appendChild(a);a.select();b.textContent=document.execCommand('copy')?'Copied':'Could not copy';a.remove()}
+  setTimeout(()=>{b.textContent=was},1500)});
+document.addEventListener('settings',load)})();
+</script><script>
+(()=>{const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let poll=0;
+async function post(p,b){const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||j.message||'HTTP '+r.status);return j}
+const where=f=>f==='disk'?'bigger than this computer\'s memory, so it runs slower':'fits in memory';
+function row(name,note,act){return `<div class="part"><div class="grow"><h3>${name}</h3><p>${note}</p></div><div class="acts">${act}</div></div>`}
+function render(L){const p=L.profile||{},ad=L.adding,busy=L.restarting||(ad&&ad.state==='running');
+  $('#dm-sum').innerHTML=`This computer has ${esc(p.ram_gb)} GB of memory and ${esc(p.disk_free_gb)} GB of free storage.`+(L.restarting?' <b>Restarting with the new model…</b>':'');
+  const own=[],assist=[];
+  const nl=(L.linked||[]).length,
+    help=x=>x.fit==='mesh'?`runs across this device and ${nl} linked device${nl>1?'s':''} (${esc(L.mesh_ram_gb)} GB together)`
+      :`needs about ${esc(x.short_gb)} GB more memory than ${nl?'your linked devices have together':'this device has'}`,
+    link='<a class="doc" href="#mb">Link a device</a>';
+  for(const m of L.models||[]){const name=esc(m.name)+(m.active?' <span class="b">in use</span>':'');
+    const use=m.active?'':`<button class="dm-use" data-id="${esc(m.id)}" ${!L.can_switch||busy?'disabled':''}>Use</button>`;
+    if(m.fit==='mesh'||m.fit==='assist'){assist.push(row(name,`About ${esc(m.ram_gb)} GB · ${help(m)}`,m.fit==='assist'?link:use));continue}
+    own.push(row(name,`About ${esc(m.ram_gb)} GB · ${where(m.fit)}`,use))}
+  for(const a of L.available||[]){const name=esc(a.name)+(a.default?' <span class="b">default</span>':'');
+    const more=a.fit==='mesh'||a.fit==='assist',list=more?assist:own,runs=more?help(a):where(a.fit);
+    if(!a.hosted||a.fit==='assist'){list.push(row(name,`About ${esc(a.ram_gb)} GB · ${runs}`,(a.hosted?'':'<span class="b">coming soon</span> ')+(a.fit==='assist'?link:'')));continue}
+    const adding=ad&&ad.key===a.key&&ad.state==='running';
+    list.push(row(name,`About ${esc(a.ram_gb)} GB · ${runs} · ${a.disk_ok?'':'not enough storage: '}needs ${Math.ceil(a.disk_gb)} GB free to add${a.terms?` · <a class="doc" href="${esc(a.terms)}" target="_blank" rel="noopener">${esc(a.license)}</a>. ${esc(a.terms_note)} Adding it means you accept the licence.`:a.license?` · ${esc(a.license)} licence`:''}`+(adding?`<br><span class="st">${esc(ad.line)}</span>`:''),
+      `<button class="dm-add" data-key="${esc(a.key)}" ${!a.disk_ok||busy?'disabled':''}>${adding?'Adding…':'Add'}</button>`))}
+  $('#dm-body').innerHTML=(own.length?`<div class="parts"><h3 style="margin:12px 0 0">Runs on this device</h3>${own.join('')}</div>`:'')+
+    (assist.length?`<div class="parts"><h3 style="margin:12px 0 0">Needs more devices</h3>${assist.join('')}</div>`:'');
+  const x=document.querySelector(`[data-adding="${ad?ad.key:''}"]`);
+  if(x&&ad.state==='running'){x.textContent='Downloading. You can keep chatting.';x.parentElement.querySelector('.dm-add').hidden=true}
+  if(ad&&ad.state==='failed')$('#dm-err').textContent=`Could not add it: ${ad.line}`;
+  if(x&&ad.state==='done')document.dispatchEvent(new Event('caps'));
+  if(!L.can_switch&&L.why_not)$('#dm-err').textContent=L.why_not;
+  if((busy)&&!poll)poll=setInterval(load,3000);else if(!busy&&poll){clearInterval(poll);poll=0}}
+async function load(){try{render(await (await fetch('api/models')).json())}catch(e){$('#dm-err').textContent='Could not load the models: '+e.message}}
+document.addEventListener('click',async e=>{const t=e.target;if(!t.classList.contains('dm-use')&&!t.classList.contains('dm-add'))return;$('#dm-err').textContent='';t.disabled=true;
+  try{if(t.classList.contains('dm-use')){if(await ask('Switch models? This node restarts to load the new one, so replies are unavailable for a little while and a reply being written now stops. Your chats are kept.',{ok:'Switch and restart'}))await mSwitch(t.dataset.id)}else await post('api/models/add',{key:t.dataset.key});load()}
+  catch(x){$('#dm-err').textContent=x.message;t.disabled=false}});
+document.addEventListener('settings',load)})();
+</script><script>
+(()=>{const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+async function post(p,b){const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.error||'HTTP '+r.status);return j}
+const when=t=>t?new Date(t*1000).toLocaleString():'';
+function render(s){const ps=s.phones||[];
+  $('#ph-body').innerHTML=ps.length?`<div class="parts">${ps.map(p=>`<div class="part"><div class="grow"><h3>${esc(p.name)}</h3><p>Added ${esc(when(p.added))} · last used ${esc(when(p.last_seen))}</p></div>
+    <div class="acts"><button class="phx" data-id="${esc(p.id)}">Remove</button></div></div>`).join('')}</div>`:''}
+async function load(){try{render(await (await fetch('api/phone')).json())}catch(e){$('#ph-err').textContent='Could not load your phones: '+e.message}}
+document.addEventListener('click',async e=>{const t=e.target;if(t.id!=='ph-add'&&!t.classList.contains('phx'))return;$('#ph-err').textContent='';
+  try{if(t.id==='ph-add'){const j=await post('api/phone/link',{});
+      $('#ph-qr').innerHTML=(j.qr_svg?`<div style="width:200px;margin:10px 0">${j.qr_svg}</div>`:'')+`<p>Scan it with your phone's camera, or open this address on the phone:</p><input type="text" readonly value="${esc(j.link)}" style="width:100%;font:12px ui-monospace,monospace;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)" onclick="this.select()"><div class="st">Works once, until ${new Date(j.expires_at*1000).toLocaleTimeString()}. The phone must be on the same Wi-Fi as this computer. Voice and camera stay on the computer for now.</div>`;
+      let n=0;const iv=setInterval(async()=>{n++;const s=await (await fetch('api/phone')).json().catch(()=>({}));render(s);if(n>120)clearInterval(iv)},5000)}
+    else{if(!await ask('Remove this phone? It stops reaching the chat at once.',{ok:'Remove'}))return;render(await post('api/phone/remove',{id:t.dataset.id}))}}
+  catch(x){$('#ph-err').textContent=x.message}});
+document.addEventListener('settings',load)})();
+</script><script>
+(()=>{const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+async function post(p,b){const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.error||'HTTP '+r.status);return j}
+const CERT={certified:'verified',expired:'certificate lapsed (renews at the next heartbeat)',revoked:'revoked',invalid:'certificate not valid',unchecked:'certificate not checked (this build trusts no Mybrahma CA key yet)',none:'not activated'};
+function devRow(d,n){return `<div class="part"><div class="grow"><h3>${esc(d.name||'device')}${d.this?' <span class="b">this device</span>':''}</h3>
+  <p>${esc(d.platform||'')} · ${d.online?'online':'offline'}${d.tier&&d.tier!=='none'?' · helper '+esc(d.tier):''} · ${d.activated_by==='pair'?'paired':'activated with the key'}</p>
+  <div class="st">ID ${esc(String(d.public_key||'').slice(0,16))}</div></div>
+  <div class="acts">${d.this?`<button class="mbx" data-mode="unpair" data-t="${esc(d.public_key)}" data-this="${n}">Unregister</button>`:`<button class="mbx" data-mode="unpair" data-t="${esc(d.public_key)}" title="Unpair: for a device you still have">Unpair</button><button class="mbx" data-mode="evict" data-t="${esc(d.public_key)}" title="Evict: for a lost, stolen or dead device. Replaces your LAN mesh key">Evict</button>`}</div></div>`}
+// what unregistering this device does, `n` devices being on the account
+const bye=n=>'Unregister this device? It leaves your account. Your chats and models stay on it. '+(n>1?'To use it again, pair it from another of your devices.'
+  :'It is your only device, so the key from your activation email will work again, here or on another computer. The Mybrahma app stays on its activation screen until you enter it, so check that you still have that email.');
+// what the section shows; a poll draws it again only when this changes
+const sig=s=>JSON.stringify([s.activated,s.certificate,s.last_error,s.contribution,(s.devices||[]).map(d=>[d.public_key,d.name,d.online,d.tier])]);
+let shown='',count=0;
+function render(s){const a=s.activated,qr=$('#mb-qr'),had=count;shown=sig(s);count=(s.devices||[]).length;
+  $('#mb-sum').textContent=a?`${s.how==='pair'?'Paired':'Activated'} · ${CERT[s.certificate]||s.certificate}${s.expires_in_s!=null&&s.certificate==='certified'?' · renews automatically':''}${s.last_error?' · last heartbeat: '+s.last_error:''}`
+    :s.notice&&s.notice.by==='self'?'This device is unregistered. To use it again, enter the key from your activation email, or pair it from another of your devices.':'Not activated yet. Chat works on this computer without it. Activate to connect your other devices.';
+  let h='';
+  if(!a){h=`<div class="parts"><div class="part"><div class="grow"><h3>Activate</h3><p>Enter the key we emailed you, or a pairing link from another of your devices. If one is on this Wi-Fi, <a href="#lan">find it below</a> instead.</p>
+    <input type="text" id="mb-key" placeholder="MB1-… or mybrahma://pair?token=…" style="width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:14px ui-monospace,monospace"></div>
+    <div class="acts"><button id="mb-act">Activate</button></div></div></div>`}
+  else{const n=(s.devices||[]).length;
+    h=`<div class="parts"><div class="part"><div class="grow"><h3>Help the network</h3><p>Serve other people when this device is idle, plugged in or above 15% battery, on Wi-Fi or Ethernet. Helpers show gold or silver on the globe.</p></div>
+      <button class="sw" role="switch" id="mb-contrib" aria-checked="${!!s.contribution}" aria-label="Help the network"></button></div>
+      <div class="part"><div class="grow"><h3>Add a device</h3><p>Show a code your other device can scan, or copy its link. It works once, for 10 minutes. If it is on this Wi-Fi, <a href="#lan">find it below</a> instead.</p><div id="mb-qr"></div></div>
+      <div class="acts"><button id="mb-add">Add a device</button></div></div>
+      ${n?`<h3 style="margin:12px 0 0">Your devices · ${n}</h3>`:''}${(s.devices||[]).map(d=>devRow(d,n)).join('')}</div>`}
+  $('#mb-body').innerHTML=h;
+  if(qr&&$('#mb-qr')&&count<=had)$('#mb-qr').replaceWith(qr)}       // a code on screen stays until a device joins
+async function load(){try{render(await (await fetch('api/mybrahma')).json())}catch(e){$('#mb-err').textContent='Could not load this device: '+e.message}}
+setInterval(async()=>{if(document.hidden||$('#settings').hidden)return;const s=await fetch('api/mybrahma').then(r=>r.ok?r.json():null).catch(()=>null);if(s&&sig(s)!==shown)render(s)},5000);
+document.addEventListener('click',async e=>{const t=e.target;$('#mb-err').textContent='';
+  try{if(t.id==='mb-act'){const v=$('#mb-key').value.trim();await post(v.startsWith('MB1')||v.startsWith('mb1')?'api/mybrahma/activate':'api/mybrahma/pair',v.startsWith('MB1')||v.startsWith('mb1')?{key:v}:{link:v});load()}
+    else if(t.id==='mb-add'){const j=await post('api/mybrahma/add-device',{});
+      $('#mb-qr').innerHTML=(j.qr_svg?`<div style="width:180px;margin:10px 0">${j.qr_svg}</div>`:'')+`<input type="text" readonly value="${esc(j.link)}" style="width:100%;font:12px ui-monospace,monospace;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)" onclick="this.select()"><div class="st">Valid until ${new Date(j.expires_at*1000).toLocaleTimeString()}. Anyone with this link can add a device to your account until then: show it only on your own screen. The new device shows up here about a minute after it pairs.</div>`}
+    else if(t.id==='mb-contrib'){await post('api/mybrahma/contribution',{on:t.getAttribute('aria-checked')!=='true'});load()}
+    else if(t.classList.contains('mbx')){const m=t.dataset.mode;
+      if(!await ask(t.dataset.this?bye(+t.dataset.this):m==='evict'?'Evict this device? Its certificate is revoked now and your LAN mesh key is replaced on your other devices. Use this for a lost or stolen device.':'Unpair this device? It leaves your account and returns to the activation screen.',{ok:t.dataset.this?'Unregister':m==='evict'?'Evict':'Unpair'}))return;
+      t.disabled=true;try{render((await post('api/mybrahma/remove',{target:t.dataset.t,mode:m})).status)}finally{t.disabled=false}}}
+  catch(x){$('#mb-err').textContent=x.message}});
+document.addEventListener('settings',load)})();
+</script><script>
+(()=>{const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+async function post(p,b){const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.error||'HTTP '+r.status);return j}
+/*APPWIFI*/
+function peers(s){const p=s.peers||[];return `<div class="part"><div class="grow"><h3>Machines added by address</h3>
+  <p class="st">If two machines don't find each other, add each one's IP address on the other.</p>
+  ${p.length?p.map(a=>`<p>${esc(a)} <button class="ghost" data-peer-rm="${esc(a)}">Remove</button></p>`).join(''):'<p class="st">None yet.</p>'}</div></div>`}
+function peerForm(){return `<form id="lan-peer" class="part" autocomplete="off"><div class="grow"><label for="lan-ip">Add a machine by IP address</label>
+  <input id="lan-ip" name="ip" inputmode="decimal" placeholder="192.168.1.20" maxlength="45" required></div>
+  <div class="acts"><button type="submit">Add</button></div></form><p class="st" id="lan-peer-msg" role="status"></p>`}
+function hellos(h){if(!h)return'';const e=h.last_error;
+  return `<p class="st">Hellos: ${h.sent} sent, ${h.heard} heard from other machines${h.last_heard_s!=null?`, the last ${h.last_heard_s} s ago`:''}.</p>`+
+  (e?`<p class="st">${h.failing?'Sending fails':'Last send error'}: errno ${esc(e.errno)} (${esc(e.error)}), ${esc(new Date(e.at*1000).toLocaleString())}.</p>`:'')+
+  (h.hint?`<p class="st" role="status"><b>${esc(h.hint)}</b></p>`:'')}
+function hide(s){return `<div class="part"><div class="grow"><h3>Let other devices find this one</h3>
+  <p>Off keeps this device out of their searches. It can still find them, and devices already linked keep working.</p></div>
+  <button class="sw" role="switch" id="lan-shown" aria-checked="${!s.hidden}" aria-label="Let other devices find this one"></button></div>`}
+function turnOn(s){return s.can_turn_on?`<div class="part"><div class="grow"><h3>Find your other computers</h3>
+  <p>Lets this computer and your others find each other on this network. Nothing is linked until you approve it, except computers on your own account. Mybrahma restarts, which stops a reply in progress.</p></div>
+  <div class="acts"><button id="lan-on">Turn on</button></div></div>`:''}
+let seq=0,painted=0,since=Date.now(),shown='',restarting=false;const say=t=>{$('#lan-err').textContent=t};
+async function load(){const my=++seq;try{const r=await fetch('api/lan');const s=await r.json();if(my<painted)return;painted=my;
+  if(restarting&&s.on){restarting=false;say('')}
+  const f=wifi(s,since);if(f!==shown)$('#lan-find').innerHTML=shown=f;
+  $('#lan-sum').textContent=!s.on?'Devices here don\'t find each other: '+s.why+'.':`Find your other computers and link them. Nothing is linked until you approve it on both. This mesh has ${s.members} machine${s.members===1?'':'s'}.`;
+  $('#lan-body').innerHTML=(s.on?hide(s):restarting?'':turnOn(s))+hellos(s.hellos)+peers(s);
+}catch(e){if(!restarting)$('#lan-err').textContent=String(e.message||e)}}
+async function peer(op,ip){const m=$('#lan-peer-msg');try{const j=await post('api/lan/peer',{op,ip});
+  m.textContent=j.message+(op==='add'&&j.message.startsWith('Added')?` Add this machine on ${ip} too${j.this_host?' ('+j.this_host+')':''}.`:'')+(j.saved?'':' This node uses it until it restarts.');
+  $('#lan-err').textContent='';if(op==='add')$('#lan-ip').value=''}catch(err){m.textContent='';$('#lan-err').textContent=String(err.message||err)}load()}
+$('#lan-forms').innerHTML=peerForm();
+$('#lan-forms').addEventListener('submit',e=>{e.preventDefault();const ip=$('#lan-ip').value.trim();if(ip)peer('add',ip)});
+$('#lan').addEventListener('click',async e=>{const rm=e.target.closest('button[data-peer-rm]');if(rm){rm.disabled=true;peer('remove',rm.dataset.peerRm);return}
+  if(await wifiClick(e,post,say)){load();return}
+  const t=e.target;if(t.id==='lan-on'){t.disabled=true;try{const j=await post('api/lan/on',{});restarting=true;say(j.restarting?'Mybrahma is restarting. This takes a moment.':'Saved. Restart Mybrahma to use it.')}catch(x){say(String(x.message||x));t.disabled=false}return}
+  if(t.id!=='lan-search'&&t.id!=='lan-shown')return;
+  try{if(t.id==='lan-search'){since=Date.now();await post('api/lan/search',{})}
+    else{t.disabled=true;const j=await post('api/lan/hidden',{on:t.getAttribute('aria-checked')==='true'});if(!j.saved)throw new Error('This lasts until Mybrahma restarts: its settings file could not be written.')}
+    say('')}catch(x){say(String(x.message||x))}load()});
+let on=false;async function tick(){if($('#settings').hidden){on=false;return}await load();setTimeout(tick,3000)}
+document.addEventListener('settings',()=>{if(!on){on=true;tick()}})})();
+</script><script>
+(()=>{const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+async function post(p,b){const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.error||'HTTP '+r.status);return j}
+function row(d){const st=d.revoked?'removed':d.connected?`connected, ${d.experts} experts, ${d.calls} calls`:'not connected';
+  return `<div class="part"><div class="grow"><h3>${esc(d.name||d.id)}</h3><p class="st">${esc(st)}</p></div>
+  <div class="acts">${d.revoked?'':`<button data-dev-rm="${esc(d.id)}">Remove</button>`}</div></div>`}
+async function load(){try{const r=await fetch('api/devices');const s=await r.json();
+  const rows=(s.devices||[]).filter(d=>!d.revoked);$('#dev-list').innerHTML=rows.length?'<div class="parts">'+rows.map(row).join('')+'</div>':'';
+  const no=Object.entries(s.unusable||{});if(no.length&&rows.some(d=>d.connected&&!d.experts))$('#dev-list').innerHTML+=no.map(([why,n])=>`<p class="note">This computer has sent nothing to the connected device. The model can't use it: ${esc(why)} (${n} experts).</p>`).join('')}
+  catch(e){$('#dev-err').textContent=String(e.message||e)}}
+$('#dev-add').addEventListener('click',async()=>{const b=$('#dev-add');b.disabled=true;$('#dev-err').textContent='';
+  try{const j=await post('api/devices/pair',{name:'Phone or tablet'});
+    $('#dev-qr').innerHTML=(j.qr_svg?`<div style="width:220px;margin:12px 0;background:#fff;padding:6px;border-radius:8px">${j.qr_svg}</div>`:'')+
+      `<p class="note">Scan this with the phone's or tablet's camera, on the same Wi-Fi as this computer, and open it in the browser. Keep the tab on screen while it serves. The code holds the device's key: show it only on your own screen.</p>`+
+      `<details><summary class="note">Or copy the links</summary><input type="text" readonly value="${esc(j.secure_url||j.url)}" style="width:100%;font:12px ui-monospace,monospace;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)" onclick="this.select()"><p class="note">For the Brahma app on iPhone, iPad or Android, paste this link in the app instead:</p><input type="text" readonly value="${esc(j.app_link)}" style="width:100%;font:12px ui-monospace,monospace;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)" onclick="this.select()"></details>`;
+    load()}catch(e){$('#dev-err').textContent='Could not pair: '+e.message}finally{b.disabled=false}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-dev-rm]');if(!b)return;b.disabled=true;
+  try{await post('api/devices/revoke',{id:b.dataset.devRm});$('#dev-qr').innerHTML='';load()}catch(x){$('#dev-err').textContent=String(x.message||x)}});
+document.addEventListener('settings',load);setInterval(()=>{if(!$('#settings').hidden)load()},5000);
+})();
+</script><script>
+(()=>{const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* characters that hide or reorder text are spelled out, as in the chat's agT */
+const show=s=>esc(String(s??'').replace(/[\x00-\x1f\x7f-\x9f\u061c\u200b\u200e\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g,c=>'⟨'+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0')+'⟩'));
+const MAY={look_up:'Look things up',read_files:'Read files',write_files:'Create and change files',run_commands:'Run commands',use_app:'Use an app'};
+async function get(p,b){const r=await fetch('api/agent/'+p,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.error||'HTTP '+r.status);return j}
+const part=(h,p,act)=>`<div class="part"><div class="grow"><h3>${h}</h3><p>${p}</p></div>${act||''}</div>`;let grants=[];
+async function may(){grants=(await get('permissions')).grants||[];
+  $('#agents-may').innerHTML=`<div class="parts"><h3 style="margin:12px 0 0">Allowed</h3>${grants.length?grants.map((g,i)=>part(show(Object.hasOwn(MAY,g.kind)?MAY[g.kind]:g.kind),`${show(g.target)}${g.at?` · since ${esc(new Date(g.at*1000).toLocaleDateString())}`:''}`,`<div class="acts"><button data-grant="${i}" aria-label="Remove: ${show(Object.hasOwn(MAY,g.kind)?MAY[g.kind]:g.kind)}, ${show(g.target)}">Remove</button></div>`)).join(''):'<p class="note">Nothing yet. What you allow for a folder or an app in the chat is listed here.</p>'}</div>`}
+function computer(c){$('#agents-computer').innerHTML=`<div class="parts"><div class="part"><div class="grow"><h3 id="h-computer">Computer use</h3><p>${c.here?'Lets agents work in the other apps on this computer: read what is on their windows, press buttons, type and scroll. It is on from the start, and this switch turns it off. An agent asks before it uses an app, and every time before it sends, deletes or pays. What it reads goes to the model you chat with. Terminals, password managers and the system\'s settings stay off limits. A notice on the screen shows when an agent is working, with a button to stop it.':'Lets agents work in the other apps on this computer. It comes with the Mybrahma desktop app.'}</p>${c.missing.map(x=>`<div class="st">${show(x)}</div>`).join('')}${c.missing.length?'<div class="acts" style="margin-top:8px"><button id="computer-again">Check again</button>'+(/^Mac/.test(navigator.platform)?' <button id="computer-ask">Have macOS ask again</button>':'')+'</div>':''}</div>${c.here?`<button class="sw" role="switch" id="computer-on" aria-checked="${c.on}" aria-labelledby="h-computer"></button>`:''}</div></div>`}
+$('#agents-computer').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;b.disabled=true;$('#agents-err').textContent='';const on=b.id==='computer-on',ask=b.id==='computer-ask';
+  try{computer(await get('computer',on?{on:b.getAttribute('aria-checked')!=='true'}:ask?{ask:true}:undefined));const n=$('#'+b.id)||$('#computer-on');if(n)n.focus()}
+  catch(x){$('#agents-err').textContent='Could not change it: '+x.message;b.disabled=false}});
+async function load(){try{const a=(await get('agents')).agents||[];
+    $('#agents-found').innerHTML=a.length?`<div class="parts">${a.map(x=>part(show(x.name||x.id)+(x.ready?' <span class="b">ready</span>':''),x.ready?(x.version?'Version '+show(x.version):'Ready to use'):show(x.why||(x.installed?'Not ready':'Not installed')))).join('')}</div>`:'';computer(await get('computer'));await may()}
+  catch(e){$('#agents-err').textContent='Could not load this: '+e.message}}
+$('#agents-may').addEventListener('click',async e=>{const b=e.target.closest('[data-grant]'),g=b&&grants[+b.dataset.grant];if(!g)return;b.disabled=true;$('#agents-err').textContent='';
+  try{await get('permissions',{op:'revoke',kind:g.kind,target:g.target});await may()}catch(x){$('#agents-err').textContent='Could not remove it: '+x.message;b.disabled=false}});
+document.addEventListener('settings',load)})();
+</script>

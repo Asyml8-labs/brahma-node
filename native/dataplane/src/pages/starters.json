@@ -1,0 +1,17 @@
+{
+  "starters": [
+    {"title": "Take over a coding project", "ask": "I'm taking over a coding project that someone else wrote. Give me a short checklist for my first day: what to read first, how to get it running, and what to check before I change anything. Then tell me which files to attach here so you can explain them to me."},
+    {"title": "Improve my finances", "ask": "Help me improve my finances. Give me a simple plan I can start this week, with the three things that usually make the biggest difference. Name no apps and quote no statistics. Then ask me for the numbers you need to make the plan fit me."},
+    {"title": "Organize my life", "ask": "Help me organize my life. Give me a simple weekly routine that covers work, home, health and time off, and one small thing to do today. Then ask me three questions so you can fit it to me."}
+  ],
+  "ball": [
+    {"title": "Set up a home server", "ask": "Help me set up a home server on an old computer. Suggest three useful things to run on it, say which one to start with, and give me the first steps. Then ask me what hardware I have."},
+    {"title": "Automate a boring chore", "ask": "Help me automate a boring chore on my computer. Write a short Python script that sorts my Downloads folder into subfolders by file type and never overwrites a file. Then suggest two more chores we could automate."},
+    {"title": "Get ready for a job interview", "ask": "Help me get ready for a job interview. Give me the five questions I'm most likely to be asked and what a good answer to each one covers. Then ask me about the job and start a practice round."},
+    {"title": "Plan a week of dinners", "ask": "Plan five quick weeknight dinners that share ingredients, so little goes to waste. Give me a table of the meals and one shopping list. Then ask me what I don't eat."},
+    {"title": "Write a difficult email", "ask": "Help me write a difficult email. Give me a short, polite template for saying no to someone without damaging the relationship. Then ask me who it's for and what happened, so you can write the real one."},
+    {"title": "Make a big decision", "ask": "Help me make a big decision. Give me a simple way to compare two options that covers cost, risk and how I'd feel in a year. Then ask me what I'm deciding."},
+    {"title": "Learn something in 20 minutes", "ask": "Teach me something worth knowing in 20 minutes. Pick one surprising idea from science or history, explain it in plain words with an example, and finish with two questions that check I understood."},
+    {"title": "Invent a game for tonight", "ask": "Invent a game my friends and I can play tonight with only paper and pens. Give it a name, the rules in five short steps, and an example round."}
+  ]
+}

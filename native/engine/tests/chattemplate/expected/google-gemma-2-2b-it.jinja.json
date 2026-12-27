@@ -1,0 +1,86 @@
+{
+"tokens": {
+"bos_token": "<s>",
+"eos_token": "</s>",
+"unk_token": "<unk>",
+"pad_token": "<pad>"
+},
+"out": [
+{
+"ok": "<s><start_of_turn>user\nHello!<end_of_turn>\n<start_of_turn>model\n"
+},
+{
+"ok": "<s><start_of_turn>user\nHello!<end_of_turn>\n"
+},
+{
+"err": "System role not supported",
+"kind": "TemplateError"
+},
+{
+"err": "System role not supported",
+"kind": "TemplateError"
+},
+{
+"ok": "<s><start_of_turn>user\nHi<end_of_turn>\n<start_of_turn>model\nHello!<end_of_turn>\n"
+},
+{
+"ok": "<s><start_of_turn>user\n[{'type': 'text', 'text': 'Describe'}, {'type': 'image'}, {'type': 'text', 'text': ' this picture.'}]<end_of_turn>\n<start_of_turn>model\n"
+},
+{
+"err": "System role not supported",
+"kind": "TemplateError"
+},
+{
+"err": "System role not supported",
+"kind": "TemplateError"
+},
+{
+"ok": "<s><start_of_turn>user\nWeather in Zürich?<end_of_turn>\n<start_of_turn>model\n"
+},
+{
+"err": "Conversation roles must alternate user/assistant/user/assistant/...",
+"kind": "TemplateError"
+},
+{
+"err": "Conversation roles must alternate user/assistant/user/assistant/...",
+"kind": "TemplateError"
+},
+{
+"err": "System role not supported",
+"kind": "TemplateError"
+},
+{
+"ok": "<s><start_of_turn>user\n2+2?<end_of_turn>\n<start_of_turn>model\n4<end_of_turn>\n<start_of_turn>user\n3+3?<end_of_turn>\n<start_of_turn>model\n"
+},
+{
+"ok": "<s><start_of_turn>user\n2+2?<end_of_turn>\n<start_of_turn>model\n4<end_of_turn>\n"
+},
+{
+"ok": "<s><start_of_turn>user\nHi<end_of_turn>\n<start_of_turn>model\n"
+},
+{
+"err": "System role not supported",
+"kind": "TemplateError"
+},
+{
+"ok": "<s><start_of_turn>user\nWrite a haiku.<end_of_turn>\n<start_of_turn>model\nAutumn moonlight—"
+},
+{
+"ok": "<s><start_of_turn>user\nCount<end_of_turn>\n<start_of_turn>model\n[{'type': 'text', 'text': 'One, two,"
+},
+{
+"ok": "<s><start_of_turn>user\nHow long is the lake?<end_of_turn>\n<start_of_turn>model\n"
+},
+{
+"err": "System role not supported",
+"kind": "TemplateError"
+},
+{
+"ok": "<s><start_of_turn>user\n<end_of_turn>\n<start_of_turn>model\n"
+},
+{
+"err": "Conversation roles must alternate user/assistant/user/assistant/...",
+"kind": "TemplateError"
+}
+]
+}

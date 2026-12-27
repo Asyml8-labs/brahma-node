@@ -1,0 +1,22 @@
+[package]
+name = "brahma-engine"
+description = "Brahma's token-node engine: dense layers, KV cache and the per-token layer loop in Rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "brahma_engine"
+
+[dependencies]
+brahma-ggml-sys = { workspace = true }
+brahma-kernels = { workspace = true }
+memmap2 = "0.9"
+serde_json = "1"
+regex = "1"
+indexmap = "2"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

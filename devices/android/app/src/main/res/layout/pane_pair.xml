@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/Section"
+        android:text="@string/pairing" />
+
+    <TextView
+        android:id="@+id/paired_info"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/unpaired" />
+
+    <!-- The link holds the device key: masked, not saved in instance state, no suggestions or autofill. -->
+    <EditText
+        android:id="@+id/link_input"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="@string/pair_hint"
+        android:importantForAutofill="no"
+        android:inputType="textPassword|textNoSuggestions"
+        android:minHeight="48dp"
+        android:saveEnabled="false"
+        android:singleLine="true" />
+
+    <LinearLayout
+        style="?android:attr/buttonBarStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/paste"
+            style="?android:attr/buttonBarButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/paste" />
+
+        <Button
+            android:id="@+id/pair"
+            style="?android:attr/buttonBarButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/pair" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Help"
+        android:text="@string/pair_help" />
+
+    <Button
+        android:id="@+id/forget"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/forget" />
+
+    <TextView
+        style="@style/Section"
+        android:text="@string/settings" />
+
+    <Switch
+        android:id="@+id/charging_only"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:minHeight="48dp"
+        android:text="@string/charging_only" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:labelFor="@+id/budget"
+        android:text="@string/budget_label" />
+
+    <EditText
+        android:id="@+id/budget"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:imeOptions="actionDone"
+        android:importantForAutofill="no"
+        android:inputType="number"
+        android:maxLength="6"
+        android:minHeight="48dp" />
+
+    <TextView
+        style="@style/Help"
+        android:text="@string/budget_help" />
+
+    <Button
+        android:id="@+id/battery"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="@string/battery_settings" />
+
+    <TextView
+        style="@style/Help"
+        android:layout_marginBottom="24dp"
+        android:text="@string/battery_help" />
+</LinearLayout>

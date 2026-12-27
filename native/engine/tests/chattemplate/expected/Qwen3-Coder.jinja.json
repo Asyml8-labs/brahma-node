@@ -1,0 +1,80 @@
+{
+"tokens": {
+"bos_token": "<s>",
+"eos_token": "</s>",
+"unk_token": "<unk>",
+"pad_token": "<pad>"
+},
+"out": [
+{
+"ok": "<|im_start|>user\nHello!<|im_end|>\n<|im_start|>assistant\n"
+},
+{
+"ok": "<|im_start|>user\nHello!<|im_end|>\n"
+},
+{
+"ok": "<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\nWhat is 2+2?<|im_end|>\n<|im_start|>assistant\n"
+},
+{
+"ok": "<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\nHi<|im_end|>\n<|im_start|>assistant\nHello! How can I help?<|im_end|>\n<|im_start|>user\nTell me a joke.<|im_end|>\n<|im_start|>assistant\n"
+},
+{
+"ok": "<|im_start|>user\nHi<|im_end|>\n<|im_start|>assistant\nHello!<|im_end|>\n"
+},
+{
+"err": "can only concatenate str (not \"list\") to str",
+"kind": "TypeError"
+},
+{
+"err": "can only concatenate str (not \"list\") to str",
+"kind": "TypeError"
+},
+{
+"ok": "<|im_start|>system\nYou are a helpful assistant.\n\n# Tools\n\nYou have access to the following tools:\n\n<tools>\n<function>\n<name>get_weather</name>\n<description>Get the current weather in a city.</description>\n<parameters>\n<parameter>\n<name>city</name>\n<type>string</type>\n<description>City name, e.g. \"Zürich\"</description>\n</parameter>\n<parameter>\n<name>unit</name>\n<type>string</type>\n<enum>[\"celsius\", \"fahrenheit\"]</enum>\n</parameter>\n<required>[\"city\"]</required>\n</parameters>\n</function>\n<function>\n<name>search</name>\n<description>Search the web.</description>\n<parameters>\n<parameter>\n<name>query</name>\n<type>string</type>\n</parameter>\n<parameter>\n<name>limit</name>\n<type>integer</type>\n<default>5</default>\n</parameter>\n<parameter>\n<name>score</name>\n<type>number</type>\n<minimum>0.5</minimum>\n</parameter>\n<parameter>\n<name>tags</name>\n<type>array</type>\n<items>{\"type\": \"string\"}</items>\n</parameter>\n<parameter>\n<name>safe</name>\n<type>boolean</type>\n</parameter>\n<required>[\"query\"]</required>\n</parameters>\n</function>\n</tools>\n\nIf you choose to call a tool ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nvalue_2\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: the tool calling block MUST begin with an opening <tool_call> tag and end with a closing </tool_call> tag.\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT><|im_end|>\n<|im_start|>user\nWeather in Zürich?<|im_end|>\n<|im_start|>assistant\n"
+},
+{
+"ok": "<|im_start|>system\nYou are Qwen, a helpful AI assistant that can interact with a computer to solve tasks.\n\n# Tools\n\nYou have access to the following tools:\n\n<tools>\n<function>\n<name>get_weather</name>\n<description>Get the current weather in a city.</description>\n<parameters>\n<parameter>\n<name>city</name>\n<type>string</type>\n<description>City name, e.g. \"Zürich\"</description>\n</parameter>\n<parameter>\n<name>unit</name>\n<type>string</type>\n<enum>[\"celsius\", \"fahrenheit\"]</enum>\n</parameter>\n<required>[\"city\"]</required>\n</parameters>\n</function>\n<function>\n<name>search</name>\n<description>Search the web.</description>\n<parameters>\n<parameter>\n<name>query</name>\n<type>string</type>\n</parameter>\n<parameter>\n<name>limit</name>\n<type>integer</type>\n<default>5</default>\n</parameter>\n<parameter>\n<name>score</name>\n<type>number</type>\n<minimum>0.5</minimum>\n</parameter>\n<parameter>\n<name>tags</name>\n<type>array</type>\n<items>{\"type\": \"string\"}</items>\n</parameter>\n<parameter>\n<name>safe</name>\n<type>boolean</type>\n</parameter>\n<required>[\"query\"]</required>\n</parameters>\n</function>\n</tools>\n\nIf you choose to call a tool ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nvalue_2\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: the tool calling block MUST begin with an opening <tool_call> tag and end with a closing </tool_call> tag.\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT><|im_end|>\n<|im_start|>user\nWeather in Zürich?<|im_end|>\n<|im_start|>assistant\n"
+},
+{
+"ok": "<|im_start|>system\nYou are Qwen, a helpful AI assistant that can interact with a computer to solve tasks.\n\n# Tools\n\nYou have access to the following tools:\n\n<tools>\n<function>\n<name>get_weather</name>\n<description>Get the current weather in a city.</description>\n<parameters>\n<parameter>\n<name>city</name>\n<type>string</type>\n<description>City name, e.g. \"Zürich\"</description>\n</parameter>\n<parameter>\n<name>unit</name>\n<type>string</type>\n<enum>[\"celsius\", \"fahrenheit\"]</enum>\n</parameter>\n<required>[\"city\"]</required>\n</parameters>\n</function>\n<function>\n<name>search</name>\n<description>Search the web.</description>\n<parameters>\n<parameter>\n<name>query</name>\n<type>string</type>\n</parameter>\n<parameter>\n<name>limit</name>\n<type>integer</type>\n<default>5</default>\n</parameter>\n<parameter>\n<name>score</name>\n<type>number</type>\n<minimum>0.5</minimum>\n</parameter>\n<parameter>\n<name>tags</name>\n<type>array</type>\n<items>{\"type\": \"string\"}</items>\n</parameter>\n<parameter>\n<name>safe</name>\n<type>boolean</type>\n</parameter>\n<required>[\"query\"]</required>\n</parameters>\n</function>\n</tools>\n\nIf you choose to call a tool ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nvalue_2\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: the tool calling block MUST begin with an opening <tool_call> tag and end with a closing </tool_call> tag.\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT><|im_end|>\n<|im_start|>user\nWeather in Zürich?<|im_end|>\n<|im_start|>assistant\n<tool_call>\n<function=get_weather>\n<parameter=city>\nZürich\n</parameter>\n<parameter=unit>\ncelsius\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\n{\"temp\": 21}\n</tool_response>\n<|im_end|>\n<|im_start|>assistant\nIt is 21 °C.<|im_end|>\n<|im_start|>user\nThanks<|im_end|>\n<|im_start|>assistant\n"
+},
+{
+"err": "Can only get item pairs from a mapping.",
+"kind": "TypeError"
+},
+{
+"ok": "<|im_start|>system\nYou are a helpful assistant.\n\n# Tools\n\nYou have access to the following tools:\n\n<tools>\n<function>\n<name>get_weather</name>\n<description>Get the current weather in a city.</description>\n<parameters>\n<parameter>\n<name>city</name>\n<type>string</type>\n<description>City name, e.g. \"Zürich\"</description>\n</parameter>\n<parameter>\n<name>unit</name>\n<type>string</type>\n<enum>[\"celsius\", \"fahrenheit\"]</enum>\n</parameter>\n<required>[\"city\"]</required>\n</parameters>\n</function>\n<function>\n<name>search</name>\n<description>Search the web.</description>\n<parameters>\n<parameter>\n<name>query</name>\n<type>string</type>\n</parameter>\n<parameter>\n<name>limit</name>\n<type>integer</type>\n<default>5</default>\n</parameter>\n<parameter>\n<name>score</name>\n<type>number</type>\n<minimum>0.5</minimum>\n</parameter>\n<parameter>\n<name>tags</name>\n<type>array</type>\n<items>{\"type\": \"string\"}</items>\n</parameter>\n<parameter>\n<name>safe</name>\n<type>boolean</type>\n</parameter>\n<required>[\"query\"]</required>\n</parameters>\n</function>\n</tools>\n\nIf you choose to call a tool ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nvalue_2\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: the tool calling block MUST begin with an opening <tool_call> tag and end with a closing </tool_call> tag.\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT><|im_end|>\n<|im_start|>user\nWeather and rain?<|im_end|>\n<|im_start|>assistant\nLet me check.\n\n<tool_call>\n<function=get_weather>\n<parameter=city>\nZürich\n</parameter>\n<parameter=unit>\ncelsius\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=search>\n<parameter=query>\nrain \"days\"\n</parameter>\n<parameter=limit>\n3\n</parameter>\n<parameter=score>\n0.75\n</parameter>\n<parameter=tags>\n[\"a\", \"b\"]\n</parameter>\n<parameter=safe>\nTrue\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\nsunny\n</tool_response>\n<tool_response>\n130 days\n</tool_response>\n<|im_end|>\n<|im_start|>assistant\n"
+},
+{
+"ok": "<|im_start|>user\n2+2?<|im_end|>\n<|im_start|>assistant\n4<|im_end|>\n<|im_start|>user\n3+3?<|im_end|>\n<|im_start|>assistant\n"
+},
+{
+"ok": "<|im_start|>user\n2+2?<|im_end|>\n<|im_start|>assistant\n4<|im_end|>\n"
+},
+{
+"ok": "<|im_start|>user\nHi<|im_end|>\n<|im_start|>assistant\n"
+},
+{
+"ok": "<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\nHi<|im_end|>\n<|im_start|>assistant\n"
+},
+{
+"ok": "<|im_start|>user\nWrite a haiku.<|im_end|>\n<|im_start|>assistant\nAutumn moonlight—"
+},
+{
+"err": "can only concatenate str (not \"list\") to str",
+"kind": "TypeError"
+},
+{
+"ok": "<|im_start|>user\nHow long is the lake?<|im_end|>\n<|im_start|>assistant\n"
+},
+{
+"ok": "<|im_start|>system\nRéponds en français. 日本語も OK. \"quotes\" and 'apostrophes' \\ back\\slash<|im_end|>\n<|im_start|>user\n  Tabs\tand\nnewlines\r\n and emoji 🎉 and <tags> & </s>  <|im_end|>\n<|im_start|>assistant\n"
+},
+{
+"ok": "<|im_start|>user\n<|im_end|>\n<|im_start|>assistant\n"
+},
+{
+"ok": "<|im_start|>narrator\nOnce upon a time<|im_end|>\n<|im_start|>assistant\n"
+}
+]
+}

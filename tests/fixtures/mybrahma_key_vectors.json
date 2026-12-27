@@ -1,0 +1,72 @@
+{
+ "pepper": "test-pepper-0123456789abcdef0123456789",
+ "valid": [
+  {
+   "key": "MB1-3WR42-MK3EJ-2SD9X-RS7DE-F",
+   "hash": "f7e3d01bb398a1dc22492469343bdc98d4cf17c48cce0f4a3092f841af6a641d",
+   "deep_link": "mybrahma://activate?key=MB1-3WR42-MK3EJ-2SD9X-RS7DE-F"
+  },
+  {
+   "key": "MB1-7S7P0-WC2JE-JBBHP-QX3WG-*",
+   "hash": "6b484d37abe1e976c545400c3d5e5f6dc64b5bf28a7ee83aab8c18c6d03dd890",
+   "deep_link": "mybrahma://activate?key=MB1-7S7P0-WC2JE-JBBHP-QX3WG-*"
+  },
+  {
+   "key": "MB1-BNQ7Z-451PB-1X9SF-P0WC2-6",
+   "hash": "e2cd73e4721375ab6f235ddaa24cd2910709ddfcd2761270363dce09567cfb90",
+   "deep_link": "mybrahma://activate?key=MB1-BNQ7Z-451PB-1X9SF-P0WC2-6"
+  },
+  {
+   "key": "MB1-FJ6SX-BY0T7-HF610-N4RVM-T",
+   "hash": "138d6a8a88f0ced1ee1944ce5bb4b4560ae3bddbd9d35f9d26b99020365298b4",
+   "deep_link": "mybrahma://activate?key=MB1-FJ6SX-BY0T7-HF610-N4RVM-T"
+  },
+  {
+   "key": "MB1-KEPBV-KPZY0-0H48S-M8NB6-G",
+   "hash": "4eea3f69f9c0b1f5092f3dcd9b57f5fed2276b610ae1a673c8d1245cfa4e34f6",
+   "deep_link": "mybrahma://activate?key=MB1-KEPBV-KPZY0-0H48S-M8NB6-G"
+  },
+  {
+   "key": "MB1-QB5XS-VFY1W-G32GJ-KCHTR-2",
+   "hash": "203c0324c0613bbaecffda235d51ca79a198b7a7ce65448d4495b7835385a660",
+   "deep_link": "mybrahma://activate?key=MB1-QB5XS-VFY1W-G32GJ-KCHTR-2"
+  },
+  {
+   "key": "MB1-00000-00000-00000-00000-0",
+   "hash": "7f0dea36d3b869b590a1b029dfc2e2ccd107bf3691e2593aaac55b766b6e9156",
+   "deep_link": "mybrahma://activate?key=MB1-00000-00000-00000-00000-0"
+  }
+ ],
+ "aliases": [
+  {
+   "input": "mb1-3wr42-mk3ej-2sd9x-rs7de-f",
+   "canonical": "MB1-3WR42-MK3EJ-2SD9X-RS7DE-F"
+  },
+  {
+   "input": "MB13WR42MK3EJ2SD9XRS7DEF",
+   "canonical": "MB1-3WR42-MK3EJ-2SD9X-RS7DE-F"
+  },
+  {
+   "input": "MB1 3WR42 MK3EJ 2SD9X RS7DE F",
+   "canonical": "MB1-3WR42-MK3EJ-2SD9X-RS7DE-F"
+  },
+  {
+   "input": "MB1-OOOOO-OOOOO-OOOOO-OOOOO-O",
+   "canonical": "MB1-00000-00000-00000-00000-0"
+  }
+ ],
+ "wrong_check": [
+  "MB1-3WR42-MK3EJ-2SD9X-RS7DE-G",
+  "MB1-7S7P0-WC2JE-JBBHP-QX3WG-~",
+  "MB1-BNQ7Z-451PB-1X9SF-P0WC2-7",
+  "MB1-FJ6SX-BY0T7-HF610-N4RVM-V"
+ ],
+ "bad_format": [
+  "",
+  "MB1",
+  "MB2-00000-00000-00000-00000-0",
+  "MB1-3WR42-MK3EJ-2SD9X-RS7DE-F0",
+  "MB1-0000U-00000-00000-00000-0",
+  "MB1-3WR42-MK3EJ-2SD9X-RS7DE"
+ ]
+}

@@ -1,0 +1,38 @@
+# The brahma-native wheel: Brahma's Rust kernels as the brahma._native extension module.
+#
+#   uvx maturin build --release -m native/py/Cargo.toml      # wheel in native/target/wheels
+#   uv pip install native/target/wheels/brahma_native-*.whl
+#
+# brahma runs without it (the torch/qkern kernels); with it, `--native-kernels auto` uses it once it
+# passes its self-check at startup.
+[build-system]
+requires = ["maturin>=1.9.2,<2"]   # first to write License-Expression (PEP 639)
+build-backend = "maturin"
+
+[project]
+name = "brahma-native"
+description = "Brahma's native expert kernels (Rust, PyO3), imported as brahma._native"
+requires-python = ">=3.11"
+license = "AGPL-3.0-only"
+dynamic = ["version"]
+classifiers = [
+  "Programming Language :: Rust",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+]
+
+[tool.maturin]
+module-name = "brahma._native"
+features = ["extension-module"]
+bindings = "pyo3"
+# Built on the node that runs it (install.sh). A GPU build links the system's GPU runtime (libvulkan,
+# CUDA, ROCm), which must stay the system's: never copied into the wheel.
+auditwheel = "skip"
+# brahma/_native.pyi lives here; the wheel adds brahma/_native.abi3.so next to it (no brahma/__init__.py:
+# the main brahma-mesh package owns that).
+python-source = "python"
+# std::filesystem requires macOS 10.15; these match the desktop app (tauri.conf.json, and desktop.yml for Intel)
+[tool.maturin.target.x86_64-apple-darwin]
+macos-deployment-target = "13.0"
+[tool.maturin.target.aarch64-apple-darwin]
+macos-deployment-target = "14.0"

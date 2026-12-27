@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Mybrahma's own executable under the hardened runtime. It also runs the node's Python
+     (src/pyhost.rs), and libffi closures (ctypes, cffi) need writable-executable memory, as
+     runtime/python.entitlements says for the runtime's executables. Library validation stays on:
+     libpython and every library in the runtime are signed with the app's Team ID
+     (runtime/sign_runtime.py), so they load, and code signed by anyone else does not. That includes
+     kernels compiled on the machine at run time: in a signed build the INT8 kernel brahma/qkern.py
+     builds with cc (bq-<hash>.so) does not load, and the node logs that and uses the torch kernels.
+     The hardened runtime also blocks the microphone and camera unless the app claims them. -->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+	<true/>
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+	<key>com.apple.security.device.camera</key>
+	<true/>
+</dict>
+</plist>

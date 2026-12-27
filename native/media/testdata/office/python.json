@@ -1,0 +1,25 @@
+{
+ "book.xlsx": {
+  "meta": {
+   "format": "xlsx",
+   "sheets": 2,
+   "sheets_read": 2
+  },
+  "text": "[sheet Sales <Q3>]\nRegion\tTotal\tWhen\nNorth\t1250.5\t46024\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tfar\n\ttwo lines\t1\n\n[sheet Empty]\n"
+ },
+ "deck.pptx": {
+  "meta": {
+   "format": "pptx",
+   "slides": 3,
+   "slides_read": 3
+  },
+  "text": "[slide 1]\nThird\ngamma\n\n[slide 2]\nFirst\nalpha\n\n[slide 3]\nSecond\nbeta\nNotes: say hello"
+ },
+ "report.docx": {
+  "meta": {
+   "format": "docx",
+   "paragraphs": 7
+  },
+  "text": "Launch plan\nBudget: 40,000 café\none\ttab\nnext line <&>\ncell 0\ncell 1\ncell 2\ncell 3"
+ }
+}

@@ -1,0 +1,841 @@
+{
+"now": "2026-03-05T14:07:09",
+"cases": [
+{
+"name": "user",
+"messages": [
+{
+"role": "user",
+"content": "Hello!"
+}
+],
+"add_generation_prompt": true,
+"continue_final_message": false,
+"tools": null,
+"documents": null,
+"vars": {}
+},
+{
+"name": "user_noprompt",
+"messages": [
+{
+"role": "user",
+"content": "Hello!"
+}
+],
+"add_generation_prompt": false,
+"continue_final_message": false,
+"tools": null,
+"documents": null,
+"vars": {}
+},
+{
+"name": "system_user",
+"messages": [
+{
+"role": "system",
+"content": "You are a helpful assistant."
+},
+{
+"role": "user",
+"content": "What is 2+2?"
+}
+],
+"add_generation_prompt": true,
+"continue_final_message": false,
+"tools": null,
+"documents": null,
+"vars": {}
+},
+{
+"name": "multi_turn",
+"messages": [
+{
+"role": "system",
+"content": "You are a helpful assistant."
+},
+{
+"role": "user",
+"content": "Hi"
+},
+{
+"role": "assistant",
+"content": "Hello! How can I help?"
+},
+{
+"role": "user",
+"content": "Tell me a joke."
+}
+],
+"add_generation_prompt": true,
+"continue_final_message": false,
+"tools": null,
+"documents": null,
+"vars": {}
+},
+{
+"name": "multi_turn_noprompt",
+"messages": [
+{
+"role": "user",
+"content": "Hi"
+},
+{
+"role": "assistant",
+"content": "Hello!"
+}
+],
+"add_generation_prompt": false,
+"continue_final_message": false,
+"tools": null,
+"documents": null,
+"vars": {}
+},
+{
+"name": "parts",
+"messages": [
+{
+"role": "user",
+"content": [
+{
+"type": "text",
+"text": "Describe"
+},
+{
+"type": "image"
+},
+{
+"type": "text",
+"text": " this picture."
+}
+]
+}
+],
+"add_generation_prompt": true,
+"continue_final_message": false,
+"tools": null,
+"documents": null,
+"vars": {}
+},
+{
+"name": "parts_assistant",
+"messages": [
+{
+"role": "system",
+"content": [
+{
+"type": "text",
+"text": "Be brief."
+}
+]
+},
+{
+"role": "user",
+"content": [
+{
+"type": "text",
+"text": "Hi"
+}
+]
+},
+{
+"role": "assistant",
+"content": [
+{
+"type": "text",
+"text": "Hello."
+}
+]
+},
+{
+"role": "user",
+"content": [
+{
+"type": "text",
+"text": "Bye"
+}
+]
+}
+],
+"add_generation_prompt": true,
+"continue_final_message": false,
+"tools": null,
+"documents": null,
+"vars": {}
+},
+{
+"name": "tools",
+"messages": [
+{
+"role": "system",
+"content": "You are a helpful assistant."
+},
+{
+"role": "user",
+"content": "Weather in Zürich?"
+}
+],
+"add_generation_prompt": true,
+"continue_final_message": false,
+"tools": [
+{
+"type": "function",
+"function": {
+"name": "get_weather",
+"description": "Get the current weather in a city.",
+"parameters": {
+"type": "object",
+"properties": {
+"city": {
+"type": "string",
+"description": "City name, e.g. \"Zürich\""
+},
+"unit": {
+"type": "string",
+"enum": [
+"celsius",
+"fahrenheit"
+]
+}
+},
+"required": [
+"city"
+]
+}
+}
+},
+{
+"type": "function",
+"function": {
+"name": "search",
+"description": "Search the web.",
+"parameters": {
+"type": "object",
+"properties": {
+"query": {
+"type": "string"
+},
+"limit": {
+"type": "integer",
+"default": 5
+},
+"score": {
+"type": "number",
+"minimum": 0.5
+},
+"tags": {
+"type": "array",
+"items": {
+"type": "string"
+}
+},
+"safe": {
+"type": "boolean"
+}
+},
+"required": [
+"query"
+]
+}
+}
+}
+],
+"documents": null,
+"vars": {}
+},
+{
+"name": "tools_nosystem",
+"messages": [
+{
+"role": "user",
+"content": "Weather in Zürich?"
+}
+],
+"add_generation_prompt": true,
+"continue_final_message": false,
+"tools": [
+{
+"type": "function",
+"function": {
+"name": "get_weather",
+"description": "Get the current weather in a city.",
+"parameters": {
+"type": "object",
+"properties": {
+"city": {
+"type": "string",
+"description": "City name, e.g. \"Zürich\""
+},
+"unit": {
+"type": "string",
+"enum": [
+"celsius",
+"fahrenheit"
+]
+}
+},
+"required": [
+"city"
+]
+}
+}
+},
+{
+"type": "function",
+"function": {
+"name": "search",
+"description": "Search the web.",
+"parameters": {
+"type": "object",
+"properties": {
+"query": {
+"type": "string"
+},
+"limit": {
+"type": "integer",
+"default": 5
+},
+"score": {
+"type": "number",
+"minimum": 0.5
+},
+"tags": {
+"type": "array",
+"items": {
+"type": "string"
+}
+},
+"safe": {
+"type": "boolean"
+}
+},
+"required": [
+"query"
+]
+}
+}
+}
+],
+"documents": null,
+"vars": {}
+},
+{
+"name": "tool_call_dict",
+"messages": [
+{
+"role": "user",
+"content": "Weather in Zürich?"
+},
+{
+"role": "assistant",
+"content": "",
+"tool_calls": [
+{
+"id": "call_1",
+"type": "function",
+"function": {
+"name": "get_weather",
+"arguments": {
+"city": "Zürich",
+"unit": "celsius"
+}
+}
+}
+]
+},
+{
+"role": "tool",
+"tool_call_id": "call_1",
+"name": "get_weather",
+"content": "{\"temp\": 21}"
+},
+{
+"role": "assistant",
+"content": "It is 21 °C."
+},
+{
+"role": "user",
+"content": "Thanks"
+}
+],
+"add_generation_prompt": true,
+"continue_final_message": false,
+"tools": [
+{
+"type": "function",
+"function": {
+"name": "get_weather",
+"description": "Get the current weather in a city.",
+"parameters": {
+"type": "object",
+"properties": {
+"city": {
+"type": "string",
+"description": "City name, e.g. \"Zürich\""
+},
+"unit": {
+"type": "string",
+"enum": [
+"celsius",
+"fahrenheit"
+]
+}
+},
+"required": [
+"city"
+]
+}
+}
+},
+{
+"type": "function",
+"function": {
+"name": "search",
+"description": "Search the web.",
+"parameters": {
+"type": "object",
+"properties": {
+"query": {
+"type": "string"
+},
+"limit": {
+"type": "integer",
+"default": 5
+},
+"score": {
+"type": "number",
+"minimum": 0.5
+},
+"tags": {
+"type": "array",
+"items": {
+"type": "string"
+}
+},
+"safe": {
+"type": "boolean"
+}
+},
+"required": [
+"query"
+]
+}
+}
+}
+],
+"documents": null,
+"vars": {}
+},
+{
+"name": "tool_call_str",
+"messages": [
+{
+"role": "user",
+"content": "Weather in Zürich?"
+},
+{
+"role": "assistant",
+"content": null,
+"tool_calls": [
+{
+"id": "call_1",
+"type": "function",
+"function": {
+"name": "get_weather",
+"arguments": "{\"city\": \"Zürich\", \"unit\": \"celsius\"}"
+}
+}
+]
+},
+{
+"role": "tool",
+"tool_call_id": "call_1",
+"content": "21 degrees"
+}
+],
+"add_generation_prompt": true,
+"continue_final_message": false,
+"tools": [
+{
+"type": "function",
+"function": {
+"name": "get_weather",
+"description": "Get the current weather in a city.",
+"parameters": {
+"type": "object",
+"properties": {
+"city": {
+"type": "string",
+"description": "City name, e.g. \"Zürich\""
+},
+"unit": {
+"type": "string",
+"enum": [
+"celsius",
+"fahrenheit"
+]
+}
+},
+"required": [
+"city"
+]
+}
+}
+},
+{
+"type": "function",
+"function": {
+"name": "search",
+"description": "Search the web.",
+"parameters": {
+"type": "object",
+"properties": {
+"query": {
+"type": "string"
+},
+"limit": {
+"type": "integer",
+"default": 5
+},
+"score": {
+"type": "number",
+"minimum": 0.5
+},
+"tags": {
+"type": "array",
+"items": {
+"type": "string"
+}
+},
+"safe": {
+"type": "boolean"
+}
+},
+"required": [
+"query"
+]
+}
+}
+}
+],
+"documents": null,
+"vars": {}
+},
+{
+"name": "tool_calls_parallel",
+"messages": [
+{
+"role": "system",
+"content": "You are a helpful assistant."
+},
+{
+"role": "user",
+"content": "Weather and rain?"
+},
+{
+"role": "assistant",
+"content": "Let me check.",
+"tool_calls": [
+{
+"id": "call_1",
+"type": "function",
+"function": {
+"name": "get_weather",
+"arguments": {
+"city": "Zürich",
+"unit": "celsius"
+}
+}
+},
+{
+"id": "call_2",
+"type": "function",
+"function": {
+"name": "search",
+"arguments": {
+"query": "rain \"days\"",
+"limit": 3,
+"score": 0.75,
+"tags": [
+"a",
+"b"
+],
+"safe": true
+}
+}
+}
+]
+},
+{
+"role": "tool",
+"tool_call_id": "call_1",
+"name": "get_weather",
+"content": "sunny"
+},
+{
+"role": "tool",
+"tool_call_id": "call_2",
+"name": "search",
+"content": "130 days"
+}
+],
+"add_generation_prompt": true,
+"continue_final_message": false,
+"tools": [
+{
+"type": "function",
+"function": {
+"name": "get_weather",
+"description": "Get the current weather in a city.",
+"parameters": {
+"type": "object",
+"properties": {
+"city": {
+"type": "string",
+"description": "City name, e.g. \"Zürich\""
+},
+"unit": {
+"type": "string",
+"enum": [
+"celsius",
+"fahrenheit"
+]
+}
+},
+"required": [
+"city"
+]
+}
+}
+},
+{
+"type": "function",
+"function": {
+"name": "search",
+"description": "Search the web.",
+"parameters": {
+"type": "object",
+"properties": {
+"query": {
+"type": "string"
+},
+"limit": {
+"type": "integer",
+"default": 5
+},
+"score": {
+"type": "number",
+"minimum": 0.5
+},
+"tags": {
+"type": "array",
+"items": {
+"type": "string"
+}
+},
+"safe": {
+"type": "boolean"
+}
+},
+"required": [
+"query"
+]
+}
+}
+}
+],
+"documents": null,
+"vars": {}
+},
+{
+"name": "reasoning",
+"messages": [
+{
+"role": "user",
+"content": "2+2?"
+},
+{
+"role": "assistant",
+"content": "4",
+"reasoning_content": "Two plus two is four."
+},
+{
+"role": "user",
+"content": "3+3?"
+}
+],
+"add_generation_prompt": true,
+"continue_final_message": false,
+"tools": null,
+"documents": null,
+"vars": {
+"enable_thinking": true
+}
+},
+{
+"name": "reasoning_last",
+"messages": [
+{
+"role": "user",
+"content": "2+2?"
+},
+{
+"role": "assistant",
+"content": "4",
+"reasoning_content": "Simple sum."
+}
+],
+"add_generation_prompt": false,
+"continue_final_message": false,
+"tools": null,
+"documents": null,
+"vars": {}
+},
+{
+"name": "thinking_off",
+"messages": [
+{
+"role": "user",
+"content": "Hi"
+}
+],
+"add_generation_prompt": true,
+"continue_final_message": false,
+"tools": null,
+"documents": null,
+"vars": {
+"enable_thinking": false
+}
+},
+{
+"name": "thinking_on",
+"messages": [
+{
+"role": "system",
+"content": "You are a helpful assistant."
+},
+{
+"role": "user",
+"content": "Hi"
+}
+],
+"add_generation_prompt": true,
+"continue_final_message": false,
+"tools": null,
+"documents": null,
+"vars": {
+"enable_thinking": true
+}
+},
+{
+"name": "continue",
+"messages": [
+{
+"role": "user",
+"content": "Write a haiku."
+},
+{
+"role": "assistant",
+"content": "Autumn moonlight—"
+}
+],
+"add_generation_prompt": false,
+"continue_final_message": true,
+"tools": null,
+"documents": null,
+"vars": {}
+},
+{
+"name": "continue_parts",
+"messages": [
+{
+"role": "user",
+"content": "Count"
+},
+{
+"role": "assistant",
+"content": [
+{
+"type": "text",
+"text": "One, two,"
+}
+]
+}
+],
+"add_generation_prompt": false,
+"continue_final_message": true,
+"tools": null,
+"documents": null,
+"vars": {}
+},
+{
+"name": "documents",
+"messages": [
+{
+"role": "user",
+"content": "How long is the lake?"
+}
+],
+"add_generation_prompt": true,
+"continue_final_message": false,
+"tools": null,
+"documents": [
+{
+"title": "Lake facts",
+"text": "Lake Zürich is 40 km long."
+},
+{
+"title": "Weather",
+"text": "It rains 130 days a year.\nMostly in May."
+}
+],
+"vars": {}
+},
+{
+"name": "unicode",
+"messages": [
+{
+"role": "system",
+"content": "Réponds en français. 日本語も OK. \"quotes\" and 'apostrophes' \\ back\\slash"
+},
+{
+"role": "user",
+"content": "  Tabs\tand\nnewlines\r\n and emoji 🎉 and <tags> & </s>  "
+}
+],
+"add_generation_prompt": true,
+"continue_final_message": false,
+"tools": null,
+"documents": null,
+"vars": {}
+},
+{
+"name": "empty_content",
+"messages": [
+{
+"role": "user",
+"content": ""
+}
+],
+"add_generation_prompt": true,
+"continue_final_message": false,
+"tools": null,
+"documents": null,
+"vars": {}
+},
+{
+"name": "bad_role",
+"messages": [
+{
+"role": "narrator",
+"content": "Once upon a time"
+}
+],
+"add_generation_prompt": true,
+"continue_final_message": false,
+"tools": null,
+"documents": null,
+"vars": {}
+}
+]
+}

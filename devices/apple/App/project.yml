@@ -1,0 +1,62 @@
+# XcodeGen spec for the Brahma iPhone and iPad app (one universal target).
+#   brew install xcodegen && cd devices/apple/App && xcodegen && open Brahma.xcodeproj
+# Then pick your team under Signing & Capabilities. See devices/apple/README.md.
+name: Brahma
+options:
+  bundleIdPrefix: ai.brahma
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+packages:
+  BrahmaDevice:
+    path: ..
+targets:
+  Brahma:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: Brahma
+        excludes:
+          - Info.plist
+          - Brahma.entitlements
+    dependencies:
+      - package: BrahmaDevice
+        product: BrahmaDevice
+      - package: BrahmaDevice
+        product: BrahmaChat
+      # Brahma's engine for this device's own model: run ../engine/build_xcframework.sh first
+      - framework: BrahmaMobile.xcframework
+        embed: false
+    settings:
+      base:
+        # Unique per team so free provisioning works out of the box; change it if you like.
+        PRODUCT_BUNDLE_IDENTIFIER: ai.brahma.device.$(DEVELOPMENT_TEAM)
+        PRODUCT_NAME: Brahma
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_FILE: Brahma/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Brahma/Brahma.entitlements
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        TARGETED_DEVICE_FAMILY: "1,2"          # iPhone and iPad
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+        ENABLE_PREVIEWS: YES
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+schemes:
+  Brahma:
+    build:
+      targets:
+        Brahma: all
+    run:
+      config: Release      # the package's kernels and codecs are much slower unoptimized
+    archive:
+      config: Release

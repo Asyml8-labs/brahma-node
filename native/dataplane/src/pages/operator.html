@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brahma Operator</title><!--APPTHEME-->
+<style>
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 -apple-system,system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:20px;margin:4px 0 4px}h2{font-size:14px;margin:0 0 8px;color:var(--mut);font-weight:600}
+.note{border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:8px 10px;margin:8px 0 12px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;margin-bottom:12px}
+.k{font-size:22px;font-weight:650;overflow-wrap:anywhere}.s{color:var(--mut);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}.ok{color:var(--ok)}.bad{color:var(--bad)}code{font-size:12px}
+header{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}.logo{font:600 19px/1 ui-serif,Georgia,serif}.logo span{color:var(--accent)}header .sp{flex:1}/*APPNAV_CSS*/
+</style></head><body><header><div class="logo">Mybrahma<span>.</span></div><div class="sp"></div><!--APPNAV--></header><main><h1>Operator</h1>
+<div class="note">Accounting only: no payouts, no token, no money movement. Payouts need legal review.</div>
+<div class="grid" id="kpi"></div>
+<div class="card"><h2>Work I did for others (receipts naming this node, in mirrored logs)</h2><div id="mine"></div></div>
+<div class="card"><h2>Work others did for me (this node's signed log)</h2><div id="theirs"></div></div>
+<div class="card"><h2>Logs</h2><div id="logs"></div></div>
+<div class="card"><h2>Formula</h2><div class="s" id="formula"></div></div>
+</main><script>
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short=k=>k&&k.length>20?esc(k.slice(0,16))+'…':esc(k);
+const dur=s=>s>=86400?(s/86400).toFixed(1)+' d':s>=3600?(s/3600).toFixed(1)+' h':Math.round(s/60)+' min';
+function table(rows,cols){if(!rows.length)return '<div class="s">None yet.</div>';
+ return '<table><tr>'+cols.map(c=>`<th>${c[0]}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+cols.map(c=>`<td>${c[1](r)}</td>`).join('')+'</tr>').join('')+'</table>'}
+async function tick(){try{const d=await (await fetch('api/operator')).json();
+ if(d.receipts!=='on'){document.getElementById('kpi').innerHTML=`<div class="card"><div class="s">Receipts</div><div class="k">off</div><div class="s">uptime ${dur(d.uptime_s||0)}</div></div>`;return}
+ document.getElementById('kpi').innerHTML=[['Node',short(d.node.key),'ring id '+d.node.node_id],['Uptime',dur(d.uptime_s),'this process'],
+ ['Verified share',d.verified_share==null?'-':(100*d.verified_share).toFixed(1)+'%','of my work for others'],
+ ['Credits',d.credits,'verified GFLOP, accounting only'],['Reputation',d.reputation??'n/a',d.reputation_note||''],
+ ['My log',d.log.ok?'<span class="ok">verifies</span>':'<span class="bad">does not verify</span>',d.log.batches+' batches, '+d.log.receipts+' receipts']]
+ .map(x=>`<div class="card"><div class="s">${x[0]}</div><div class="k">${x[1]}</div><div class="s">${esc(x[2])}</div></div>`).join('');
+ const cols=[['Operator',r=>short(r.op)],['Node',r=>esc(r.node)],['Receipts',r=>r.receipts],['Rows',r=>r.rows],['Verified',r=>r.verified_rows],
+  ['Share',r=>(100*r.verified_share).toFixed(1)+'%'],['GFLOP',r=>r.gflop],['Credits',r=>r.credits]];
+ document.getElementById('mine').innerHTML=table(d.work_i_did_for_others.map(r=>({...r,op:r.issuer})),[['Issuer',r=>short(r.op)],...cols.slice(2)]);
+ const theirs=Object.entries(d.work_others_did_for_me).map(([op,r])=>({...r,op}));
+ document.getElementById('theirs').innerHTML=table(theirs,[...cols,['Reputation',r=>r.reputation==null?'n/a':esc(r.reputation)]])+(d.pending_this_period.length?`<div class="s">Not yet signed (this period): ${d.pending_this_period.map(p=>'node '+esc(p.worker)+' '+Object.values(p.rows).reduce((a,b)=>a+b,0)+' rows').join(', ')}</div>`:'');
+ document.getElementById('logs').innerHTML=table([{name:'this node',ok:d.log.ok,batches:d.log.batches,err:(d.log.errors||[])[0]},
+  ...d.mirror_logs.map(m=>({name:short(m.issuer),ok:m.ok,batches:m.batches,err:(m.errors||[])[0]}))],
+  [['Log',r=>r.name],['Verifies',r=>r.ok?'<span class="ok">yes</span>':'<span class="bad">no</span>'],['Batches',r=>r.batches],['First error',r=>esc(r.err||'')]])
+  +`<div class="s">Publishing: ${d.publish?'on':'off'} · mirrors configured: ${esc((d.mirror_config||[]).join(', ')||'none')}</div>`;
+ document.getElementById('formula').textContent=d.formula;
+}catch(e){}}
+(async function loop(){await tick();setTimeout(loop,10000)})();   // one request in flight, then wait</script></body></html>

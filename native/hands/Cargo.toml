@@ -1,0 +1,35 @@
+# brahma-hands: reads the screen and works other apps for the chat's agents (docs/computer-use.md).
+#
+# A program of its own, outside the native/ workspace: it links libxkbcommon on Linux, which a server that
+# runs a node does not have, and the node itself must not touch the screen (docs/brahma-bot.md).
+[package]
+name = "brahma-hands"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Reads the screen and works other apps for Brahma's agents"
+license = "AGPL-3.0-only"
+publish = false
+
+[workspace]
+
+[dependencies]
+xa11y = { version = "=0.17.1", default-features = false }   # the accessibility trees of macOS, Windows and Linux (MIT)
+serde_json = "1"
+base64 = "0.22"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation = "0.10"
+libc = "0.2"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+x11rb = { version = "0.14", default-features = false }      # xa11y's own: which window has the keyboard
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Threading"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

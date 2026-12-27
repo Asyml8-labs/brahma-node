@@ -1,0 +1,75 @@
+{
+  "about": "Two meshes for the layer-cake demo (docs/layer-cake.md). The oncology mesh holds gene-tumour facts, the pharma mesh drug-target facts and the indications each drug is approved for. Each held-out case is a later approval: neither mesh has it on record, and neither mesh can derive it alone. Every fact names its source.",
+  "meshes": {
+    "oncology": "ed25519:onc-research-mesh",
+    "pharma": "ed25519:pharma-mesh"
+  },
+  "oncology": [
+    {"s": "kit", "p": "mutated_in", "o": "gastrointestinal stromal tumor", "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10238554"},
+    {"s": "erbb2", "p": "overexpressed_in", "o": "her2-positive gastric cancer", "ref": "https://www.gene.com/assets/frontend/pdf/content/media/news-features/herceptinfactsheet.pdf"},
+    {"s": "ros1", "p": "rearranged_in", "o": "ros1-positive non-small cell lung cancer", "ref": "https://voice.ons.org/node/3446"},
+    {"s": "braf", "p": "mutated_in", "o": "anaplastic thyroid cancer", "ref": "https://www.fda.gov/drugs/approved-drugs/fda-approves-dabrafenib-plus-trametinib-anaplastic-thyroid-cancer-braf-v600e-mutation"},
+    {"s": "braf", "p": "mutated_in", "o": "erdheim-chester disease", "ref": "https://pmc.ncbi.nlm.nih.gov/articles/pmid/30120160"},
+    {"s": "bcr-abl1", "p": "rearranged_in", "o": "chronic myeloid leukemia", "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4055302"},
+    {"s": "erbb2", "p": "overexpressed_in", "o": "her2-positive breast cancer", "ref": "https://www.curetoday.com/view/herceptin-approved-for-her2positive-stomach-cancer"},
+    {"s": "alk", "p": "rearranged_in", "o": "alk-positive non-small cell lung cancer", "ref": "https://www.fda.gov/drugs/informationondrugs/approveddrugs/ucm490391.htm"},
+    {"s": "braf", "p": "mutated_in", "o": "melanoma", "ref": "https://pmc.ncbi.nlm.nih.gov/articles/pmid/30120160"},
+    {"s": "kras", "p": "mutated_in", "o": "pancreatic cancer", "ref": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11012482/"},
+    {"s": "idh1", "p": "mutated_in", "o": "lower-grade glioma", "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7244462"}
+  ],
+  "pharma": [
+    {"s": "imatinib", "p": "inhibits", "o": "kit", "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4055302"},
+    {"s": "imatinib", "p": "inhibits", "o": "bcr-abl1", "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4055302"},
+    {"s": "imatinib", "p": "inhibits", "o": "pdgfra", "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4055302"},
+    {"s": "trastuzumab", "p": "binds", "o": "erbb2", "ref": "https://mdedge.com/content/fda-approves-trastuzumab-her2-positive-gastric-cancer"},
+    {"s": "crizotinib", "p": "inhibits", "o": "alk", "ref": "https://esmo.org/oncology-news/archive/fda-expands-use-of-crizotinib-in-advanced-nsclc"},
+    {"s": "crizotinib", "p": "inhibits", "o": "ros1", "ref": "https://esmo.org/oncology-news/archive/fda-expands-use-of-crizotinib-in-advanced-nsclc"},
+    {"s": "dabrafenib", "p": "inhibits", "o": "braf", "ref": "https://www.onclive.com/view/fda-approves-dabrafenibtrametinib-combo-for-braf-thyroid-cancer"},
+    {"s": "trametinib", "p": "inhibits", "o": "mek", "ref": "https://www.onclive.com/view/fda-approves-dabrafenibtrametinib-combo-for-braf-thyroid-cancer"},
+    {"s": "vemurafenib", "p": "inhibits", "o": "braf", "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6292556"},
+    {"s": "imatinib", "p": "treats", "o": "chronic myeloid leukemia", "ref": "https://webarchive.library.unt.edu/eot2008/20090512111757/http:/www.fda.gov/cder/Offices/OODP/whatsnew/imatinib_mesylate.htm"},
+    {"s": "trastuzumab", "p": "treats", "o": "her2-positive breast cancer", "ref": "https://www.curetoday.com/view/herceptin-approved-for-her2positive-stomach-cancer"},
+    {"s": "crizotinib", "p": "treats", "o": "alk-positive non-small cell lung cancer", "ref": "https://www.fda.gov/drugs/informationondrugs/approveddrugs/ucm490391.htm"},
+    {"s": "dabrafenib", "p": "treats", "o": "melanoma", "ref": "https://www.cancer.gov/news-events/cancer-currents-blog/2018/fda-dabrafenib-trametinib-melanoma-thyroid"},
+    {"s": "vemurafenib", "p": "treats", "o": "melanoma", "ref": "https://pmc.ncbi.nlm.nih.gov/articles/pmid/30120160"}
+  ],
+  "pharma_rules": "[candidate-overexpressed] candidate_for(?d, ?t) :- inhibits(?d, ?g), overexpressed_in(?g, ?t).\n[candidate-mutated] candidate_for(?d, ?t) :- inhibits(?d, ?g), mutated_in(?g, ?t).\n[candidate-rearranged] candidate_for(?d, ?t) :- inhibits(?d, ?g), rearranged_in(?g, ?t).\n[candidate-antibody] candidate_for(?d, ?t) :- binds(?d, ?g), overexpressed_in(?g, ?t).\n",
+  "held_out": [
+    {"drug": "imatinib", "disease": "gastrointestinal stromal tumor", "approved": "2002-02-01", "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10238554"},
+    {"drug": "trastuzumab", "disease": "her2-positive gastric cancer", "approved": "2010-10", "ref": "https://www.esmo.org/guidelines/esmo-mcbs/esmo-mcbs-scorecards/scorecard-295-1"},
+    {"drug": "crizotinib", "disease": "ros1-positive non-small cell lung cancer", "approved": "2016-03-11", "ref": "https://www.fda.gov/drugs/informationondrugs/approveddrugs/ucm490391.htm"},
+    {"drug": "dabrafenib", "disease": "anaplastic thyroid cancer", "approved": "2018-05-04", "ref": "https://www.fda.gov/drugs/approved-drugs/fda-approves-dabrafenib-plus-trametinib-anaplastic-thyroid-cancer-braf-v600e-mutation"},
+    {"drug": "vemurafenib", "disease": "erdheim-chester disease", "approved": "2017-11-06", "ref": "https://www.fda.gov/drugs/approved-drugs/fda-granted-approval-vemurafenib-erdheim-chester-disease"}
+  ],
+  "questions": [
+    {"text": "Which existing drugs could treat gastrointestinal stromal tumor?", "case": 0},
+    {"text": "Is there a targeted drug for HER2-positive gastric cancer?", "case": 1},
+    {"text": "What could treat ROS1-positive non-small cell lung cancer?", "case": 2},
+    {"text": "What targeted options are there for anaplastic thyroid cancer?", "case": 3},
+    {"text": "What drug might work for Erdheim-Chester disease?", "case": 4},
+    {"text": "Which drugs could treat lower-grade glioma?", "case": null},
+    {"text": "What is used for chronic myeloid leukemia?", "case": null}
+  ],
+  "policies": {
+    "oncology": {
+      "bmp": "0.1", "type": "Policy", "id": "onc-policy-demo", "mesh": "ed25519:onc-research-mesh",
+      "exports": [{"to": ["ed25519:pharma-mesh"],
+                   "predicates": ["overexpressed_in", "subtype_of", "mutated_in", "rearranged_in"],
+                   "purpose": ["DUO:0000007"], "min_confidence": 0.7, "sources": ["curated", "document"],
+                   "exclude_classes": ["patient"], "reshare": "attributed", "max_hops": 1,
+                   "retention_days": 365, "derive": "notify",
+                   "duties": ["attribute", "notify_on_derivation", "delete_on_revoke"]}],
+      "imports": [{"from": "ed25519:pharma-mesh", "purpose": ["DUO:0000007"], "trust": 0.9}]
+    },
+    "pharma": {
+      "bmp": "0.1", "type": "Policy", "id": "pharma-policy-demo", "mesh": "ed25519:pharma-mesh",
+      "exports": [{"to": ["ed25519:onc-research-mesh"], "predicates": ["inhibits", "binds"],
+                   "purpose": ["DUO:0000007", "DUO:0000006"], "min_confidence": 0.6, "sources": ["curated"],
+                   "reshare": "none", "max_hops": 1, "retention_days": 180, "derive": "allowed",
+                   "duties": ["attribute"]}],
+      "imports": [{"from": "ed25519:onc-research-mesh",
+                   "predicates": ["overexpressed_in", "subtype_of", "mutated_in", "rearranged_in"],
+                   "purpose": ["DUO:0000007"], "trust": 0.9}]
+    }
+  }
+}
