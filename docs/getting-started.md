@@ -98,11 +98,9 @@ first node on a network is its mesh's coordinator; other machines join it.
 | Disk | 27 GB (MiniCPM5 15B, the build and its tools) | 40 GB (a 30B model as well) |
 | GPU | none | none |
 
-Intel Macs run on torch 2.2.2, the last PyTorch built for them, with transformers 4.57, installed
-from `requirements-intel-mac.lock`. Three things differ there. Image, video and music generation
-is not installed (its packages need a newer torch). A model converted before the safetensors
-format cannot be migrated (that needs torch 2.6 or later): convert it again. And no speed has
-been measured on Intel Mac hardware: the tests were run on an Apple Silicon Mac under Rosetta.
+Intel Macs install from `requirements-intel-mac.lock`, with a torch Brahma packs for them
+(`scripts/intel_mac_torch.py`), because PyPI has no current one. No speed has been
+measured on Intel Mac hardware: the tests were run on an Apple Silicon Mac under Rosetta.
 
 A node with FP32 or INT8 kernels and a partial expert cache can use more disk than this. It
 writes a kernel file for each expert that misses more than once, up to twice the expert's FP16

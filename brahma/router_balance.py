@@ -32,7 +32,7 @@ import torch
 import torch.nn.functional as F
 
 from . import osplat, weights
-from .hfmoe import (HYBRID_TYPES, QWEN4_TYPES, V4_TYPES, Arch, _rotate_half, ffn, group_rows, load, rmsnorm, sdpa,
+from .hfmoe import (HYBRID_TYPES, QWEN4_TYPES, V4_TYPES, Arch, _rotate_half, ffn, group_rows, load, rmsnorm,
                     shift_norms, swiglu)
 
 Batch = Sequence[Sequence[int]]
@@ -164,7 +164,7 @@ def forward(fwd: Frozen, experts: Mapping[str, dict], routers: dict[int, torch.T
     cos, sin = cos.repeat(B, 1, 1), sin.repeat(B, 1, 1)
     for l, p in enumerate(d["layers"]):
         q, k, v = fwd.qkv(l, rmsnorm(h, p["n1"], a.rms_eps), cos, sin)
-        out = sdpa(
+        out = F.scaled_dot_product_attention(
             q.view(B, T, a.heads, a.head_dim).transpose(1, 2), k.view(B, T, a.kv_heads, a.head_dim).transpose(1, 2),
             v.view(B, T, a.kv_heads, a.head_dim).transpose(1, 2), is_causal=True, scale=fwd.scale,
             enable_gqa=a.heads > a.kv_heads).transpose(1, 2)
@@ -280,7 +280,7 @@ def _forward_ergo(fwd: Frozen, experts: dict, routers: dict[int, torch.Tensor], 
         if w != 0:
             mask = mask & (torch.arange(T).unsqueeze(0) - torch.arange(T).unsqueeze(1) < w)
         mask = mask.unsqueeze(0).unsqueeze(0)
-        out = sdpa(
+        out = F.scaled_dot_product_attention(
             q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2),
             is_causal=False, scale=fwd.scale, attn_mask=mask, enable_gqa=a.heads > a.kv_heads
         ).transpose(1, 2)

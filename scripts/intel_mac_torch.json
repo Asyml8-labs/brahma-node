@@ -1,0 +1,19 @@
+{
+ "version": "2.15.0+brahma1",
+ "packages": {
+  "libabseil-20260817.0-cxx17_h76dead1_2.conda": "ee99f9a97d9c41a17f0aee5ec0454091d3a36f7a333fbc996b7a0ccc07eab4b8",
+  "libblas-3.11.0-12_h6cc7d8c_accelerate.conda": "461aa540aaaac97b456f5c0ef561fde09b4d14255952257744b839d9b74f8a6d",
+  "libcblas-3.11.0-12_ha11ac61_accelerate.conda": "a4ae6bd5b9eac54af46c198b9e3f8fadb93954d08129ce8250b8060b3b837e14",
+  "libcxx-23.1.7-h88b51c2_0.conda": "6c6399d61bc61263ef82a345d2672e3a03745d94d2d5dea3e3a1df2e3baae772",
+  "libgcc-16.2.0-h13771c8_10.conda": "9e90ffdfd0c329cb4f3a4783cefba1c8ccb4e4b11008a359f152610e74188110",
+  "libgfortran-16.2.0-h7e5c614_10.conda": "7957cbf31756068cd33a5da9758342ec1319f219579842270ea9be8b12080457",
+  "libgfortran5-16.2.0-h2539e6c_10.conda": "8ae22325dbf49ad16eaae3d5d9e04df1375bcbda3042752a0320ea44e6d2405a",
+  "liblapack-3.11.0-12_ha7da5d7_accelerate.conda": "5d54643014ccf8baab61ced5da98aa588835c55dea0651d24137f76666d818c2",
+  "libprotobuf-7.35.1-h33a1983_4.conda": "e2883cda532938e2ccdca5e980301908c82212939f6b17a67e03dcc3379aea3e",
+  "libtorch-2.15.0-cpu_generic_h5884e07_6.conda": "58207387d49171646e6fee403286825aa2252978adbfa81eb0cb48e991a777ad",
+  "libzlib-1.3.2-ha1762fc_4.conda": "6251fd09aed83011533d5ad3aa5ea3734a4f6bf930284129bc95c7963cb45e05",
+  "llvm-openmp-23.1.7-h6158462_0.conda": "127c799086f485fb6d742cd15d6c0645b490d5ceb49da0a007a6822578f38fc1",
+  "pytorch-2.15.0-cpu_generic_py312_h4fbc919_6.conda": "e6e2a6fe4b7186ffac6e57db766f60bbaaa53cc49e86e1dcc2c3963e3ba91301",
+  "sleef-3.9.0-h57651c5_1.conda": "0655c2c78ced989c0121e331df6f3ea48011e6666f480fd1db742d9a8fa7743d"
+ }
+}

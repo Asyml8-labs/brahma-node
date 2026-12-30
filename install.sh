@@ -131,8 +131,8 @@ EXTRA=()
 # after the release, or a swapped file on an index, is never installed. requirements-voice.lock is
 # requirements.lock plus the `voice` extra (onnxruntime, espeak-ng), so the chat's
 # microphone and speaker work on a fresh install. Intel Macs have their own lock, without voice:
-# torch stopped building for them at 2.2.2 (see pyproject.toml), and onnxruntime has no Intel Mac
-# wheels after 1.23. The venv's Python
+# PyPI has no torch for them after 2.2.2, so it names Brahma's own wheel (scripts/intel_mac_torch.py), and
+# onnxruntime has no Intel Mac wheels after 1.23. The venv's Python
 # decides, not the shell: a Rosetta terminal reports x86_64 on an Apple Silicon Mac.
 LOCK="$SRC/requirements-voice.lock"
 [ "$("$PY" -c 'import sys, platform; print(sys.platform + "-" + platform.machine())')" = darwin-x86_64 ] && LOCK="$SRC/requirements-intel-mac.lock"

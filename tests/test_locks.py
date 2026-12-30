@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """What the requirements lock files promise (CONTRIBUTING.md)."""
+import json
 import re
 from pathlib import Path
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,9 +34,15 @@ def test_no_lock_brings_back_what_generation_in_python_needed():
         assert not back, (name, back)
 
 
-def test_intel_mac_lock_pins_the_last_torch_built_for_intel_macs():
+def test_intel_mac_lock_takes_the_torch_brahma_packs():
+    """PyPI's last torch for Intel Macs, 2.2.2, has known vulnerabilities (fixed in 2.13 and before)."""
     text, e = _lock_entries("requirements-intel-mac.lock")
-    assert e["torch"][0] == "2.2.2" and e["numpy"][0].startswith("1."), "torch 2.2.2 needs numpy 1.x"
+    version = json.loads((ROOT / "scripts" / "intel_mac_torch.json").read_text())["version"]
+    torch = re.search(r"^torch @ https://dl\.mybrahma\.com/wheels/torch-(\S+)-cp312-cp312-macosx_12_0_x86_64\.whl \\\n"
+                      r"    --hash=sha256:[0-9a-f]{64}\n", text, re.M)
+    assert torch and unquote(torch.group(1)) == version and "torch" not in e
+    assert tuple(map(int, version.split("+")[0].split("."))) >= (2, 13)
+    assert '"torch>=2.13",' in (ROOT / "pyproject.toml").read_text(), "one torch requirement, for every computer"
     assert "setuptools" in e, "install.sh builds Brahma with the lock's setuptools (--no-build-isolation)"
     assert "--only-binary :all:" in text.splitlines()[1]
     assert len(e) == len(re.findall(r"^[a-z0-9_.-]+==\S+ \\\n    --hash=sha256:[0-9a-f]{64}", text, re.M)), "every package is hash-checked"

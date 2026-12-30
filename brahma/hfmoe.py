@@ -272,20 +272,6 @@ def load(out: str) -> tuple[Arch, dict]:
 
 # -- forward ------------------------------------------------------------------------
 
-_GQA = tuple(int(x) for x in torch.__version__.split(".")[:2]) >= (2, 5)
-
-
-def sdpa(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, enable_gqa: bool = False, **kw) -> torch.Tensor:
-    """F.scaled_dot_product_attention. torch below 2.5 (Intel Macs run 2.2.2) has no enable_gqa, so
-    there each KV head is repeated for its group of query heads, which is what enable_gqa computes."""
-    if _GQA:
-        return F.scaled_dot_product_attention(q, k, v, enable_gqa=enable_gqa, **kw)
-    if enable_gqa:
-        rep = q.shape[-3] // k.shape[-3]
-        k, v = k.repeat_interleave(rep, -3), v.repeat_interleave(rep, -3)
-    return F.scaled_dot_product_attention(q, k, v, **kw)
-
-
 def rmsnorm(x: torch.Tensor, w: torch.Tensor, eps: float) -> torch.Tensor:
     x32 = x.float()
     return x32 * torch.rsqrt(x32.pow(2).mean(-1, keepdim=True) + eps) * w

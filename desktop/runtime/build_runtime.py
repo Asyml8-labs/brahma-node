@@ -16,7 +16,7 @@ What it does, the way install.sh and install.ps1 install a node:
      unless its SHA-256 matches;
   2. installs every dependency from requirements-voice.lock with --require-hashes (CPU torch from the
      PyTorch index on Linux and Windows, as the installers do; on an Intel Mac requirements-intel-mac.lock,
-     torch 2.2.2, the last PyTorch built for Intel Macs, as install.sh does), then Brahma itself without
+     whose torch is the wheel scripts/intel_mac_torch.py makes, as install.sh does), then Brahma itself without
      dependencies or build isolation;
   3. builds the native (Rust) kernels with the hash-checked maturin from native/maturin.lock and
      installs the wheel, and builds brahma-expertd (the node's gRPC front, which the node will not start
@@ -64,7 +64,7 @@ def host_target(system: str | None = None, machine: str | None = None) -> str:
     if arch is None:
         raise SystemExit(f"No Brahma runtime for the CPU type {m!r}.")
     if system == "darwin":
-        # Intel Macs: torch 2.2.2 from requirements-intel-mac.lock (lock_for)
+        # Intel Macs: their own torch wheel, from requirements-intel-mac.lock (lock_for)
         return INTEL_MAC if arch == "x86_64" else "aarch64-apple-darwin"
     if system == "linux":
         return f"{arch}-unknown-linux-gnu"

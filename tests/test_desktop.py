@@ -61,13 +61,13 @@ def test_host_target(system, machine, want):
 
 
 def test_intel_macs_install_from_their_own_lock_and_cross_build_the_kernels():
-    """An Intel Mac runtime takes requirements-intel-mac.lock (torch 2.2.2), as install.sh does on an Intel
+    """An Intel Mac runtime takes requirements-intel-mac.lock (its own torch wheel), as install.sh does on an Intel
     Mac, and built on Apple silicon its native kernels are built for x86_64-apple-darwin."""
     assert build_runtime.lock_for("x86_64-apple-darwin", ROOT) == ROOT / "requirements-intel-mac.lock"
     for t in ("aarch64-apple-darwin", "x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"):
         assert build_runtime.lock_for(t, ROOT) == ROOT / "requirements-voice.lock"
     assert (ROOT / "requirements-intel-mac.lock").is_file()
-    assert "torch==2.2.2" in (ROOT / "requirements-intel-mac.lock").read_text()
+    assert "\ntorch @ https://dl.mybrahma.com/wheels/" in (ROOT / "requirements-intel-mac.lock").read_text()
     assert build_runtime.torch_index_args("x86_64-apple-darwin") == [], "macOS takes torch from PyPI"
     import platform
     if platform.system() == "Darwin":

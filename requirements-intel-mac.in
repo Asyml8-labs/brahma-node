@@ -1,2 +1,4 @@
 # The setuptools install.sh builds Brahma with on an Intel Mac (requirements.lock gets it through torch).
 setuptools==84.2.1
+# PyPI has no torch for Intel Macs after 2.2.2: scripts/intel_mac_torch.py makes this wheel from conda-forge's build.
+torch @ https://dl.mybrahma.com/wheels/torch-2.15.0%2Bbrahma1-cp312-cp312-macosx_12_0_x86_64.whl

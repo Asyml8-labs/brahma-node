@@ -14,13 +14,10 @@ classifiers = [
 ]
 requires-python = ">=3.11,<3.14"
 dependencies = [
-  "torch>=2.6 ; sys_platform != 'darwin' or platform_machine != 'x86_64'",   # 2.6 fixed CVE-2025-32434 (torch.load weights_only bypass); brahma itself never calls torch.load
-  # Intel Macs: 2.2.2 is the last torch built for them, and it needs numpy 1.x. It predates the CVE fix,
-  # which is safe only because brahma never calls torch.load (tests/test_weights.py checks the package); the
-  # one tool outside the package that does, bench/real_layer_check.py, refuses to load files on torch < 2.6.
-  "torch==2.2.2 ; sys_platform == 'darwin' and platform_machine == 'x86_64'",
-  "numpy>=1.26 ; sys_platform != 'darwin' or platform_machine != 'x86_64'",
-  "numpy>=1.26,<2 ; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+  # 2.13 is the first without a known vulnerability. PyPI has no Intel Mac build after 2.2.2, so Intel Macs install
+  # the one scripts/intel_mac_torch.py makes (requirements-intel-mac.lock). brahma itself never calls torch.load.
+  "torch>=2.13",
+  "numpy>=1.26",
   "grpcio>=1.62",
   "protobuf>=4.25",
   "cryptography>=42",
@@ -28,8 +25,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-models = ["safetensors>=0.4", "transformers>=5.23 ; sys_platform != 'darwin' or platform_machine != 'x86_64'",
-          "transformers>=4.45,<5 ; sys_platform == 'darwin' and platform_machine == 'x86_64'",   # 5.x needs torch 2.6
+models = ["safetensors>=0.4", "transformers>=5.23",
           "huggingface_hub>=0.24", "pillow>=10",
           "onnxruntime>=1.20"]      # the library native/onnx runs: attached pictures and recordings, voice
 # Two libraries the voice (native/senses, in Rust) loads, and onnx for the model manifests
