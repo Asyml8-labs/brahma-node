@@ -19,9 +19,9 @@ MARKUP = '<img src=x onerror="alert(1)">'
 def test_explorer_escapes_the_host_and_board_of_an_expert():
     src = (Path(__file__).resolve().parent.parent / "native/dataplane/src/pages/explore.html").read_text()
     line = next(l for l in src.splitlines() if "board ${" in l)
-    assert "${esc(hh??'?')}" in line and "${esc(bb??'?')}" in line
+    assert "${hh==null?'?':esc(nodeName(hh))}" in line and "${esc(bb??'?')}" in line
     # no other value from /api/state or a trace reaches innerHTML unescaped on that line
-    assert not re.search(r"\$\{(hh|bb)\?\?", line)
+    assert not re.search(r"\$\{(hh|bb)\?\?|\$\{nodeName", line)
 
 
 def test_member_records_are_cleaned_before_anything_reads_them():

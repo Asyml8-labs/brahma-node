@@ -13,14 +13,14 @@
 #                                        service left alone (what the node's automatic update runs; restart after)
 #   ./install.sh --report                tell asyml8.com this install worked (opt-in; also BRAHMA_REPORT_INSTALL=1):
 #                                        sends a random install id, OS, CPU type, model preset, Brahma version
-#                                        and timezone name. Never your IP-derived location, files or prompts.
+#                                        and timezone name (not with BRAHMA_GEO=off). Never your IP-derived location, files or prompts.
 #   ./install.sh --invite CODE           the invite code from your beta approval email: sends the same report,
 #                                        with the code, so the Brahma team can see you got set up
 #
 # What it does, all inside ~/.brahma (nothing system-wide, no sudo):
 #   1. installs uv (a pinned, checksum-verified version) if missing, and a Python 3.12 virtualenv at ~/.brahma/venv
 #   2. installs Brahma and its dependencies into that virtualenv, hash-checked against requirements-voice.lock
-#      (requirements.lock plus the voice packages; requirements-intel-mac.lock on an Intel Mac),
+#      (requirements.lock plus the voice packages; requirements-intel-mac-voice.lock on an Intel Mac),
 #      and builds its Rust data plane (brahma-expertd and the native module), with a pinned,
 #      checksum-verified Rust in ~/.brahma if needed
 #   3. links the `mybrahma` command into ~/.local/bin, also as `brahma`
@@ -130,12 +130,12 @@ EXTRA=()
 # Every dependency at the version and hash the release was tested with, so a package published
 # after the release, or a swapped file on an index, is never installed. requirements-voice.lock is
 # requirements.lock plus the `voice` extra (onnxruntime, espeak-ng), so the chat's
-# microphone and speaker work on a fresh install. Intel Macs have their own lock, without voice:
-# PyPI has no torch for them after 2.2.2, so it names Brahma's own wheel (scripts/intel_mac_torch.py), and
-# onnxruntime has no Intel Mac wheels after 1.23. The venv's Python
+# microphone and speaker work on a fresh install. Intel Macs have their own lock: PyPI has no torch for them
+# after 2.2.2, so it names Brahma's own wheel (scripts/intel_mac_torch.py), and their last onnxruntime is
+# 1.23.2. The venv's Python
 # decides, not the shell: a Rosetta terminal reports x86_64 on an Apple Silicon Mac.
 LOCK="$SRC/requirements-voice.lock"
-[ "$("$PY" -c 'import sys, platform; print(sys.platform + "-" + platform.machine())')" = darwin-x86_64 ] && LOCK="$SRC/requirements-intel-mac.lock"
+[ "$("$PY" -c 'import sys, platform; print(sys.platform + "-" + platform.machine())')" = darwin-x86_64 ] && LOCK="$SRC/requirements-intel-mac-voice.lock"
 uv pip install --quiet --python "$PY" --no-deps --require-hashes ${EXTRA[@]+"${EXTRA[@]}"} -r "$LOCK"
 # Brahma itself is built without build isolation, with the hash-checked setuptools the lock just
 # installed, so the build does not fetch an unpinned setuptools from the index.
@@ -289,10 +289,10 @@ if [ "$REPORT" = 1 ]; then
   BODY=$("$PY" - "$EVENT" "$MODEL" "$(cat "$BRAHMA_HOME/install_id")" "$INVITE" <<'PYEOF'
 import json, platform, sys
 from brahma import version
-from brahma.netmap import system_timezone
+from brahma.netmap import shared_timezone
 event, model, iid, invite = sys.argv[1:5]
 p = {"install_id": iid, "event": event, "os": platform.system(), "arch": platform.machine(),
-     "model": model, "version": version.__version__, "tz": system_timezone() or ""}
+     "model": model, "version": version.__version__, "tz": shared_timezone() or ""}
 if invite.strip():
     p["invite"] = invite.strip()[:32]
 print(json.dumps({"p": p}))

@@ -6,6 +6,7 @@
     GET  /api/mybrahma                 this device: activated, certificate, devices, contribution
                                        (and refreshes the device list, at most once a minute)
     POST /api/mybrahma/activate        {key, name?, contribution?}
+    POST /api/mybrahma/get-key         {email, name} emails a code; {email, code} then emails the key
     POST /api/mybrahma/pair            {link, name?, contribution?}
     POST /api/mybrahma/add-device      {sub?}  -> {link, token, expires_at, qr_svg}
     POST /api/mybrahma/remove          {target, mode: "unpair" | "evict"}
@@ -110,6 +111,8 @@ def route(h, method: str, node) -> bool:
             out = a.activate(str(body.get("key") or ""), name=str(body.get("name") or "") or None,
                              contribution=body.get("contribution") if isinstance(body.get("contribution"), bool) else None)
             a.wake()
+        elif path == "/api/mybrahma/get-key":
+            out = a.get_key(*(str(body.get(k) or "") for k in ("email", "name", "code")))
         elif path == "/api/mybrahma/pair":
             out = a.pair(str(body.get("link") or ""), name=str(body.get("name") or "") or None,
                          contribution=body.get("contribution") if isinstance(body.get("contribution"), bool) else None)

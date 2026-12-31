@@ -147,116 +147,116 @@
  },
  "expect": {
   "community_activate": {
-   "sha256": "600100871a5d27a36e7efc4aca1d9a1562d1566f4fffeb73f567c0f174cd1066",
-   "len": 17568
+   "sha256": "8000301d3fecfb90b35b56e4eb73c089203d3ea96bde2a83de8b1a62edeed651",
+   "len": 20506
   },
   "community_chat-hearing-off": {
-   "sha256": "29d3f5b2a552bca5b57ec4cc83e3d3b7b84e5ca66ad0df1cc07b28f4b54cf4c5",
-   "len": 262622
+   "sha256": "3de914a2093745b683c21a74fc6c662986ee9f0f9f4a7750489c500bfabee1de",
+   "len": 323123
   },
   "community_chat-member": {
-   "sha256": "3864a1b6b07bc0de0a5f4ba94f1deddc1b1a6b573beb0b0af24fc6f025db63dc",
-   "len": 219148
+   "sha256": "e97444a3dd3b713d724c918cf6c6ef49a9e59ab3522234737a0d45a7660ddd3d",
+   "len": 272718
   },
   "community_chat-odd": {
-   "sha256": "e89c5409f376f265b9ecbb79c377112040e609f73f1e1e45808278ef5297250f",
-   "len": 262718
+   "sha256": "b2ca51717680c80ed20aa81c5fb06989b867b8dafbef9313f42e1cd79a21c1d9",
+   "len": 323219
   },
   "community_chat-owner": {
-   "sha256": "69502738d64a87208c46fde8e9c0815fdb48f2e8eb489d4ef7161681bb9c50b3",
-   "len": 262741
+   "sha256": "93ca7b764b0b62a50c96a69e8597b59e6935ec5e6c4c8fbcdaa9314ebfbd549e",
+   "len": 323242
   },
   "community_chat": {
-   "sha256": "93b84054532fca999af3a8c4359cd3daa2b1cbee827120b166425650dead8d36",
-   "len": 262682
+   "sha256": "4cd9a9079f32a00dd1a4b5fbdca10f03371d4181defaa30b3ebbb14afd1f0730",
+   "len": 323183
   },
   "community_connectors": {
-   "sha256": "44cdce961c9f35eefad44936442a9419db2232f33b7e60e905d4cd64a853b59a",
-   "len": 30201
+   "sha256": "b707febe5c48fdf4f41e21067e0d7044370c1ff9e32a8a49a9ddcab3608f0213",
+   "len": 33287
   },
   "community_explore": {
-   "sha256": "44ff20b70a11629f8b927103a0d26dc2e782c52fec6136c452f3e66f3105f0fb",
-   "len": 27820
+   "sha256": "9bcfb7847dddcedf7cbe7e9e0117730c90916fb75798beafebb49bf3ee3469fb",
+   "len": 28524
   },
   "community_graph": {
-   "sha256": "8b38371d01eae052d8b35ce8a5cbb558b8d00c91e38485a7c6ec1c985c9c9927",
-   "len": 15790
+   "sha256": "a376d9e50f36d8941971400a552f9f7f26749bdb07a9d771e373781fcae17835",
+   "len": 16406
   },
   "community_marketplace": {
-   "sha256": "3832700e0c1192ed227c52ff232792260b0e534cab7a0f4d5391dab0ac048090",
-   "len": 17797
+   "sha256": "27bba01ba980abdb28c94bca4b6ae8de6206f33a8c75b6f45252b4bc47752699",
+   "len": 18413
   },
   "community_network": {
-   "sha256": "2d83c649cadaa3a820cbdd3f2fa9e1f0af961dbe6b76e5b336d365b2d6d4ae5c",
-   "len": 40689
+   "sha256": "f6f2be7a042c9070537b9f742d46660cc0e06062afc47619e46089c0bdf05b31",
+   "len": 45902
   },
   "community_operator": {
-   "sha256": "bcce3a9a4b909d9588519ec3a223bb496c5ecc3a98159ccba0b695c12ce43f62",
-   "len": 14914
+   "sha256": "5958e3d1fba6f1028b49df74cfa5a8eaa6ea251b38d15af78c74bb96fc1488a2",
+   "len": 15530
   },
   "community_root": {
-   "sha256": "141b3b49d28b0ec12e2dbb4abf79a8ea33ca971e5d94e11defb1c2332e942d5b",
-   "len": 16122
+   "sha256": "5d5d2677d4322b3a98146cfd430c80969beb0ce8a51125a13958230681528f39",
+   "len": 16772
   },
   "community_viz": {
-   "sha256": "56556afac23665a085fb9386161374549064d877e73df50c139b36ac4bfbd1c7",
-   "len": 30375
+   "sha256": "fe7792df7ee66bb936233296e7120bc0e908ccfb1f1c00e52254e817b82fa521",
+   "len": 31071
   },
   "enterprise_activate": {
-   "sha256": "600100871a5d27a36e7efc4aca1d9a1562d1566f4fffeb73f567c0f174cd1066",
-   "len": 17568
+   "sha256": "8000301d3fecfb90b35b56e4eb73c089203d3ea96bde2a83de8b1a62edeed651",
+   "len": 20506
   },
   "enterprise_chat-hearing-off": {
-   "sha256": "2c24f08133ecceed4815ce2b65399ea7d34c269f18c3ae917e77db729fc383d6",
-   "len": 262434
+   "sha256": "5cd7dc18887e2efac975cb15badd48d909a1afd3750178c7f22baa196caadc94",
+   "len": 322935
   },
   "enterprise_chat-member": {
-   "sha256": "176d06140db6d652720c61f5d7f5e9269d9a4391c00e9cef9de4fcc92136645e",
-   "len": 218960
+   "sha256": "4e2590343e88b880ab9c88d78fd96b34e79c50324e83ac975c7ea25a89678807",
+   "len": 272530
   },
   "enterprise_chat-odd": {
-   "sha256": "564cd672a280ee9cafe5191339c77d5e36ee66f0ad57777e97dc283aee19b296",
-   "len": 262530
+   "sha256": "ae2ea0fd44849693f92b9379768b005e870bb9903c5e7022836c6d9541bde7de",
+   "len": 323031
   },
   "enterprise_chat-owner": {
-   "sha256": "16b0103678ce6c188819570d7b3e27f2d95393c39e60618b15bfa504c7b84288",
-   "len": 262553
+   "sha256": "bfe4470c7c839adf9a75c2496481609ba12fd2204a215da1a1e7443c78ae9b11",
+   "len": 323054
   },
   "enterprise_chat": {
-   "sha256": "44f2a826d480a3991deec2c496baaad03d1fb5ce906e9dc144789af43c2144bb",
-   "len": 262494
+   "sha256": "d56f4e72b62e7cc38b47f70e962990b545174f5cc7acbbcef1e43829c4c94868",
+   "len": 322995
   },
   "enterprise_connectors": {
-   "sha256": "f90b42fac652f54add0eab3f1d866c2c692e762a2532bd7c4ec8c4792ddce3c5",
-   "len": 30105
+   "sha256": "62a32f97bbe1b7ee90589267cc8e531d936e9b3c1997eaf14e34b779b1c803d3",
+   "len": 33191
   },
   "enterprise_explore": {
-   "sha256": "f0b52a68d184546216c7280334c8aba1b6e42e8134bb97eb09b68919913b2633",
-   "len": 27724
+   "sha256": "24747ad26819b3bc97e4ab9d78ca39ddc4b8973d13a3703dfbf355df654cba0b",
+   "len": 28428
   },
   "enterprise_graph": {
-   "sha256": "ce8ce29334417cef8d3083a9a798f0871dabee6ec1165bc1ce5bba6ab3f7b5a2",
-   "len": 15694
+   "sha256": "77a9fac9e07a8148851e14379108f473352b77ed3ea4f19716a477440133bd09",
+   "len": 16310
   },
   "enterprise_marketplace": {
-   "sha256": "0de83d4a3fd8f2613f3745c673ac79866098539af01ef87e1e8030299cbb94aa",
-   "len": 17701
+   "sha256": "cc92aec4a71be791f1b041a80cf8d4c0aa2dbb3d04992dc2c8300a2230e720c0",
+   "len": 18317
   },
   "enterprise_network": {
-   "sha256": "7132f90b393cd8c548c6eb7b94431e7341e8268c25746274780c6e20c2caeede",
-   "len": 40593
+   "sha256": "fd486f0947d2671ea998c1929014384ddb093934668850516da3586293224786",
+   "len": 45806
   },
   "enterprise_operator": {
-   "sha256": "83882826049fd42f0ca499a0ee858ffa4a13a89bf43d0f0a7a968d7c6e51ec73",
-   "len": 14818
+   "sha256": "c4f9d5df3c270e2dd6346aea526f96de5aac668ab98c427156767722ded7e4b4",
+   "len": 15434
   },
   "enterprise_root": {
-   "sha256": "0f0e820f10401dc88af093dd4d515caf0ccab5e8140196d801eefdcbb9edfba1",
-   "len": 16026
+   "sha256": "c1e124999f59da96426a9d460885224b28a5ecc0827bcf6a1de09fcdd67657d7",
+   "len": 16676
   },
   "enterprise_viz": {
-   "sha256": "aa60414146b0e39079fdf778c57bc39a79055f625a3ba4bdd3bae6e851131c1e",
-   "len": 30279
+   "sha256": "e179e6fed01250361f5f33e50183b3bee8d1038754f5f976e597da9d06497aba",
+   "len": 30975
   },
   "manifest": {
    "sha256": "460d17161176efa6e3ffff89638cbe6896820c43d0e5ccdfbc14f3e8cbec905d",

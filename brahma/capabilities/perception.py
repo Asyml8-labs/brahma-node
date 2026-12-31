@@ -18,18 +18,8 @@ What turning a part off does, and where it is enforced:
 from __future__ import annotations
 
 import importlib.util
-import platform
-import sys
 
 from . import Capability, Part
-
-
-def _no_voice() -> str:
-    """Where hearing stays off and can't be turned on: Intel Macs, whose runtime has no speech
-    packages (requirements-intel-mac.lock)."""
-    if (sys.platform, platform.machine()) == ("darwin", "x86_64"):
-        return "Voice is not available on Intel Macs."
-    return ""
 
 
 VISION_PACKAGES = ("onnxruntime",)
@@ -62,7 +52,11 @@ def _doctor() -> dict:
         out["vision"] = "Ready"                                # where unsupported, that text is shown instead
     else:
         out["vision"] = {"status": "Needs a one-time download", "add": {"key": "camera", "label": "Add live camera (0.2 GB)"}}
-    if need := speech.missing():
+    need = speech.missing()
+    if need == ["sounds"]:
+        out["hearing"] = {"status": "Ready. Naming music and other sounds needs a small download",
+                          "add": {"key": "sounds", "label": "Add sound recognition (7 MB)"}}
+    elif need:
         say = need == ["tts"] and speech.say_available()
         out["hearing"] = {"status": "Ready, with this Mac's own voice" if say else "Needs a one-time download", "add": {"key": "voice", "label": "Add voice (0.8 GB)"}}
     else:
@@ -81,8 +75,7 @@ CAPABILITY = Capability(
              "The camera stays off until you turn it on in the chat.",
              unsupported=_no_vision),
         Part("hearing", "Voice",
-             "Talk to Brahma and hear it answer.",
-             unsupported=_no_voice),
+             "Talk to Brahma and hear it answer."),
     ),
     default=True,
     docs="docs/capabilities.md#brahma-perception",

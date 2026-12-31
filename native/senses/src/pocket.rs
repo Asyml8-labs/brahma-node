@@ -15,6 +15,7 @@ use std::sync::OnceLock;
 use std::time::Instant;
 
 use crate::tts::Speech;
+use crate::wording::spoken;
 
 /// The model's folder under BRAHMA_HOME/models.
 pub const DIR: &str = "tts-pocket";
@@ -178,7 +179,9 @@ impl Pocket {
     /// `text` in the voice `voice`, one of `VOICES`.
     pub fn synthesize(&self, text: &str, voice: &str) -> Result<PocketSpeech, String> {
         let mut noise = Noise::new();
-        self.synthesize_from(text, voice, &mut |x| x.fill_with(|| noise.normal()))
+        self.synthesize_from(&spoken(text), voice, &mut |x| {
+            x.fill_with(|| noise.normal())
+        })
     }
 
     /// `synthesize`, with how it went.

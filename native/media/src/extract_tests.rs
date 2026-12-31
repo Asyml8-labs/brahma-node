@@ -102,6 +102,15 @@ impl Parse for Script {
             meta: of(&v["meta"]),
         })
     }
+
+    fn shape(&self, _: &[u8], _: shape::Format, side: usize, limit: Duration) -> Result<Shape> {
+        let v = self.answer(limit)?;
+        Ok(Shape {
+            text: of(&v["text"]),
+            meta: of(&v["meta"]),
+            views: (side > 0).then(|| grey(side, side)),
+        })
+    }
 }
 
 type Reply<T> = Box<dyn Fn() -> Result<T> + Send + Sync>;
@@ -325,6 +334,27 @@ fn what_could_not_be_read_says_why() {
 }
 
 #[test]
+fn a_3d_file_is_its_measurements_and_one_that_cannot_be_measured_is_its_text() {
+    let obj = b"v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n";
+    let a = read(
+        json!({"text": "A model", "meta": {"triangles": 1}}),
+        Scripted::default(),
+        obj,
+    );
+    assert_eq!((a.kind, &*a.text), ("3d", "A model"));
+    assert_eq!(a.meta["triangles"], 1);
+    assert!(a.warnings.is_empty());
+    let a = read(json!({"large": "9000x9000"}), Scripted::default(), obj);
+    assert_ne!(a.kind, "3d");
+    assert!(a.text.starts_with("v 0 0 0"));
+    assert!(
+        a.warnings[0].starts_with("Could not measure the 3D model ("),
+        "{:?}",
+        a.warnings
+    );
+}
+
+#[test]
 fn a_video_nothing_decodes_the_pictures_of_says_so() {
     let mp4 = b"\0\0\0\x18ftypisom";
     let parsed = json!({"meta": {"width": 8, "height": 6, "duration_s": 2.0, "codec": "h264", "fps": 5.0},
@@ -381,6 +411,9 @@ fn a_voice_recording_in_a_video_container_is_read_as_audio() {
             panic!("a mistake in a reader")
         }
         fn office(&self, _: &[u8], _: usize, _: usize, _: Duration) -> Result<Office> {
+            unreachable!()
+        }
+        fn shape(&self, _: &[u8], _: shape::Format, _: usize, _: Duration) -> Result<Shape> {
             unreachable!()
         }
     }

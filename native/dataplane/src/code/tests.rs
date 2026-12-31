@@ -303,6 +303,13 @@ fn one_commit_per_task_with_the_review_in_it() {
     assert!(m.coded[0].len() == 2 && start.contains("Your task: 1.2"));
     assert!(!start.contains("Your task: 1.1"), "a fresh conversation");
     let sent = |turn: usize| text(m.coded[turn].last().unwrap());
+    let seen = text(&m.reviewed[1][1]);
+    assert!(
+        seen.contains("<task>\n1.2 ")
+            && seen.contains("ran with this change, and passed")
+            && seen.contains("<file name=\"tests/counts.txt\" untrusted=\"true\">"),
+        "the reviewer sees the task, its tests and that they pass: {seen}"
+    );
     assert!(sent(2).contains("The tests fail.") && sent(5).contains("<review>\n1. Not enough."));
     assert_eq!(repo.git(&["rev-parse", "HEAD~1"]), first);
     let files = repo.git(&["show", "--name-only", "--format="]);
@@ -821,4 +828,36 @@ fn a_full_context_keeps_the_request() {
         most.max().unwrap() / 4 < 6144,
         "no prompt outgrew the room the node gives it"
     );
+}
+
+#[test]
+fn auto_reads_without_asking_and_cannot_write() {
+    let repo = Repo::new();
+    let sandbox = Sandbox::detect(&repo.home());
+    if sandbox.kind.is_none() {
+        eprintln!("not tested: no working bubblewrap or sandbox-exec on this machine");
+        return;
+    }
+    let run = |c: &str| tool("run", json!({"command": c}));
+    let mut m = script(
+        &[
+            &run("ls src && git log --oneline | head -1"),
+            &run("rm -rf src"),
+            "done",
+        ],
+        &[],
+    );
+    let asked = converse(&repo, &mut m, &[], |s, agent| {
+        agent.ws.sandbox = sandbox;
+        agent.policy.mode.set(Mode::Auto);
+        assert_eq!(s.ask(agent, "look around").unwrap(), "done");
+    });
+    let asked: Vec<&str> = asked.iter().map(|a| a.0.as_str()).collect();
+    assert_eq!(asked, ["rm -rf src"]);
+    let shown = json!(m.coded).to_string();
+    assert!(
+        shown.contains("exit 0") && shown.contains("counts.py"),
+        "{shown}"
+    );
+    assert!(repo.root.join("src/counts.py").exists());
 }

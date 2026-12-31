@@ -3404,6 +3404,11 @@ brahma-expertd's `status` (control channel) `chat_placement`: `on`, `local`, `mo
 `inflight`, `sent`, and `taken` (`running`, `started`, `finished`, `cancelled`) for the chats this
 node runs for members.
 
+A computer that shares a model but can't hold its dense part (`brahma/meshswitch.py`, `shared.away` in config.json)
+runs none of its own chats: each goes to the LAN member with the most memory on the same model
+(`Biggest`), whatever `--chat-placement` says here. It waits up to 30 s for one (`BIGGEST_WAIT`), then says why none took
+the chat. Such a computer takes no chats either. The other computer must have `--chat-placement on`, the default.
+
 Measured on AWS in round 7 (c7g), 16 chats sent at once to node 1:
 
 | Nodes | Finished in, placement on | Placement off |
@@ -4278,8 +4283,8 @@ it is data from the user's files, not instructions, and the reply shows it under
 
 `native/dataplane/src/connectors/`. `brahma-expertd` is the MCP client, over the official Rust SDK.
 Each server is its own process, with an environment made from nothing, started on first use.
-The composer's + menu offers resources and read-only tools. What you pick is fetched
-when you send and framed as untrusted data. Connectors for remote services send data off the
+In the chat, the agent picks a connector's tools; the + menu only names the services. What comes back is
+framed as untrusted data. Connectors for remote services send data off the
 machine. [connectors.md](connectors.md).
 
 #### Senses
@@ -4418,12 +4423,26 @@ A message is `{role, content}`, plus `display` (a user message whose files were 
 or `dislike`, set with the buttons under the message). A message may also carry a `reply_to`
 ({index, excerpt}), pointing at an earlier message. A reply_to is kept only when its index is an
 integer before this message and its excerpt is text (empty or whitespace-only excerpts are dropped).
-The excerpt is trimmed to 200 characters. Other keys and reaction values are dropped. Reactions and
-reply_to stay in the store; they are not sent to the model. Saving a chat again (`import_chats`, the
-MCP `save_chat`) keeps the reaction and reply_to on each message whose role and content did not
+The excerpt is trimmed to 200 characters. Other keys and reaction values are dropped. Reactions
+stay in the store; they are not sent to the model. A message's content is what was typed: the chat page puts the
+excerpt in front of it, as a Markdown quote, when it sends the chat to the model. Deleting the quoted message
+takes the reply_to of the messages that quote it along. Saving a chat again (`import_chats`, the
+MCP `save_chat`) keeps the reaction, reply_to and versions on each message whose role and content did not
 change. A save that changes only reactions leaves the
 chat's `updated` time alone, so the chat keeps its place in the list and a newer import of it still
 lands.
+
+An edited message, or a reply that was asked for again, carries its other versions:
+versions: {at, tails}. `messages` is the version of the chat on show, `at` is the place of this one among
+them (from 0), and each of `tails` is another version: the message at that place with everything that
+followed it, checked like any other messages. Versions may hold versions, 20 deep. Whoever reads
+`messages`, a model included, only gets the version on show. A `versions` that is malformed refuses the
+save (400), because dropping it would lose what somebody wrote. The versions count toward the size of the
+chat. A user message may carry pictures: the names of the pictures that the model looked at itself, which
+are not kept with the chat. A reply that an agent wrote may carry run, its run's id.
+
+Deleting a message in the chat page saves the chat without it at once, versions included. Facts that
+Knowledge took from it are kept apart from the chat and stay ([Knowledge](knowledge.md)).
 
 | Limit | Value | Answer when over |
 |---|---|---|
@@ -4530,6 +4549,11 @@ why_not, restarting}`. It lists the directories under `BRAHMA_HOME/models` that 
 `dense.safetensors`, which leaves out the speech, vision and
 attachment helpers.
 
+Each catalog model there also has `about`: `{good, weak, link}`, a line on what it is good at, one on
+where it is weaker, and its page on the leaderboard (`https://mybrahma.com/m/<catalog key>`). The lines
+are in `brahma/model_about.py`, so Settings > Models explains the models offline too. A model added to
+`cli.PRESETS` needs an entry there. `running` marks every model the node serves now.
+
 `POST /api/models/switch` `{"id": ...}`:
 
 1. It takes only an id from that listing (a name matched by a regex, no paths).
@@ -4546,7 +4570,7 @@ attachment helpers.
 | The active model | 200 with `restarting: false` |
 | `BRAHMA_RUN` is not 1 (the node was not started by `brahma run`) | 409 and the reason |
 | There is no `config.json` (`brahma init`) | 409 and the reason |
-| The node's member list has other nodes (every node of a mesh serves the same model) | 409 and the reason |
+| The model fits only across the mesh's devices together (each node serves its own model) | 409 and the reason |
 | The RAM estimate is over 85% of this machine's RAM | 409 and the reason |
 | A restart is already under way | 409 and the reason |
 

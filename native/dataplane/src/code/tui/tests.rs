@@ -437,8 +437,21 @@ fn words_are_completed() {
 fn keys_that_change_the_view() {
     let mut t = Tui::new();
     t.key(Key::BackTab);
+    assert_eq!(t.app.mode.get(), Mode::Auto);
+    has(&t.screen(120, 36), &["auto"]);
+    t.key(Key::BackTab);
     assert_eq!(t.app.mode.get(), Mode::Supervised);
     has(&t.screen(120, 36), &["edits ask"]);
+    t.send("/mode");
+    t.send("/mode");
+    assert_eq!(t.app.mode.get(), Mode::Auto);
+    has(
+        &t.screen(120, 36),
+        &[
+            "Edits run. Every command asks.",
+            "Auto: edits run, and so do",
+        ],
+    );
     let long: Vec<String> = (1..=100).map(|n| format!("row {n}")).collect();
     t.app.add(Item::Said(long.join("\n")));
     let s = t.screen(80, 24);

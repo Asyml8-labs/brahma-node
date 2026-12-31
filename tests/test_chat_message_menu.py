@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""The message menu on the chat page (brahma/chat_page.py): Copy and Select text for one message.
+"""The message menu on the chat page (brahma/chat_page.py): Copy, Select text, Reply, Edit, Retry and Delete for one message.
+What Reply does is in tests/test_chat_replies.py, and the last three in tests/test_chat_versions.py.
 
 It opens from a message's "..." button, a right click, or a long press on a touch screen. The tests run
 the real chat page in headless Chrome against stand-in APIs, as tests/test_chat_reactions.py does; without
@@ -80,7 +81,7 @@ def test_a_right_click_opens_the_menu():
         assert await p.locator(".msg .rx .mm").count() == 2, "each message has a ... button"
         assert await p.get_attribute(".msg.asst .mm", "aria-label") == "Message options"
         await p.click(".msg.asst .txt", button="right")
-        assert await p.evaluate(ITEMS) == ["Copy", "Select text"]
+        assert await p.evaluate(ITEMS) == ["Copy", "Select text", "Reply", "Retry", "Delete"]
         assert await p.get_attribute(".msg.asst .mm", "aria-expanded") == "true"
         assert await p.evaluate(FOCUSED) == "Copy"
         await p.keyboard.press("Escape")
@@ -96,14 +97,13 @@ def test_the_button_opens_it_by_keyboard_and_arrows_and_escape_work():
     async def t(p):
         await p.focus(".msg.asst .mm")
         await p.keyboard.press("Enter")
-        assert await p.evaluate(ITEMS) == ["Copy", "Select text"]
+        assert await p.evaluate(ITEMS) == ["Copy", "Select text", "Reply", "Retry", "Delete"]
         assert await p.evaluate(FOCUSED) == "Copy"
         await p.keyboard.press("ArrowDown")
         assert await p.evaluate(FOCUSED) == "Select text"
-        await p.keyboard.press("ArrowDown")
-        assert await p.evaluate(FOCUSED) == "Copy", "the arrows wrap around"
         await p.keyboard.press("ArrowUp")
-        assert await p.evaluate(FOCUSED) == "Select text"
+        await p.keyboard.press("ArrowUp")
+        assert await p.evaluate(FOCUSED) == "Delete", "the arrows wrap around"
         await p.keyboard.press("Escape")
         assert await p.locator(".pmenu:not(#pmenu)").count() == 0
         assert await p.evaluate("document.activeElement === document.querySelector('.msg.asst .mm')"), \
@@ -202,6 +202,6 @@ def test_a_long_press_opens_the_menu_and_a_scroll_or_move_does_not():
         await asyncio.sleep(0.2)
         assert await p.locator(".pmenu:not(#pmenu)").count() == 0, "not before the press is long enough"
         await asyncio.sleep(0.5)
-        assert await p.evaluate(ITEMS) == ["Copy", "Select text"]
+        assert await p.evaluate(ITEMS) == ["Copy", "Select text", "Reply", "Edit", "Retry", "Delete"]
         assert await p.get_attribute(".msg.user .mm", "aria-expanded") == "true", "the user message's menu"
     _run(t, has_touch=True)

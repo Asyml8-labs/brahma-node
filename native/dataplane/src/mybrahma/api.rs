@@ -31,12 +31,14 @@ pub const UNPAIR: &str = "node-unpair";
 pub const SPEEDTEST: &str = "node-speedtest";
 pub const DIRECTORY: &str = "directory";
 pub const REVOCATIONS: &str = "revocations";
+pub const SUGGEST_CONNECTOR: &str = "suggest-connector";
 
 /// Request body caps the mothership enforces (bytes).
 fn cap(function: &str) -> usize {
     match function {
         HEARTBEAT => 65536,
         UNPAIR => 262144,
+        SUGGEST_CONNECTOR => 8192,
         _ => usize::MAX,
     }
 }
@@ -218,6 +220,18 @@ impl Client {
 
     pub async fn get(&self, function: &str) -> Result<Map<String, Value>, MsError> {
         let (s, raw) = self.call("GET", function, "", vec![], None).await?;
+        Self::parse(s, &raw)
+    }
+
+    /// A POST of a JSON body with nothing in it or its headers that says which node sent it.
+    pub async fn unsigned(
+        &self,
+        function: &str,
+        body: &Value,
+    ) -> Result<Map<String, Value>, MsError> {
+        let h = vec![("Content-Type", "application/json".to_string())];
+        let data = body.to_string().into_bytes();
+        let (s, raw) = self.call("POST", function, "", h, Some(data)).await?;
         Self::parse(s, &raw)
     }
 

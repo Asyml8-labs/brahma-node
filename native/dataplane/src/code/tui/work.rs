@@ -287,7 +287,10 @@ impl Worker {
         ))?;
         let body = json!({"id": m["id"]});
         let post = asknode::post(&self.home, "/api/models/switch", &body);
-        self.rt.block_on(post)?;
+        let said = text(&self.rt.block_on(post)?, "message");
+        if !said.is_empty() {
+            return Ok(Ended::Note(said)); // it names the linked computers that switch too
+        }
         let name = text(m, "name");
         Ok(Ended::Note(format!(
             "Switching to {name}. The node restarts, which takes a moment."

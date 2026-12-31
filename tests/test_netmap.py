@@ -6,7 +6,10 @@ import math
 from types import SimpleNamespace
 
 from brahma import netmap
-from brahma import pages
+from brahma.identity import ring_id
+from brahma.nodename import device_id, title, titles
+from brahma import _native, pages
+
 
 
 # -- location -------------------------------------------------------------------------------
@@ -23,6 +26,16 @@ def test_locate_configured_and_off():
     # a bad setting falls back to the timezone rather than inventing a place
     assert netmap.locate("999,1", tz="Asia/Tokyo")["cc"] == "JP"
     assert netmap.locate("", tz="Not/AZone") is None
+
+
+def test_an_old_zone_name_still_has_a_place(monkeypatch):
+    """Windows calls India's zone Asia/Calcutta, which the zone table lists as Asia/Kolkata (28 Dec 2026)."""
+    from brahma.osplat import WINDOWS_TZ
+    monkeypatch.setenv("TZ", WINDOWS_TZ["India Standard Time"])
+    assert netmap.system_timezone() == "Asia/Kolkata" and netmap.locate("")["place"] == "Kolkata"
+    placeless = {tz for tz in WINDOWS_TZ.values() if netmap.RENAMED_ZONES.get(tz, tz) not in netmap.zones()}
+    assert placeless == {"Etc/UTC", "Etc/GMT+12"}                    # an offset is not a place
+    assert set(netmap.RENAMED_ZONES.values()) <= set(netmap.zones())
 
 
 def test_clean_geo_bounds_a_peers_claim():
@@ -101,6 +114,18 @@ def test_build_tiers_places_and_links():
     link3 = next(x for x in m["links"] if x["b"] == "n3")
     assert link3["rtt_ms"] == 79.0 and link3["live_ms"] == 82.0
     json.dumps(m)                                                                                     # serialisable
+
+
+def test_a_name_always_has_its_node_number():
+    node = fake_node()
+    node._lan_name = lambda: "Studio"
+    io = {"public_key": "ab" * 32, "name": "Io", "platform": "macos"}
+    phone = {"public_key": "cd" * 32, "name": "Pixel", "platform": "android"}
+    node.mybrahma = SimpleNamespace(store=SimpleNamespace(state=lambda: {"devices": [io, phone]}))
+    node.members = {node.node_id: {}, ring_id(io["public_key"]): {}, 7: {}}
+    n = ring_id(io["public_key"])
+    assert titles(node) == {node.node_id: f"Studio ({node.node_id})", n: f"Io ({n})", 7: "Node 7"}
+    assert title(phone["name"], device_id(phone)) == "Pixel"        # a phone is not a node: it has no number
 
 
 def test_build_flows_are_mesh_wide_and_members_only():
@@ -201,6 +226,13 @@ def test_network_page_has_globe_nodes_and_links_tabs():
     assert 'id="v-nodes" role="tabpanel"' in PAGE and 'id="v-links" role="tabpanel"' in PAGE
     assert "${esc(hwName(n))}" in PAGE and "${esc(hwLine(n))}" in PAGE and "${hwName(n)}" not in PAGE
     assert "showTab(location.hash.slice(1))" in PAGE                           # /network#links opens Links
+
+
+def test_a_node_without_a_place_is_named_not_drawn():
+    PAGE = pages.render("/network")
+    assert "vis.filter(n=>n.geo).map(" in PAGE and "Place not known" in PAGE and "satellite" not in PAGE
+    assert "orbit" not in _native.page_file("/netmap/globe.js")[1].decode()
+    assert "Someone else" in PAGE and "${esc(name(n)+" in PAGE       # whose it is, and escaped
 
 
 def test_live_view_draws_the_real_network_not_the_simulator():

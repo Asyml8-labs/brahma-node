@@ -9,7 +9,8 @@
 //!                                   chats: [{id, title, group, created, updated, n, source?}]}
 //! BRAHMA_HOME/chats/<id>.json.gz   one chat in Brahma's chat format: {version: 2, id, title,
 //!                                   group, created, updated, source?, messages: [{role, content,
-//!                                   display?, privacy?, reaction?, notes?, reply_to?}]},
+//!                                   display?, privacy?, reaction?, notes?, reply_to?, pictures?,
+//!                                   run?, versions?}]},
 //!                                   compact JSON (non-ASCII written as \u escapes), gzip
 //! BRAHMA_HOME/chats/.lock          the writers' lock (flock; on Windows byte 0, as msvcrt.locking)
 //! ```
@@ -32,6 +33,14 @@
 //! (0 <= index < position) and excerpt is text, which is cut to 200 characters. Titles, names,
 //! message counts and sizes are capped ([`MAX_TITLE`], [`MAX_MESSAGES`], [`MAX_CHAT_BYTES`],
 //! [`MAX_CHATS`], [`MAX_GROUPS`]).
+//!
+//! A message that was edited, or a reply that was asked for again, carries the other versions as
+//! `versions`, {at, tails}: `messages` is the version on show, `at` is this one's place among them,
+//! and each of `tails` is another version, the message at that place with everything that followed
+//! it. So a reader of `messages` never sees two versions of a chat mixed, and none is lost. The
+//! messages in a tail are checked like any others and may carry versions of their own, at most
+//! [`MAX_VERSION_DEPTH`] deep. `pictures` names the pictures that the model looked at itself, which
+//! are not kept; `run` is the agent's run that wrote a reply.
 //!
 //! # Accounts
 //!
@@ -97,6 +106,11 @@ pub const MAX_TITLE: usize = 120;
 /// One per message, set from the chat page.
 pub const REACTIONS: [&str; 7] = ["like", "love", "dislike", "done", "laugh", "thanks", "ship"];
 pub const GROUP_ICONS: [&str; 6] = ["flask", "book", "code", "chat", "star", "folder"];
+/// Names of pictures kept with one message (the page sends at most 5 files).
+const MAX_PICTURES: usize = 10;
+/// Versions inside versions: a chat file must stay readable (serde_json stops at 128 levels, and
+/// one version takes four).
+pub const MAX_VERSION_DEPTH: usize = 20;
 const NOTE_KINDS: [&str; 7] = [
     "model",
     "privacy",
@@ -1334,16 +1348,62 @@ fn reply_to(v: Option<&Value>, position: usize) -> Option<Value> {
 }
 
 /// A chat's messages, checked and cleaned: {role: user|assistant, content: text} with the
-/// optional fields the store keeps (display, privacy, reaction, notes, reply_to); anything else
-/// is dropped. More than MAX_MESSAGES, or more than MAX_CHAT_BYTES as Python's json.dumps
+/// optional fields the store keeps (display, privacy, reaction, notes, reply_to, pictures, run,
+/// versions); anything else is dropped. More than MAX_MESSAGES, or more than MAX_CHAT_BYTES as Python's json.dumps
 /// writes it, is refused.
 pub fn messages(v: Option<&Value>) -> Res<Vec<Value>> {
+    let out = checked(v, 0, 0)?;
+    let all = Value::Array(out);
+    if to_json(&all, true).len() > MAX_CHAT_BYTES {
+        return Err(ChatError::new(
+            format!(
+                "this chat is over {} MB and is not saved; start a new one",
+                MAX_CHAT_BYTES >> 20
+            ),
+            413,
+        ));
+    }
+    match all {
+        Value::Array(out) => Ok(out),
+        _ => unreachable!("built as a list"),
+    }
+}
+
+/// A message's other versions, {at, tails}. One that is malformed refuses the save: dropping it
+/// would lose what somebody wrote.
+fn versions(v: &Value, place: usize, depth: usize) -> Res<Value> {
+    let wrong =
+        || bad("versions: {at: this one's place, tails: the others, each a list of messages}");
+    if depth >= MAX_VERSION_DEPTH {
+        return Err(bad(format!(
+            "versions: at most {MAX_VERSION_DEPTH} inside each other"
+        )));
+    }
+    let tails = v.get("tails").and_then(Value::as_array).ok_or_else(wrong)?;
+    let at = v.get("at").and_then(Value::as_u64).ok_or_else(wrong)?;
+    if tails.is_empty() || at > tails.len() as u64 {
+        return Err(wrong());
+    }
+    let mut out = Vec::with_capacity(tails.len());
+    for t in tails {
+        let t = checked(Some(t), place, depth + 1)?;
+        // the versions of the message itself are these, so its other tails carry none
+        if t.first().map_or(true, |m| m.get("versions").is_some()) {
+            return Err(wrong());
+        }
+        out.push(Value::Array(t));
+    }
+    Ok(serde_json::json!({"at": at, "tails": out}))
+}
+
+/// The messages of one list; the first is at `place` in its chat.
+fn checked(v: Option<&Value>, place: usize, depth: usize) -> Res<Vec<Value>> {
     let list = match v {
         Some(Value::Array(a)) if a.len() <= MAX_MESSAGES => a,
         _ => return Err(bad(format!("messages: a list of at most {MAX_MESSAGES}"))),
     };
     let mut out = Vec::with_capacity(list.len());
-    for (position, m) in list.iter().enumerate() {
+    for (position, m) in (place..).zip(list) {
         let role = m.get("role").and_then(Value::as_str);
         let content = m.get("content").and_then(Value::as_str);
         let (Some(role @ ("user" | "assistant")), Some(content), true) =
@@ -1401,22 +1461,27 @@ pub fn messages(v: Option<&Value>) -> Res<Vec<Value>> {
         if let Some(r) = reply_to(m.get("reply_to"), position) {
             item.insert("reply_to".into(), r); // the earlier message this one answers
         }
+        if let Some(p) = m.get("pictures").and_then(Value::as_array) {
+            let names: Vec<Value> = p
+                .iter()
+                .filter_map(Value::as_str)
+                .take(MAX_PICTURES)
+                .map(|n| cut(n, 200).into())
+                .collect();
+            if role == "user" && !names.is_empty() {
+                item.insert("pictures".into(), Value::Array(names));
+            }
+        }
+        let run = m.get("run").and_then(Value::as_str);
+        if let Some(run) = run.filter(|r| role == "assistant" && (1..=64).contains(&r.len())) {
+            item.insert("run".into(), run.into());
+        }
+        if let Some(v) = m.get("versions").filter(|v| !v.is_null()) {
+            item.insert("versions".into(), versions(v, position, depth)?);
+        }
         out.push(Value::Object(item));
     }
-    let all = Value::Array(out);
-    if to_json(&all, true).len() > MAX_CHAT_BYTES {
-        return Err(ChatError::new(
-            format!(
-                "this chat is over {} MB and is not saved; start a new one",
-                MAX_CHAT_BYTES >> 20
-            ),
-            413,
-        ));
-    }
-    match all {
-        Value::Array(out) => Ok(out),
-        _ => unreachable!("built as a list"),
-    }
+    Ok(out)
 }
 
 /// Messages without their reactions and notes: what counts as new chatting.
@@ -1434,16 +1499,19 @@ fn bare(msgs: &[Value]) -> Vec<Value> {
         .collect()
 }
 
-/// `new` with the reactions, notes and reply_to of `old` carried over, message by message,
+/// `new` with the reactions, notes, reply_to, pictures, run and versions of `old` carried over, message by message,
 /// where the message at the same place has the same role and content: saving a chat again does
-/// not wipe the owner's reactions or an assistant message's notes, or drop a reply's link.
+/// not wipe the owner's reactions, an assistant message's notes or a message's other versions, or
+/// drop a reply's link.
 pub fn keep_reactions(old: Option<&[Value]>, mut new: Vec<Value>) -> Vec<Value> {
     for (o, n) in old.unwrap_or_default().iter().zip(new.iter_mut()) {
         let same = o.get("role") == n.get("role") && o.get("content") == n.get("content");
         let Some(n) = n.as_object_mut().filter(|_| same) else {
             continue;
         };
-        for k in ["reaction", "notes", "reply_to"] {
+        for k in [
+            "reaction", "notes", "reply_to", "pictures", "run", "versions",
+        ] {
             if let Some(v) = o.get(k).filter(|v| truthy(v)) {
                 if !n.contains_key(k) {
                     n.insert(k.into(), v.clone());

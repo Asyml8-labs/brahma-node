@@ -496,7 +496,7 @@ def test_windows_timezone_maps_to_iana(monkeypatch):
     monkeypatch.delenv("TZ", raising=False)
     monkeypatch.setattr(netmap.sys, "platform", "win32")
     monkeypatch.setattr(osplat, "win_registry", lambda key, name: "India Standard Time")
-    assert netmap.system_timezone() == "Asia/Calcutta"
+    assert netmap.system_timezone() == "Asia/Kolkata"
     monkeypatch.setattr(osplat, "win_registry", lambda key, name: "Nowhere Standard Time")
     assert netmap.system_timezone() is None
 

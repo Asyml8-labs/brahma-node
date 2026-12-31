@@ -221,3 +221,41 @@ async fn before_the_node_says_how_the_page_is_told_to_try_again() {
     assert_eq!(r.status(), 503);
     assert_eq!(r.headers()["retry-after"], "2");
 }
+
+#[tokio::test]
+async fn a_phones_clip_goes_to_the_host_whole_and_at_most_a_minute_of_it() {
+    use base64::Engine as _;
+    let h = home();
+    echo(h.path());
+    let v = voice(h.path(), "");
+    let clip = vec![7u8; 3 * 32_000]; // over what one browser chunk may hold
+    let r = |b: Vec<u8>| req("POST", b);
+    let (code, _, b) = send(&v, "transcribe", r(clip.clone())).await;
+    assert_eq!(code, 200, "{b}");
+    let want = base64::engine::general_purpose::STANDARD.encode(&clip);
+    assert_eq!(b["op"], "transcribe");
+    assert_eq!(b["args"], json!({"pcm_b64": want}));
+    assert_eq!(send(&v, "audio", r(clip)).await.0, 413);
+    let long = vec![0u8; MAX_CLIP + 1];
+    assert_eq!(send(&v, "transcribe", r(long)).await.0, 413);
+}
+
+#[tokio::test]
+async fn sounds_are_named_and_kept_for_the_chat() {
+    let h = home();
+    echo(h.path());
+    let v = voice(h.path(), "");
+    let clip = |n: usize| req("POST", vec![0u8; n]);
+    let (code, _, b) = send(&v, "sounds", clip(160_000)).await;
+    assert_eq!((code, &b["op"]), (200, &json!("sounds")), "{b}");
+    let id = b["sound_id"].as_str().unwrap();
+    let items = v.sounds.for_chat(&json!({"sound_id": id}));
+    assert_eq!(items["items"][0]["kind"], "sound");
+    assert_eq!(items["items"][0]["warnings"], json!([]));
+    assert_eq!(send(&v, "sounds", clip(MAX_SOUNDS + 1)).await.0, 413);
+
+    let h = home();
+    serve(h.path(), |_, _| Err("no_sounds".into()));
+    let (code, _, b) = send(&voice(h.path(), ""), "sounds", clip(32_000)).await;
+    assert_eq!((code, b), (200, json!({"state": "missing"})));
+}

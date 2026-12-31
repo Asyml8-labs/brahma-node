@@ -13,7 +13,7 @@
                                                                        add camera: the chat's live camera;
                                                                        add vision-perception: the same, with finding
                                                                        things by name and distance;
-                                                                       add stt|tts|vad|pocket: voice, docs/voice.md;
+                                                                       add stt|tts|vad|sounds|pocket: voice, docs/voice.md;
                                                                        add image|video|music: generation models,
                                                                        docs/generation.md)
   brahma models personalize NAME [--text PATH...]                     a smaller copy fitted to your own chats
@@ -38,6 +38,7 @@
   brahma device pair [--name N] [--host H] [--port P]                 pair a phone or tablet: prints its link (a secret)
   brahma device list | revoke ID                                      your account's devices and the attached ones;
                                                                       stop an attached one from attaching
+  brahma get-key [EMAIL]                                              get an activation key by email
   brahma activate KEY [--url U] [--name N] [--contribute]             activate this node with a Mybrahma key
   brahma pair LINK [--url U] [--name N]                               add this node to your account from another device
   brahma device add                                                   a pairing link and QR code for a new device
@@ -75,6 +76,7 @@ import webbrowser
 
 from . import attachment_models, config, identity, ports, usage, version
 from . import catalog, osplat
+from .nodename import device_id, title
 from .privatefile import brahma_home
 
 HOME = brahma_home()
@@ -426,9 +428,9 @@ def node_argv(cfg: dict) -> list[str]:
             argv += [flag, perf_value(key, cfg[key])]
     if cfg.get("devices_port"):             # brahma device pair turns it on (docs/attach-protocol.md)
         argv += ["--devices-port", str(int(cfg["devices_port"]))]
-        for key in ("devices_tls_port", "node_api", "node_domain"):        # node HTTPS names (docs/node-https.md)
-            if cfg.get(key):
-                argv += ["--" + key.replace("_", "-"), str(cfg[key])]
+    for key in ("devices_tls_port", "node_api", "node_domain"):            # node HTTPS names (docs/node-https.md)
+        if cfg.get(key) is not None:                                       # an empty node_api turns them off
+            argv += ["--" + key.replace("_", "-"), str(cfg[key])]
     return argv
 
 
@@ -846,7 +848,7 @@ def cmd_lan(a) -> None:
     if not st.get("on"):
         print(f"Automatic LAN mesh: off ({st.get('why', '')}). Join by hand: brahma key, then brahma join KEY.")
         return
-    print(f"Automatic LAN mesh: on. This node: {st['name']}, mesh {st['mesh']}, {st['members']} member(s).")
+    print(f"Automatic LAN mesh: on. This node: {st['title']}, mesh {st['mesh']}, {st['members']} member(s).")
     peers = st.get("peers") or []
     print(f"Also reached by address: {', '.join(peers)}" if peers else
           "No machines added by address (if your router blocks multicast: brahma lan peer add IP)")
@@ -862,17 +864,17 @@ def cmd_lan(a) -> None:
         if hl.get("hint"):
             print(f"  {hl['hint']}")
     for r in st.get("requests", []):
-        what = (f"approving adds {r['name']} to your Mybrahma account" if r.get("link") == "give"
-                else f"approving adds this machine to {r['name']}'s Mybrahma account" if r.get("link") == "take"
-                else f"approving moves THIS machine into {r['name']}'s mesh" if r.get("we_join")
-                else f"{r['name']} wants to join this mesh")
+        what = (f"approving adds {r['title']} to your Mybrahma account" if r.get("link") == "give"
+                else f"approving adds this machine to {r['title']}'s Mybrahma account" if r.get("link") == "take"
+                else f"approving moves THIS machine into {r['title']}'s mesh" if r.get("we_join")
+                else f"{r['title']} wants to join this mesh")
         print(f"  request {r['id']}: {what} ({r['host']}), code {r['code']}"
               f"{', approved on that node' if r.get('approved_there') else ''}. "
               f"Check the code matches on both screens, then: brahma lan approve {r['id']}  (or deny)")
         if r.get("models_note"):
             print(f"    {r['models_note']}")
     for h in st.get("recent", [])[-5:]:
-        print(f"  {time.strftime('%Y-%m-%d %H:%M', time.localtime(h['at']))}  {h['name']} ({h['host']}): "
+        print(f"  {time.strftime('%Y-%m-%d %H:%M', time.localtime(h['at']))}  {h['title']} ({h['host']}): "
               f"{h['outcome']}, {h['why']}")
 
 
@@ -930,7 +932,7 @@ def cmd_status(a) -> None:
     print(f"version: this install {version.__version__} (protocol {version.PROTOCOL}), "
           f"running node {_safe(info.get('software'))} (protocol {_safe(info.get('protocol'))})")
     for n in st.get("nodes", []):
-        print(f"  node {n['node_id']}: tier {n['tier']}, capacity {n['capacity']}, "
+        print(f"  {_safe((info.get('names') or {}).get(str(n['node_id'])) or title(None, n['node_id']), 80)}: tier {n['tier']}, capacity {n['capacity']}, "
               f"{n.get('hosted', 0)} experts hosted, "
               f"{len(n['resident']) if isinstance(n.get('resident'), list) else n.get('resident', '?')} in RAM, "
               f"kernel {n.get('kernel')}, "
@@ -1032,7 +1034,8 @@ def cmd_update(a) -> None:
     print("  automatic updates: " + (
         'off ("auto_update": false in config.json, or no node configured)'
         if not (os.path.isfile(CONFIG) and auto_update(load_config())) else
-        f"off, there is no git checkout to ask for releases ({how} install)" if repo is None else
+        f"not from here, there is no git checkout to ask for releases ({how} install); "
+        "the Mybrahma app updates itself (Settings > Updates)" if repo is None else
         f"reports releases only, it does not install them ({how} install)" if not can_install else
         "on (the running node checks morning and night while idle, and installs a newer release; docs/releases.md)"))
     print("  release signatures: " + (f"required, by one of {len(updater.SOFTWARE_KEYS)} pinned release key(s)"
@@ -1051,9 +1054,9 @@ def cmd_update(a) -> None:
     py = f"uv pip install --python {sys.executable}"
     import platform
     from . import edition
-    lockfile = ("requirements-intel-mac.lock" if (sys.platform, platform.machine()) == ("darwin", "x86_64")
-                else "requirements.lock" if edition.excluded("kokoro")      # enterprise: no Kokoro (GPL)
-                else "requirements-voice.lock")             # the lock install.sh picks
+    intel_mac = "-intel-mac" if (sys.platform, platform.machine()) == ("darwin", "x86_64") else ""
+    voice = "" if edition.excluded("kokoro") else "-voice"      # enterprise: no Kokoro (GPL)
+    lockfile = f"requirements{intel_mac}{voice}.lock"           # the lock install.sh picks
     lock = f"{py} --no-deps --require-hashes {torch_index}-r '{path}/{lockfile}'\n  {py} --no-deps --no-build-isolation --reinstall-package brahma-mesh"
     reinstall = {"copy": f"{lock} '{path}'      # as install.sh does",
                  "editable": f"{lock} -e '{path}'   # only if dependencies changed"}.get(kind)
@@ -1592,7 +1595,11 @@ def cmd_models(a) -> None:
     if a.action == "add" and a.name in ("camera", "vision-perception"):
         from .senses import eyes_models as em
         print(f"Fetching the eyes' models into {em.vp_dir()} ...")
-        for k, v in em.install(log=lambda s: print(s, flush=True), everything=a.name != "camera").items():
+        try:
+            done = em.install(log=lambda s: print(s, flush=True), everything=a.name != "camera")
+        except RuntimeError as e:                           # Settings shows the last line
+            sys.exit(str(e))
+        for k, v in done.items():
             print(f"  {k:<30} {v}")
         print("Ready. Check them with: brahma senses eyes doctor")
         return
@@ -1734,6 +1741,7 @@ def cmd_senses(a) -> None:
                                                      "not available (macOS 26+ and brahma senses build)"))
         print("           Parakeet TDT 0.6B v3: " + ("installed" if av["stt"] else "not installed (brahma models add stt)"))
         print("           Silero VAD:           " + ("installed" if av["vad"] else "not installed (brahma models add vad)"))
+        print("           CED-Tiny (sounds):    " + ("installed" if av["sounds"] else "not installed (brahma models add sounds)"))
         print("  speaking Kokoro-82M:           " + ("installed" if av["tts"] else
                                                      "not in this build" if speech.excluded("tts") else
                                                      "not installed (brahma models add tts)"))
@@ -1984,6 +1992,32 @@ def _node_reload_mesh_key(reason: str) -> None:
               "restart it to use the new key (brahma service restart).")
 
 
+def cmd_get_key(a) -> None:
+    """brahma get-key: an activation key by email, without the website. With --json (the desktop app) one
+    step: {"email", "name"} or {"email", "code"} on stdin, {"message"?} or {"error"} on stdout."""
+    from .mybrahma.agent import AgentError
+    ag = _mybrahma_agent()
+    if a.json:
+        try:
+            q = json.loads(sys.stdin.read(4096))
+            out = ag.get_key(*(str(q.get(k) or "") for k in ("email", "name", "code")), url=a.url)
+        except (AgentError, ValueError) as e:
+            out = {"error": str(e)}
+        print(json.dumps(out))
+        return
+    try:
+        email = a.email or input("Email: ")
+        ag.get_key(email, name=a.name or input("Your name: "), url=a.url)
+        r = ag.get_key(email, code=input(f"Enter the 6-digit code sent to {email}: ") or "-", url=a.url)
+    except (AgentError, ValueError) as e:
+        sys.exit(f"No key was sent: {e}")
+    except (EOFError, KeyboardInterrupt):
+        sys.exit(1)
+    print(r["message"])
+    if r["key"] in ("sending", "sent"):
+        print("Then run: brahma activate KEY")
+
+
 def cmd_activate(a) -> None:
     """brahma activate KEY / brahma pair LINK: join a Mybrahma account (docs/design/mybrahma-app.md)."""
     from .mybrahma.agent import AgentError
@@ -1998,7 +2032,7 @@ def cmd_activate(a) -> None:
     except (AgentError, ValueError) as e:
         sys.exit(f"Not {'activated' if hasattr(a, 'key') else 'paired'}: {e}")
     node = r.get("node") or {}
-    print(f"{'Activated' if r['how'] == 'activate' else 'Paired'}: {node.get('name') or 'this device'}.")
+    print(f"{'Activated' if r['how'] == 'activate' else 'Paired'}: {title(node.get('name'), ag.ident.ring_id)}.")
     try:
         ag.speed_test()
     except (AgentError, MothershipError):
@@ -2053,7 +2087,7 @@ def _account_action(a) -> None:
         print("This device left your account. To use it again, pair it from another of your devices. If it was the "
               "only one, the key from your activation email works again: brahma activate KEY")
         return
-    print(f"{'Unpaired' if a.action == 'unpair' else 'Evicted'} {t.get('name') or a.target}. Its certificate is revoked.")
+    print(f"{'Unpaired' if a.action == 'unpair' else 'Evicted'} {title(t.get('name') or a.target, device_id(t))}. Its certificate is revoked.")
     if a.action == "evict":
         print(f"Your LAN mesh key was replaced and sent to your other {r.get('mesh_keys_stored', 0)} device(s); "
               "phones and tablets attached for expert hosting pair again (brahma device pair).")
@@ -2121,7 +2155,7 @@ def cmd_device(a) -> None:
             for d in acct:
                 me = "  (this one)" if d.get("public_key") == ag.ident.key else ""
                 seen = "online" if d.get("online") else ("last seen " + str(d.get("last_seen") or "?")[:16])
-                print(f"  {str(d.get('public_key', ''))[:16]}  {_safe(d.get('name') or '-', 28):28}  "
+                print(f"  {str(d.get('public_key', ''))[:16]}  {_safe(title(d.get('name'), device_id(d)), 36):36}  "
                       f"{_safe(d.get('platform') or '?', 8):8}  {seen}{me}")
             print("\nAttached for expert hosting:")
         rows = reg.list()
@@ -2153,9 +2187,10 @@ def _https_run(cfg: dict, renew: bool = False) -> dict | None:
     argv = [exe, "https", "--home", HOME, "--port", str(port)]
     bind = cfg.get("devices_bind") or (None if cfg.get("lan") else cfg.get("host"))
     argv += ["--bind", bind] if bind else []
-    argv += ["--domain", cfg["node_domain"]] if cfg.get("node_domain") else []
+    names = config.node_names(cfg.get("node_api"), cfg.get("node_domain"))
+    argv += ["--domain", names[1]] if names else []
     argv += ["--renew"] if renew else []
-    env = {**os.environ, "BRAHMA_NODE_API": cfg.get("node_api") or os.environ.get("BRAHMA_NODE_API") or ""}
+    env = {**os.environ, "BRAHMA_NODE_API": names[0] if names else ""}
     try:
         out = subprocess.run(argv, env=env, capture_output=True, text=True, timeout=300).stdout
         st = json.loads(out.strip().splitlines()[-1])
@@ -2165,7 +2200,7 @@ def _https_run(cfg: dict, renew: bool = False) -> dict | None:
 
 
 def _https_status(cfg: dict) -> dict | None:
-    if not (cfg.get("node_api") or os.environ.get("BRAHMA_NODE_API")):
+    if not config.node_names(cfg.get("node_api"), cfg.get("node_domain")):
         return None
     st = _https_run(cfg)
     return st if st and "error" not in st else None
@@ -2174,9 +2209,9 @@ def _https_status(cfg: dict) -> dict | None:
 def _device_https(a, cfg: dict) -> None:
     """brahma device https [--renew]: the node's HTTPS name, its certificate and the last renewal error."""
     if a.renew:
-        if not (cfg.get("node_api") or os.environ.get("BRAHMA_NODE_API")):
-            sys.exit("Secure names are off. Set \"node_api\" in ~/.brahma/config.json (or BRAHMA_NODE_API) to the "
-                     "mothership's Edge Functions URL, then run this again (docs/node-https.md).")
+        if not config.node_names(cfg.get("node_api"), cfg.get("node_domain")):
+            sys.exit("Secure names are off: \"node_api\" in ~/.brahma/config.json (or BRAHMA_NODE_API) is empty. "
+                     "Remove it, then run this again (docs/node-https.md).")
         print("Publishing this node's LAN addresses and asking for a certificate (this can take up to two "
               "minutes) ...")
     st = _https_run(cfg, renew=a.renew)
@@ -2197,7 +2232,7 @@ def _device_https(a, cfg: dict) -> None:
     addrs = ", ".join(st["a"] + st["aaaa"]) or "-"
     print(f"Addresses     {addrs}" + (f" (last update failed: {st['dns_error']})" if st["dns_error"] else ""))
     if st["state"] == "off":
-        print("\nTurn it on: set \"node_api\" (and \"node_domain\") in ~/.brahma/config.json, then "
+        print("\nTurn it on: remove the empty \"node_api\" from ~/.brahma/config.json (or BRAHMA_NODE_API), then "
               "brahma service restart.")
     if a.renew and st["state"] != "ok":
         sys.exit(1)
@@ -2498,7 +2533,7 @@ def main(argv=None) -> None:
     p.add_argument("--no-chats", action="store_true", help="write the archive and context folder only")
     p.add_argument("--dry-run", action="store_true", help="read and count; write nothing")
     p.set_defaults(fn=cmd_import)
-    p = sub.add_parser("bot", help="mybrahma.bot: do a web task in Chrome with this node's model (docs/bot.md)")
+    p = sub.add_parser("bot", help="Brahma Bot: do a web task in Chrome with this node's model (docs/bot.md)")
     p.add_argument("task", nargs="+", help="what to do, in plain words")
     p.add_argument("--browser", choices=("user", "bot"), default="user",
                    help="user: your Chrome and its sign-ins, through the Playwright Extension; "
@@ -2513,6 +2548,12 @@ def main(argv=None) -> None:
     p = sub.add_parser("mcp", help="serve Brahma's chats, notes and local model to Claude over MCP (docs/mcp-server.md)")
     p.add_argument("action", choices=["serve"], help="serve: speak MCP on stdin/stdout (the client starts this)")
     p.set_defaults(fn=cmd_mcp)
+    p = sub.add_parser("get-key", help="get an activation key by email")
+    p.add_argument("email", nargs="?")
+    p.add_argument("--name", default=None, help="your name")
+    p.add_argument("--url", default=None, help="the mothership's address (default: mybrahma_url in config.json)")
+    p.add_argument("--json", action="store_true", help=argparse.SUPPRESS)
+    p.set_defaults(fn=cmd_get_key)
     p = sub.add_parser("activate", help="activate this node with the key from your Mybrahma approval email")
     p.add_argument("key")
     p.add_argument("--url", default=None, help="the mothership's address (default: mybrahma_url in config.json)")

@@ -2,11 +2,12 @@
 //! brahma-expertd's side of the node's chats: the control ops that load models and run a reply
 //! (`chat_models`, `chat_mesh`, `generate`).
 //!
-//! * `chat_models` `{"node_id", "models": [{"dir", "name", "ns", "primary", "variants"}]}` ->
+//! * `chat_models` `{"node_id", "models": [{"dir", "name", "ns", "primary", "variants", "away"}]}` ->
 //!   `{"models": [names], "variant_errors"?}`: the models to serve, primary first, sent by the node once it has checked each
 //!   model's files against its release (hfengine.load). New models are opened, missing ones
 //!   dropped; the reply comes when they are loaded. `variants` `[{"id", "dir"}]` are the overlays
-//!   chats may name on the model, checked and accepted (brahma/variants.py).
+//!   chats may name on the model, checked and accepted (brahma/variants.py). `away`: this computer is
+//!   too small for the model's dense layers, so its chats run on another (chatplace.rs `Biggest`).
 //! * `chat_mesh` `{"node_id", "board", "hosts", "routes"}`: where the chats' experts are on the
 //!   mesh, pushed by the node at load and every few seconds (mesh.rs).
 //! * `generate` `{<hfengine.generate's keywords>}` -> `{"result": <its return dict>}`: one reply
@@ -277,6 +278,7 @@ fn specs_of(req: &Value) -> Result<Vec<ModelSpec>, String> {
                 name: s("name").unwrap_or_else(|| dir.clone()),
                 ns: s("ns").unwrap_or_default(),
                 primary: m.get("primary").and_then(Value::as_bool).unwrap_or(false),
+                away: m.get("away").and_then(Value::as_bool).unwrap_or(false),
             })
         })
         .collect()

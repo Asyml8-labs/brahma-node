@@ -78,6 +78,7 @@ _HOSTING_ERRORS = {"ValueError": ValueError, "KeyError": KeyError, "PermissionEr
 # answers them itself, and `node_report` too (server.rs, telemetry.rs).
 FEDERATED_COORDINATOR_OPS = {"renew", "route_get", "routes_all"}
 OWN_ID_OPS = {"renew"}
+STEP_DOWN_S = 30.0          # how long a second coordinator of one model sees the first before it steps down
 TELEMETRY_PUSH_S = 1.0                    # the node's report to its front (peers' telemetry op reads it)
 MAX_INVALIDATIONS = 1 << 15               # routes in one invalidate_routes call (the coordinator sends 2048)
 SESSION_MAX_BYTES = 4 * 1024 * 1024       # any other Control body from a federated session
@@ -754,15 +755,11 @@ class ShardNode(pb_grpc.ClusterMeshServiceServicer):
         return await self._front({"op": op, **payload}, timeout=timeout)
 
     def _idle_for(self) -> float:
-        """Seconds since this node last did model work or its front touched its store."""
-        if self.inflight:
+        """Seconds since this node last did model work; 0 while it does, or while its store hands rows to another
+        node. Reads of the store don't count: the coordinator makes some every graph_interval_s with nobody there."""
+        if self.inflight or (self._front_status("store") or {}).get("handing_off"):
             return 0.0
-        st = self._front_status("store") or {}
-        if st.get("handing_off"):
-            return 0.0
-        idle = time.time() - self.last_active
-        store_idle = st.get("idle_s")
-        return min(idle, float(store_idle)) if isinstance(store_idle, (int, float)) else idle
+        return time.time() - self.last_active
 
     def _note_foreign(self) -> None:
         before, now = self.__dict__.get("_noted", frozenset()), self.foreign
@@ -789,6 +786,8 @@ class ShardNode(pb_grpc.ClusterMeshServiceServicer):
 
     def _config(self) -> dict:
         """config.json, re-read when it changes so `brahma peer add/remove` applies without a restart."""
+        if not self.cfg.identity_home:                      # started by hand, without a home
+            return {}
         path = os.path.join(self.cfg.identity_home, "config.json")
         try:
             mtime = os.stat(path).st_mtime_ns
@@ -1047,6 +1046,39 @@ class ShardNode(pb_grpc.ClusterMeshServiceServicer):
             except Exception:
                 write_private(path, before)                     # not joined: stay the node it was
                 raise
+
+    def _step_down(self, now: float) -> bool:
+        """One coordinator per model on a LAN. The merge settles it at a join, but a node that joins with
+        another model stays a coordinator, and may then restart on the keeper's model; or two nodes join at
+        once. Each then places the same experts and neither hears the other's hosts. The lowest id stays, the
+        one members already follow (call_coordinator); any other becomes a member, after STEP_DOWN_S of seeing
+        it, and restarts. True when it does."""
+        from . import models_api
+        if not self.coordinator or os.environ.get(models_api.RUN_ENV) != "1":
+            return False                                   # a node started by hand keeps the role it was given
+        foreign = self.foreign
+        above = [n for n, m in self.members.items() if n < self.node_id and m.get("coordinator")
+                 and not m.get("key") and n not in foreign]
+        if not above:
+            self._rival_since = None
+            return False
+        since = self.__dict__.get("_rival_since")
+        if since is None:
+            self._rival_since = since = now
+        if now - since < STEP_DOWN_S or self.inflight:
+            return False
+        from .privatefile import config_lock, write_private
+        path = os.path.join(self.cfg.identity_home, "config.json")
+        with config_lock:
+            with open(path) as f:
+                cfg = json.load(f)
+            cfg["coordinator"] = False
+            write_private(path, json.dumps(cfg, indent=2))
+        log.warning("lan: node %d already coordinates this node's model: this node stops being a coordinator "
+                    "and restarts as a member", min(above))
+        self._rival_since = float("inf")                   # once: the restart is on its way
+        models_api.request_restart()
+        return True
 
     def _mesh_key_replaced(self, reason: str) -> None:
         """The account's LAN mesh key changed (an eviction, or this device left the account). The key is in
@@ -2556,6 +2588,26 @@ class ShardNode(pb_grpc.ClusterMeshServiceServicer):
         self.hibernations += 1
         return {"flushed": n}
 
+    async def op_switch_model(self, p):
+        """Point this node's config at an installed chat model and restart into it: a computer of the same owner
+        shares a model with this one (meshswitch.py). LAN only: not in FEDERATED_OPS."""
+        model_id = p.get("id") if isinstance(p, dict) else None
+        if not isinstance(model_id, str):
+            raise ValueError("send {\"id\": \"<model id from /api/models>\"}")
+        from . import models_api
+        if models_api.restart_pending():
+            raise RuntimeError("a restart is already under way")
+        lead = p.get("coordinator")                    # a model shared by the owner's computers (meshswitch.py)
+        shared = {"coordinator": lead} if isinstance(lead, bool) else {}
+        await asyncio.to_thread(models_api.write_model_config, model_id, **shared)
+        await asyncio.to_thread(models_api.request_restart)
+        return {"ok": True, "restarting": True, "id": model_id}
+
+    async def op_model_check(self, p):
+        """Whether this node can switch to the model the caller is about to share with it (meshswitch.py)."""
+        from . import meshswitch
+        return await asyncio.to_thread(meshswitch.check, self, p.get("base") if isinstance(p, dict) else None)
+
     # -- token-route warming (tokenroutes.py): expert ids a token node expects to need; LAN only ---
     WARM_MAX = 512
 
@@ -2762,6 +2814,10 @@ class ShardNode(pb_grpc.ClusterMeshServiceServicer):
                 self._mesh_profile_update()
             except Exception as e:                    # a bad view entry must not stop the loop
                 log.warning("mesh profile: %s", e)
+            try:
+                self._step_down(time.monotonic())
+            except Exception as e:
+                log.warning("lan: could not stop being a second coordinator: %s", e)
 
     async def _probe_network(self) -> None:
         """Network calibration, off the startup path: tokens never wait for it.
@@ -2824,7 +2880,7 @@ class ShardNode(pb_grpc.ClusterMeshServiceServicer):
         self._tasks.append(asyncio.ensure_future(self._sync_routing_loop()))
         if self.twin.mode != "off":
             self._tasks.append(asyncio.ensure_future(self._train_twin()))
-        if self.cfg.auto_update == "on" and os.environ.get("BRAHMA_RUN") == "1":    # a node `brahma run` started
+        if os.environ.get("BRAHMA_RUN") == "1":    # a node `brahma run` started
             from . import updater
             self._tasks.append(spawn(updater.run(self), self._bg, "software updates"))
         if self.receipts:

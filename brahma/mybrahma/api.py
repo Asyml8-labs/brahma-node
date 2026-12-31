@@ -27,7 +27,7 @@ from ..auth import jose
 
 FUNCTIONS = {"challenge": "activate-challenge", "activate": "activate", "pair": "pair",
              "heartbeat": "node-heartbeat", "unpair": "node-unpair", "speedtest": "node-speedtest",
-             "directory": "directory", "revocations": "revocations"}
+             "directory": "directory", "revocations": "revocations", "app_key": "app-key"}
 PLATFORMS = ("macos", "windows", "linux", "android", "ios", "ipados")
 ENV_URL = "BRAHMA_MYBRAHMA_URL"
 DEFAULT_URL = "https://objcclsdpubwjwmkltsr.supabase.co/functions/v1"   # the production mothership
@@ -42,7 +42,7 @@ PAIR_LIFETIME_S = 600
 PAIR_LINK = "mybrahma://pair?token="
 
 # request body caps the mothership enforces (bytes)
-CAPS = {"challenge": 1024, "activate": 16384, "pair": 16384, "heartbeat": 65536, "unpair": 262144}
+CAPS = {"challenge": 1024, "activate": 16384, "pair": 16384, "heartbeat": 65536, "unpair": 262144, "app_key": 4096}
 
 # error codes the node acts on (docs/mybrahma-api.md, "Errors")
 MESSAGES = {
@@ -69,6 +69,33 @@ MESSAGES = {
     "unreachable": "The mothership can't be reached right now.",
     "not_configured": "The mothership isn't set up yet.",
     "server_error": "The mothership had a problem. Try again later.",
+}
+
+
+# what the app-key function refuses (supabase/functions/waitlist-join/handler.ts)
+KEY_MESSAGES = {
+    "name": "Enter your name.",
+    "email": "That email address doesn't look right. Check it and try again.",
+    "email_domain": "That email's domain doesn't accept mail. Use an address you read.",
+    "email_disposable": "Throwaway inboxes can't get a key. Use an address you'll keep.",
+    "rate_limited": "Too many tries from your network. Try again in an hour.",
+    "pin_too_soon": "A code was sent less than 30 seconds ago. Check your inbox and spam folder.",
+    "pin_too_many": "Too many codes for this email. Try again later.",
+    "pin_wrong": "That code isn't right. Check the email and try again.",
+    "pin_expired": "That code has expired. Send a new one.",
+    "pin_locked": "Too many wrong codes. Send a new one.",
+    "mail": "The email couldn't be sent. Try again in a few minutes.",
+    "unreachable": "Can't reach mybrahma.com. Check your internet connection and try again.",
+}
+KEY_ELSEWHERE = "A key can't be sent from here right now. Get one at mybrahma.com instead."
+
+# how the person's key stands once their code matched (public.mb_app_key in supabase/nodes.sql)
+KEY_STATES = {
+    "sending": "Your key is on its way to your email. It takes about a minute.",
+    "sent": "Your key was emailed a few minutes ago. Check your spam folder too.",
+    "used": "Your key has already activated a device. On that device, open Settings > Add a device to link this "
+            "computer. If you no longer have it, write to help@asyml8.com.",
+    "waiting": "You're on the list. Your key comes by email when your place opens.",
 }
 
 
@@ -203,6 +230,24 @@ class Client:
 
     def pair(self, fields: dict) -> dict:
         return self._call("POST", "pair", fields)[1]
+
+    def request_key(self, email: str, name: str) -> dict:
+        """Email a 6-digit code to `email`, the first step to an activation key. The answer is the same for
+        every address, on the list or not."""
+        return self._key({"email": email, "full_name": name})
+
+    def confirm_key(self, email: str, code: str) -> dict:
+        """The code from that email: the key then goes to the address. {"key": a KEY_STATES name, "message"}."""
+        state = self._key({"action": "verify", "email": email, "pin": code}).get("key")
+        state = state if state in KEY_STATES else "waiting"
+        return {"key": state, "message": KEY_STATES[state]}
+
+    def _key(self, body: dict) -> dict:
+        try:
+            return self._call("POST", "app_key", body)[1]
+        except MothershipError as e:
+            e.args = (KEY_MESSAGES.get(e.code, KEY_ELSEWHERE),)
+            raise
 
     def directory(self) -> dict:
         return self._call("GET", "directory")[1]

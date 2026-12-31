@@ -5,7 +5,7 @@
  * identical by scripts/build_geo_data.py's consumers; tests/test_netmap.py checks they match).
  *
  *   const g = BrahmaGlobe(canvas, geo, {onSelect, onHover, theme, kinds});
- *   g.setPoints([{id, lat, lon, kind, size, label, color}])   // lat null: an orbiting "unknown" satellite
+ *   g.setPoints([{id, lat, lon, kind, size, label, color}])   // a point without a lat is left out: its place is unknown
  *   g.setArcs([{a, b, kind, width, dashed, label}])
  *   g.pulse(a, b, {color, ms})                                // a light running along a->b
  *   g.flyTo(lat, lon, zoom) ; g.select(id) ; g.setZoom(z) ; g.setTheme(theme, kinds) ; g.destroy()
@@ -121,11 +121,12 @@
       var next = {};
       var groups = {};
       list.forEach(function (p) {
+        if (p.lat == null) return;          // no place, no dot: the page lists it instead
         var old = byId[p.id] || {};
         var q = Object.assign({ born: old.born || performance.now(), flash: old.flash || 0 }, p);
-        q.v = p.lat == null ? null : vec(p.lat, p.lon);
+        q.v = vec(p.lat, p.lon);
         next[p.id] = q;
-        if (q.v) { var key = p.lat.toFixed(2) + "," + p.lon.toFixed(2); (groups[key] = groups[key] || []).push(q); }
+        var key = p.lat.toFixed(2) + "," + p.lon.toFixed(2); (groups[key] = groups[key] || []).push(q);
       });
       // nodes at one place (a LAN, a city) fan out around it, a fixed number of pixels apart
       Object.keys(groups).forEach(function (k) {
@@ -135,8 +136,6 @@
         g.forEach(function (q) { q.ring = -1; q.ringN = 0; });
         if (g.length > 1) ring.forEach(function (q, i) { q.ring = i; q.ringN = ring.length; });
       });
-      var unk = list.filter(function (p) { return p.lat == null; });
-      unk.forEach(function (p, i) { next[p.id].orbit = i / Math.max(1, unk.length); });
       points = Object.keys(next).map(function (k) { return next[k]; });
       byId = next;
       if (selected && !byId[selected]) selected = null;
@@ -144,13 +143,7 @@
     function setArcs(list) { arcs = list.slice(); }
 
     // the drawn position of a point this frame: 3D unit-ish vector (radius r)
-    function where(p, now) {
-      if (!p.v) {                         // unknown place: a satellite on a slow polar-ish orbit
-        var a = p.orbit * TAU + now / 24000, tilt = 0.5;
-        var x = Math.cos(a), y = Math.sin(a) * Math.cos(tilt), z = Math.sin(a) * Math.sin(tilt);
-        var ra = (view.lon + 90) * D2R;   // keep the ring facing the viewer
-        return { v: [x * Math.cos(ra) - y * Math.sin(ra), x * Math.sin(ra) + y * Math.cos(ra), z], r: 1.32 };
-      }
+    function where(p) {
       if (p.ring < 0) return { v: p.v, r: 1.002 };
       // fan out: rings of 8 around the place, a fixed number of screen pixels out
       var band = Math.floor(p.ring / 8), px = (16 + 14 * band) * clamp(view.zoom * 0.7, 1, 10), n = Math.min(8, p.ringN - band * 8);
@@ -322,7 +315,7 @@
 
       // nodes' positions this frame
       var pos = {};
-      points.forEach(function (p) { var q = where(p, now); var s = project(q.v, q.r); pos[p.id] = { p: p, q: q, s: s, hid: hidden(s) }; });
+      points.forEach(function (p) { var q = where(p); var s = project(q.v, q.r); pos[p.id] = { p: p, q: q, s: s, hid: hidden(s) }; });
 
       // arcs
       ctx.globalCompositeOperation = TH ? "source-over" : "lighter";
@@ -372,7 +365,7 @@
       var hits = [];
       points.forEach(function (p) {
         var P = pos[p.id], s = P.s, c = p.color || K[p.kind] || K.unknown;
-        var far = P.hid ? 0.12 : 1, size = (p.size || (p.kind === "self" ? 9 : 6)) * (0.9 + 0.12 * Math.sqrt(view.zoom)) * (p.v ? 1 : 1.25);
+        var far = P.hid ? 0.12 : 1, size = (p.size || (p.kind === "self" ? 9 : 6)) * (0.9 + 0.12 * Math.sqrt(view.zoom));
         var fl = p.flash ? clamp(1 - (now - p.flash) / 700, 0, 1) : 0;
         var breathe = 0.85 + 0.15 * Math.sin(now / 600 + (p.id.length * 1.7));
         var born = clamp((now - p.born) / 900, 0, 1);
@@ -402,7 +395,7 @@
         var show = o.labels && p.label && (isSel || isHov || p.kind === "self" || view.zoom > 2.5 || points.length <= 6);
         if (show) {
           ctx.font = (isSel ? "600 " : "") + "12px ui-sans-serif,-apple-system,system-ui,sans-serif";
-          var tw = ctx.measureText(p.label).width, lx = s[0] + 12, ly = s[1] - 10;
+          var tw = ctx.measureText(p.label).width, lx = Math.max(6, Math.min(s[0] + 12, view.w - tw - 6)), ly = s[1] - 10;   // kept inside the right edge
           var box = [lx - 4, ly - 12, lx + tw + 4, ly + 5];
           if (!isSel && !isHov && boxes.some(function (q) { return box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1]; })) return;
           boxes.push(box);
@@ -485,7 +478,7 @@
     }
     function select(id, quiet) {
       selected = id && byId[id] ? id : null;
-      if (selected && !quiet) { var p = byId[selected]; if (p.v) flyTo(p.lat, p.lon, Math.max(view.zoom, 3)); }
+      if (selected && !quiet) { var p = byId[selected]; flyTo(p.lat, p.lon, Math.max(view.zoom, 3)); }
     }
     function pulse(a, b, o2) {
       o2 = o2 || {};

@@ -235,6 +235,15 @@ fn it_refuses_what_is_too_long_and_calls_without_consent() {
         refused("transcribe", json!({"pcm_b64": long})),
         "audio over 60 s"
     );
+    let long = "A".repeat((11 * 32_000usize).div_ceil(3) * 4);
+    assert_eq!(
+        refused("sounds", json!({"pcm_b64": long})),
+        "audio over 10 s"
+    );
+    assert_eq!(
+        refused("sounds", json!({"pcm_b64": "AAAA"})),
+        brahma_senses::models::NO_SOUNDS
+    );
     assert_eq!(
         refused("tts", json!({"text": "a".repeat(2001)})),
         "text over 2000 characters"

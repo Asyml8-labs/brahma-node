@@ -111,6 +111,7 @@ public enum Pairing {
         let session = URLSession(configuration: cfg, delegate: NoRedirects(), delegateQueue: nil)
         defer { session.finishTasksAndInvalidate() }
         var req = URLRequest(url: link)
+        req.httpMethod = "POST"
         req.setValue(device, forHTTPHeaderField: "User-Agent")
         let (_, resp) = try await data(session, req)
         let code = resp.statusCode

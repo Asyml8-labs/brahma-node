@@ -74,6 +74,7 @@ function hwLine(n){const h=n.hw||{},bits=[];const nm=hwName(n);if(h.cpu&&h.cpu!=
 if(n.cores)bits.push(n.cores+' cores');if(n.ram_gb)bits.push(Math.round(n.ram_gb)+' GB');if(h.gpu&&!(h.cpu&&h.gpu.startsWith(h.cpu)))bits.push(h.gpu);if(h.os)bits.push(h.os);return bits.join(' · ')}
 const GROUPS=[['self','This node'],['lan','LAN'],['wan','WAN · federated'],['www','WWW · public']];
 const tcol=t=>css('--'+(['self','lan','wan','www'].includes(t)?t:'mut'));
+const nameOf=id=>(nodes.find(n=>n.node_id==id)||{}).title||'Node '+id;
 const tierOf=id=>(nodes.find(n=>n.node_id==id)||{}).tier||'lan';
 let geo={};
 function layout(){pos={};geo={groups:{},hub:null,h:0};const tn=info.token_node,me=nodes.find(n=>n.node_id==tn);
@@ -88,13 +89,13 @@ if(!nodes.length){$('#topo').innerHTML=`<text x="320" y="90" font-size="13" text
 const me=pos[tn];if(me)h+=`<line x1="${me.x}" y1="${me.y}" x2="${geo.hub.x}" y2="${geo.hub.y}" stroke="${wire}" stroke-width="5" stroke-linecap="round"/>`;
 Object.entries(geo.groups).forEach(([t,g])=>{const c=tcol(t);
 h+=`<line x1="${geo.hub.x}" y1="${geo.hub.y}" x2="${g.port.x}" y2="${g.port.y}" stroke="${wire}" stroke-width="5" stroke-linecap="round"/>`;
-h+=`<rect x="${g.x0}" y="${g.y0}" width="${g.w}" height="${g.h}" rx="14" fill="none" stroke="${c}" stroke-opacity=".55" stroke-dasharray="4 4"/><text x="${g.x0+14}" y="${g.y0+20}" font-size="12" fill="${c}" font-weight="600">${g.label} · ${g.n} node${g.n>1?'s':''}</text>`});
+h+=`<rect x="${g.x0}" y="${g.y0}" width="${g.w}" height="${g.h}" rx="14" fill="none" stroke="${c}" stroke-opacity=".55" stroke-dasharray="4 4"/><text x="${g.x0+14}" y="${g.y0+20}" font-size="12" fill="${c}" font-weight="600">${g.label} · ${g.n} other node${g.n>1?'s':''}</text>`});
 Object.values(pos).forEach(p=>{if(p.tier!=='self'){const g=geo.groups[p.tier];h+=`<line x1="${g.port.x}" y1="${g.port.y}" x2="${p.x}" y2="${p.y}" stroke="${wire}" stroke-width="1.5" opacity=".7"/>`}});
 if(Object.keys(geo.groups).length)h+=`<circle cx="${geo.hub.x}" cy="${geo.hub.y}" r="5" fill="${panel}" stroke="${mut}"/>`;
 Object.entries(pos).forEach(([id,p])=>{const c=tcol(p.tier),isT=+id===tn,r=isT?24:20,n=p.n,ms=(net.links||[]).find(l=>l.b==='n'+id);const lat=ms?(ms.live_ms??ms.rtt_ms):null;
-h+=`<g id="n${X(id)}"><title>${X('Node '+id+' · '+hwName(n)+(hwLine(n)?' · '+hwLine(n):'')+(n.emulated?' · simulated '+(n.hw_tier||'')+' tier':''))}</title><circle class="glow" cx="${p.x}" cy="${p.y}" r="${r+7}" fill="${c}" opacity="0"/><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${panel}" stroke="${c}" stroke-width="${isT?4:2.5}"/>
+h+=`<g id="n${X(id)}"><title>${X(n.title+' · '+hwName(n)+(hwLine(n)?' · '+hwLine(n):'')+(n.emulated?' · simulated '+(n.hw_tier||'')+' tier':''))}</title><circle class="glow" cx="${p.x}" cy="${p.y}" r="${r+7}" fill="${c}" opacity="0"/><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${panel}" stroke="${c}" stroke-width="${isT?4:2.5}"/>
 <text x="${p.x}" y="${p.y+4}" font-size="13" font-weight="650" text-anchor="middle" fill="${fg}">${X(id)}</text>
-<text x="${p.x}" y="${p.y-r-8}" font-size="10.5" text-anchor="middle" fill="${isT?css('--accent'):c}" font-weight="600">${X(trim((isT?'token node · ':'')+hwName(n),isT?40:24))}</text>
+<text x="${p.x}" y="${p.y-r-8}" font-size="10.5" text-anchor="middle" fill="${isT?css('--accent'):c}" font-weight="600">${X(trim((isT?'token node · ':'')+n.title,isT?40:24))}</text>
 <text x="${p.x}" y="${p.y+r+15}" font-size="10" text-anchor="middle" fill="${mut}">${X(trim([n.ram_gb?Math.round(n.ram_gb)+' GB':'',n.cores?n.cores+' cores':'',lat!=null&&!isT?(+lat).toFixed(1)+' ms':''].filter(Boolean).join(' · '),28))}</text>
 <text class="cnt" x="${p.x}" y="${p.y+r+28}" font-size="10" text-anchor="middle" fill="${mut}">${counts[id]||0} calls</text></g>`});
 h+='<g id="pulses"></g>';$('#topo').innerHTML=h;
@@ -130,7 +131,7 @@ $('#k3').textContent=stats.calls.toLocaleString();$('#k4').textContent=stats.cal
 
 async function play(ev,slow){const tn=info.token_node||1;
 if(ev.type==='prefill'){stage(1);const calls=ev.calls||[],byL={};calls.forEach(c=>(byL[c.layer]=byL[c.layer]||[]).push(c));
-cap(`<b>Prefill.</b> The prompt became <b>${X(ev.tokens)} tokens</b>. All of them pass through every layer together: attention runs on node ${tn}, then each token's router picks ${info.arch?.top_k} experts, and rows are batched per hosting node. ${calls.length.toLocaleString()} expert calls in ${X(ev.ms)} ms.`);
+cap(`<b>Prefill.</b> The prompt became <b>${X(ev.tokens)} tokens</b>. All of them pass through every layer together: attention runs on ${X(nameOf(tn))}, then each token's router picks ${info.arch?.top_k} experts, and rows are batched per hosting node. ${calls.length.toLocaleString()} expert calls in ${X(ev.ms)} ms.`);
 for(const l of Object.keys(byL).sort((a,b)=>a-b)){const cs=byL[l],hosts={};cs.forEach(c=>{hosts[c.host]=c;heat[c.layer][+c.expert.split('.E')[1]]+=c.rows||1;stats.calls++;if(c.enc==='INT4')stats.int4++;bump(c.host)});
 Object.keys(hosts).forEach(h=>glow(h,.35));const fl=Object.values(hosts).map(c=>fly(tn,c.host,c.enc==='INT4',slow?380:120));
 if(slow){drawHeat(cs.map(c=>({l:c.layer,e:+c.expert.split('.E')[1]})));kpis()}await Promise.all(fl);Object.keys(hosts).forEach(h=>glow(h,0))}
@@ -139,14 +140,14 @@ if(ev.type==='token'){stats.tok++;const span=document.createElement('span');span
 span.title=`token ${ev.step+1} · ${lat} ms · ${ev.calls.length} expert calls`;span.style.background=`color-mix(in srgb,${css('--accent')} ${Math.min(60,lat/12)}%,transparent)`;
 document.querySelectorAll('#tokens span.cur').forEach(s=>s.classList.remove('cur'));span.classList.add('cur');
 if(stats.tok===1)$('#tokens').textContent='';$('#tokens').appendChild(span);$('#tokens').classList.remove('mut');$('#tokens').scrollTop=1e9;
-const calls=ev.calls||[];if(!calls.length){stage(4);cap(`<b>Sample.</b> The LM head on node ${tn} scored the vocabulary; the first token is <code>${X(ev.text)}</code>.`);if(slow)await sleep(500);kpis();return}
+const calls=ev.calls||[];if(!calls.length){stage(4);cap(`<b>Sample.</b> The LM head on ${X(nameOf(tn))} scored the vocabulary; the first token is <code>${X(ev.text)}</code>.`);if(slow)await sleep(500);kpis();return}
 const byL={};calls.forEach(c=>(byL[c.layer]=byL[c.layer]||[]).push(c));const per=slow?Math.max(110,1800/Object.keys(byL).length):Math.max(8,lat/Object.keys(byL).length);
 for(const l of Object.keys(byL).sort((a,b)=>a-b)){const cs=byL[l];stage(slow&&+l%2?2:3);
-if(slow)cap(`<b>Token ${X(ev.step+1)}, layer ${+l+1}/${info.arch?.layers}.</b> Attention on node ${tn} reads the KV cache. The router chose experts ${X(cs.map(c=>c.expert.split('.E')[1]).join(', '))}, hosted on node${cs.length>1?'s':''} ${X([...new Set(cs.map(c=>c.host))].join(', '))}. ${cs.some(c=>c.enc==='INT4')?'Vectors on slower links travel as INT4. ':''}${info.arch?.shared?'The shared expert runs on the token node. ':''}Results are gated and added to the residual stream.`);
+if(slow)cap(`<b>Token ${X(ev.step+1)}, layer ${+l+1}/${info.arch?.layers}.</b> Attention on ${X(nameOf(tn))} reads the KV cache. The router chose experts ${X(cs.map(c=>c.expert.split('.E')[1]).join(', '))}, hosted on ${X([...new Set(cs.map(c=>c.host))].map(nameOf).join(', '))}. ${cs.some(c=>c.enc==='INT4')?'Vectors on slower links travel as INT4. ':''}${info.arch?.shared?'The shared expert runs on the token node. ':''}Results are gated and added to the residual stream.`);
 cs.forEach(c=>{heat[c.layer][+c.expert.split('.E')[1]]++;stats.calls++;if(c.enc==='INT4')stats.int4++;bump(c.host);glow(c.host,.45)});
 if(slow)drawHeat(cs.map(c=>({l:c.layer,e:+c.expert.split('.E')[1]})));
 await Promise.all([...new Set(cs.map(c=>c.host))].map(h=>{const c=cs.find(x=>x.host==h);return fly(tn,h,c.enc==='INT4',per*.9)}));cs.forEach(c=>glow(c.host,0))}
-stage(4);if(slow){cap(`<b>Sample.</b> After layer ${info.arch?.layers}, the LM head on node ${tn} produced <code>${X(ev.text)}</code> (${X(lat)} ms on the real mesh).`);await sleep(350)}
+stage(4);if(slow){cap(`<b>Sample.</b> After layer ${info.arch?.layers}, the LM head on ${X(nameOf(tn))} produced <code>${X(ev.text)}</code> (${X(lat)} ms on the real mesh).`);await sleep(350)}
 drawHeat();kpis()}}
 
 async function player(slow){if(playing)return;playing=true;while(events.length&&cur.idx<events.length){await play(events[cur.idx++],slow)}playing=false;
@@ -166,7 +167,7 @@ cur.done=true;player(slow);$('#run').disabled=false;$('#replay').disabled=false}
 $('#replay').onclick=()=>{reset();$('#tokens').textContent='';cur={idx:0,done:true};player($('#speed').value==='slow')};
 window.addEventListener('resize',()=>drawHeat());
 let sig='';
-function nodesSig(){return nodes.map(n=>n.node_id+':'+n.tier+':'+hwName(n)).join(',')}
+function nodesSig(){return nodes.map(n=>n.title+':'+n.tier+':'+hwName(n)).join(',')}
 // on every change: this node's network (who is connected, over which network, on what hardware)
 async function pollNet(){if(playing)return;try{const [m,s]=await Promise.all([fetch('api/netmap').then(r=>r.json()),fetch('api/state').then(r=>r.json())]);
 net=m;const was=sig;nodes=(m.nodes||[]).filter(n=>n.member);sig=nodesSig();info.hosts=s.experts||info.hosts;

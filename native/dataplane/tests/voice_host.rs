@@ -120,6 +120,17 @@ fn it_hears_speaks_and_listens() {
             said["ms"], back["text"]
         );
         assert_eq!(words(&back["text"]), "the meeting is on friday", "{voice}");
+
+        // the recognizer writes some numbers as figures, so only the words are looked for
+        let said = json!({"text": "It is 46 F at 7:05 PM ET.", "engine": engine, "voice": voice});
+        let said = call(&c, "tts", said);
+        let wav = B64.decode(said["wav_b64"].as_str().unwrap()).unwrap();
+        let back = json!({"pcm_b64": B64.encode(at_16k(&wav))});
+        let back = call(&c, "transcribe", back);
+        eprintln!("{engine} {voice}: heard {}", back["text"]);
+        let heard = words(&back["text"]);
+        assert!(heard.contains("degrees fahrenheit"), "{voice}: {heard}");
+        assert!(heard.contains("eastern time"), "{voice}: {heard}");
     }
 
     // The chat page's microphone: 100 ms pieces, as fast as the page sends them.

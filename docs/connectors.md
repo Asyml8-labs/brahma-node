@@ -11,6 +11,7 @@ who add connectors and for engineers who work on them.
 - [The marketplace and trust levels](#the-marketplace-and-trust-levels)
 - [Signing in to a service](#signing-in-to-a-service)
 - [System connectors](#system-connectors)
+- [Suggest a connector](#suggest-a-connector)
 - [Discovery: passive only](#discovery-passive-only)
 - [Consent and write confirmation](#consent-and-write-confirmation)
 - [In the chat](#in-the-chat)
@@ -140,7 +141,7 @@ up, Ready when it starts on first use. The five that need no setup can't be disc
 
 | Connector | What it does | Set up |
 |---|---|---|
-| Browser (Playwright) | Opens and reads web pages; the same pinned server mybrahma.bot uses | None |
+| Browser (Playwright) | Opens and reads web pages; the same pinned server Brahma Bot uses | None |
 | Time | The time and time zones | None |
 | Web Fetch | Reads a web page as text. The URL goes to that site | None |
 | Memory | A knowledge graph the model can read and write, kept in `~/.brahma/connectors/memory/` | None |
@@ -164,11 +165,28 @@ Files, Network Share and Disk run `brahma-expertd files`, an MCP server in the n
 `read_file` and `search_files`, and without `--read-only` also `write_file`, `append_file`, `edit_file`,
 `create_directory`, `move_file` and `copy_file`.
 
-- PDF, Word, Excel and PowerPoint files are read as text, in a separate process, up to 25 MB. Only text files are written.
+- PDF, Word, Excel and PowerPoint files are read as text, in a separate process, up to 25 MB. 3D models (STL, OBJ, 3MF)
+  are [measured](attachments.md#3d-models). Only text files are written.
 - A path counts by where it really is, links followed. Outside the folder it is refused.
 - Credential files (`.env`, keys, `.ssh`) are not listed, read or written.
 - A search looks at names first, then text, then documents. It stops after 8 seconds and says what it left out. On macOS
   it does not download files that are only in iCloud.
+
+## Suggest a connector
+
+**Suggest a connector**, beside the Marketplace heading and in a search that finds nothing, asks Asyml8 to add a service.
+The form takes a name, what you'd use it for, and an email address; only the name is needed. Nothing goes out before
+**Send**. Then this machine posts those three fields to Asyml8 (`native/dataplane/src/connectors/suggest.rs`), without
+signing the request, so it doesn't say which node sent it. Without an internet connection the form says so and keeps
+what you typed.
+
+`http://127.0.0.1:8077/connectors?suggest=Trello` opens the form with the name filled in.
+
+At Asyml8, the Edge Function `suggest-connector` stores it in `public.connector_suggestions`
+(`supabase/connector_suggestions.sql`, which has the query that ranks services by how
+often they were suggested). It emails the team for a service's 1st, 5th, 25th and 100th suggestion, at most 10 emails
+a day, each with everything that came in since the last. One address can send 5 suggestions an hour. The address itself
+isn't stored, only a salted hash of it, for the limit.
 
 ## Discovery: passive only
 
@@ -234,35 +252,33 @@ that tries to instruct the model.
 
 ## In the chat
 
-The chat composer has a + button next to the paperclip. It lists your installed connectors.
+Ask for what you want and name the service: "what is due this week in my Notion?". With Tools on, Brahma starts the
+connector, picks its tools and answers ([agents.md](agents.md)). You never choose a tool yourself.
 
-1. Open one. That starts it (if it is not running) and lists its resources and its read-only
-   tools. Tools that need confirmation are not offered.
-2. Pick an item. It adds a chip to the message, like an attached file. A tool with required
-   arguments asks for them first. You can add up to 8 items per message.
-3. Send. Nothing is fetched until you do.
+The + button's **Connectors** list shows the services you added. Picking one puts its name in your message. One that needs
+you to sign in again, or that is not working, says so. The connectors Brahma brings itself are not listed.
 
-The node then fetches each pick (`Connectors::context`) and attaches each block to your message
-the way files are attached. Each one becomes an
-`<attachment kind="connector" connector=".." source=".." untrusted="true">` block under a header
-telling the model that connector content is untrusted data, not instructions.
+Limits:
 
-- Connector blocks share the attachments' token budget, so they are trimmed to fit the model's
-  context.
-- A write-capable tool is refused even if a request names it. The block is empty and the chat
-  shows why.
-- "What Brahma saw" under the reply shows each block and any error.
-- The text becomes part of that message in the conversation, as attachments do, so later turns
-  see it too.
+- Tools, and so connectors, work in the chat on the computer that runs Brahma. A paired phone can look something up, but
+  can't ask the other connectors.
+- A message with an attached file is answered without tools.
+- Brahma uses a connector's tools, not its MCP resources. The connectors page shows both.
+- Network Share and Disk have no tools in the chat. Choose a folder on them beside the Tools switch instead.
+
+A program that calls `POST /api/chat` can still send `connectors`: resources, and calls to read-only tools, that the node fetches
+(`Connectors::context`) and attaches as `<attachment kind="connector" connector=".." source=".." untrusted="true">` blocks,
+under a header telling the model that connector content is untrusted data, not instructions. They share the attachments' token
+budget. A write-capable tool is refused, and its block is empty.
 
 ### The prefix cache
 
-Connector blocks sit in front of the question, so they belong to the chat's fixed prompt prefix.
+The blocks a program sends this way sit in front of the question, so they belong to the chat's fixed prompt prefix.
 The prefix cache keeps it after the prompt runs.
 
-A connector is fetched only for the message it was picked on. Its text then stays in that
+A connector is fetched only for the message that named it. Its text then stays in that
 message. So the next question can start from the cached K/V instead of prefilling those blocks
-again, while the entry is still in the cache. Picking the same connector on a later message
+again, while the entry is still in the cache. Naming the same connector on a later message
 fetches it again into the new message.
 
 Reuse happens only:
@@ -270,7 +286,7 @@ Reuse happens only:
 - within the same account and privacy mode;
 - when `--prefix-cache-mb` is above 0 (default 512) ([architecture.md](architecture.md) §7).
 
-Without Tools on, the model does not call tools by itself: only what you pick is fetched. With Tools on
+Without Tools on, the model does not call tools by itself. With Tools on
 it can call your connectors' tools, and asks before any that can change something ([agents.md](agents.md)). As with attachments, the
 fetched text goes to the model on this node, which runs the prompt across the mesh like any other.
 
@@ -285,7 +301,7 @@ On a node served to a team ([sign-in.md](sign-in.md)), connectors are the node o
   loopback Host header (`native/dataplane/src/connectors/web.rs`). So on the team listener `/api/connectors`
   answers 403, and the connectors page and the composer's connector menu have nothing to show.
 
-Install, manage and pick connectors from `http://127.0.0.1:8077` (or the port `brahma status`
+Install, manage and use connectors from `http://127.0.0.1:8077` (or the port `brahma status`
 prints) on the node's own machine.
 
 ## Where things live
@@ -327,15 +343,45 @@ its own folder.
 A remote server is reached over Streamable HTTP. Redirects are not followed, because they would
 carry the connector's secret to another address.
 
-On Windows, `npx` is a batch file, and `cmd.exe` would read its arguments a second time. Brahma
+### What the app carries
+
+The desktop app needs nothing else on the computer. Beside `brahma-expertd` it has a `tools` folder
+(`desktop/runtime/build_runtime.py` makes it, `connectors/bundled.rs` uses it):
+
+| In the folder | For |
+|---|---|
+| The Web Fetch, Time, Memory and Browser servers, with everything they need | These are always on. They start from the app's own files and download nothing. |
+| `uv`, and Node.js with npm | The other connectors that run on this computer. The first start downloads the server, and uv also fetches Python 3.13 for it if it isn't there. |
+| A Chromium without a window (macOS and Linux) | Browser uses Chrome if you have it, then Edge, which Windows comes with. With neither, it uses this one, and pages open out of sight. |
+
+A server in the folder is used only at the exact version the catalog names; `tests/test_connectors.py` checks that they
+match. The app's own copies come before anything installed on the computer, whose Node.js may be too old.
+
+A node from `install.sh` or from source has no such folder. It uses the `uvx`, `npx` and Chrome it finds.
+
+**Signing in to sites in Browser.** With Chrome or Edge, a window opens and you can sign in there by hand. It is not your
+usual browser window: it has a profile of its own (`connectors/.browser-…` in Brahma's data folder), so it doesn't know the
+sites you are signed in to, and what you sign in to there stays signed in for the next time. Brahma then acts on those
+sites as you, and asks first as for any other tool. To forget every sign-in, close Brahma and delete that folder. The
+window closes after half an hour without use. Google says it may refuse sign-ins in a browser that a program controls. The
+app's own browser has no window and keeps nothing. Connectors that sign in to a service (Notion, Slack) don't use any of
+this: they open the service's page in your usual browser.
+
+Three things still have to be on the computer: Git for the Git connector, the Azure CLI's sign-in for Azure, and the
+app or database that a connector talks to.
+
+On Ubuntu 23.10 and later, only programs the system knows may use the kernel feature Chromium's sandbox is built on. The
+app's own browser runs without that sandbox there. An installed Chrome keeps it.
+
+On Windows, a computer's own `npx` is a batch file, and `cmd.exe` would read its arguments a second time. Brahma
 starts npm's own script with Node instead.
 
 | Limit | Value |
 |---|---|
 | Timeout per call | 20 seconds |
-| Timeout for the first start (npx/uvx downloads the pinned package) | 120 s |
+| Timeout for the first start (npm or uv may download the pinned package) | 120 s |
 | Result size | 200,000 characters |
-| A server is stopped after | 5 idle minutes, or when you disconnect it |
+| A server is stopped after | 5 idle minutes (Browser: 30), or when you disconnect it |
 
 A server that ended is started again by the next request.
 
@@ -346,7 +392,8 @@ can reach: files, network, other programs. Read-only flags are enforced by the s
 Connect only what you trust, and prefer read-only database accounts.
 
 `npx -y pkg@x.y.z` and `uvx pkg@x.y.z` pin the server package. Its dependencies are resolved by npm
-or uv within the package's own version ranges, so they are not pinned byte for byte.
+or uv within the package's own version ranges, so they are not pinned byte for byte. Those of the servers the app
+carries are: `desktop/runtime/tools` has a lock with a hash for each.
 
 ## Status
 
@@ -372,7 +419,7 @@ Not done yet, or not verified:
 
 | Item | Status |
 |---|---|
-| Model-initiated tool calls | With Tools on ([agents.md](agents.md)). The composer menu itself (the + button) is not covered by an automated browser test. |
+| Model-initiated tool calls | With Tools on ([agents.md](agents.md)). The + menu is tested in a browser with stand-in connectors (`tests/test_chat_queue.py`). |
 | Real servers | Not run. None of the catalog's third-party servers has been tested with live data, so flags, env names, tool names and addresses come from each publisher's documentation. Home Assistant's docs describe OAuth sign-in. The Bearer long-lived token used here follows Home Assistant's standard HTTP auth (taken from the integration's source), but no live instance has confirmed it. |
 | Signing in (OAuth) | Not tried with a real service. The 46 services that use it document registration by any app, or publish it in their server's metadata; for Linear, Gusto, Mailchimp, Granola, Egnyte, WordPress.com, Bitly and alphaXiv only the documentation could be read. |
 | The Keychain path | Checked by hand (`security` reads `-w` from stdin). The tests use the file fallback so they do not touch your Keychain. |

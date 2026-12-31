@@ -78,7 +78,7 @@ pub(in crate::senses) fn serve(
                         }
                         op => match reply(op, &m["args"]) {
                             Ok(r) => say(json!({"id": 1, "ok": true, "result": r})),
-                            Err(e) => say(json!({"id": 1, "ok": false, "error": e})),
+                            Err(e) => say(json!({"id": 1, "ok": false, "error": e, "code": e})),
                         },
                     };
                     if said.is_err() {

@@ -981,6 +981,7 @@ impl Guard {
                 target: Some(&target),
                 detail: &detail,
                 scope: per_folder.then_some(Path::new(&target)),
+                site: None,
             });
             match said {
                 Ok(Choice::Once | Choice::Always) => held(&self.said_yes).insert(once),

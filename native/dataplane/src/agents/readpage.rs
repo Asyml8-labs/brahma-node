@@ -5,7 +5,7 @@
 //! never asked for), and each redirect is checked the same way. Sizes and time are capped. No
 //! cookies, no proxy, no scripts.
 
-use super::cut;
+use super::{cut, permit::site_of};
 use http_body_util::{BodyExt as _, Empty};
 use regex::Regex;
 use reqwest::Url;
@@ -20,6 +20,11 @@ const TOTAL: Duration = Duration::from_secs(30);
 /// One connect or one read.
 const STEP: Duration = Duration::from_secs(10);
 const NOT_AN_ADDRESS: &str = "that is not a web address";
+/// The start of what is said of a page that its scripts draw, such as a map.
+pub const NEEDS_BROWSER: &str =
+    "This page shows its content only in a web browser, so it can't be read here";
+/// A page with scripts, no links and fewer characters than this beside its title is such a page.
+const DRAWN: usize = 200;
 
 fn regex(s: &str) -> Regex {
     Regex::new(s).expect("a regex")
@@ -69,14 +74,15 @@ fn look_up(host: &str, port: u16) -> std::io::Result<Vec<SocketAddr>> {
 
 /// The page's text, at most about `room` characters, with its final address on the first line.
 /// Err: why it was not read, for the model and the owner. It blocks for half a minute at most, so
-/// call it through `Stop::wait`.
-pub fn read(url: &str, room: usize) -> Result<String, String> {
+/// call it through `Stop::wait`. `stay`: a redirect to another website is not followed, for a site
+/// the owner allowed for good: that yes is not one for where the site leads.
+pub fn read(url: &str, room: usize, stay: bool) -> Result<String, String> {
     let net = Net {
         look_up,
         is_public,
         tls: Arc::new(crate::auth::net::client_config()?),
     };
-    net.read(url, room)
+    net.read(url, room, stay)
 }
 
 struct Page {
@@ -104,25 +110,31 @@ fn checked(url: &str) -> Result<Url, String> {
 }
 
 impl Net {
-    fn read(&self, url: &str, room: usize) -> Result<String, String> {
+    fn read(&self, url: &str, room: usize, stay: bool) -> Result<String, String> {
         let rt = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()
             .map_err(|e| e.to_string())?;
-        let all = async { tokio::time::timeout(TOTAL, self.follow(url.trim())).await };
+        let all = async { tokio::time::timeout(TOTAL, self.follow(url.trim(), stay)).await };
         let (url, page) = rt
             .block_on(all)
             .map_err(|_| "the page took too long".to_string())??;
-        Ok(page.show(&url, room))
+        page.show(&url, room)
     }
 
-    async fn follow(&self, url: &str) -> Result<(String, Page), String> {
+    async fn follow(&self, url: &str, stay: bool) -> Result<(String, Page), String> {
         let mut url = url.to_string();
+        let site = site_of(&url);
         for _ in 0..=MAX_REDIRECTS {
             let at = checked(&url)?;
             match self.get(&at).await? {
                 Got::Page(p) => return Ok((url, p)),
                 Got::Moved(to) => url = at.join(&to).map_err(|_| NOT_AN_ADDRESS)?.into(),
+            }
+            if stay && site_of(&url) != site {
+                return Err(format!(
+                    "that page leads to another website: {url}\nTo read it, ask for that address."
+                ));
             }
         }
         Err("the page redirects too many times".into())
@@ -238,7 +250,7 @@ fn hung_up(e: &hyper::Error) -> bool {
 }
 
 impl Page {
-    fn show(&self, url: &str, room: usize) -> String {
+    fn show(&self, url: &str, room: usize) -> Result<String, String> {
         let start = String::from_utf8_lossy(&self.data[..self.data.len().min(4096)]);
         let named = CHARSET.captures(&self.ctype);
         let named = named.or_else(|| META_CHARSET.captures(&start));
@@ -246,7 +258,16 @@ impl Page {
         let first = cut(text.trim_start(), 15).to_lowercase();
         let html = first.starts_with("<!doctype html") || first.starts_with("<html");
         if html || self.ctype.contains("html") {
-            text = to_text(&text, url);
+            let scripts = text.to_ascii_lowercase().contains("<script");
+            let (whole, bare) = to_text(&text, url);
+            if scripts && bare {
+                let seen = whole.split_whitespace().collect::<Vec<_>>().join(" ");
+                return Err(format!(
+                    "{NEEDS_BROWSER}. All it says without one: \"{}\"",
+                    cut(&seen, 2 * DRAWN)
+                ));
+            }
+            text = whole;
         }
         let shown = cut(&text, room);
         let more = shown.len() < text.len() || self.data.len() >= MAX_BYTES;
@@ -254,7 +275,7 @@ impl Page {
             true => "\n[the page is longer; this is its start]",
             false => "",
         };
-        format!("{url}\n\n{wrong}{shown}{note}")
+        Ok(format!("{url}\n\n{wrong}{shown}{note}"))
     }
 }
 
@@ -647,7 +668,8 @@ impl Text {
     }
 }
 
-fn to_text(html: &str, base: &str) -> String {
+/// The page as text, and whether there is next to nothing in it but its title.
+fn to_text(html: &str, base: &str) -> (String, bool) {
     let mut base = Url::parse(base).ok();
     if let Some(b) = &mut base {
         b.set_fragment(None);
@@ -670,10 +692,11 @@ fn to_text(html: &str, base: &str) -> String {
         out = title.join(" ") + "\n\n";
     }
     out += &lines.join("\n");
+    let words: usize = lines.iter().map(|l| l.chars().count()).sum();
     if !t.links.is_empty() {
         out += &format!("\n\nLinks:\n{}", t.links.join("\n"));
     }
-    out
+    (out, t.links.is_empty() && words < DRAWN)
 }
 
 // -- &amp; and the like ----------------------------------------------------------------------------

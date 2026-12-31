@@ -19,7 +19,7 @@ header{top:0;left:0;right:0;display:flex;align-items:center;flex-wrap:wrap;gap:8
 /*APPNAV_CSS*/
 .chips{top:calc(var(--hh,52px) + 12px);left:18px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100vw - 420px)}
 .chip{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 11px 4px 9px;cursor:pointer;user-select:none;color:var(--fg);font:inherit;font-size:12.5px}
-.chip i{width:9px;height:9px;border-radius:50%;flex:none}.chip b{font-variant-numeric:tabular-nums;font-weight:600}
+.chips .lost{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--mut);font-size:12.5px;padding-top:2px}.chips .lost span{background:var(--bg);padding:2px 4px;border-radius:4px}.lost .chip{border-style:dashed;color:var(--fg)}.lost .chip[aria-pressed="true"]{background:var(--soft)}.chip i{width:9px;height:9px;border-radius:50%;flex:none}.chip b{font-variant-numeric:tabular-nums;font-weight:600}
 .chip[aria-pressed="false"]{color:var(--mut);background:var(--bg)}.chip[aria-pressed="false"] i{opacity:.35}.chip:hover{border-color:var(--mut)}
 #panel{top:calc(var(--hh,52px) + 12px);right:14px;bottom:14px;width:360px;background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
 #panel h2,.view h2{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:0 0 8px;font-weight:600}
@@ -54,7 +54,7 @@ table.t tr.sel td{background:var(--soft)}table.t td small{display:block;color:va
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut);padding:4px 8px 8px}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
 .pill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600}.pill i{width:8px;height:8px;border-radius:50%}
 body.tabbed .chips,body.tabbed #panel,body.tabbed .ctl,body.tabbed #globe{display:none}
-@media (max-width:820px){header{padding:10px 12px}header .sp{display:none}#sum{display:none}.tabs{order:5;flex-basis:100%}.tabs a{flex:1;text-align:center;padding:4px 8px}.view{padding:14px 12px}table.t{font-size:12px}#panel{top:auto;left:10px;right:10px;bottom:10px;width:auto;height:42vh}.chips{max-width:calc(100vw - 36px)}.ctl{bottom:calc(42vh + 22px)}#ticker{max-width:calc(100vw - 36px)}}
+@media (max-width:820px){header{padding:10px 12px}header .sp{display:none}#sum{display:none}.tabs{order:5;flex-basis:100%}.tabs a{flex:1;text-align:center;padding:4px 8px}.view{padding:14px 12px}table.t{font-size:12px}#panel{top:auto;left:10px;right:10px;bottom:10px;width:auto;height:42vh}.chips{max-width:calc(100vw - 36px)}.chip.none{display:none}.ctl{bottom:calc(42vh + 22px)}#ticker{max-width:calc(100vw - 36px)}}
 </style></head><body>
 <canvas id="globe" aria-label="Globe of the nodes this mesh is connected to"></canvas>
 <header class="ui"><div class="logo">Mybrahma<span>.</span></div>
@@ -70,21 +70,28 @@ body.tabbed .chips,body.tabbed #panel,body.tabbed .ctl,body.tabbed #globe{displa
 <button id="home" title="Fly to this node">This node</button><button id="world" title="Whole globe">Globe</button>
 <button id="night" aria-pressed="true" title="Shade the night side from the sun's real position">Night</button>
 <button id="spin" aria-pressed="true" title="Turn slowly when idle">Rotate</button></div>
-<div id="ticker">Waiting for expert calls. Send a prompt in Chat and the links light up.</div></div>
+<div id="ticker">Links light up when your computers share a model too big for one of them.</div></div>
 <script src="/netmap/globe.js"></script>
 <script>/*APPASK*//*APPLIVE*/
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'–').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const TIERS={self:['This node','var(--self)'],lan:['LAN','var(--lan)'],wan:['WAN · federated','var(--wan)'],www:['WWW · public','var(--www)'],device:['Devices','var(--dev)']};
+const TIERS={self:['This node','var(--self)'],lan:['LAN','var(--lan)'],wan:['WAN · federated','var(--wan)'],www:['WWW · public','var(--www)'],device:['Devices','var(--dev)'],mine:['Your other devices','var(--own)'],others:['Other people\'s computers','var(--blue)']};
+// the directory's nodes are not in this mesh: your own devices elsewhere, and other people's computers
+// this node is one of the computers on the LAN: it has no group of its own
+const layer=n=>n.directory?(n.colour==='own'?'mine':'others'):n.tier==='self'?'lan':n.tier;
+const groupsOf=ns=>Object.keys(TIERS).map(t=>[t,ns.filter(x=>layer(x)===t).sort((a,b)=>(b.tier==='self')-(a.tier==='self'))]).filter(g=>g[1].length);
+const OS={windows:'Windows',macos:'Mac',linux:'Linux',android:'Android',ios:'iPhone',ipados:'iPad'};
 const WHERE={configured:'set by its operator (BRAHMA_GEO)',timezone:'its timezone (city of the zone)',reported:'reported by the node',lan:'on this node\'s LAN',attached:'drawn with the node it is attached to',unknown:'location unknown'};
-let lastSse=0,G=null,map=null,shown={self:1,lan:1,wan:1,www:1,device:1},sel=null,first=true,calls=0,callsAt=performance.now(),rate=0,lastEv='';
+let lastSse=0,G=null,map=null,shown={lan:1,wan:1,www:1,device:1,mine:1,others:1},sel=null,first=true,calls=0,callsAt=performance.now(),rate=0,lastEv='';
 const fmt=(v,u='',d=1)=>v==null||v===''?'–':(typeof v==='number'?(+v.toFixed(d)).toLocaleString():esc(v))+u;
 const bytes=b=>b==null?'–':b>1e9?(b/1e9).toFixed(2)+' GB':b>1e6?(b/1e6).toFixed(1)+' MB':b>1e3?(b/1e3).toFixed(0)+' kB':b+' B';
-function name(n){return n.tier==='device'?n.label:n.mothership?'Mothership '+(n.host||''):n.cluster?(n.cluster+' nodes near '+(n.geo?.place||'here')):n.directory?(n.colour==='own'?(n.label||'Your device'):(COL[n.colour]||['Verified'])[0]+' node'+(n.platform?' · '+n.platform:'')):n.member?('Node '+n.node_id+(n.label?' · '+n.label:'')):('Public peer '+(n.node_id??n.key))}
+// a node's title, "Io (12602)", comes with the data (brahma/nodename.py)
+function name(n){return n.tier==='device'?n.label:n.mothership?'Mothership '+(n.host||''):n.cluster?(n.cluster+' other people\'s computers'+(n.geo?.place?' near '+n.geo.place:'')):n.directory?(n.colour==='own'?(n.title||'Your device'):'Someone else\'s computer'+(n.platform?' · '+(OS[n.platform]||n.platform):'')):n.device||n.member?n.title:('Public peer '+(n.node_id??n.key))}
 // Mybrahma colours (brahma/mybrahma/globe.py decides them): own green, helpers gold or silver, other
 // verified nodes and allowlisted peers blue, unverified public nodes grey, the mothership unchanged
 const COL={own:['Your node','var(--own)'],gold:['Helper · gold','var(--gold)'],silver:['Helper · silver','var(--silver)'],blue:['Verified','var(--blue)'],grey:['Unverified','var(--grey)'],mothership:['Mothership','var(--unk)']};
 function kindOf(n){return n.tier==='self'?'self':n.colour||(n.mothership?'mothership':n.geo?n.tier:'unknown')}
+const heading=(t,n)=>TIERS[t][0]+' · '+n+(t==='lan'?(n===1?' computer':' computers'):'');
 function colOf(n){return COL[n.colour]?COL[n.colour][1]:TIERS[n.tier][1]}
 function link(n){return (map?.links||[]).find(l=>l.b===n.id)}
 // the globe draws in the page's own colours (the stylebook tokens in the CSS above), light or dark
@@ -116,9 +123,9 @@ async function boot(){
 let changed=()=>{};
 async function poll(){
   try{map=await (await fetch('/api/netmap',{cache:'no-store'})).json()}catch(e){$('#sum').textContent='node not answering';return}
-  const vis=map.nodes.filter(n=>shown[n.tier]);
-  G.setPoints(vis.map(n=>({id:n.id,lat:n.geo?n.geo.lat:null,lon:n.geo?n.geo.lon:null,kind:kindOf(n),
-    label:(n.tier==='self'?'This node · '+(n.geo?.place||'unknown place'):n.tier==='device'?n.label:n.mothership?'Mothership':n.directory?name(n):(n.member?'Node '+n.node_id:'Public peer')+(n.colour==='grey'?' · unverified':''))+(n.geo||n.tier==='self'?'':' · location unknown'),
+  const vis=map.nodes.filter(n=>shown[layer(n)]),lost=vis.filter(n=>!n.geo);
+  G.setPoints(vis.filter(n=>n.geo).map(n=>({id:n.id,lat:n.geo.lat,lon:n.geo.lon,kind:kindOf(n),
+    label:n.tier==='self'?n.title+' · this node':n.tier==='device'?n.label:n.mothership?'Mothership':n.directory?name(n)+(n.cluster||n.online?'':' · offline'):(n.device||n.member?n.title:'Public peer')+(n.colour==='grey'?' · unverified':''),
     size:n.tier==='self'?10:n.cluster?Math.min(14,5+Math.log2(n.cluster)):n.member?6.5:n.tier==='device'?5.5:n.directory&&!n.online?3.5:4.5})));
   const ids=new Set(vis.map(n=>n.id));
   interactions(ids);
@@ -134,9 +141,13 @@ async function poll(){
   G.setArcs(arcs);
   if(first&&map.geo){G.flyTo(map.geo.lat,map.geo.lon,1.25,2200);first=false}
   const c=map.counts,place=map.geo?esc(map.geo.place)+(map.geo.country?', '+esc(map.geo.country):''):'location unknown';
-  $('#sum').innerHTML=`node ${esc(map.node_id)} · ${place} · epoch ${esc(map.epoch)}`;
-  $('#chips').innerHTML=Object.entries(TIERS).map(([k,[t,col]])=>`<button class="chip" aria-pressed="${shown[k]?'true':'false'}" data-t="${k}" title="Show or hide ${t}"><i style="color:${col};background:${col}"></i>${t} <b>${c[k]||0}</b></button>`).join('');
-  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{shown[b.dataset.t]=shown[b.dataset.t]?0:1;poll()});
+  $('#sum').innerHTML=`${esc(map.nodes.find(n=>n.id===map.self)?.title||'Node '+map.node_id)} · ${place}${map.epoch!=null?' · epoch '+esc(map.epoch):''}`;
+  const elsewhere=k=>map.nodes.filter(n=>layer(n)===k).reduce((t,n)=>t+(n.cluster||1),0);c.lan=elsewhere('lan');c.mine=elsewhere('mine');c.others=elsewhere('others');
+  const named=innerWidth>820?6:1; // a phone has room for one name above the globe; the panel lists them all
+  $('#chips').innerHTML=Object.entries(TIERS).filter(([k])=>k!=='self'&&(!(k==='mine'||k==='others')||c[k])).map(([k,[t,col]])=>`<button class="chip${c[k]?'':' none'}" aria-pressed="${shown[k]?'true':'false'}" data-t="${k}" title="Show or hide ${t}"><i style="color:${col};background:${col}"></i>${t} <b>${c[k]||0}</b></button>`).join('')
+    +(lost.length?`<div class="lost"><span title="These computers are out there, but their place isn't known, so the globe can't show them">Place not known</span>${lost.slice(0,named).map(n=>`<button class="chip" data-lost="${esc(n.id)}" aria-pressed="${n.id===sel}"><i style="background:${colOf(n)}"></i>${esc(name(n)+(n.directory&&!n.cluster&&!n.online?' · offline':''))}</button>`).join('')}${lost.length>named?`<span>and ${lost.length-named} more</span>`:''}</div>`:'');
+  document.querySelectorAll('[data-lost]').forEach(b=>b.onclick=()=>{sel=b.dataset.lost;G.select(null);poll();$('#panel').scrollTop=0});
+  document.querySelectorAll('.chip[data-t]').forEach(b=>b.onclick=()=>{shown[b.dataset.t]=shown[b.dataset.t]?0:1;poll()});
   render();renderViews();
 }
 
@@ -172,25 +183,26 @@ function pairs(){
 }
 function liveList(){
   const rows=Object.values(rates).filter(r=>performance.now()-r.last<8000||r.rate>0).sort((x,y)=>y.rate-x.rate).slice(0,10);
-  const nm=id=>{const n=map.nodes.find(x=>x.id===id);return n?(n.tier==='self'?'this node':n.tier==='device'?n.label:'node '+n.node_id):id};
+  const nm=id=>{const n=map.nodes.find(x=>x.id===id);return n?(n.tier==='device'?n.label:n.mothership?'mothership':n.node_id==null?name(n):n.title):id};
   let h=`<div class="grp">Live interactions</div>`;
   h+=rows.length?rows.map(r=>`<div class="row" data-id="${esc(r.b)}"><i style="background:rgb(${CALL})"></i><div>${esc(nm(r.a))} → ${esc(nm(r.b))}<small>${fmt(r.total,'',0)} calls so far</small></div><span class="r">${r.rate>=10?r.rate.toFixed(0):r.rate.toFixed(1)}/s${r.ms!=null?' · '+fmt(r.ms,' ms'):''}</span></div>`).join('')
-    :`<div class="note" style="margin:2px 8px 6px">No expert calls between nodes right now. Send a prompt and they show here and on the globe.</div>`;
+    :`<div class="note" style="margin:2px 8px 6px">No expert calls between nodes right now. They show here and on the globe when a model is too big for one computer.</div>`;
   if(moveLog.length)h+=`<div class="grp">Experts moving</div>`+moveLog.map(m=>`<div class="row" data-id="${esc(m.b)}"><i style="background:rgb(${MOVE})"></i><div>${esc(m.kind)} ${esc(m.expert)}<small>${m.a?esc(nm(m.a))+' → ':''}${esc(nm(m.b))}</small></div><span class="r">${new Date(m.t*1000).toLocaleTimeString()}</span></div>`).join('');
   return h;
 }
 
+const MAX_ROWS=50;                       // of one group in the side panel
 function render(){
   if(!map)return;
   const n=map.nodes.find(x=>x.id===sel)||map.nodes.find(x=>x.id===map.self);
   $('#detail').innerHTML=n?detail(n):'';
-  const groups=Object.keys(TIERS).map(t=>[t,map.nodes.filter(x=>x.tier===t&&!x.directory)]).filter(g=>g[1].length);
+  const groups=groupsOf(map.nodes.filter(x=>layer(x)!=='mine'));
   const all=Object.values(rates),mesh=all.reduce((t,r)=>t+r.rate,0),pairsOn=all.filter(r=>r.rate>0).length;
-  if(mesh>0||performance.now()-lastSse>3000)$('#ticker').innerHTML=mesh>0?`<b>${mesh.toFixed(0)}</b> expert calls/s across the mesh · <b>${pairsOn}</b> node pairs talking`+(lastEv?` · last token here <b>${esc(lastEv)}</b>`:''):'No expert calls between nodes right now. Send a prompt in Chat and the links light up.';
-  $('#list').innerHTML=liveList()+myDevices()+legend()+groups.map(([t,ns])=>`<div class="grp">${TIERS[t][0]} · ${ns.length}</div>`+ns.map(x=>{const l=link(x);const ms=l?(l.live_ms??l.rtt_ms):null;
-    return `<div class="row ${x.id===sel?'on':''}" data-id="${esc(x.id)}"><i style="background:${colOf(x)}"></i><div>${esc(name(x))}<small>${esc(x.tier==='device'?hwName(x):x.geo?(x.geo.place||'')+(x.geo.country?', '+x.geo.country:''):WHERE[x.where]||'')}</small></div><span class="r">${ms!=null?fmt(ms,' ms'):esc(x.status||'')}</span></div>`}).join('')).join('')
+  if(mesh>0||performance.now()-lastSse>3000)$('#ticker').innerHTML=mesh>0?`<b>${mesh.toFixed(0)}</b> expert calls/s across the mesh · <b>${pairsOn}</b> node pairs talking`+(lastEv?` · last token here <b>${esc(lastEv)}</b>`:''):'No expert calls between nodes right now. Links light up when your computers share a model too big for one of them.';
+  $('#list').innerHTML=liveList()+myDevices()+legend()+groups.map(([t,ns])=>`<div class="grp">${heading(t,ns.reduce((s,x)=>s+(x.cluster||1),0))}</div>`+ns.slice(0,MAX_ROWS).map(x=>{const l=link(x);const ms=l?(l.live_ms??l.rtt_ms):null;
+    return `<div class="row ${x.id===sel?'on':''}" data-id="${esc(x.id)}"><i style="background:${colOf(x)}"></i><div>${esc(name(x))}<small>${x.tier==='self'?'this node · ':''}${esc(x.tier==='device'?hwName(x):x.geo?(x.geo.place||'')+(x.geo.country?', '+x.geo.country:''):WHERE[x.where]||'')}</small></div><span class="r">${ms!=null?fmt(ms,' ms'):esc(x.directory&&!x.cluster?(x.online?'online':'offline'):x.status||'')}</span></div>`}).join('')+(ns.length>MAX_ROWS?`<div class="note" style="margin:2px 8px 6px">The first ${MAX_ROWS} are listed. The rest are on the globe.</div>`:'')).join('')
     +(map.public?`<div class="note">Public pool: ${esc(map.public.records)} records, ${esc(map.public.verified)} verified.</div>`:'')
-    +`<div class="note">Places come from each node's own setting or timezone (city level), never from looking up addresses online. Nodes without one orbit as satellites.</div>`;
+    +`<div class="note">Places come from each node's own setting or timezone (city level), never from looking up addresses online. Nodes without one are named above the globe, under Place not known.${map.nodes.some(x=>layer(x)==='others')?' Other people\'s computers run Mybrahma too. They are not linked to yours.':''}</div>`;
   document.querySelectorAll('.row').forEach(r=>r.onclick=()=>{sel=r.dataset.id;G.select(sel);render()});
   document.querySelectorAll('[data-mb]').forEach(b=>b.onclick=e=>{e.stopPropagation();removeDevice(b.dataset.pk,b.dataset.mb,b.dataset.name,+b.dataset.this||0)});
 }
@@ -199,7 +211,7 @@ function legend(){const c=map.colours||{};return `<div class="grp">Colours</div>
 function myDevices(){const mb=map.mybrahma;if(!mb||!mb.activated)return '';const ds=mb.devices||[];if(!ds.length)return '';
   const pt=pk=>map.nodes.find(x=>x.device&&x.device.public_key===pk);
   return `<div class="grp">Your devices · ${ds.length}</div>`+ds.map(d=>{const p=pt(d.public_key);
-    return `<div class="row" ${p?`data-id="${esc(p.id)}"`:d.this?`data-id="${esc(map.self)}"`:''}><i style="background:var(--own)"></i><div>${esc(d.name||'device')}${d.this?' · this one':''}<small>${esc(d.platform||'')} · ${d.online?'online':'offline'}</small>${devButtons(d.public_key,d.name,d.this,ds.length)}</div><span class="r"></span></div>`}).join('')}
+    return `<div class="row" ${p?`data-id="${esc(p.id)}"`:d.this?`data-id="${esc(map.self)}"`:''}><i style="background:var(--own)"></i><div>${esc(d.title)}${d.this?' · this one':''}<small>${esc(d.platform||'')} · ${d.online?'online':'offline'}</small>${devButtons(d.public_key,d.title,d.this,ds.length)}</div><span class="r"></span></div>`}).join('')}
 function devButtons(pk,nm,self,n){if(self)return `<div class="acts"><button data-mb="unpair" data-pk="${esc(pk)}" data-this="${n}">Unregister</button></div>`;
   return `<div class="acts"><button data-mb="unpair" data-pk="${esc(pk)}" data-name="${esc(nm||'')}" title="For a device you still have">Unpair</button><button class="bad" data-mb="evict" data-pk="${esc(pk)}" data-name="${esc(nm||'')}" title="For a lost, stolen or dead device: replaces your LAN mesh key">Evict</button></div>`}
 // `self`: how many devices the account has when this device is the one leaving, else 0
@@ -213,7 +225,8 @@ function detail(n){
   const l=link(n),g=n.geo,col=TIERS[n.tier][1],cal=n.tier==='self'?map.calibration:n.mothership?n.net:n.net;
   const rows=[];const add=(k,v)=>{if(v!=null&&v!=='–')rows.push(`<dt>${k}</dt><dd>${v}</dd>`)};
   if(n.tier==='device')return deviceDetail(n,add,rows);
-  add('Connection',n.directory?'Mybrahma directory':esc(TIERS[n.tier][0])+(n.member?'':n.mothership?' · probe target':' · known, not connected'));
+  if(n.directory)add('Owner',n.colour==='own'?'you':n.cluster?'other Mybrahma users':'another Mybrahma user');
+  add('Connection',n.directory?'not linked to this node':esc(TIERS[n.tier][0])+(n.member?'':n.mothership?' · probe target':' · known, not connected'));
   if(n.colour)add('Verified',esc((COL[n.colour]||[n.colour])[0])+(n.mb_status&&n.mb_status!=='certified'&&n.colour==='grey'?' · '+esc(n.mb_status==='none'?'no certificate':n.mb_status==='expired'?'certificate lapsed':n.mb_status):'')+(n.work==='untrusted'?' · untrusted work only':''));
   if(n.directory&&!n.cluster)add('Online',n.online?'yes':'no');
   add('Location',g?esc(g.place||'')+(g.country?', '+esc(g.country):''):'unknown');
@@ -239,7 +252,7 @@ function detail(n){
   if(cal&&Object.keys(cal).length){add('To mothership',fmt(cal.rtt_ms,' ms')+(cal.jitter_ms!=null?' ± '+fmt(cal.jitter_ms,' ms'):''));
     add('Hops',cal.hops!=null?fmt(cal.hops,'',0):null);add('Bandwidth',cal.down_mb_s?fmt(cal.down_mb_s,' MB/s')+' down · '+fmt(cal.up_mb_s,' MB/s')+' up':null)}
   const p=n.pressure!=null?`<div class="bar" title="pressure"><div style="width:${Math.min(100,n.pressure*100)}%;background:${n.pressure>.8?'var(--warn)':n.pressure>.5?'var(--www)':'var(--lan)'}"></div></div>`:'';
-  const own=n.device&&(map.mybrahma?.devices||[]).length>1?devButtons(n.device.public_key,n.device.name,false)
+  const own=n.device&&(map.mybrahma?.devices||[]).length>1?devButtons(n.device.public_key,n.device.title,false)
     :n.colour==='own'&&n.tier!=='self'&&map.mybrahma?.activated?'<div class="note">Unpair or evict your devices from the list below, or under Settings.</div>':'';
   return `<h2>${n.id===map.self&&!sel?'This node':'Selected'}</h2><div class="ttl"><i style="color:${colOf(n)};background:${colOf(n)}"></i>${esc(name(n))}</div>
   <div class="sub">${g?esc(g.tz||''):''}</div><dl class="kv">${rows.join('')}</dl>${p}${own}`;
@@ -301,31 +314,44 @@ function hwName(n){const h=n.hw||{};if(n.tier==='device')return h.device||h.os||
 function hwLine(n){const h=n.hw||{},b=[];const nm=hwName(n);if(h.cpu&&h.cpu!==nm)b.push(h.cpu);if(h.device&&h.device!==nm&&!b.includes(h.device))b.push(h.device);
   if(n.cores)b.push(n.cores+' cores');if(h.gpu&&!(h.cpu&&h.gpu.startsWith(h.cpu)))b.push(h.gpu);if(h.os)b.push(h.os+(h.arch?' · '+h.arch:''));
   if(n.emulated)b.push('simulated '+(n.hw_tier||'')+' tier (demo)');return b.join(' · ')}
-const pill=t=>`<span class="pill"><i style="color:${TIERS[t][1]};background:${TIERS[t][1]}"></i>${TIERS[t][0]}</span>`;
-const nm=id=>{const n=(map?.nodes||[]).find(x=>x.id===id);return n?(n.tier==='self'?'this node':n.tier==='device'?n.label:n.mothership?'mothership':'node '+(n.node_id??''))
+// a row's title is the computer's own name, never the kind of network it is on
+function who(n){const t=n.tier,sub=t==='self'?'this node':t==='lan'?'':TIERS[t]?.[0]||'',title=n.id?name(n):n.node_id?'Node '+n.node_id:'Unknown node';
+  return `<span class="pill"><i style="color:${colOf(n)};background:${colOf(n)}"></i>${esc(title)}</span>${sub?`<small>${esc(sub)}</small>`:''}`}
+const nm=id=>{const n=(map?.nodes||[]).find(x=>x.id===id);return n?(n.tier==='device'?n.label:n.mothership?'mothership':n.node_id==null?name(n):n.title)
   :id};
+// why a member's own figures are missing: this node reads them from the mesh's coordinator
+const missing=()=>map.state_error?`<p class="note">The other computers' hardware, memory and load come from the computer that runs this mesh, and it did not answer: ${esc(map.state_error)}</p>`:'';
+// your computers that are on this network, or on your account, and not in this mesh (netmap/nearby.py)
+function notJoined(){const a=map.absent||[];return a.length?`<h2>Not joined · ${a.length}</h2><table class="t"><tr><th>Computer</th><th>Address</th><th>Why</th></tr>`+
+  a.map(d=>`<tr><td>${esc(d.title)}<small>${esc(OS[d.platform]||d.platform||'')}</small></td><td>${esc(d.host||'not on this network')}</td><td class="why">${esc(d.why)}</td></tr>`).join('')+'</table>':''}
+function connection(){const c=map.calibration||{},far=map.nodes.some(n=>n.mothership),out=[];
+  if(c.rtt_ms!=null)out.push(`${fmt(c.rtt_ms,' ms')} to the mothership`+(c.jitter_ms!=null?`, jitter ${fmt(c.jitter_ms,' ms')}`:'')+(c.hops!=null?`, ${fmt(c.hops,'',0)} hops`:'')+(c.down_mb_s!=null?`, ${fmt(c.down_mb_s,' MB/s')} down / ${fmt(c.up_mb_s,' MB/s')} up`:'')+'.');
+  if(c.gateway_ms!=null)out.push(`Your router answers in ${fmt(c.gateway_ms,' ms')}.`);
+  if(c.rtt_ms==null)out.push(far?'The mothership has not answered yet, so there is no distance, jitter or speed to show for it.'
+    :'Distance, jitter and speed to a mothership are not measured, because no mothership is set on this computer. Computers on your own network do not need one.');
+  return out.join(' ')}
 function renderViews(){if(!map||view==='globe')return;
-  if(view==='nodes'){const groups=Object.keys(TIERS).map(t=>[t,map.nodes.filter(x=>x.tier===t&&!x.directory)]).filter(g=>g[1].length);
-    $('#v-nodes').innerHTML=groups.map(([t,ns])=>`<h2>${TIERS[t][0]} · ${ns.length}</h2><table class="t"><tr><th>${t==='device'?'Device':'Node'}</th><th>Hardware</th><th>Location</th><th>Address</th><th>Status</th><th>RAM</th><th>Load</th><th>Experts</th><th>Tokens</th><th>Latency</th><th>Software</th></tr>`+
+  if(view==='nodes'){const groups=groupsOf(map.nodes.filter(x=>!x.directory));
+    const table=([t,ns])=>`<h2>${heading(t,ns.length)}</h2><table class="t"><tr><th>${t==='device'?'Device':'Node'}</th><th>Hardware</th><th>Location</th><th>Address</th><th>Status</th><th>RAM</th><th>Load</th><th>Experts</th><th>Tokens</th><th>Latency</th><th>Software</th></tr>`+
       ns.map(n=>{const l=link(n),ms=l?(l.live_ms??l.rtt_ms):null,res=n.tier==='device'?n.hosted:Array.isArray(n.resident)?n.resident.length:n.resident;
-        return `<tr class="${n.id===sel?'sel':''}"><td>${pill(n.tier)}<small>${esc(name(n))}</small></td><td>${esc(hwName(n))}<small>${esc(hwLine(n))}</small></td>
+        return `<tr class="${n.id===sel?'sel':''}"><td>${who(n)}</td><td>${esc(hwName(n))}<small>${esc(hwLine(n))}</small></td>
         <td>${esc(n.tier==='device'?'attached to this node':n.geo?(n.geo.place||'')+(n.geo.country?', '+n.geo.country:''):WHERE[n.where]||'')}</td><td>${n.host?esc(n.host)+(n.port?':'+esc(n.port):''):'–'}<small>${n.scope&&n.scope!=='unknown'?esc(n.scope):''}</small></td>
-        <td>${esc(n.status||'–')}${n.devices?'<small>'+fmt(n.devices,'',0)+(n.devices===1?' device':' devices')+' attached</small>':''}</td><td class="n">${n.ram_gb!=null?fmt(n.ram_gb,' GB',0):'–'}${n.rss_mb?'<small>uses '+fmt(n.rss_mb,' MB',0)+'</small>':''}</td>
+        <td>${esc(n.status||'not reported')}${n.devices?'<small>'+fmt(n.devices,'',0)+(n.devices===1?' device':' devices')+' attached</small>':''}</td><td class="n">${n.ram_gb!=null?fmt(n.ram_gb,' GB',0):'–'}${n.rss_mb?'<small>uses '+fmt(n.rss_mb,' MB',0)+'</small>':''}</td>
         <td class="n">${n.pressure!=null?fmt(n.pressure,'',2):'–'}${n.inflight?'<small>'+fmt(n.inflight,'',0)+' in flight</small>':''}</td>
         <td class="n">${res!=null?fmt(res,'',0):'–'}${n.max_ram_experts?'<small>of '+fmt(n.max_ram_experts,'',0)+' in RAM</small>':''}</td>
-        <td class="n">${n.tokens_generated?fmt(n.tokens_generated,'',0):'–'}${n.token_p50_ms!=null?'<small>p50 '+fmt(n.token_p50_ms,' ms')+'</small>':''}</td>
-        <td class="n">${ms!=null?fmt(ms,' ms'):n.tier==='self'?'–':'not timed'}</td><td>${esc(n.software||'–')}<small>${n.protocol?'protocol '+esc(n.protocol):''}</small></td></tr>`}).join('')+'</table>').join('')
+        <td class="n">${n.tokens_generated!=null?fmt(n.tokens_generated,'',0):'–'}${n.token_p50_ms!=null?'<small>p50 '+fmt(n.token_p50_ms,' ms')+'</small>':''}</td>
+        <td class="n">${ms!=null?fmt(ms,' ms'):n.tier==='self'?'this node':l?.answers===false?'no answer':'not timed'}</td><td>${esc(n.software||'–')}<small>${n.protocol?'protocol '+esc(n.protocol):''}</small></td></tr>`}).join('')+'</table>',near=([t])=>t==='lan';
+    $('#v-nodes').innerHTML=groups.filter(near).map(table).join('')+notJoined()+missing()+groups.filter(g=>!near(g)).map(table).join('')
       +`<p class="note">Hardware is what each node reports about itself (device, CPU, GPU, OS, read from its own operating system at start-up). Places come from each node's own setting or timezone, never from looking up addresses online.</p>`;
     return}
-  const c=map.calibration;
   const own=(map.links||[]).filter(l=>l.a===map.self).map(l=>{const n=map.nodes.find(x=>x.id===l.b)||{};
-    return `<tr><td>${pill(n.tier||l.tier)}<small>${esc(name(n))}</small></td><td>${esc(hwName(n))}</td><td class="n">${l.rtt_ms?fmt(l.rtt_ms,' ms'):'–'}</td><td class="n">${l.live_ms?fmt(l.live_ms,' ms'):'–'}</td><td class="n">${l.jitter_ms?fmt(l.jitter_ms,' ms'):'–'}</td><td class="n">${l.samples?fmt(l.samples,'',0):'–'}</td><td class="n">${l.age_s!=null?fmt(l.age_s,' s ago'):l.known?'known, not connected':l.probe?'probe':'–'}</td></tr>`}).join('');
+    return `<tr><td>${who({tier:l.tier,...n})}</td><td>${esc(hwName(n))}</td><td class="n">${l.rtt_ms?fmt(l.rtt_ms,' ms'):l.answers===false?'no answer':'not timed'}</td><td class="n">${l.live_ms?fmt(l.live_ms,' ms'):'no calls yet'}</td><td class="n">${l.jitter_ms?fmt(l.jitter_ms,' ms'):'no calls yet'}</td><td class="n">${l.samples?fmt(l.samples,'',0):'0'}</td><td class="n">${l.age_s!=null?fmt(l.age_s,' s ago'):l.known?'known, not connected':l.probe?'probe':'none yet'}</td></tr>`}).join('');
   const fl=Object.values(rates).sort((x,y)=>y.rate-x.rate||y.total-x.total).map(r=>`<tr><td>${esc(nm(r.a))} → ${esc(nm(r.b))}</td><td class="n">${r.rate>=10?r.rate.toFixed(0):r.rate.toFixed(1)} /s</td><td class="n">${fmt(r.total,'',0)}</td><td class="n">${r.ms!=null?fmt(r.ms,' ms'):'–'}</td><td class="n">${r.jitter!=null?fmt(r.jitter,' ms'):'–'}</td></tr>`).join('');
-  $('#v-links').innerHTML=`<h2>This node's connection</h2><p class="note" style="margin-top:0">${c&&Object.keys(c).length?`${fmt(c.rtt_ms,' ms')} to the mothership, jitter ${fmt(c.jitter_ms,' ms')}, ${fmt(c.hops,'',0)} hops, ${fmt(c.down_mb_s,' MB/s')} down / ${fmt(c.up_mb_s,' MB/s')} up.`:'No boot calibration (no mothership set, or not run yet).'}</p>
-    <h2>Links from this node</h2>${own?`<table class="t"><tr><th>To</th><th>Hardware</th><th>Handshake RTT</th><th>Live call latency</th><th>Jitter</th><th>Calls timed</th><th>Last call</th></tr>${own}</table>`:'<p class="note">No other nodes yet.</p>'}
-    <h2>Expert calls across the mesh</h2>${fl?`<table class="t"><tr><th>Caller → host</th><th>Rate</th><th>Calls so far</th><th>Latency</th><th>Jitter</th></tr>${fl}</table>`:'<p class="note">No expert calls between nodes yet. Send a prompt in Chat and they show here.</p>'}
+  $('#v-links').innerHTML=`<h2>This node's connection</h2><p class="note" style="margin-top:0">${connection()}</p>
+    <h2>Links from this node</h2>${own?`<table class="t"><tr><th>To</th><th>Hardware</th><th>Round trip</th><th>Live call latency</th><th>Jitter</th><th>Calls timed</th><th>Last call</th></tr>${own}</table>`:'<p class="note">No other nodes yet.</p>'}${notJoined()}${missing()}
+    <h2>Expert calls across the mesh</h2>${fl?`<table class="t"><tr><th>Caller → host</th><th>Rate</th><th>Calls so far</th><th>Latency</th><th>Jitter</th></tr>${fl}</table>`:'<p class="note">None yet, and that is normal: each computer answers its own chats when the model fits in its memory. Calls show here when a model is too big for one computer and they share it.</p>'}
     <h2>Experts moving</h2>${moveLog.length?`<table class="t"><tr><th>When</th><th>What</th><th>From → to</th></tr>${moveLog.map(m=>`<tr><td>${new Date(m.t*1000).toLocaleTimeString()}</td><td>${esc(m.kind)} ${esc(m.expert)}</td><td>${m.a?esc(nm(m.a))+' → ':''}${esc(nm(m.b))}</td></tr>`).join('')}</table>`:'<p class="note">No migrations or clones since this page opened.</p>'}
-    <p class="note">Live latency is measured on real expert calls (an average that follows recent calls). Rates come from every node's own call counters, refreshed each second.</p>`}
+    <p class="note">Round trip is a small message there and back, timed while this page is open. Live latency is measured on real expert calls (an average that follows recent calls). Rates come from every node's own call counters, refreshed each second.</p>`}
 
 showTab(location.hash.slice(1));
 boot();

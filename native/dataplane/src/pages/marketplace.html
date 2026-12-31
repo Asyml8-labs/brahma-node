@@ -38,7 +38,7 @@ and tests. On your own devices a task costs $0. To also see what the same tokens
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /*PILL_JS*/
-const NAMES={chat:'Chat',bot:'mybrahma.bot',code:'Code: brahma review (and Brahma Code when it ships)'};
+const NAMES={chat:'Chat',bot:'Brahma Bot',code:'Code: brahma review (and Brahma Code when it ships)'};
 async function api(path,body){const r=await fetch('/api/plugins'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
 const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
 function draw(d){

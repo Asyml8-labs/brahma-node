@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-//! A pull parser for the XML parts of an Office file: elements with their namespaces resolved,
+//! A pull parser for the XML parts of an Office or 3MF file: elements with their namespaces resolved,
 //! and text. It holds the open elements and nothing else, so a large part costs no more memory
 //! than its bytes. A document type declaration is refused, which leaves no entities to expand.
 //! Encodings: UTF-8, UTF-16, Latin-1 and ASCII.
@@ -26,13 +26,20 @@ pub const DRAWING: Ns = Ns(2);
 pub const COMPAT: Ns = Ns(3);
 pub const RELS: Ns = Ns(4);
 pub const SHEET: Ns = Ns(5);
-const KNOWN: [&str; 6] = [
+/// A 3MF file's model, its production extension, and a package's relationships.
+pub const MODEL: Ns = Ns(6);
+pub const PRODUCTION: Ns = Ns(7);
+pub const PACKAGE: Ns = Ns(8);
+const KNOWN: [&str; 9] = [
     "",
     "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
     "http://schemas.openxmlformats.org/drawingml/2006/main",
     "http://schemas.openxmlformats.org/markup-compatibility/2006",
     "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
     "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
+    "http://schemas.microsoft.com/3dmanufacturing/core/2015/02",
+    "http://schemas.microsoft.com/3dmanufacturing/production/2015/06",
+    "http://schemas.openxmlformats.org/package/2006/relationships",
 ];
 
 #[derive(Debug, Clone, PartialEq)]

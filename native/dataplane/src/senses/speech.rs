@@ -26,6 +26,7 @@ use serde_json::{json, Value};
 use super::client::{Client, Error, Launch, START_WAIT};
 use super::look::Looks;
 use super::plugin::OpError;
+use super::sound::Sounds;
 use super::{ears, eyes_mesh, host, part_on};
 use crate::coordinator::nodelink;
 use crate::hosting::Route;
@@ -51,6 +52,7 @@ pub struct Voice {
     /// LAN members may ask for speech
     service: bool,
     pub(super) looks: Arc<Looks>,
+    pub(super) sounds: Arc<Sounds>,
     pub(super) mesh_eyes: Arc<eyes_mesh::Seen>,
 }
 
@@ -63,6 +65,7 @@ impl Voice {
             client: Client::new(launch),
             service,
             looks: Arc::default(),
+            sounds: Arc::default(),
             mesh_eyes: Arc::default(),
         }
     }
@@ -130,6 +133,7 @@ pub fn control(engine: &Engine, req: &Value) -> Value {
         v.client.relaunch(launch); // it keeps its backoff
         next.client = v.client.clone();
         next.looks = v.looks.clone();
+        next.sounds = v.sounds.clone();
         next.mesh_eyes = v.mesh_eyes.clone();
     }
     *now = Some(Arc::new(next));
@@ -142,13 +146,14 @@ fn voice(engine: &Engine) -> Result<Arc<Voice>, String> {
         .ok_or_else(|| "SensesUnavailable: the node is starting; try again in a moment".to_string())
 }
 
-/// The chat's `front_eyes`, `front_ambient`, `front_tts` and `front_mesh_tts`
+/// The chat's `front_eyes`, `front_sounds`, `front_ambient`, `front_tts` and `front_mesh_tts`
 /// (chatapi/senses.rs) and the
 /// generation service's `front_speech` (generate/service.rs), which are answered here; None for
 /// any other op.
 pub async fn ask(engine: &Engine, op: &str, req: &Value) -> Option<Result<Value, String>> {
     Some(match op {
         "front_eyes" => voice(engine).map(|v| v.looks.for_chat(&req["eyes"])),
+        "front_sounds" => voice(engine).map(|v| v.sounds.for_chat(&req["sounds"])),
         "front_ambient" => ambient(engine, req).await,
         "front_tts" => synthesize(engine, req).await,
         "front_mesh_tts" => mesh_tts(engine, req).await,

@@ -115,7 +115,7 @@ class _Node(BaseHTTPRequestHandler):
                 self.wfile.write(f"data: {json.dumps(ev)}\n\n".encode())
                 self.wfile.flush()
                 time.sleep(0.1 if slow else 0.01)
-            self.wfile.write(b'data: {"type":"done","new_tokens":3,"tok_s":1,"ttft_ms":1}\n\n')
+            self.wfile.write(b'data: {"type":"done","new_tokens":3,"tok_s":1,"ttft_ms":1,"stop":"eos"}\n\n')
         except (BrokenPipeError, ConnectionResetError):
             pass                                           # the page stopped the reply
 
@@ -369,6 +369,7 @@ def test_the_ball_turns_up_the_idea_that_was_read_ahead_and_reads_the_next(page)
         assert BALL[seen[-1]] == _asks()[3 + n], "ready before the shake"
         _wait_ahead(5 + n)
     assert sorted(seen) == sorted(BALL), "every idea once before any comes round again"
+    page.evaluate("AG.on = false")     # one idea asks for a script, which Tools would take to the agent instead of api/chat
     page.click("#ballsay .go")
     _wait_got(1)
     assert _Node.got[0]["q"] == BALL[seen[-1]]
@@ -479,7 +480,8 @@ def test_no_page_uses_the_browsers_own_dialogs_or_opens_our_pages_in_a_new_windo
     for path in ("/chat", "/settings", "/connectors", "/network", "/marketplace", "/viz", "/explore", "/graph", "/operator", "/"):
         html = pages.render(path)
         assert not re.search(r"(?<![\w.])(confirm|prompt|alert)\((?!\))", html), path
-        assert not re.search(r'href="/[^"]*" target="_blank"', html), path
+        # The guide is the exception: it opens in the browser, beside the chat, which goes on.
+        assert not re.search(r'href="/(?!help/#)[^"]*" target="_blank"', html), path
 
 
 @pytest.mark.parametrize("page", [{"info": {"loaded": True}, "reply": {"status": "queued", "tokens": 40}}], indirect=True)
@@ -497,17 +499,123 @@ def test_an_idea_queued_behind_another_read_is_asked_for_until_it_starts(page):
 def test_plus_menu_chips_open_the_menu_and_turn_layers_off(page):
     page.click("#cplus")
     assert page.is_visible("#cmenu") and page.is_visible("#attach")
-    other = page.eval_on_selector("#effort", "s => [...s.options].find(o => !o.defaultSelected).value")
-    page.select_option("#effort", other)
-    page.check("#layers")
-    page.keyboard.press("Escape")
+    page.click("#laypick")
+    assert page.get_attribute("#laypick", "aria-checked") == "true" and page.is_visible("#cmenu")
+    page.click("#c-effort")
+    page.click('#csub [aria-checked="false"] >> nth=0')
     assert not page.is_visible("#cmenu")
     assert page.locator("#modes .mode").count() == 2
     page.click('#modes .mode[data-mode="effort"]')
     assert page.is_visible("#cmenu"), "the effort chip opens the + menu and it stays open"
+    assert page.inner_text('#csub [aria-checked="true"]').startswith(page.inner_text("#effnow")), "at the effort levels"
     page.keyboard.press("Escape")
     page.click('#modes .mode[data-mode="layers"]')
     assert not page.is_checked("#layers") and page.locator("#modes .mode").count() == 1
+
+
+def _connect(page):
+    """The node has a Files connector, a Notion one, a Linear one whose sign-in ran out, and Brahma's own Time."""
+    page.route("**/api/connectors/installed", lambda r: r.fulfill(json=[
+        {"id": "notion", "name": "Notion", "title": "Notion"}, {"id": "linear", "name": "Linear", "title": "Linear", "sign_in": "needed"},
+        {"id": "time", "name": "Time", "title": "Time", "system": True}]))
+    page.reload()
+    page.wait_for_function("AG.names.includes('notion')")
+
+
+def test_plus_menu_lists_open_beside_it_on_hover_and_name_services_not_their_tools(page):
+    asked = []
+    page.on("request", lambda r: asked.append(r.url) if "/api/connectors/" in r.url else None)
+    _connect(page)
+    page.click("#cplus")
+    page.hover("#c-connectors")
+    page.wait_for_selector("#csub:visible >> text=Notion")
+    menu, sub = page.locator("#cmenu").bounding_box(), page.locator("#csub").bounding_box()
+    assert sub["x"] >= menu["x"] + menu["width"], "beside the menu, not over it"
+    assert page.inner_text("#cwarn").endswith("1") and "Sign in again" in page.inner_text("#csub")
+    assert "Time" not in page.inner_text("#csub"), "what Brahma brings itself is not a service to pick"
+    assert all(u.endswith("/installed") for u in asked), "no connector is started, and no tool is asked for"
+
+
+def test_picking_a_connector_sends_the_message_where_brahma_can_use_it(page):
+    _connect(page)
+    runs = []
+    page.route("**/api/agent/run", lambda r: (runs.append(r.request.post_data_json), r.fulfill(status=400, json={"error": "stub"})))
+    page.fill("#in", "what is due this week?")
+    page.click("#cplus")
+    page.click("#c-connectors")
+    page.click("#csub >> text=Notion")
+    assert page.input_value("#in") == "In Notion, what is due this week?" and not page.is_visible("#cmenu")
+    with page.expect_response("**/api/agent/run"):
+        page.press("#in", "Enter")
+    assert runs[0]["messages"][-1]["content"] == "In Notion, what is due this week?" and _Node.got == []
+
+
+def test_plus_menu_works_from_the_keyboard(page):
+    page.focus("#cplus")
+    page.keyboard.press("Enter")
+    assert page.evaluate("document.activeElement.id") == "attach"
+    page.focus("#c-effort")
+    page.keyboard.press("ArrowRight")
+    assert page.evaluate("document.activeElement.closest('#csub') !== null")
+    page.keyboard.press("ArrowLeft")
+    assert page.evaluate("document.activeElement.id") == "c-effort" and not page.is_visible("#csub")
+    page.keyboard.press("Escape")
+    assert page.evaluate("document.activeElement.id") == "cplus" and not page.is_visible("#cmenu")
+    with page.expect_file_chooser():
+        page.keyboard.press("Control+u")
+
+
+def test_a_slash_in_an_empty_message_opens_the_plus_menu_and_goes_once_something_is_picked(page):
+    page.evaluate("PLUG.cmds=['tidy-review']")
+    page.focus("#in")
+    page.keyboard.type("/")
+    assert page.is_visible("#cmenu") and page.evaluate("document.activeElement.id") == "in"
+    page.keyboard.type("ti")
+    assert not page.is_visible("#cmenu") and "/tidy-review" in page.inner_text("#pmenu"), "more letters look for a command"
+    page.fill("#in", "/")
+    page.keyboard.press("ArrowDown")
+    page.click("#c-skills")
+    page.click("#csub >> text=/tidy-review")
+    assert page.input_value("#in") == "/tidy-review "
+    page.fill("#in", "/")
+    page.click("#c-effort")
+    page.click('#csub [aria-checked="true"]')
+    assert page.input_value("#in") == ""
+
+
+def test_on_a_phone_a_list_takes_the_menu_s_place_and_back_returns(page):
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.click("#cplus")
+    page.click("#c-effort")
+    assert page.is_visible("#csub") and not page.is_visible("#cmenu")
+    page.click("#csub .cback")
+    assert page.is_visible("#cmenu") and not page.is_visible("#csub")
+
+
+@pytest.mark.parametrize("size", [(1280, 800), (1280, 600), (1440, 1000), (390, 844), (390, 600)])
+def test_the_whole_plus_menu_and_its_lists_are_on_the_screen(page, size):
+    page.set_viewport_size({"width": size[0], "height": size[1]})
+    page.click("#cplus")
+    for box in ("#cmenu", "#csub"):
+        if box == "#csub":
+            page.click("#c-effort")
+        b = page.locator(box).bounding_box()
+        assert b["x"] >= 0 and b["y"] >= 0, (box, b)
+        assert b["x"] + b["width"] <= size[0] and b["y"] + b["height"] <= size[1], (box, b)
+
+
+def test_memory_in_the_plus_menu_is_the_settings_switch(page):
+    on = [True]
+
+    def knowledge(route):
+        if route.request.method == "POST":
+            on[0] = route.request.post_data_json["on"]
+        route.fulfill(json={"on": on[0], "facts": 3})
+    page.route("**/api/knowledge", knowledge)
+    page.click("#cplus")
+    page.click('#mempick[aria-checked="true"]')
+    page.wait_for_selector('#mempick[aria-checked="false"]')
+    assert on == [False]
 
 
 def test_without_useful_layers_the_switch_is_hidden_and_layer_mode_is_never_sent(page):
@@ -517,7 +625,7 @@ def test_without_useful_layers_the_switch_is_hidden_and_layer_mode_is_never_sent
     page.reload()
     page.wait_for_function("document.getElementById('mname').textContent.includes('Stub')")
     page.click("#cplus")
-    assert page.is_visible("#attach") and not page.is_visible("#layers")
+    assert page.is_visible("#attach") and not page.is_visible("#laypick")
     page.keyboard.press("Escape")
     assert page.locator('#modes .mode[data-mode="layers"]').count() == 0
     _say(page, "hi")

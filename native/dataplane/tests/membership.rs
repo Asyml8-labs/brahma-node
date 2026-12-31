@@ -162,6 +162,32 @@ fn beacons_carry_a_bounded_heard_list() {
 }
 
 #[test]
+fn a_member_that_does_not_hear_this_node_gets_its_beacons_by_unicast() {
+    let mut d = disc();
+    let t = now_s();
+    let to = |d: &mut State, n: i64, host: &str, heard: &[(i64, f64)], at: f64| {
+        let mut p = lan_peer_rec(at, heard);
+        p.info.insert("host".into(), json!(host));
+        d.peers.insert(n, p);
+    };
+    let deaf: std::net::Ipv4Addr = "10.0.0.2".parse().unwrap();
+    // 3 hears this node; 2 does not, which at first may only mean that it just started
+    for i in 0..=6 {
+        let at = t + 0.5 * i as f64;
+        to(&mut d, 2, "10.0.0.2", &[], at);
+        to(&mut d, 3, "10.0.0.3", &[(1, 0.1)], at);
+        assert!(d.direct(at).is_empty(), "{i}");
+    }
+    to(&mut d, 2, "10.0.0.2", &[], t + 3.5);
+    assert_eq!(d.direct(t + 3.5), vec![deaf]);
+    // it hears the unicast now, and must go on getting it
+    to(&mut d, 2, "10.0.0.2", &[(1, 0.1)], t + 4.0);
+    assert_eq!(d.direct(t + 4.0), vec![deaf]);
+    d.peers.remove(&2);
+    assert!(d.direct(t + 4.5).is_empty(), "it left");
+}
+
+#[test]
 fn a_signed_leave_removes_a_peer_at_once_but_a_replayed_one_does_not() {
     let mut d = disc();
     let mut p = peer(2, json!({}));
@@ -738,6 +764,44 @@ async fn until(mut cond: impl FnMut() -> bool, secs: f64) -> bool {
     false
 }
 
+/// On sockets: a member at 127.0.0.2 that no multicast reaches. (Linux: other systems have no 127.0.0.2.)
+#[cfg(target_os = "linux")]
+#[tokio::test]
+async fn a_member_no_multicast_reaches_gets_beacons_at_its_address() {
+    let port = free_udp();
+    let sock = socket2::Socket::new(socket2::Domain::IPV4, socket2::Type::DGRAM, None).unwrap();
+    sock.set_reuse_address(true).unwrap();
+    sock.set_reuse_port(true).unwrap();
+    let at: std::net::SocketAddr = format!("127.0.0.2:{port}").parse().unwrap();
+    sock.bind(&at.into()).unwrap();
+    sock.set_nonblocking(true).unwrap();
+    let deaf = tokio::net::UdpSocket::from_std(sock.into()).unwrap();
+    let mut s = settings(1, Some("k"));
+    (s.port, s.interval_s) = (port, 0.1);
+    let link = Arc::new(Rec {
+        snaps: Mutex::new(Vec::new()),
+    });
+    let d = Discovery::start(s, info(1, json!({"coordinator": true})), vec![], link)
+        .await
+        .unwrap();
+    let mut p = peer(2, json!({"host": "127.0.0.2"}));
+    let mut buf = vec![0u8; 65536];
+    let mut got = None;
+    for _ in 0..100 {
+        let beacon = signed(&mut p, json!({"heard": {}}), now_s());
+        deaf.send_to(&beacon, ("127.0.0.1", port)).await.unwrap();
+        let wait = std::time::Duration::from_millis(50);
+        if let Ok(r) = tokio::time::timeout(wait, deaf.recv_from(&mut buf)).await {
+            got = Some(r.unwrap().0);
+            break;
+        }
+    }
+    let n = got.expect("no beacon came by unicast");
+    let said = p.verify(&buf[..n]).expect("signed with the mesh key");
+    assert_eq!(said["node_id"], json!(1));
+    d.stop().await;
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn nodes_join_one_view_and_a_leaving_node_and_a_rogue_do_not_stay() {
     let port = free_udp();
@@ -881,6 +945,17 @@ fn peers_are_lan_ipv4_addresses_only() {
     ] {
         assert!(lan_peer(bad).is_none(), "{bad}");
     }
+}
+
+#[test]
+fn a_computer_is_named_with_its_node_number() {
+    use brahma_dataplane::{blake2b::ring_id, lanmesh::titled};
+    let key = "ab".repeat(32);
+    assert_eq!(
+        titled("Io", &key),
+        format!("Io ({})", ring_id(&key).unwrap())
+    );
+    assert_eq!(titled("Io", "no key"), "Io");
 }
 
 #[test]
@@ -1552,8 +1627,48 @@ async fn the_higher_key_dials_when_the_lower_ones_calls_are_stopped() {
         until(|| low.lm.cooling(&high_key).is_some(), 5.0).await,
         "its call failed, and it waits before the next"
     );
+    let failed = &low.lm.status()["found"][0];
+    assert_eq!(
+        (&failed["tries"], &failed["why"]),
+        (&json!(1), &json!(lanmesh::NO_CALL))
+    );
     let high = mk(high_id, port).await;
     assert!(until(|| joined_once(&low, &high), 10.0).await);
+    let joined = &low.lm.status()["found"][0];
+    assert_eq!(
+        (&joined["tries"], &joined["why"]),
+        (&json!(0), &json!(null))
+    );
+}
+
+/// A Mac whose firewall blocks Mybrahma takes the call and hangs up at once; one that refuses this
+/// computer hangs up after both have proved their keys. The owner is told which.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_call_that_gets_nowhere_says_how_it_ended() {
+    for (answers, why) in [(false, lanmesh::NO_WORD), (true, lanmesh::REFUSED)] {
+        let (mut low, mut high) = (Identity::generate(), Identity::generate());
+        if low.key > high.key {
+            std::mem::swap(&mut low, &mut high);
+        }
+        let door = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = door.local_addr().unwrap().port();
+        let hello = make_hello(&high, "other", 1, "127.0.0.1", port, "high", now_s());
+        let there = tokio::spawn(async move {
+            let (s, _) = door.accept().await.unwrap();
+            if answers {
+                let (r, w) = lines(s);
+                handshake(r, w, &high, &mine(&high, "other"), false, STEP)
+                    .await
+                    .unwrap();
+            }
+        });
+        let low = lan_ident(free_udp(), low, Node::new(1, true)).await;
+        low.lm
+            .hear(&hello, "127.0.0.1:47104".parse::<SocketAddr>().unwrap());
+        let last = || low.lm.status()["found"][0]["why"].clone();
+        assert!(until(|| last() == json!(why), 5.0).await, "{}", last());
+        there.await.unwrap();
+    }
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

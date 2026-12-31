@@ -53,6 +53,11 @@ for line in sys.stdin:
     m = json.loads(line)
     if "id" not in m:
         continue
-    r = answer(m["method"], m.get("params") or {})
+    p = m.get("params") or {}
+    if m["method"] == "initialize" and p["protocolVersion"] >= "2026-07-28":   # as the vendors' servers do
+        e = {"code": -32601, "message": "invalid method initialize"}
+        print(json.dumps({"jsonrpc": "2.0", "id": m["id"], "error": e}), flush=True)
+        continue
+    r = answer(m["method"], p)
     if r is not None:
         print(json.dumps({"jsonrpc": "2.0", "id": m["id"], "result": r}), flush=True)

@@ -2,25 +2,27 @@
 //! Which tool calls run (docs/code.md, "Tools and the policy").
 //!
 //!   Read   list, read_file, search, git_status, git_diff, git_log: run, inside the project only
-//!   Write  edit, write_file, create, delete: inside the project. Autopilot runs them (the owner
-//!          reviews each task's commit); supervised asks for each diff, or always for a path
-//!   Run    run_tests runs tech.md's test command in the sandbox; run asks every time. Without a
-//!          sandbox, both ask every time
+//!   Write  edit, write_file, create, delete: inside the project. Autopilot and Auto run them (the
+//!          owner reviews each task's commit, and a conversation has undo); supervised asks for each
+//!          diff, or always for a path
+//!   Run    run_tests runs tech.md's test command in the sandbox; run asks every time, but in Auto
+//!          not for a command that only reads or checks the project (shell.rs). Without a sandbox,
+//!          both ask every time
 //!   Never  git push or config, network commands, writes to .git/, .brahma/, .kiro/ or AGENTS.md
 //!          (the agent can't change its own rules: steering changes are proposed as a diff),
 //!          anything outside the project, reading .env and key files
 //!
 //! Protected paths (.github/, lockfiles, installers, LICENSE files, agent setup files, and what
-//! tech.md adds) ask every time in every mode, autopilot included, and are named in the commit.
+//! tech.md adds) ask every time in every mode, Auto included, and are named in the commit.
 
 use super::paths::{globmatch, is_secret, resolve};
+use super::shell;
 use crate::bot::policy::Answer;
 use regex::Regex;
 use serde_json::{Map, Value};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, LazyLock};
+use std::sync::{Arc, LazyLock, Mutex};
 
 /// Compared in lower case: on a case-insensitive disk `.GIT/config` is `.git/config`.
 pub(crate) const NEVER_WRITE: [&str; 4] = [".git/", ".brahma/", ".kiro/", "agents.md"];
@@ -69,7 +71,11 @@ pub type Ask = Box<dyn FnMut(&str, &Map<String, Value>, &str) -> Answer>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
+    /// edits run, commands ask
     Autopilot,
+    /// edits run, and commands that only read or check the project
+    Auto,
+    /// edits ask as well
     Supervised,
 }
 
@@ -77,6 +83,7 @@ impl Mode {
     pub fn name(self) -> &'static str {
         match self {
             Mode::Autopilot => "autopilot",
+            Mode::Auto => "auto",
             Mode::Supervised => "supervised",
         }
     }
@@ -84,25 +91,21 @@ impl Mode {
 
 /// The mode of a run, which the owner can change while it goes on.
 #[derive(Debug, Clone)]
-pub struct Live(Arc<AtomicBool>);
+pub struct Live(Arc<Mutex<Mode>>);
 
 impl From<Mode> for Live {
     fn from(mode: Mode) -> Live {
-        Live(Arc::new(AtomicBool::new(mode == Mode::Supervised)))
+        Live(Arc::new(Mutex::new(mode)))
     }
 }
 
 impl Live {
     pub fn get(&self) -> Mode {
-        if self.0.load(Ordering::SeqCst) {
-            Mode::Supervised
-        } else {
-            Mode::Autopilot
-        }
+        *self.0.lock().unwrap_or_else(|e| e.into_inner())
     }
 
     pub fn set(&self, mode: Mode) {
-        self.0.store(mode == Mode::Supervised, Ordering::SeqCst);
+        *self.0.lock().unwrap_or_else(|e| e.into_inner()) = mode;
     }
 }
 
@@ -203,15 +206,24 @@ impl Policy {
                             .into(),
                     );
                 }
-                let mut why =
-                    "a command other than tech.md's tests: it asks every time".to_string();
+                let auto = self.mode.get() == Mode::Auto;
+                if auto && self.sandboxed && shell::does(&self.root, cmd).is_some() {
+                    return Ok(());
+                }
+                let mut why = match auto {
+                    true => "it may do more than read or test the project, so Auto asks",
+                    false => "a command other than tech.md's tests: it asks every time",
+                }
+                .to_string();
                 if !self.sandboxed {
                     why += " (no sandbox on this machine: it would run unconfined)";
                 }
                 if self.yes(name, args, &why) {
                     return Ok(());
                 }
-                Err("the owner said no to this command; try another way or stop".into())
+                Err("the owner said no to this command; try another way or stop. The tests run with \
+                     run_tests, not with a command"
+                    .into())
             }
             _ => Err(format!("no tool named {name}")),
         }
@@ -244,7 +256,7 @@ impl Policy {
             self.protected_changed.insert(rel);
             return Ok(());
         }
-        if self.mode.get() == Mode::Autopilot
+        if self.mode.get() != Mode::Supervised
             || self.always.contains(&rel)
             || self.allowed.iter().any(|p| globmatch(p, &rel))
         {
@@ -431,7 +443,7 @@ pub(super) mod tests {
     #[test]
     fn protected_paths_ask_every_time_in_every_mode() {
         let dir = tempfile::tempdir().unwrap();
-        for mode in [Mode::Autopilot, Mode::Supervised] {
+        for mode in [Mode::Autopilot, Mode::Auto, Mode::Supervised] {
             let (mut p, asked) = policy(dir.path(), &[Always, Always, No], mode);
             p.protected = vec!["src/crypto/".into(), "<path or glob>".into()];
             p.allowed = vec!["**".into()];
@@ -516,5 +528,54 @@ pub(super) mod tests {
         }
         assert_eq!(asked.borrow().len(), 2);
         assert!(asked.borrow()[0].1.contains("asks every time"));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn auto_asks_for_every_command_on_windows() {
+        let dir = tempfile::tempdir().unwrap();
+        let (mut p, asked) = policy(dir.path(), &[], Mode::Auto);
+        for sandboxed in [false, true] {
+            p.sandboxed = sandboxed;
+            assert!(decide(&mut p, "run", json!({"command": "ls"})).contains("said no"));
+        }
+        assert_eq!(asked.borrow().len(), 2);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn auto_runs_what_reads_and_asks_for_the_rest() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = super::super::paths::real(dir.path()).unwrap();
+        let (mut p, asked) = policy(&root, &[], Mode::Auto);
+        p.sandboxed = true;
+        for (tool, args) in [
+            (
+                "run",
+                json!({"command": "ls -la && grep -rn todo . | head -20"}),
+            ),
+            ("run", json!({"command": "cargo test 2>&1 | tail -5"})),
+            ("edit", json!({"path": "src/a.py"})),
+            ("delete", json!({"path": "src/a.py"})),
+        ] {
+            assert_eq!(decide(&mut p, tool, args), "runs");
+        }
+        assert!(asked.borrow().is_empty());
+        for cmd in ["rm -rf build", "make install", "git commit -m x"] {
+            let why = decide(&mut p, "run", json!({"command": cmd}));
+            assert!(why.contains("said no"), "{cmd}: {why}");
+        }
+        let why = decide(&mut p, "run", json!({"command": "git push"}));
+        assert!(why.contains("never run"));
+        assert_eq!(asked.borrow().len(), 3);
+        assert!(asked.borrow().iter().all(|a| a.1.contains("Auto asks")));
+        // the mode changes while it works, and nothing runs on its own without a sandbox
+        let ls = || json!({"command": "ls"});
+        p.mode.set(Mode::Autopilot);
+        assert!(decide(&mut p, "run", ls()).contains("said no"));
+        p.mode.set(Mode::Auto);
+        p.sandboxed = false;
+        assert!(decide(&mut p, "run", ls()).contains("said no"));
+        assert!(asked.borrow()[4].1.contains("no sandbox"));
     }
 }

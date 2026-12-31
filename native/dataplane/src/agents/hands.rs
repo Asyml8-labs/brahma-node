@@ -534,6 +534,7 @@ impl Hands {
                     target: name,
                     detail: &a.path,
                     scope: path,
+                    site: None,
                 })?;
                 match said {
                     Choice::No => return Ok(false),
@@ -553,6 +554,7 @@ impl Hands {
             target: name,
             detail: &p.detail,
             scope: None,
+            site: None,
         })?;
         Ok(said != Choice::No)
     }

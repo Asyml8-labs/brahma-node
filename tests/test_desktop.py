@@ -49,6 +49,37 @@ def test_every_target_has_a_pinned_python():
     assert pins["version"].startswith("3.12."), "the node is tested on Python 3.12 (requirements.lock)"
 
 
+def test_every_target_has_the_connectors_tools():
+    pins = build_runtime.load_pins()
+    targets = set(pins["python"]["targets"])
+    assert set(pins["uv"]["targets"]) == set(pins["node"]["targets"]) == targets
+    assert targets - set(pins["browser"]["targets"]) == {"x86_64-pc-windows-msvc"}, "Windows comes with Edge"
+    for what in ("uv", "node", "browser"):
+        for target, pin in pins[what]["targets"].items():
+            assert re.fullmatch(r"[0-9a-f]{64}", pin["sha256"]) and pins[what]["version"] in pin["url"], (what, target)
+            assert pin["url"].startswith(("https://files.pythonhosted.org/", "https://nodejs.org/dist/",
+                                          "https://storage.googleapis.com/chrome-for-testing-public/")), target
+
+
+def test_the_app_carries_the_servers_that_are_always_on_at_the_catalogs_version():
+    """bundled.rs starts a server from the app only at the exact version the catalog names; another one would be
+    downloaded on first use, and fail on a computer that is offline."""
+    tools = DESKTOP / "runtime" / "tools"
+    npm = json.loads((tools / "servers" / "package.json").read_text())["dependencies"]
+    lock = json.loads((tools / "servers" / "package-lock.json").read_text())["packages"]
+    python = (tools / "python.lock").read_text()
+    catalog = json.loads((ROOT / "native/dataplane/src/connectors/catalog.json").read_text())["connectors"]
+    launched = {c["id"]: (c["launch"]["command"], c["package"]["name"], c["package"]["version"])
+                for c in catalog if c.get("system") and c["transport"] == "stdio" and c["launch"]["command"] != "{brahma}"}
+    assert set(launched) == {"fetch", "time", "memory", "playwright"}
+    for command, name, version in launched.values():
+        if command == "npx":
+            assert npm[name] == lock[f"node_modules/{name}"]["version"] == version
+        else:
+            assert f"\n{name}=={version} " in python
+    assert re.search(r"^cryptography==48\.0\.1 ; .*darwin", python, re.M), "the last with an Intel Mac build"
+
+
 @pytest.mark.parametrize("system,machine,want", [
     ("Darwin", "arm64", "aarch64-apple-darwin"),
     ("Darwin", "x86_64", "x86_64-apple-darwin"),
@@ -61,13 +92,13 @@ def test_host_target(system, machine, want):
 
 
 def test_intel_macs_install_from_their_own_lock_and_cross_build_the_kernels():
-    """An Intel Mac runtime takes requirements-intel-mac.lock (its own torch wheel), as install.sh does on an Intel
+    """An Intel Mac runtime takes requirements-intel-mac-voice.lock (its own torch wheel), as install.sh does on an Intel
     Mac, and built on Apple silicon its native kernels are built for x86_64-apple-darwin."""
-    assert build_runtime.lock_for("x86_64-apple-darwin", ROOT) == ROOT / "requirements-intel-mac.lock"
+    assert build_runtime.lock_for("x86_64-apple-darwin", ROOT) == ROOT / "requirements-intel-mac-voice.lock"
     for t in ("aarch64-apple-darwin", "x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"):
         assert build_runtime.lock_for(t, ROOT) == ROOT / "requirements-voice.lock"
-    assert (ROOT / "requirements-intel-mac.lock").is_file()
-    assert "\ntorch @ https://dl.mybrahma.com/wheels/" in (ROOT / "requirements-intel-mac.lock").read_text()
+    assert (ROOT / "requirements-intel-mac-voice.lock").is_file()
+    assert "\ntorch @ https://dl.mybrahma.com/wheels/" in (ROOT / "requirements-intel-mac-voice.lock").read_text()
     assert build_runtime.torch_index_args("x86_64-apple-darwin") == [], "macOS takes torch from PyPI"
     import platform
     if platform.system() == "Darwin":
@@ -80,7 +111,7 @@ def test_intel_macs_install_from_their_own_lock_and_cross_build_the_kernels():
 
 def test_install_sh_picks_the_intel_lock_by_the_venvs_python():
     sh = (ROOT / "install.sh").read_text()
-    assert "darwin-x86_64" in sh and 'LOCK="$SRC/requirements-intel-mac.lock"' in sh
+    assert "darwin-x86_64" in sh and 'LOCK="$SRC/requirements-intel-mac-voice.lock"' in sh
 
 
 def test_build_runtime_sh_wraps_the_one_builder_with_the_starter():
@@ -211,6 +242,37 @@ def test_the_app_keeps_library_validation_and_the_runtime_is_signed_with_its_ent
     assert rt["com.apple.security.cs.allow-unsigned-executable-memory"] is True
     assert not (DESKTOP / "scripts" / "sign_macos_runtime.sh").exists(), "one signer: runtime/sign_runtime.py"
     assert "stack_size,0x1000000" in (DESKTOP / "src-tauri" / "build.rs").read_text(), "16 MiB main stack on macOS"
+
+
+def test_a_mac_build_without_a_certificate_signs_the_programs_that_have_no_signature(tmp_path):
+    """macOS's firewall cuts calls to an unsigned program, and the linker leaves Intel ones unsigned."""
+    import os
+    import subprocess
+    import sys
+    fake = tmp_path / "bin" / "codesign"                   # a file is signed once it holds SIGNED
+    fake.parent.mkdir()
+    fake.write_text('#!/bin/sh\necho "$@" >> "$LOG"\nfor f; do :; done\n'
+                    'case "$1" in --verify) grep -q SIGNED "$f";; *) shift 3; for f; do echo SIGNED >> "$f"; done;; esac\n')
+    fake.chmod(0o755)
+    rt = tmp_path / "runtime"
+    rt.mkdir()
+    for name, tail in (("engine", b""), ("python3", b"SIGNED")):
+        (rt / name).write_bytes(b"\xcf\xfa\xed\xfe" + tail)
+        (rt / name).chmod(0o755)
+    (rt / "lib.dylib").write_bytes(b"\xcf\xfa\xed\xfe")
+    log = tmp_path / "log"
+    env = {**os.environ, "PATH": f"{fake.parent}:{os.environ['PATH']}", "LOG": str(log)}
+
+    def run(arg):
+        return subprocess.run([sys.executable, str(DESKTOP / "runtime" / "sign_runtime.py"), arg, str(rt)],
+                              env=env, capture_output=True, text=True)
+    before = run("--check")
+    assert before.returncode and "engine" in before.stderr and "python3" not in before.stderr
+    assert run("-").returncode == 0 and run("--check").returncode == 0
+    assert [x for x in log.read_text().splitlines() if "--sign" in x] == [f"--force --sign - {rt / 'engine'}"]
+    build = (DESKTOP / "scripts" / "build_mac.sh").read_text()
+    assert build.index("build_runtime.py") < build.index("sign_runtime.py -") < build.index("tauri build")
+    assert build.index("tauri build") < build.index("sign_runtime.py --check")
 
 
 def test_deep_link_scheme_is_the_one_the_node_and_mothership_use():
@@ -454,7 +516,7 @@ def test_install_ps1_passes_its_lan_choice_to_init():
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="runs part of install.sh in bash (install.ps1 is Windows' installer)")
-@pytest.mark.parametrize("platform, lock", [("darwin-x86_64", "requirements-intel-mac.lock"),
+@pytest.mark.parametrize("platform, lock", [("darwin-x86_64", "requirements-intel-mac-voice.lock"),
                                             ("darwin-arm64", "requirements-voice.lock"), ("linux-x86_64", "requirements-voice.lock")])
 def test_install_sh_lock_line_follows_the_venvs_python(platform, lock, tmp_path):
     """install.sh's lock choice, run for real with a stand-in for the venv's Python."""
@@ -888,6 +950,10 @@ def test_smoke_node_fails_a_node_that_exits_and_passes_one_that_serves(tmp_path,
     (runtime / "python" / "bin").mkdir(parents=True)
     (runtime / "models" / "granite-1b").mkdir(parents=True)
     (runtime / "models" / "granite-1b" / "arch.json").write_text("{}")
+    browser = runtime / "python" / "bin" / "tools" / "browser" / "chrome-headless-shell"
+    browser.parent.mkdir(parents=True)
+    browser.write_text("#!/bin/sh\necho '<p>A golden egg</p>'\n")
+    browser.chmod(0o755)
     fake = runtime / "python" / "bin" / "python3"
     # a stand-in interpreter: `init` succeeds, `run` either dies like the 18 Dec node or serves /chat
     fake.write_text(f"""#!{sys.executable}
@@ -907,9 +973,7 @@ class Node(http.server.BaseHTTPRequestHandler):
                 "/api/netmap": b'{{"nodes": []}}',
                 "/api/models": b'{{"adding": {{"key": "camera", "state": "done"}}}}',
                 "/api/capabilities": json.dumps({{"capabilities": [{{"parts": [
-                    {{"ref": "perception.hearing", "unsupported": "Voice is not available on Intel Macs."}},
-                    {{"ref": "perception.vision"}}]
-                    if os.environ.get("SMOKE_FAKE") == "intel" else [{{"ref": "perception.hearing"}},
+                    {{"ref": "perception.hearing"}},
                     {{"ref": "perception.vision", "add": {{"key": "camera"}}}}]}}]}}).encode()}}.get(self.path)
         if self.headers.get("X-Brahma-Local") != "k":
             body = None
@@ -925,6 +989,9 @@ class Node(http.server.BaseHTTPRequestHandler):
                                                {{"engine": "stub", "wav_b64": "A" * 20000}}).encode())
         self.send_response(200)
         self.end_headers()
+        if self.path == "/api/connectors/call":
+            answers = "New_York Example Domain Smoke test: Memory saves. Title: Example Domain"
+            return self.wfile.write(json.dumps({{"content": "uvx is not installed" if fake == "bare" else answers}}).encode())
         if self.path in ("/api/models/add", "/api/senses/heartbeat"):
             return self.wfile.write(b'{{"ok": true}}')
         if self.path == "/api/senses/eyes/look":
@@ -960,16 +1027,11 @@ http.server.ThreadingHTTPServer(("127.0.0.1", port), Node).serve_forever()
     assert r["ok"] and r["sha256"] == hashlib.sha256(b"app").hexdigest() and r["rounds"] == 0
     assert r["voice"] == "stub", "Settings > Test voice was pressed"
     assert r["camera"] == "nobody", "the live camera's models were added and looked"
-    for fake, why in (("mute", "senses host did not start"), ("blind", "no model")):
+    for fake, why in (("bare", "uvx is not installed"), ("mute", "senses host did not start"), ("blind", "no model")):
         monkeypatch.setenv("SMOKE_FAKE", fake)
         assert smoke_node.main([str(runtime), "--artifact", str(installer), "--out", str(tmp_path / "s.json"),
                                 "--timeout", "60"]) == 1
         assert why in json.loads((tmp_path / "s.json").read_text())["reason"]
-    monkeypatch.setenv("SMOKE_FAKE", "intel")                 # no voice there, by design
-    assert smoke_node.main([str(runtime), "--artifact", str(installer), "--out", str(tmp_path / "s.json"),
-                            "--timeout", "60"]) == 0
-    r = json.loads((tmp_path / "s.json").read_text())
-    assert "Intel Macs" in r["voice"] and r["camera"] == "nobody"
     for fake, rc in (("serve", 0), ("crowd", 1)):             # crowd: the second round of 8 goes wrong
         monkeypatch.setenv("SMOKE_FAKE", fake)
         assert smoke_node.main([str(runtime), "--artifact", str(installer), "--out", str(tmp_path / "s.json"),

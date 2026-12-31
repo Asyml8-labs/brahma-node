@@ -11,6 +11,7 @@ os.environ.setdefault("BRAHMA_HWPROBE_CACHE", "")
 # (test_gpu.py, the Rust gpu_ tests) pick the GPU themselves
 os.environ.setdefault("BRAHMA_GPU", "cpu")
 os.environ["BRAHMA_EYES_CAMERA"] = "99"
+os.environ["BRAHMA_NODE_API"] = ""      # no test asks Mybrahma's server for a public name and certificate
 if os.name == "nt":                     # before torch: MKL reads it at load (brahma/__init__.py picks the branch)
     import brahma  # noqa: E402,F401
 

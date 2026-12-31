@@ -5,6 +5,8 @@ import re
 from pathlib import Path
 from urllib.parse import unquote
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -29,14 +31,16 @@ def test_lock_files_keep_gpu_wheels_out():
 
 
 def test_no_lock_brings_back_what_generation_in_python_needed():
-    for name in ("requirements.lock", "requirements-ci.lock", "requirements-voice.lock", "requirements-intel-mac.lock"):
+    for name in ("requirements.lock", "requirements-ci.lock", "requirements-voice.lock", "requirements-intel-mac.lock",
+                 "requirements-intel-mac-voice.lock"):
         back = {"diffusers", "peft", "accelerate", "mlx", "mlx-metal"} & _lock_entries(name)[1].keys()
         assert not back, (name, back)
 
 
-def test_intel_mac_lock_takes_the_torch_brahma_packs():
+@pytest.mark.parametrize("name", ["requirements-intel-mac.lock", "requirements-intel-mac-voice.lock"])
+def test_intel_mac_locks_take_the_torch_brahma_packs(name):
     """PyPI's last torch for Intel Macs, 2.2.2, has known vulnerabilities (fixed in 2.13 and before)."""
-    text, e = _lock_entries("requirements-intel-mac.lock")
+    text, e = _lock_entries(name)
     version = json.loads((ROOT / "scripts" / "intel_mac_torch.json").read_text())["version"]
     torch = re.search(r"^torch @ https://dl\.mybrahma\.com/wheels/torch-(\S+)-cp312-cp312-macosx_12_0_x86_64\.whl \\\n"
                       r"    --hash=sha256:[0-9a-f]{64}\n", text, re.M)
@@ -47,4 +51,11 @@ def test_intel_mac_lock_takes_the_torch_brahma_packs():
     assert "--only-binary :all:" in text.splitlines()[1]
     assert len(e) == len(re.findall(r"^[a-z0-9_.-]+==\S+ \\\n    --hash=sha256:[0-9a-f]{64}", text, re.M)), "every package is hash-checked"
     sh = (ROOT / "install.sh").read_text()
-    assert '= darwin-x86_64 ] && LOCK="$SRC/requirements-intel-mac.lock"' in sh and "platform.machine()" in sh
+    assert '= darwin-x86_64 ] && LOCK="$SRC/requirements-intel-mac-voice.lock"' in sh and "platform.machine()" in sh
+
+
+def test_intel_macs_get_the_voice_and_the_enterprise_build_does_not():
+    main, voice = _lock_entries("requirements-intel-mac.lock")[1], _lock_entries("requirements-intel-mac-voice.lock")[1]
+    assert voice["onnxruntime"][0] == "1.23.2", "the last one with an Intel Mac wheel"
+    assert voice.keys() - main.keys() == {"espeakng-loader", "onnx", "ml-dtypes"}
+    assert all(voice[k] == v for k, v in main.items()), "the voice lock keeps the main one's versions"

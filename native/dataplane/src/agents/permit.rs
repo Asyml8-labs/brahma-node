@@ -2,6 +2,7 @@
 //! What a tool may do without asking: one table for every tool and every agent (docs/agents.md).
 //!
 //!   look_up                                  never asks
+//!   read_site                                once per website: "always" is for that site's pages
 //!   read_files, write_files, run_commands    once per folder: "always" is remembered for it
 //!   use_app                                  once per app: "always" is for the app's own file
 //!   send, delete, spend, and anything else   every time
@@ -22,6 +23,8 @@ pub const READ_FILES: &str = "read_files";
 pub const WRITE_FILES: &str = "write_files";
 pub const RUN_COMMANDS: &str = "run_commands";
 pub const USE_APP: &str = "use_app";
+/// pages of one website, at addresses the user did not write
+pub const READ_SITE: &str = "read_site";
 pub const DELETE: &str = "delete";
 /// a tool that can't be told to only read: asked about every time
 pub const OTHER: &str = "other";
@@ -44,7 +47,10 @@ pub fn listing(home: &Path) -> Vec<Grant> {
     let doc: Option<Value> = raw.and_then(|b| serde_json::from_slice(&b).ok());
     let one = |g: &Value| {
         let (kind, target) = (g.get("kind")?.as_str()?, g.get("target")?.as_str()?);
-        let known = kind == USE_APP || PER_FOLDER.contains(&kind);
+        let known = match kind {
+            READ_SITE => is_site(target),
+            k => k == USE_APP || PER_FOLDER.contains(&k),
+        };
         known.then(|| Grant {
             kind: kind.into(),
             target: target.into(),
@@ -109,6 +115,40 @@ pub fn allowed(home: &Path, kind: &str, target: Option<&Path>) -> bool {
     listing(home).iter().any(|g| g.kind == kind && covers(g)) && can_remember(home, kind)
 }
 
+/// The website of an address, as a grant names it: its host without "www.". Another host is another
+/// site, also beneath the same name: anybody can have a page on some of them. None: not a site
+/// that can be allowed for good.
+pub fn site_of(url: &str) -> Option<String> {
+    let url = reqwest::Url::parse(url.trim()).ok()?;
+    let host = url
+        .domain()
+        .filter(|_| url.scheme() == "https" && url.port().is_none())?;
+    let bare = host.strip_prefix("www.").filter(|h| h.contains('.'));
+    let host = bare.unwrap_or(host);
+    let plain = |c: char| c.is_ascii_alphanumeric() || c == '-' || c == '_';
+    let part = |p: &str| !p.is_empty() && p.chars().all(plain);
+    let whole = host.contains('.') && host.split('.').all(part);
+    whole.then(|| host.to_string())
+}
+
+fn is_site(s: &str) -> bool {
+    site_of(&format!("https://{s}")).as_deref() == Some(s)
+}
+
+/// Whether any page of `site` may be read without asking.
+pub fn site_allowed(home: &Path, site: &str) -> bool {
+    let all = listing(home);
+    all.iter().any(|g| g.kind == READ_SITE && g.target == site)
+}
+
+/// Remember the owner's "always" for a website.
+pub fn grant_site(home: &Path, site: &str) -> Result<(), String> {
+    match is_site(site) {
+        true => remember(home, READ_SITE, site),
+        false => Err(format!("{site} is asked about every time")),
+    }
+}
+
 /// Remember the owner's "always" for a folder, or for an app by the file or bundle it runs from.
 pub fn grant(home: &Path, kind: &str, target: &Path) -> Result<(), String> {
     if !can_remember(home, kind) {
@@ -122,6 +162,10 @@ pub fn grant(home: &Path, kind: &str, target: &Path) -> Result<(), String> {
     let full = full.filter(|_| target.is_absolute() && there);
     let target = full.as_ref().and_then(|p| p.to_str());
     let target = target.ok_or("a permission is for a folder, or for an app")?;
+    remember(home, kind, target)
+}
+
+fn remember(home: &Path, kind: &str, target: &str) -> Result<(), String> {
     let _one = lock(home)?;
     let mut all = listing(home);
     all.retain(|g| (g.kind.as_str(), g.target.as_str()) != (kind, target));
@@ -184,6 +228,47 @@ mod tests {
         assert!(revoke(home, READ_FILES, &at).unwrap());
         assert!(!revoke(home, READ_FILES, &at).unwrap());
         assert!(!may(READ_FILES, "work"));
+    }
+
+    #[test]
+    fn a_site_is_one_host_with_or_without_www() {
+        for (url, site) in [
+            ("https://www.google.com/maps/dir/A/B", Some("google.com")),
+            ("https://GOOGLE.com", Some("google.com")),
+            ("https://script.google.com/x", Some("script.google.com")),
+            (
+                "https://google.com.evil.example/",
+                Some("google.com.evil.example"),
+            ),
+            ("https://google.com@evil.example/", Some("evil.example")),
+            ("https://www.com/", Some("www.com")),
+            ("https://google.com:900/", None),
+            ("https://google.com./", None),
+            ("https://1.1.1.1/", None),
+            ("https://localhost/", None),
+            ("http://google.com/", None),
+            ("google.com", None),
+        ] {
+            assert_eq!(site_of(url).as_deref(), site, "{url}");
+        }
+        let h = tempfile::tempdir().unwrap();
+        let home = h.path();
+        grant_site(home, "google.com").unwrap();
+        assert!(site_allowed(home, "google.com") && !site_allowed(home, "script.google.com"));
+        for bad in [
+            "www.google.com",
+            "com",
+            "",
+            "google.com/maps",
+            "*.google.com",
+        ] {
+            assert!(grant_site(home, bad).is_err(), "{bad}");
+        }
+        // it is for reading pages only
+        assert!(!allowed(home, READ_SITE, None) && !allowed(home, OTHER, Some(home)));
+        assert!(grant(home, READ_SITE, home).is_err());
+        assert!(revoke(home, READ_SITE, "google.com").unwrap());
+        assert!(!site_allowed(home, "google.com"));
     }
 
     #[test]

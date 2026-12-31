@@ -25,6 +25,7 @@ from typing import Callable
 
 from .. import activation_key, identity, osplat, version
 from ..auth import jose
+from ..nodename import device_id, title
 from . import api, cert, profile
 from .store import DIRECTORY, NOTICE, REVOCATIONS, Store
 
@@ -107,7 +108,7 @@ class Agent:
         st = self.store.state()
         cs, claims = self.cert_status() if self.store.certificate() else ("none", None)
         trusted = bool(cert.ca_keys())
-        devices = [dict(d, this=d.get("public_key") == self.ident.key) for d in st.get("devices") or []]
+        devices = [dict(d, this=d.get("public_key") == self.ident.key, title=title(d.get("name"), device_id(d))) for d in st.get("devices") or []]
         left = cert.expires_in(claims or _decode(self.store.certificate() or ""), self.now())
         base = ""
         try:
@@ -132,6 +133,17 @@ class Agent:
                              "That doesn't look like an activation key (MB1-XXXXX-XXXXX-XXXXX-XXXXX-C).",
                              "typo") from None
         return self._enrol("activate", {"key": key}, url, name, contribution)
+
+    def get_key(self, email: str, name: str = "", code: str = "", url: str | None = None) -> dict:
+        """Ask for an activation key by email: first `name` (a 6-digit code goes to `email`), then `code`."""
+        client = self.client(url)
+        try:
+            if code:
+                return client.confirm_key(email.strip(), code.strip())
+            client.request_key(email.strip(), name.strip())
+        except api.MothershipError as e:
+            raise AgentError(str(e), e.code) from None
+        return {}
 
     def can_vouch(self) -> bool:
         """This device can add another: activated, and its certificate has not lapsed."""

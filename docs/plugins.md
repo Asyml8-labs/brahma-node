@@ -52,7 +52,7 @@ them on Brahma's local models yet.
 | Surface | What it is | Ponytail by default |
 |---|---|---|
 | `chat` | The chat page | Off. Turn it on in the marketplace, or type `/ponytail on` (or `lite`, `full`, `ultra`, `off`) in the chat. The switch covers all chats, and the level is one per plugin, so the bot and `brahma review` use it too |
-| `bot` | mybrahma.bot ([bot.md](bot.md)) | Always on (system plugin) |
+| `bot` | Brahma Bot ([bot.md](bot.md)) | Always on (system plugin) |
 | `code` | `brahma review`, and Brahma Code ([code.md](code.md)): the rules in each task's prompt and the review of each task's diff before its commit | Always on (system plugin) |
 
 In the chat, a mode's text goes in front of the conversation as part of the first system message,
@@ -79,7 +79,7 @@ and the marketplace shows them with a **Recommended** badge and a pill switch lo
 | System plugin | Kind | Locked on for |
 |---|---|---|
 | Ponytail | skill pack | the bot and code (`brahma review`, Brahma Code); the chat stays your switch |
-| Browser (Playwright) | connector | everything; the same Playwright server mybrahma.bot uses |
+| Browser (Playwright) | connector | everything; the same Playwright server Brahma Bot uses |
 | Time | connector | everything |
 | Web Fetch | connector | everything |
 | Memory | connector | everything |

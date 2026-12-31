@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 use super::*;
 use crate::agents::host::{Host, Senses};
+use futures::StreamExt;
 use std::path::Path;
 
 fn hm(pairs: &[(&str, &str)]) -> HeaderMap {
@@ -214,6 +215,37 @@ async fn the_gate_passes_only_the_owner_to_python() {
     // the app's manifest needs no key
     let (st, _, _) = call(&f, "GET", "/app/manifest.webmanifest", &[H]).await;
     assert_eq!(st, 200);
+}
+
+#[tokio::test]
+async fn a_refusal_reads_the_body_first_but_not_for_long() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let dir = tempfile::tempdir().unwrap();
+    let f = front(dir.path(), upstream("tok").await);
+    let ask = |body| {
+        let req = Request::post("/api/chat")
+            .header(H.0, H.1)
+            .body(body)
+            .unwrap();
+        f.handle(req, |_| async { unreachable!("no key") })
+    };
+    let sent = Arc::new(AtomicUsize::new(0));
+    let count = sent.clone();
+    let part = move |i: usize| {
+        count.store(i + 1, Ordering::SeqCst);
+        Ok::<_, std::io::Error>(vec![0u8; 1024])
+    };
+    // a body that arrives after its headers is read to its end, so closing does not reset the answer
+    let body = Body::from_stream(futures::stream::iter(0..3).map(part.clone()));
+    assert_eq!(ask(body).await.status(), StatusCode::UNAUTHORIZED);
+    assert_eq!(sent.load(Ordering::SeqCst), 3);
+    // a long one only up to 64 KB, and one that never comes for a second
+    let body = Body::from_stream(futures::stream::iter(0..1000).map(part));
+    assert_eq!(ask(body).await.status(), StatusCode::UNAUTHORIZED);
+    assert_eq!(sent.load(Ordering::SeqCst), 64);
+    let never = Body::from_stream(futures::stream::pending::<Result<Vec<u8>, std::io::Error>>());
+    let r = tokio::time::timeout(Duration::from_secs(5), ask(never)).await;
+    assert_eq!(r.unwrap().status(), StatusCode::UNAUTHORIZED);
 }
 
 #[tokio::test]

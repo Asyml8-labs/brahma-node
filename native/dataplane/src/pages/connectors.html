@@ -19,7 +19,7 @@ h2{font-size:15px;margin:26px 0 10px;display:flex;align-items:center;gap:10px}h2
 .b.ro{color:var(--ok)}.b.rw,.b.remote{color:var(--warn);border-color:var(--warn)}
 button{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}button:hover{filter:brightness(.94)}
 button.ghost{background:none;color:var(--fg);border:1px solid var(--line)}button.ghost:hover{filter:none;border-color:var(--mut)}button:disabled{opacity:.45;cursor:default}
-input,select{font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg)}
+input,select,textarea{font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg)}
 .filters{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}.filters input{flex:1 1 240px}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{color:var(--mut);font-weight:600}code{font:12.5px ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 5px;border-radius:5px;word-break:break-all}
@@ -30,7 +30,7 @@ dialog{max-width:620px;width:calc(100% - 24px);border:1px solid var(--line);bord
 dialog::backdrop{background:rgba(0,0,0,.35)}dialog h3{margin:0 0 8px}
 .kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:13px;margin:10px 0}.kv div:nth-child(odd){color:var(--mut)}
 .warn{background:color-mix(in srgb,var(--warn) 10%,transparent);border:1px solid var(--warn);color:var(--fg);border-radius:10px;padding:8px 12px;font-size:13px;margin:8px 0}
-.field{display:flex;flex-direction:column;gap:3px;margin:8px 0}.field label{font-size:13px;font-weight:600}.field small{color:var(--mut);font-size:12px}
+.field{display:flex;flex-direction:column;gap:3px;margin:8px 0}.field label{font-size:13px;font-weight:600}.field small{color:var(--mut);font-size:12px}.field textarea{resize:vertical;min-height:72px}
 .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .consent{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:10px}
 </style></head><body>
@@ -48,7 +48,7 @@ that announce themselves, checks well-known ports on this machine only, and list
 <h2>Installed <span class="s" id="istat"></span></h2>
 <div id="installed"></div>
 
-<h2>Marketplace <span class="s" id="mstat"></span></h2>
+<h2>Marketplace <span class="s" id="mstat"></span><button class="ghost" id="suggest">Suggest a connector</button></h2>
 <div class="filters"><input id="q" placeholder="Search connectors"><select id="cat"><option value="">All categories</option></select>
 <select id="trust"><option value="">Any publisher</option><option value="reference">Reference</option><option value="vendor">Vendor</option><option value="community">Community</option></select></div>
 <div class="grid" id="market"></div>
@@ -77,7 +77,8 @@ function cardHTML(c,extra){return `<div class="card"><div class="row"><h3>${esc(
 function renderMarket(){const q=$('#q').value.toLowerCase(),cat=$('#cat').value,tr=$('#trust').value;
  const list=CAT.filter(c=>(!cat||c.category==cat)&&(!tr||c.trust==tr)&&(!q||(c.name+' '+c.description+' '+c.publisher+' '+c.id).toLowerCase().includes(q)))
   .sort((a,b)=>(b.system?1:0)-(a.system?1:0));   /* Recommended (system) first */
- $('#mstat').textContent=`${list.length} of ${CAT.length}`;$('#market').innerHTML=list.map(c=>cardHTML(c)).join('')||'<div class="empty">No connector matches.</div>';wire($('#market'))}
+ $('#mstat').textContent=`${list.length} of ${CAT.length}`;$('#market').innerHTML=list.map(c=>cardHTML(c)).join('')||`<div class="empty">No connector matches.<p><button class="ghost" data-suggest>Suggest ${q.trim()?'“'+esc($('#q').value.trim())+'”':'a connector'}</button></p></div>`;wire($('#market'));
+ $('#market').querySelectorAll('[data-suggest]').forEach(b=>b.onclick=()=>suggest($('#q').value))}
 
 function wire(root){root.querySelectorAll('[data-connect]').forEach(b=>b.onclick=()=>consent(b.dataset.connect,JSON.parse(b.dataset.pre||'{}')))}
 
@@ -126,6 +127,24 @@ function consent(id,pre){const c=BY[id];if(!c)return;const a=c.access;pre=pre||{
  dlg.onclose=clearSecrets}
 function clearSecrets(){$('#dform').querySelectorAll('input[data-secret="1"]').forEach(i=>{i.value=''});}
 
+/* A connector the marketplace doesn't have: what is typed here goes to Asyml8, on Send only */
+function suggest(name){
+ $('#dform').innerHTML=`<h3>Suggest a connector</h3>
+ <div class="field"><label for="s_name">App or service *</label><input id="s_name" maxlength="80" required value="${esc((name||'').trim().slice(0,80))}" placeholder="Its name or website"></div>
+ <div class="field"><label for="s_why">What would you use it for?</label><textarea id="s_why" maxlength="1000"></textarea></div>
+ <div class="field"><label for="s_email">Your email</label><input id="s_email" type="email" maxlength="254" placeholder="you@example.com"><small>Optional. Asyml8 uses it only to write to you about this connector.</small></div>
+ <p class="empty">Send passes what you typed here to Asyml8, over the internet. Your chats, files and connectors aren't included.</p>
+ <div class="err" id="derr" role="alert"></div><div class="acts"><button type="button" class="ghost" id="no">Cancel</button><button id="go" value="ok">Send</button></div>`;
+ const dlg=$('#dlg'),go=$('#go'),key=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');dlg.onclose=null;dlg.showModal();$(name?'#s_why':'#s_name').focus();
+ $('#no').onclick=()=>dlg.close();
+ go.onclick=async e=>{e.preventDefault();if(!$('#dform').reportValidity())return;
+  const name=$('#s_name').value.trim(),have=CAT.find(c=>key(name)&&key(c.name)==key(name));
+  if(have){$('#derr').textContent=have.name+' is already in the marketplace.';return}
+  go.disabled=true;go.textContent='Sending…';$('#derr').textContent='';
+  try{await j('/api/connectors/suggest',{name,why:$('#s_why').value,email:$('#s_email').value});
+   $('#dform').innerHTML=`<h3>Thank you</h3><p>Your suggestion for ${esc(name)} was sent to Asyml8.</p><div class="acts"><button value="ok">Close</button></div>`}
+  catch(err){$('#derr').textContent=err.message;go.disabled=false;go.textContent='Send'}}}
+
 async function loadInstalled(){try{const l=await j('/api/connectors/installed');$('#istat').textContent=l.length?`${l.length} connected`:'';
  $('#installed').innerHTML=l.length?'<table><tr><th>Connector</th><th>Status</th><th>Tools / resources</th><th>Access</th><th></th></tr>'+l.map(i=>`<tr data-id="${esc(i.id)}">
  <td><b>${esc(i.name)}</b> ${i.system?REC:''}<br><code>${esc(i.id)}</code></td>
@@ -163,9 +182,11 @@ async function discover(){$('#dstat').textContent='scanning… (about 4 s)';$('#
 
 async function init(){try{CAT=await j('/api/connectors/catalog');CAT.forEach(c=>BY[c.id]=c);
  [...new Set(CAT.map(c=>c.category))].sort().forEach(c=>$('#cat').insertAdjacentHTML('beforeend',`<option>${esc(c)}</option>`));renderMarket();
- const to=new URLSearchParams(location.search).get('connect');if(BY[to]){history.replaceState(null,'',location.pathname);consent(to)}}
+ /* ?connect=ID opens that connector, ?suggest=NAME the suggestion form with the name filled in */
+ const at=new URLSearchParams(location.search),to=at.get('connect'),want=at.get('suggest');
+ if(BY[to]||want!==null)history.replaceState(null,'',location.pathname);if(BY[to])consent(to);else if(want!==null)suggest(want)}
  catch(e){$('#market').innerHTML='<div class="err">'+esc(e.message)+'</div>'}
  loadInstalled();discover()}
-$('#q').oninput=renderMarket;$('#cat').onchange=renderMarket;$('#trust').onchange=renderMarket;$('#rescan').onclick=discover;
+$('#q').oninput=renderMarket;$('#cat').onchange=renderMarket;$('#trust').onchange=renderMarket;$('#rescan').onclick=discover;$('#suggest').onclick=()=>suggest();
 init();
 </script></body></html>

@@ -27,7 +27,7 @@ def test_identifier_by_path():
 
 def test_vendored_and_generated_code_is_skipped():
     got = spdx.covered(["brahma/generated/attach_pb2.py",
-                        "devices/android/gradlew", "supabase/functions/help-bot/knowledge.ts",
+                        "devices/android/gradlew", "supabase/functions/help-bot/site-text.ts",
                         "site/insights/globe.js", "desktop/ui/vendor/three.min.js", "brahma/node.py", "README.md",
                         "native/kernels/src/lib.rs"])
     assert got == ["brahma/node.py", "native/kernels/src/lib.rs"]

@@ -98,7 +98,7 @@ first node on a network is its mesh's coordinator; other machines join it.
 | Disk | 27 GB (MiniCPM5 15B, the build and its tools) | 40 GB (a 30B model as well) |
 | GPU | none | none |
 
-Intel Macs install from `requirements-intel-mac.lock`, with a torch Brahma packs for them
+Intel Macs install from `requirements-intel-mac-voice.lock`, with a torch Brahma packs for them
 (`scripts/intel_mac_torch.py`), because PyPI has no current one. No speed has been
 measured on Intel Mac hardware: the tests were run on an Apple Silicon Mac under Rosetta.
 
@@ -664,6 +664,15 @@ with that reply in its context.
 - [Read-ahead](#read-ahead) runs only while the node
   is idle, so a queued message is read when it is sent, right after the reply ends.
 
+### Replying to a message
+
+To answer one message in particular, choose **Reply** in its **...** menu (or right-click it, or press and hold it
+on a touch screen). **Replying to ...** appears above the message box; **×** or Esc cancels it.
+
+The model gets the first 200 characters of that message as a quote in front of yours. Your message shows the quote
+above it, and a click on the quote goes back to the message it came from. If you delete that message, its quotes go
+too, and **Undo** brings them back.
+
 ### Live view and the Network page
 
 The Live view (`/viz`, `brahma open viz`) draws the nodes this node is connected to, grouped This
@@ -689,9 +698,9 @@ changes it. From this device's profile (its memory and free storage) the models 
 - **Runs on this device**: fits in memory, or its dense part does and experts stream from the
   device's own disk (slower). Installed ones switch with **Use**; catalog ones get **Add**, which
   downloads and converts them, then **Use**.
-- **Needs assist from more devices**: more than this device can hold, even streaming from disk. Each
-  says about how much memory is missing and links to adding a device. It can't be picked on one
-  device.
+- **Needs more devices**: more than this device can hold, even streaming from disk. Each says about
+  how much memory is missing and links to adding a device. Once the linked devices hold it together,
+  **Use** switches [all of them](#a-model-that-needs-several-computers).
 
 The chat's model picker follows the same rule.
 
@@ -706,17 +715,35 @@ The picker refuses, with the reason:
 
 - when the node was not started by `brahma run`
 - when there is no `config.json` (`brahma init`)
-- when it shares a mesh with other nodes (every node of a mesh shares the primary model;
-  [extra models](#several-models-on-one-node) are added per node)
 - when the model needs assist: even its dense part doesn't fit this machine's memory (a model over
-  85% of RAM whose dense part fits streams its experts from disk instead)
+  85% of RAM whose dense part fits streams its experts from disk instead), and the linked devices can't run it with
+  this one
+
+#### A model that needs several computers
+
+A model that fits only across the linked devices switches your other computers on this network as well. The
+confirmation names them, because each one restarts and a reply being written there stops. A computer switches when:
+
+- it has the model: the same conversion, in a folder of any name. Nothing is downloaded there for you, so add the model on
+  each computer first
+- it can restart itself, and isn't restarting already
+- its Mybrahma is new enough to be asked, and it answers within a few seconds
+
+Any other computer keeps its model, and the message names it with the reason. When the computers that can
+switch don't hold the model together, nothing changes on any of them.
+
+This computer then holds a share of the experts, and its chats run on the computer with the most memory, which holds the
+model's dense part. So that computer must be on for this one to chat, and a reply waits up to 30 seconds for
+it. While chats run there, pictures go through this computer's picture reader, the abliterated versions can't be used from
+here, and finished chats aren't read for facts. Picking a model that fits this computer alone ends the
+sharing here and leaves the others as they are.
 
 The login service (`brahma service install`) runs `brahma run`, so an installed node can switch.
 A node started any other way (for example `python -m brahma.node`) cannot.
 
 ### Effort
 
-**Effort**, in the composer bar after the paperclip and **+**, sets how much work a reply gets.
+**Effort**, in the **+** menu, sets how much work a reply gets.
 It replaces the temperature and max-tokens controls.
 
 | Effort | Instruction added to the end of your message |
@@ -804,7 +831,7 @@ The switches are saved in `~/.brahma/settings.json`. See [capabilities](capabili
 ### Voice
 
 `install.sh` installs the voice packages (the `voice` extra, hash-checked from
-`requirements-voice.lock`), except on Intel Macs, which have no voice ([voice.md](voice.md)).
+`requirements-voice.lock`; Intel Macs have their own, `requirements-intel-mac-voice.lock`).
 
 1. A node installed before voice joined the default install gets them with `./install.sh --upgrade`
    from the checkout, then `brahma service restart`.
@@ -870,7 +897,7 @@ brahma senses eyes doctor
 
 ### Attachments
 
-Attachments (the paperclip, drag and drop, or paste) are converted to text on the chat's node;
+Attachments (the **+** menu, drag and drop, or paste) are converted to text on the chat's node;
 the file bytes do not leave it.
 
 - Text, code, Office files and PDFs with a text layer work out of the box.
@@ -896,9 +923,8 @@ brahma connectors add <id>
 brahma open connectors
 ```
 
-In the chat, the **+** button next to the paperclip lists installed connectors. Pick a resource
-or read-only tool to add it to the message. Its text reaches the model marked as untrusted data.
-See [connectors](connectors.md).
+In the chat, name the service in your message, or pick it under **+** > **Connectors**. Brahma chooses the
+tools it needs, and what they return reaches the model marked as untrusted data. See [connectors](connectors.md).
 
 **Bring your Claude chats.** `brahma import claude EXPORT.zip` imports your claude.ai data export,
 and `brahma import claude --code` imports this machine's Claude Code sessions. Together they bring the
@@ -2195,7 +2221,7 @@ terraform state rm aws_s3_bucket.b aws_s3_bucket_public_access_block.b
 | `brahma release verify` says `UNTRUSTED signer` | no release key is pinned, so it only shows that the files match what that key signed. Pin the signer you expect with `brahma release trust KEY` |
 | A model download says `does not match the reviewed copy ... upstream changed it, so it was not installed` | the file that failed the check was not installed (files of the same model that passed before it stay). Report it (see below) |
 | A model's replies don't use the sampling settings on its model card (temperature, top-p, top-k, repetition penalty) | it was converted before `generation_config.json` was copied (or its checkpoint has none). Copy the checkpoint's `generation_config.json` next to the model's `arch.json` in `~/.brahma/models` and run `brahma service restart`, or run `brahma stop`, `brahma models add NAME` and `brahma start`. `POST /api/chat` can override only the temperature |
-| The model picker refuses a switch | the reason is shown. The node must have been started by `brahma run` (the login service does this), `~/.brahma/config.json` must exist (`brahma init`), and the model must run on this device (Settings > Default model lists which do; the others need assist from more devices). With other nodes in the mesh, run `brahma init --model …` on each and restart them together |
+| The model picker refuses a switch | the reason is shown. The node must have been started by `brahma run` (the login service does this), `~/.brahma/config.json` must exist (`brahma init`), and the model must run on this device (Settings > Default model lists which do) or on your linked computers together, each of which needs the model and a current version of Mybrahma |
 
 ### Chat, voice and camera
 

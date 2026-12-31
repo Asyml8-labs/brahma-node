@@ -25,15 +25,19 @@ use std::{
 /// by hand from that runtime has no marker and is left alone, and so are other CLI commands from it
 /// (a `models add` download, a conversion).
 pub fn app_node(cmd: &str) -> bool {
-    let prog = first_word(cmd);
-    let bundled = prog.contains("mybrahma-python")
-        || prog.contains("runtime/python/bin/python3")
-        || prog.contains("runtime\\python\\python.exe");
     let words: Vec<&str> = cmd.split_whitespace().collect();
     let runs_node = words.windows(3).any(|w| w == ["-m", "brahma.cli", "run"]);
     // Only a node the app launched carries its marker; a hand-run one is left alone.
     let app_started = words.contains(&"--mybrahma-node");
-    bundled && runs_node && app_started
+    from_app_runtime(cmd) && runs_node && app_started
+}
+
+/// The program is the Python of an app's bundled runtime.
+pub fn from_app_runtime(cmd: &str) -> bool {
+    let prog = first_word(cmd);
+    prog.contains("mybrahma-python")
+        || prog.contains("runtime/python/bin/python3")
+        || prog.contains("runtime\\python\\python.exe")
 }
 
 /// A command line of the Brahma desktop app's own executable (not its node, not the CLI), where that

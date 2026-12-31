@@ -32,11 +32,11 @@ header h1 { font-size: 26px; margin: 0; letter-spacing: .2px; }
 h2 { font-size: 20px; margin: 0 0 6px; }
 .lede { color: var(--mut); margin: 0 0 18px; }
 .screen[hidden] { display: none; }
-form { display: grid; gap: 6px; }
+form, #get-who, #get-code { display: grid; gap: 6px; }
 label { font-weight: 600; margin-top: 10px; }
 label .opt { font-weight: 400; color: var(--mut); }
 label.check { font-weight: 400; display: flex; gap: 8px; align-items: center; }
-input[type=text] {
+input[type=text], input[type=email] {
   width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
   background: var(--panel); color: var(--fg); font: 15px ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -51,13 +51,15 @@ button:disabled { opacity: .55; cursor: default; }
 button.link { background: none; color: var(--accent); padding: 4px 0; font-weight: 500; }
 button.link:hover { text-decoration: underline; }
 .notice { color: var(--bad); margin: 10px 0 0; }
-.notice[hidden] { display: none; }
+.notice[hidden], .news[hidden], form[hidden], .more[hidden], #get-who[hidden], #get-code[hidden] { display: none; }
+.news { margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--gold); border-radius: 8px; }
+#get-pin { letter-spacing: .3em; }
 .fine { color: var(--mut); font-size: 13px; margin-top: 22px; }
 a { color: var(--accent); }
-#find { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
-#find h3 { font-size: 15px; margin: 0; }
-#find .fine { margin: 4px 0 0; }
-#find .row { margin-top: 12px; }
+.more { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+.more h3 { font-size: 15px; margin: 0; }
+.more .fine { margin: 4px 0 0; }
+.more .row { margin-top: 12px; }
 .fine + .fine { margin-top: 10px; }
 code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
 .bar { height: 4px; background: var(--soft); border-radius: 2px; overflow: hidden; margin: 18px 0; }

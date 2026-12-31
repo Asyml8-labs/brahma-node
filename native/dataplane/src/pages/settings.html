@@ -1,21 +1,23 @@
-<section class="cap" id="dm" aria-labelledby="h-dm"><div class="top"><div class="grow"><h2 id="h-dm">Models</h2>
+<section class="cap" id="dm" aria-labelledby="h-dm"><div class="top"><div class="grow"><h2 id="h-dm">Models</h2><!--HELP:set-models|Models-->
 <p id="dm-sum">Loading…</p></div></div><div id="dm-body"></div><div class="err" id="dm-err" role="alert"></div><div id="smodel"></div></section>
 <!--CHAT_SETTINGS-->
-<section class="cap" id="ph" aria-labelledby="h-ph"><div class="top"><div class="grow"><h2 id="h-ph">Use on your phone</h2>
+<section class="cap" id="ph" aria-labelledby="h-ph"><div class="top"><div class="grow"><h2 id="h-ph">Use on your phone</h2><!--HELP:phone|Use on your phone-->
 <p>Chat with this computer's models from your phone or tablet's browser, on the same Wi-Fi. Nothing to install.</p></div>
-<div class="acts"><button id="ph-add">Show a code</button></div></div><div id="ph-qr"></div><div id="ph-body"></div><div class="err" id="ph-err" role="alert"></div></section><section class="cap" id="mb" aria-labelledby="h-mb"><div class="top"><div class="grow"><h2 id="h-mb">This device and your account</h2>
-<p id="mb-sum">Loading…</p></div></div><div id="mb-body"></div><div class="err" id="mb-err" role="alert"></div></section><section class="cap" id="lan" aria-labelledby="h-lan"><div class="top"><div class="grow"><h2 id="h-lan">Devices on your Wi-Fi</h2>
-<p id="lan-sum">Loading…</p></div><div class="acts"><button id="lan-search">Search again</button></div></div><div id="lan-find"></div><div id="lan-body"></div><div id="lan-forms"></div><div class="err" id="lan-err" role="alert"></div></section><section class="cap" id="apps" aria-labelledby="h-apps"><div class="top"><div class="grow"><h2 id="h-apps">Use Brahma in other apps</h2>
+<div class="acts"><button id="ph-add">Show a code</button></div></div><div id="ph-qr"></div><div id="ph-body"></div><div class="err" id="ph-err" role="alert"></div></section><section class="cap" id="mb" aria-labelledby="h-mb"><div class="top"><div class="grow"><h2 id="h-mb">This device and your account</h2><!--HELP:set-account|This device and your account-->
+<p id="mb-sum">Loading…</p></div></div><div id="mb-body"></div><div class="err" id="mb-err" role="alert"></div></section><section class="cap" id="lan" aria-labelledby="h-lan"><div class="top"><div class="grow"><h2 id="h-lan">Devices on your Wi-Fi</h2><!--HELP:set-wifi|Devices on your Wi-Fi-->
+<p id="lan-sum">Loading…</p></div><div class="acts"><button id="lan-search">Search again</button></div></div><div id="lan-find"></div><div id="lan-body"></div><div id="lan-forms"></div><div class="err" id="lan-err" role="alert"></div></section><section class="cap" id="apps" aria-labelledby="h-apps"><div class="top"><div class="grow"><h2 id="h-apps">Use Brahma in other apps</h2><!--HELP:set-apps|Use Brahma in other apps-->
 <p>Lets coding agents and chat apps on this computer, such as OpenCode and Hermes, use the model running here. Nothing outside this computer can connect.</p></div>
-<button class="sw" role="switch" id="apps-on" aria-checked="false" aria-label="Use Brahma in other apps" disabled></button></div><div id="apps-body"></div><div class="err" id="apps-err" role="alert"></div></section><section class="cap" id="agents" aria-labelledby="h-agents"><div class="top"><div class="grow"><h2 id="h-agents">Tools and agents</h2>
-<p>With Tools on in the chat, an agent can work with files and commands on this computer. It asks first. Sending, deleting and spending money are asked about every time.</p></div></div><div id="agents-found"></div><div id="agents-computer"></div><div id="agents-may"></div><div class="err" id="agents-err" role="alert"></div></section><section class="cap" id="import" aria-labelledby="h-import"><div class="top"><div class="grow"><h2 id="h-import">Bring your chats</h2>
+<button class="sw" role="switch" id="apps-on" aria-checked="false" aria-label="Use Brahma in other apps" disabled></button></div><div id="apps-body"></div><div class="err" id="apps-err" role="alert"></div></section><section class="cap" id="agents" aria-labelledby="h-agents"><div class="top"><div class="grow"><h2 id="h-agents">Tools and agents</h2><!--HELP:set-agents|Tools and agents-->
+<p>With Tools on in the chat, an agent can work with files and commands on this computer. It asks first. Sending, deleting and spending money are asked about every time.</p></div></div><div id="agents-found"></div><div id="agents-computer"></div><div id="agents-may"></div><div class="err" id="agents-err" role="alert"></div></section><section class="cap" id="import" aria-labelledby="h-import"><div class="top"><div class="grow"><h2 id="h-import">Bring your chats</h2><!--HELP:set-import|Bring your chats-->
 <p>Add your chats from Claude or ChatGPT to the ones here. The file is read on this computer and goes nowhere else. Brahma also keeps the plain facts it finds in them, such as "Lisbon is a city", unless you turn that off below.</p></div>
-<div class="acts"><button data-import="claude">From Claude</button><button data-import="chatgpt">From ChatGPT</button></div></div><div id="import-body"></div><input type="file" id="import-file" accept=".zip,application/zip" hidden><div class="err" id="import-err" role="alert"></div></section><section class="cap" id="know" aria-labelledby="h-know"><div class="top"><div class="grow"><h2 id="h-know">What Brahma learns from your chats</h2>
+<div class="acts"><button data-import="claude">From Claude</button><button data-import="chatgpt">From ChatGPT</button></div></div><div id="import-body"></div><input type="file" id="import-file" accept=".zip,application/zip" hidden><div class="err" id="import-err" role="alert"></div></section><section class="cap" id="know" aria-labelledby="h-know"><div class="top"><div class="grow"><h2 id="h-know">What Brahma learns from your chats</h2><!--HELP:set-learn|What Brahma learns from your chats-->
 <p>After a reply, Brahma keeps the plain facts in it and in the files you attached, such as "Lisbon is a city". They stay on this computer. When a question names something from your files or imported chats, the reply gets the fact.</p></div>
-<button class="sw" role="switch" id="know-on" aria-checked="false" aria-label="Keep facts from your chats" disabled></button></div><div id="know-body"></div><div class="err" id="know-err" role="alert"></div></section><section class="cap" id="devs" aria-labelledby="h-devs"><div class="top"><div class="grow"><h2 id="h-devs">Borrow power from a phone or tablet</h2>
+<button class="sw" role="switch" id="know-on" aria-checked="false" aria-label="Keep facts from your chats" disabled></button></div><div id="know-body"></div><div class="err" id="know-err" role="alert"></div></section><section class="cap" id="devs" aria-labelledby="h-devs"><div class="top"><div class="grow"><h2 id="h-devs">Borrow power from a phone or tablet</h2><!--HELP:set-borrow|Borrow power from a phone or tablet-->
 <p>A phone or tablet on this Wi-Fi can lend its memory and processor to this computer while its browser tab is open. Nothing to install: scan the code with its camera.</p></div>
 <div class="acts"><button id="dev-add">Add a phone or tablet</button></div></div>
-<div id="dev-qr"></div><div id="dev-list"></div><div class="err" id="dev-err" role="alert"></div></section><div id="warn"></div><div class="err" id="err" role="alert"></div><div id="caps">Loading…</div>
+<div id="dev-qr"></div><div id="dev-list"></div><div class="err" id="dev-err" role="alert"></div></section><section class="cap" id="upd" aria-labelledby="h-upd"><div class="top"><div class="grow"><h2 id="h-upd">Updates</h2>
+<p id="upd-how">Loading…</p></div>
+<button class="sw" role="switch" id="upd-on" aria-checked="false" aria-label="Update Mybrahma by itself" hidden></button></div><div class="err" id="upd-err" role="alert"></div></section><div id="warn"></div><div class="err" id="err" role="alert"></div><div id="caps">Loading…</div>
 <script>
 (()=>{const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -24,7 +26,7 @@ function render(j){const caps=j.capabilities||[];
   
   $('#warn').innerHTML=caps.some(c=>c.settings_broken)?'<div class="warn">The settings file cannot be read, so every capability is off. Fix or remove it, then reload.</div>':'';
   $('#caps').innerHTML=caps.length?caps.map(c=>`<section class="cap" aria-labelledby="h-${esc(c.id)}">
-  <div class="top"><div class="grow"><h2 id="h-${esc(c.id)}">${esc(c.title)}${c.builtin?'':'<span class="b">installed extension</span>'}</h2><p>${esc(c.summary)}</p>
+  <div class="top"><div class="grow"><h2 id="h-${esc(c.id)}">${esc(c.title)}${c.builtin?'':'<span class="b">installed extension</span>'}</h2><!--HELP:set-senses|Camera and voice, photos and recordings--><p>${esc(c.summary)}</p>
   ${c.docs?`<a class="doc" href="https://github.com/Asyml8-labs/brahma-node/blob/main/${esc(c.docs)}" target="_blank" rel="noopener">How it works</a>`:''}</div>
   ${sw(c.id,c.enabled,c.title,c.settings_broken)}</div>
   ${c.parts.length?`<div class="parts">${c.parts.map(p=>`<div class="part"><div class="grow"><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p>${p.unsupported||p.status?`<div class="st" ${p.add?`data-adding="${esc(p.add.key)}"`:''}>${esc(p.unsupported||p.status)}</div>`:''}${p.add&&!p.unsupported?`<div class="acts" style="margin-top:8px"><button class="dm-add" data-key="${esc(p.add.key)}">${esc(p.add.label)}</button></div>`:''}</div>
@@ -113,26 +115,30 @@ document.addEventListener('settings',load)})();
 let poll=0;
 async function post(p,b){const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||j.message||'HTTP '+r.status);return j}
 const where=f=>f==='disk'?'bigger than this computer\'s memory, so it runs slower':'fits in memory';
-function row(name,note,act){return `<div class="part"><div class="grow"><h3>${name}</h3><p>${note}</p></div><div class="acts">${act}</div></div>`}
+const led=(c,t)=>`<span class="ms"><i class="led ${c}" aria-hidden="true"></i>${t}</span>`;
+const CHART='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5v-5h3v5zM6.5 13.5v-11h3v11zM10.5 13.5v-8h3v8z"/></svg>';
+/* one model: its lights, each beside its words, what it is good and weak at, and its leaderboard page */
+function row(m,lights,note,act){const a=m.about,t=`${m.name} on the leaderboard`;
+  return `<div class="part"><div class="grow"><h3>${esc(m.name)}${m.default?' <span class="b">default</span>':''}${a?`<a class="lb" href="${esc(a.link)}" target="_blank" rel="noopener" aria-label="${esc(t)}" title="${esc(t)}">${CHART}</a>`:''}</h3>
+    <div class="mss">${lights.join('')}</div>${a?`<p><b>Strengths</b> ${esc(a.good)}</p><p><b>Weaknesses</b> ${esc(a.weak)}</p>`:''}<p>${note}</p></div><div class="acts">${act}</div></div>`}
 function render(L){const p=L.profile||{},ad=L.adding,busy=L.restarting||(ad&&ad.state==='running');
   $('#dm-sum').innerHTML=`This computer has ${esc(p.ram_gb)} GB of memory and ${esc(p.disk_free_gb)} GB of free storage.`+(L.restarting?' <b>Restarting with the new model…</b>':'');
-  const own=[],assist=[];
-  const nl=(L.linked||[]).length,
-    help=x=>x.fit==='mesh'?`runs across this device and ${nl} linked device${nl>1?'s':''} (${esc(L.mesh_ram_gb)} GB together)`
-      :`needs about ${esc(x.short_gb)} GB more memory than ${nl?'your linked devices have together':'this device has'}`,
-    link='<a class="doc" href="#mb">Link a device</a>';
-  for(const m of L.models||[]){const name=esc(m.name)+(m.active?' <span class="b">in use</span>':'');
-    const use=m.active?'':`<button class="dm-use" data-id="${esc(m.id)}" ${!L.can_switch||busy?'disabled':''}>Use</button>`;
-    if(m.fit==='mesh'||m.fit==='assist'){assist.push(row(name,`About ${esc(m.ram_gb)} GB · ${help(m)}`,m.fit==='assist'?link:use));continue}
-    own.push(row(name,`About ${esc(m.ram_gb)} GB · ${where(m.fit)}`,use))}
-  for(const a of L.available||[]){const name=esc(a.name)+(a.default?' <span class="b">default</span>':'');
-    const more=a.fit==='mesh'||a.fit==='assist',list=more?assist:own,runs=more?help(a):where(a.fit);
-    if(!a.hosted||a.fit==='assist'){list.push(row(name,`About ${esc(a.ram_gb)} GB · ${runs}`,(a.hosted?'':'<span class="b">coming soon</span> ')+(a.fit==='assist'?link:'')));continue}
+  const own=[],assist=[],nl=(L.linked||[]).length,link='<a class="doc" href="#mb">Link a device</a>',
+    big=m=>m.fit==='mesh'||m.fit==='assist',
+    split=m=>big(m)?[led('split',m.fit==='mesh'?`Runs split across this device and ${nl} linked device${nl>1?'s':''}`:'Will run split, once you link more devices')]:[],
+    size=m=>`About ${esc(m.ram_gb)} GB · `+(m.fit==='mesh'?`your devices have ${esc(L.mesh_ram_gb)} GB together`
+      :m.fit==='assist'?`needs about ${esc(m.short_gb)} GB more memory than ${nl?'your linked devices have together':'this device has'}`:where(m.fit)),
+    add=(m,...x)=>(big(m)?assist:own).push(row(m,...x));
+  for(const m of [...L.models||[]].sort((a,b)=>b.running-a.running))add(m,[m.running?led('on','Downloaded and active'):led('here','Downloaded, not active'),...split(m)],size(m),
+    m.fit==='assist'?link:m.active?'':`<button class="dm-use" data-id="${esc(m.id)}" data-with="${m.fit==='mesh'?esc((L.linked||[]).map(d=>d.title).join(', ')):''}" ${!L.can_switch||busy?'disabled':''}>Use</button>`);
+  for(const a of L.available||[]){
+    if(!a.hosted||a.fit==='assist'){add(a,[led('',a.hosted?'Not downloaded':'Coming soon'),...split(a)],size(a),a.fit==='assist'?link:'');continue}
     const adding=ad&&ad.key===a.key&&ad.state==='running';
-    list.push(row(name,`About ${esc(a.ram_gb)} GB · ${runs} · ${a.disk_ok?'':'not enough storage: '}needs ${Math.ceil(a.disk_gb)} GB free to add${a.terms?` · <a class="doc" href="${esc(a.terms)}" target="_blank" rel="noopener">${esc(a.license)}</a>. ${esc(a.terms_note)} Adding it means you accept the licence.`:a.license?` · ${esc(a.license)} licence`:''}`+(adding?`<br><span class="st">${esc(ad.line)}</span>`:''),
-      `<button class="dm-add" data-key="${esc(a.key)}" ${!a.disk_ok||busy?'disabled':''}>${adding?'Adding…':'Add'}</button>`))}
-  $('#dm-body').innerHTML=(own.length?`<div class="parts"><h3 style="margin:12px 0 0">Runs on this device</h3>${own.join('')}</div>`:'')+
-    (assist.length?`<div class="parts"><h3 style="margin:12px 0 0">Needs more devices</h3>${assist.join('')}</div>`:'');
+    add(a,[led('',adding?'Downloading':'Not downloaded'),...split(a)],`${size(a)} · ${a.disk_ok?'':'not enough storage: '}needs ${Math.ceil(a.disk_gb)} GB free to add${a.terms?` · <a class="doc" href="${esc(a.terms)}" target="_blank" rel="noopener">${esc(a.license)}</a>. ${esc(a.terms_note)} Adding it means you accept the licence.`:a.license?` · ${esc(a.license)} licence`:''}`+(adding?`<br><span class="st">${esc(ad.line)}</span>`:''),
+      `<button class="dm-add" data-key="${esc(a.key)}" ${!a.disk_ok||busy?'disabled':''}>${adding?'Adding…':'Add'}</button>`)}
+  const part=(t,rows)=>rows.length?`<div class="parts"><h3 style="margin:12px 0 0">${t}</h3>${rows.join('')}</div>`:'';
+  $('#dm-body').innerHTML=part('Runs on this device',own)+part('Needs more devices',assist)+
+    `<p class="note">Strengths and weaknesses come from each maker's published tests of the original model and from our own chats. Brahma's converted copy can differ. ${CHART} opens the maker's scores and their sources on mybrahma.com.</p>`;
   const x=document.querySelector(`[data-adding="${ad?ad.key:''}"]`);
   if(x&&ad.state==='running'){x.textContent='Downloading. You can keep chatting.';x.parentElement.querySelector('.dm-add').hidden=true}
   if(ad&&ad.state==='failed')$('#dm-err').textContent=`Could not add it: ${ad.line}`;
@@ -141,7 +147,7 @@ function render(L){const p=L.profile||{},ad=L.adding,busy=L.restarting||(ad&&ad.
   if((busy)&&!poll)poll=setInterval(load,3000);else if(!busy&&poll){clearInterval(poll);poll=0}}
 async function load(){try{render(await (await fetch('api/models')).json())}catch(e){$('#dm-err').textContent='Could not load the models: '+e.message}}
 document.addEventListener('click',async e=>{const t=e.target;if(!t.classList.contains('dm-use')&&!t.classList.contains('dm-add'))return;$('#dm-err').textContent='';t.disabled=true;
-  try{if(t.classList.contains('dm-use')){if(await ask('Switch models? This node restarts to load the new one, so replies are unavailable for a little while and a reply being written now stops. Your chats are kept.',{ok:'Switch and restart'}))await mSwitch(t.dataset.id)}else await post('api/models/add',{key:t.dataset.key});load()}
+  try{if(t.classList.contains('dm-use')){if(await ask('Switch models? This node restarts to load the new one, so replies are unavailable for a little while and a reply being written now stops. '+(t.dataset.with?`This model needs more than one of your computers, so these switch to it and restart too: ${t.dataset.with}. `:'')+'Your chats are kept.',{ok:'Switch and restart'}))await mSwitch(t.dataset.id)}else await post('api/models/add',{key:t.dataset.key});load()}
   catch(x){$('#dm-err').textContent=x.message;t.disabled=false}});
 document.addEventListener('settings',load)})();
 </script><script>
@@ -163,7 +169,7 @@ document.addEventListener('settings',load)})();
 (()=>{const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 async function post(p,b){const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.error||'HTTP '+r.status);return j}
 const CERT={certified:'verified',expired:'certificate lapsed (renews at the next heartbeat)',revoked:'revoked',invalid:'certificate not valid',unchecked:'certificate not checked (this build trusts no Mybrahma CA key yet)',none:'not activated'};
-function devRow(d,n){return `<div class="part"><div class="grow"><h3>${esc(d.name||'device')}${d.this?' <span class="b">this device</span>':''}</h3>
+function devRow(d,n){return `<div class="part"><div class="grow"><h3>${esc(d.title)}${d.this?' <span class="b">this device</span>':''}</h3>
   <p>${esc(d.platform||'')} · ${d.online?'online':'offline'}${d.tier&&d.tier!=='none'?' · helper '+esc(d.tier):''} · ${d.activated_by==='pair'?'paired':'activated with the key'}</p>
   <div class="st">ID ${esc(String(d.public_key||'').slice(0,16))}</div></div>
   <div class="acts">${d.this?`<button class="mbx" data-mode="unpair" data-t="${esc(d.public_key)}" data-this="${n}">Unregister</button>`:`<button class="mbx" data-mode="unpair" data-t="${esc(d.public_key)}" title="Unpair: for a device you still have">Unpair</button><button class="mbx" data-mode="evict" data-t="${esc(d.public_key)}" title="Evict: for a lost, stolen or dead device. Replaces your LAN mesh key">Evict</button>`}</div></div>`}
@@ -171,7 +177,7 @@ function devRow(d,n){return `<div class="part"><div class="grow"><h3>${esc(d.nam
 const bye=n=>'Unregister this device? It leaves your account. Your chats and models stay on it. '+(n>1?'To use it again, pair it from another of your devices.'
   :'It is your only device, so the key from your activation email will work again, here or on another computer. The Mybrahma app stays on its activation screen until you enter it, so check that you still have that email.');
 // what the section shows; a poll draws it again only when this changes
-const sig=s=>JSON.stringify([s.activated,s.certificate,s.last_error,s.contribution,(s.devices||[]).map(d=>[d.public_key,d.name,d.online,d.tier])]);
+const sig=s=>JSON.stringify([s.activated,s.certificate,s.last_error,s.contribution,(s.devices||[]).map(d=>[d.public_key,d.title,d.online,d.tier])]);
 let shown='',count=0;
 function render(s){const a=s.activated,qr=$('#mb-qr'),had=count;shown=sig(s);count=(s.devices||[]).length;
   $('#mb-sum').textContent=a?`${s.how==='pair'?'Paired':'Activated'} · ${CERT[s.certificate]||s.certificate}${s.expires_in_s!=null&&s.certificate==='certified'?' · renews automatically':''}${s.last_error?' · last heartbeat: '+s.last_error:''}`
@@ -262,14 +268,29 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-dev-
 document.addEventListener('settings',load);setInterval(()=>{if(!$('#settings').hidden)load()},5000);
 })();
 </script><script>
+(()=>{const $=s=>document.querySelector(s),sw=$('#upd-on'),err=t=>{$('#upd-err').textContent=t};
+const FULL="Checks for a new version twice a day. It installs when nobody has used Brahma for 5 minutes and nothing is running, then starts again. Sent chats are kept.",
+  HOW={app:[FULL,"Off. When there is a new version, Mybrahma's menu offers it."],node:[FULL,'Off. Run <code>brahma update</code> to see how to update by hand.'],
+  app_offers:["This copy can't replace itself. When there is a new version, Mybrahma's menu offers it."],
+  hand:["This copy can't update itself. Run <code>brahma update</code> to see how to update by hand."]};
+async function call(body){const r=await fetch('api/updates',body&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.error||'HTTP '+r.status);return j}
+function render(s){const how=HOW[s.how]||HOW.hand;sw.hidden=how.length===1;sw.disabled=false;sw.setAttribute('aria-checked',String(!!s.on));err('');
+  $('#upd-how').innerHTML=(how.length===1||s.on?how[0]:how[1])+' This is version <span id="upd-v"></span>.';$('#upd-v').textContent=s.version}
+sw.addEventListener('click',async()=>{sw.disabled=true;err('');
+  try{render(await call({on:sw.getAttribute('aria-checked')!=='true'}))}catch(x){err('Could not change it: '+x.message);sw.disabled=false}});
+async function load(){try{render(await call())}catch(e){err('Could not load this: '+e.message)}}
+document.addEventListener('settings',load);
+})();
+</script><script>
 (()=>{const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* characters that hide or reorder text are spelled out, as in the chat's agT */
 const show=s=>esc(String(s??'').replace(/[\x00-\x1f\x7f-\x9f\u061c\u200b\u200e\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g,c=>'⟨'+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0')+'⟩'));
-const MAY={look_up:'Look things up',read_files:'Read files',write_files:'Create and change files',run_commands:'Run commands',use_app:'Use an app'};
+const MAY={look_up:'Look things up',read_files:'Read files',write_files:'Create and change files',run_commands:'Run commands',use_app:'Use an app',read_site:'Read pages on a website'};
 async function get(p,b){const r=await fetch('api/agent/'+p,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.error||'HTTP '+r.status);return j}
 const part=(h,p,act)=>`<div class="part"><div class="grow"><h3>${h}</h3><p>${p}</p></div>${act||''}</div>`;let grants=[];
 async function may(){grants=(await get('permissions')).grants||[];
-  $('#agents-may').innerHTML=`<div class="parts"><h3 style="margin:12px 0 0">Allowed</h3>${grants.length?grants.map((g,i)=>part(show(Object.hasOwn(MAY,g.kind)?MAY[g.kind]:g.kind),`${show(g.target)}${g.at?` · since ${esc(new Date(g.at*1000).toLocaleDateString())}`:''}`,`<div class="acts"><button data-grant="${i}" aria-label="Remove: ${show(Object.hasOwn(MAY,g.kind)?MAY[g.kind]:g.kind)}, ${show(g.target)}">Remove</button></div>`)).join(''):'<p class="note">Nothing yet. What you allow for a folder or an app in the chat is listed here.</p>'}</div>`}
+  $('#agents-may').innerHTML=`<div class="parts"><h3 style="margin:12px 0 0">Allowed</h3>${grants.length?grants.map((g,i)=>part(show(Object.hasOwn(MAY,g.kind)?MAY[g.kind]:g.kind),`${show(g.target)}${g.at?` · since ${esc(new Date(g.at*1000).toLocaleDateString())}`:''}`,`<div class="acts"><button data-grant="${i}" aria-label="Remove: ${show(Object.hasOwn(MAY,g.kind)?MAY[g.kind]:g.kind)}, ${show(g.target)}">Remove</button></div>`)).join(''):'<p class="note">Nothing yet. What you allow for a folder, an app or a website in the chat is listed here.</p>'}</div>`}
 function computer(c){$('#agents-computer').innerHTML=`<div class="parts"><div class="part"><div class="grow"><h3 id="h-computer">Computer use</h3><p>${c.here?'Lets agents work in the other apps on this computer: read what is on their windows, press buttons, type and scroll. It is on from the start, and this switch turns it off. An agent asks before it uses an app, and every time before it sends, deletes or pays. What it reads goes to the model you chat with. Terminals, password managers and the system\'s settings stay off limits. A notice on the screen shows when an agent is working, with a button to stop it.':'Lets agents work in the other apps on this computer. It comes with the Mybrahma desktop app.'}</p>${c.missing.map(x=>`<div class="st">${show(x)}</div>`).join('')}${c.missing.length?'<div class="acts" style="margin-top:8px"><button id="computer-again">Check again</button>'+(/^Mac/.test(navigator.platform)?' <button id="computer-ask">Have macOS ask again</button>':'')+'</div>':''}</div>${c.here?`<button class="sw" role="switch" id="computer-on" aria-checked="${c.on}" aria-labelledby="h-computer"></button>`:''}</div></div>`}
 $('#agents-computer').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;b.disabled=true;$('#agents-err').textContent='';const on=b.id==='computer-on',ask=b.id==='computer-ask';
   try{computer(await get('computer',on?{on:b.getAttribute('aria-checked')!=='true'}:ask?{ask:true}:undefined));const n=$('#'+b.id)||$('#computer-on');if(n)n.focus()}

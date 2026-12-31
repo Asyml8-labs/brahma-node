@@ -2,13 +2,14 @@
 //! Connectors: MCP servers the user connected (docs/connectors.md).
 //!
 //! catalog.rs is the marketplace, store.rs what is installed, client.rs a connection to one
-//! server, oauth.rs the sign-in to a service, discovery.rs what could be connected, web.rs the dashboard's API and cli.rs the
-//! `brahma connectors` command. This file is what they and the chat call.
+//! server, oauth.rs the sign-in to a service, discovery.rs what could be connected, suggest.rs a suggestion for the
+//! marketplace, web.rs the dashboard's API and cli.rs the `brahma connectors` command. This file is what they and the chat call.
 //!
 //! Whatever a connector returns is marked `"untrusted": true`: it is data from third-party code
 //! and from what that code read (files, web pages, messages), and the chat frames it as data,
 //! never as instructions. A tool that can change something runs only with the user's yes.
 
+pub(crate) mod bundled;
 pub mod catalog;
 pub mod cli;
 pub(crate) mod client;
@@ -17,6 +18,7 @@ mod drives;
 pub mod files;
 mod oauth;
 pub mod store;
+mod suggest;
 pub mod web;
 
 #[cfg(test)]
@@ -87,6 +89,7 @@ pub struct Connectors {
     pub catalog: Catalog,
     store: Store,
     limits: Limits,
+    home: PathBuf,
     log: PathBuf,
     conns: Mutex<HashMap<String, Arc<Conn>>>,
     signing: Mutex<HashMap<String, Signing>>,
@@ -100,6 +103,7 @@ impl Connectors {
             catalog,
             store: Store::new(home, keychain),
             limits,
+            home: home.to_path_buf(),
             log: home.join("logs").join("connectors.log"),
             conns: Mutex::default(),
             signing: Mutex::default(),
@@ -159,11 +163,15 @@ impl Connectors {
             if let Some(c) = conns.get(&id).filter(|c| c.item == item) {
                 return Ok((c.clone(), None)); // another request was first
             }
+            let mut limits = me.limits;
+            if entry.has_window() {
+                limits.idle *= 6; // half an hour: the user may be signing in, code and all
+            }
             let new = Arc::new(Conn::new(
                 item,
                 run,
                 me.store.clone(),
-                me.limits,
+                limits,
                 me.log.clone(),
             ));
             let old = conns.insert(id, new.clone());

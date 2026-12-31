@@ -564,19 +564,30 @@ fn native_path(p: &Path) -> Result<Vec<sys::PathChar>> {
 impl Session {
     /// The model in the file `path`. Weights the model keeps in other files are read from beside it.
     pub fn open(path: &Path, opt: &Options) -> Result<Session> {
-        Session::of_file(path, opt, None)
+        Session::of_file(path, opt, None, None)
+    }
+
+    /// As `open`, without one of the library's own graph optimizers, named as its registry names
+    /// it. The others still run.
+    pub fn open_without(path: &Path, opt: &Options, optimizer: &CStr) -> Result<Session> {
+        Session::of_file(path, opt, None, Some(optimizer))
     }
 
     /// The model in the file `path`, on Apple's GPU as far as Core ML knows its operations and on
     /// the CPU for the rest. An error where the library has no Core ML (`has_core_ml`).
     pub fn on_core_ml(path: &Path, opt: &Options, core_ml: &CoreMl) -> Result<Session> {
-        Session::of_file(path, opt, Some(core_ml))
+        Session::of_file(path, opt, Some(core_ml), None)
     }
 
-    fn of_file(path: &Path, opt: &Options, core_ml: Option<&CoreMl>) -> Result<Session> {
+    fn of_file(
+        path: &Path,
+        opt: &Options,
+        core_ml: Option<&CoreMl>,
+        without: Option<&CStr>,
+    ) -> Result<Session> {
         let rt = runtime()?;
         let p = native_path(path)?;
-        Session::create(rt, opt, core_ml, |so, out| {
+        Session::create(rt, opt, core_ml, without, |so, out| {
             // SAFETY: `p` is a NUL-terminated path that outlives the call.
             unsafe { (rt.api.CreateSession)(rt.env, p.as_ptr(), so, out) }
         })
@@ -586,7 +597,7 @@ impl Session {
     /// The model in `bytes`, which the library copies what it needs from.
     pub fn from_bytes(bytes: &[u8], opt: &Options) -> Result<Session> {
         let rt = runtime()?;
-        Session::create(rt, opt, None, |so, out| {
+        Session::create(rt, opt, None, None, |so, out| {
             // SAFETY: the bytes outlive the call, and the library keeps no reference to them.
             unsafe {
                 (rt.api.CreateSessionFromArray)(rt.env, bytes.as_ptr().cast(), bytes.len(), so, out)
@@ -598,6 +609,7 @@ impl Session {
         rt: &'static Runtime,
         opt: &Options,
         core_ml: Option<&CoreMl>,
+        without: Option<&CStr>,
         make: impl FnOnce(Obj, *mut Obj) -> Status,
     ) -> Result<Session> {
         let threads = c_int::try_from(opt.threads).map_err(|e| Error::new(e.to_string()))?;
@@ -612,6 +624,13 @@ impl Session {
             ))?;
             rt.check((rt.api.SetIntraOpNumThreads)(so.0, threads))?;
             rt.check((rt.api.SetInterOpNumThreads)(so.0, 1))?;
+            if let Some(name) = without {
+                rt.check((rt.api.AddSessionConfigEntry)(
+                    so.0,
+                    c"optimization.disable_specified_optimizers".as_ptr(),
+                    name.as_ptr(),
+                ))?;
+            }
             if let Some(c) = core_ml {
                 rt.use_core_ml(so.0, c)?;
             }

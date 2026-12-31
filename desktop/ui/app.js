@@ -25,6 +25,29 @@
     $("mode").textContent = on ? "Use an activation key instead" : "Pair with another device instead";
   }
 
+  // "Email me a key": the email and name first, then the code that was emailed; then the key follows by email
+  // and this goes back to the activation form.
+  let codeFor = null;                        // {email, name} a code was sent to
+  function setGetKey(on, sent = null) {
+    codeFor = sent;
+    for (const id of ["act-form", "nokey", "find", "act-fine"]) $(id).hidden = on;
+    $("get-form").hidden = !on;
+    $("get-notice").hidden = $("key-news").hidden = true;
+    if (!on) return;
+    $("act-title").textContent = sent ? "Check your email" : "Get an activation key";
+    $("act-lede").textContent = sent
+      ? "A 6-digit code is on its way to " + sent.email + ". It lasts 10 minutes."
+      : "A 6-digit code comes first, to check that the address is yours.";
+    $("get-who").hidden = !!sent;
+    $("get-code").hidden = $("get-again").hidden = !sent;
+    $("get-email").required = $("get-name").required = !sent;
+    $("get-pin").required = !!sent;
+    $("get-pin").value = "";
+    $("get-go").textContent = sent ? "Email me my key" : "Email me a code";
+    $("get-back").textContent = sent ? "Use a different email" : "I have a key";
+    $(sent ? "get-pin" : "get-email").focus();
+  }
+
   const gb = (b) => (b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : (b / 1e6).toFixed(0) + " MB");
 
   function timeLeft(p) {
@@ -64,6 +87,7 @@
       const key = st.link && JSON.stringify(st.link);
       if (st.link && key !== shownLink) {
         shownLink = key;
+        setGetKey(false);
         setPairMode(st.link.kind === "pair");
         $("key").value = st.link.kind === "pair" ? st.link.link : st.link.key;
       }
@@ -102,6 +126,43 @@
       $("notice").textContent = String(err);
       $("notice").hidden = false;
     }
+  });
+  async function askKey(q) {
+    const buttons = ["get-go", "get-again", "get-back"].map($);
+    for (const b of buttons) b.disabled = true;
+    $("get-notice").hidden = true;
+    try { return await invoke("get_key", { email: q.email, name: q.name || "", code: q.code || "" }); } catch (err) {
+      $("get-notice").textContent = String(err);
+      $("get-notice").hidden = false;
+      return null;
+    } finally {
+      for (const b of buttons) b.disabled = false;
+    }
+  }
+  $("get-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if ($("get-go").disabled) return;
+    if (!codeFor) {
+      const who = { email: $("get-email").value.trim(), name: $("get-name").value.trim() };
+      if (await askKey(who)) setGetKey(true, who);
+      return;
+    }
+    const r = await askKey({ email: codeFor.email, code: $("get-pin").value.trim() });
+    if (!r) return;
+    setGetKey(false);
+    setPairMode(r.key === "used");           // that key is spent: the way in is a link from the other device
+    $("key-news").textContent = r.message;
+    $("key-news").hidden = false;
+    $("key").focus();
+  });
+  $("get-again").addEventListener("click", async () => {
+    if (await askKey(codeFor)) setGetKey(true, codeFor);
+  });
+  $("get-open").addEventListener("click", () => setGetKey(true));
+  $("get-back").addEventListener("click", () => {
+    if (codeFor) return setGetKey(true);
+    setGetKey(false);
+    setPairMode(false);
   });
   $("find-go").addEventListener("click", async () => {
     $("find-go").disabled = true;

@@ -14,7 +14,8 @@
 //!   digest and fetched once over the LAN port (Control `view`).
 //! * Without a mesh key, beacons are unsigned and taken only from loopback senders, unless
 //!   `insecure` (--insecure-lan). Where the network carries no multicast the same beacon also goes
-//!   by unicast to each listed peer.
+//!   by unicast to each listed peer, and to a member whose own beacons keep saying that it does
+//!   not hear this node (a router or firewall that drops multicast one way).
 //! * Peers outside the LAN are admitted by the federation handshake (the Python node, for now:
 //!   phase 2b) and pushed here with the lease (`expires`) of their signed record.
 //!
@@ -268,6 +269,10 @@ pub struct State {
     pub boot: String,
     pub seq_no: i64,
     last_beacon: HashMap<i64, (String, i64, f64)>,
+    /// members heard here whose beacons do not list this node, since when
+    deaf_since: HashMap<i64, f64>,
+    /// those that stayed so: they get this node's beacons by unicast while they are members
+    direct: BTreeMap<i64, Ipv4Addr>,
     past_boots: HashMap<i64, Vec<String>>,
     /// leader -> highest epoch adopted from it, oldest first
     leader_epochs: Vec<(i64, i64)>,
@@ -307,6 +312,8 @@ impl State {
             boot: hex::encode(rand::random::<[u8; 8]>()),
             seq_no: 0,
             last_beacon: HashMap::new(),
+            deaf_since: HashMap::new(),
+            direct: BTreeMap::new(),
             past_boots: HashMap::new(),
             leader_epochs: Vec::new(),
             fetching: None,
@@ -489,6 +496,40 @@ impl State {
             }
         }
         out
+    }
+
+    /// Where to send this node's beacons besides the group: the LAN members heard here that have not
+    /// heard this node for two windows. Without this they run alone while the others count them in
+    /// and give them experts. A member stays on the list until it leaves: once unicast reaches it, it
+    /// does list this node, which says nothing about multicast.
+    pub fn direct(&mut self, now: f64) -> Vec<Ipv4Addr> {
+        let (me, own, limit) = (self.s.node_id, self.s.interface, self.s.window());
+        self.deaf_since.retain(|n, _| self.peers.contains_key(n));
+        self.direct.retain(|n, _| self.peers.contains_key(n));
+        for (&n, p) in &self.peers {
+            if n == me || p.expires.is_some() || now - p.last_seen > limit {
+                continue;
+            }
+            // a full list may have left this node out
+            if p.heard.contains_key(&me) || p.heard.len() >= MAX_HEARD {
+                self.deaf_since.remove(&n);
+                if !self.direct.contains_key(&n) {
+                    continue;
+                }
+            } else if now - *self.deaf_since.entry(n).or_insert(now) <= 2.0 * limit {
+                continue;
+            }
+            let host = p.info.get("host").and_then(Value::as_str);
+            let Some(ip) = host.and_then(|h| h.parse::<Ipv4Addr>().ok()).filter(|ip| {
+                *ip != own && !ip.is_unspecified() && !ip.is_multicast() && !ip.is_broadcast()
+            }) else {
+                continue;
+            };
+            if self.direct.insert(n, ip).is_none() {
+                log::info!("peer {n} does not hear this node's multicast: beacons go to {ip} too");
+            }
+        }
+        self.direct.values().copied().collect()
     }
 
     pub fn suspects(&self) -> Vec<i64> {
@@ -1227,7 +1268,7 @@ impl Discovery {
             let d = d.clone();
             tokio::spawn(async move {
                 loop {
-                    let (msg, group, port) = {
+                    let (msg, group, port, direct) = {
                         let mut st = d.state.lock().unwrap();
                         let now = now_s();
                         // one bad member must never stop the beacons (membership would freeze)
@@ -1236,9 +1277,9 @@ impl Discovery {
                         if r.is_err() {
                             log::error!("membership update failed");
                         }
-                        (st.beacon(now), st.s.group, st.s.port)
+                        (st.beacon(now), st.s.group, st.s.port, st.direct(now))
                     };
-                    d.send_all(&msg, group, port).await;
+                    d.send_all(&msg, group, port, &direct).await;
                     d.told.notify_one();
                     tokio::time::sleep(interval).await;
                 }
@@ -1265,10 +1306,14 @@ impl Discovery {
         Ok(d)
     }
 
-    async fn send_all(&self, msg: &[u8], group: Ipv4Addr, port: u16) {
-        let dests: Vec<Ipv4Addr> = std::iter::once(group)
-            .chain(self.unicast.lock().unwrap().iter().copied())
-            .collect();
+    async fn send_all(&self, msg: &[u8], group: Ipv4Addr, port: u16, direct: &[Ipv4Addr]) {
+        let mut dests = vec![group];
+        dests.extend(self.unicast.lock().unwrap().iter().copied());
+        for ip in direct {
+            if !dests.contains(ip) {
+                dests.push(*ip);
+            }
+        }
         for ip in dests {
             let _ = self.send.send_to(msg, SocketAddrV4::new(ip, port)).await;
         }
@@ -1295,11 +1340,12 @@ impl Discovery {
         for t in self.tasks.lock().unwrap().drain(..) {
             t.abort();
         }
-        let (msg, group, port) = {
+        let (msg, group, port, direct) = {
             let mut st = self.state.lock().unwrap();
-            (st.leave_beacon(now_s()), st.s.group, st.s.port)
+            let now = now_s();
+            (st.leave_beacon(now), st.s.group, st.s.port, st.direct(now))
         };
-        self.send_all(&msg, group, port).await;
+        self.send_all(&msg, group, port, &direct).await;
     }
 }
 

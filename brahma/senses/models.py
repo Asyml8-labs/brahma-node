@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""The speech models Brahma uses, where they live, and how `brahma models add stt|tts|vad|pocket` gets them.
+"""The speech models Brahma uses, where they live, and how `brahma models add stt|tts|vad|sounds|pocket` gets them.
 
 Each model goes to BRAHMA_HOME/models/<dir>. Only the files the runtime needs are fetched, and
 nothing is downloaded unless the user runs `brahma models add`. After a download, a small
@@ -8,14 +8,16 @@ so the graph facts (graph.py) do not have to parse hundreds of MB again.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import platform
+from pathlib import Path
 
+from ..download import fetch
 from . import brahma_home
 
 _SILERO = "https://raw.githubusercontent.com/snakers4/silero-vad/v6.2.3/"
+_CED = "https://huggingface.co/mispeech/ced-tiny/resolve/ace276d29dd0bb3f3517b0fa8cf300738c409019/"
 _POCKET_ONNX = "https://huggingface.co/KevinAHM/pocket-tts-onnx/resolve/58a6d00cf13d239b6748cb0769f35c580a8f606c/"
 _POCKET_VOICES = ("https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/"
                   "a7056f505a4a8ca72d8b5fb1440071d6f1a35739/")
@@ -67,6 +69,20 @@ SPEECH_MODELS = {
         "graphs": {"vad": "silero_vad.onnx"},
         "size": "about 2 MB", "use": "finds where speech starts and ends (endpointing)",
     },
+    "sounds": {
+        "id": "ced-tiny", "name": "CED-Tiny", "kind": "bm:AudioTagging",
+        "dir": "sounds-ced",
+        "downloads": [
+            ("model.onnx", _CED + "model.onnx", "3890f227660be71886ff48633d11a731993e0206db8a486781412c28a0873435"),
+            ("config.json", _CED + "config.json", "3a060c57c28b8138cf66bbab2c0dcab79f07c871b600f52a06f2652bf3cad2bd"),
+        ],
+        "upstream": "mispeech/ced-tiny", "license": "Apache-2.0",
+        "attribution": "CED-Tiny by Heinrich Dinkel et al. (Xiaomi), Apache-2.0",
+        "runtime": "onnxruntime (CPU), a few seconds at 16 kHz",
+        "need": ["model.onnx", "config.json"],
+        "graphs": {"tagger": "model.onnx"},
+        "size": "about 7 MB", "use": "names music, instruments and other sounds when you ask Brahma to listen",
+    },
     # Optional: two more voices to pick in the chat's settings. Nothing needs it.
     "pocket": {
         "id": "pocket-tts", "name": "Pocket TTS (English, April 2026)", "kind": "bm:TextToSpeech",
@@ -117,7 +133,7 @@ def missing() -> list[str]:
     """The speech models this machine doesn't have yet (`brahma models add voice` gets them). Kokoro counts on a
     Mac too: `say` speaks without it, in the Mac's own voices."""
     have = {"stt": installed("stt") or apple_stt_available(), "vad": installed("vad") or apple_stt_available(),
-            "tts": installed("tts")}
+            "tts": installed("tts"), "sounds": installed("sounds")}
     return [k for k, ok in have.items() if not ok and not excluded(k)]
 
 
@@ -185,7 +201,7 @@ def audio_devices() -> dict:
 def available() -> dict:
     """What this machine can do, cheaply (file checks only). Reported in node telemetry."""
     return {"stt": installed("stt"), "tts": installed("tts"), "pocket": installed("pocket"), "vad": installed("vad"),
-            "apple_stt": apple_stt_available(), "say": say_available(), "macos": macos_major() or None}
+            "sounds": installed("sounds"), "apple_stt": apple_stt_available(), "say": say_available(), "macos": macos_major() or None}
 
 
 def manifest(key: str) -> dict | None:
@@ -249,20 +265,9 @@ def download(key: str, log=print) -> str:
         log(f"Downloading {m['hub']} ({m['size']}, {m['license']}) to {d} ...")
         snapshot_download(m["hub"], local_dir=d, allow_patterns=m["files"], revision=m["revision"])
     else:
-        import urllib.request
         log(f"Downloading {m['name']} ({m['size']}, {m['license']}) to {d} ...")
         for name, url, want in m["downloads"]:
-            tmp = os.path.join(d, name + ".part")
-            h = hashlib.sha256()
-            with urllib.request.urlopen(url, timeout=60) as r, open(tmp, "wb") as f:
-                while chunk := r.read(1 << 20):
-                    h.update(chunk)
-                    f.write(chunk)
-            if h.hexdigest() != want:
-                os.remove(tmp)
-                raise RuntimeError(f"{name} from {url} does not match the reviewed copy (sha256 {h.hexdigest()}, "
-                                   f"want {want}); upstream changed it, so it was not installed")
-            os.replace(tmp, os.path.join(d, name))
+            fetch(url, Path(d) / name, want, log)
     if not installed(key):
         raise RuntimeError(f"download finished but {', '.join(m['need'])} are not all in {d}")
     try:

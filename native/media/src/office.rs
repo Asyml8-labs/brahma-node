@@ -7,8 +7,8 @@
 //! limit on what one part and all of them together may unpack to, and a part that is not
 //! well-formed to its end fails the file.
 
-mod xml;
-mod zip;
+pub(crate) mod xml;
+pub(crate) mod zip;
 
 use std::collections::HashMap;
 
@@ -605,7 +605,7 @@ fn shared_index(v: &str) -> Result<Option<usize>> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     const W: &str = "xmlns:w='http://schemas.openxmlformats.org/wordprocessingml/2006/main'";
@@ -613,7 +613,7 @@ mod tests {
     const S: &str = "xmlns='http://schemas.openxmlformats.org/spreadsheetml/2006/main'";
 
     /// A zip archive of deflated members. `claim`: the unpacked size the directory gives each.
-    fn archive(files: &[(&str, &str)], claim: Option<u32>) -> Vec<u8> {
+    pub(crate) fn archive(files: &[(&str, &str)], claim: Option<u32>) -> Vec<u8> {
         use std::io::Write;
         let (mut out, mut dir) = (Vec::new(), Vec::new());
         for (name, text) in files {

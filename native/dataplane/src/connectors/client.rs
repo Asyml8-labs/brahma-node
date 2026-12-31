@@ -6,6 +6,7 @@
 //! request has a time limit and each answer a size limit. Answers become plain JSON here, so
 //! nothing of the SDK goes further.
 
+use super::bundled;
 use super::catalog::{Run, Values};
 use super::oauth;
 use super::store::{Item, Store};
@@ -13,7 +14,7 @@ use super::{Refusal, Res};
 use base64::Engine as _;
 use rmcp::model::{
     CallToolRequestParams, ClientCapabilities, ClientConfig, ContentBlock, Implementation,
-    ReadResourceRequestParams, ResourceContents, Tool,
+    ProtocolVersion, ReadResourceRequestParams, ResourceContents, Tool,
 };
 use rmcp::service::{Peer, RunningService};
 use rmcp::transport::streamable_http_client::StreamableHttpClientTransportConfig;
@@ -32,6 +33,9 @@ const CLOSE: Duration = Duration::from_secs(5);
 pub struct Limits {
     /// one request
     pub call: Duration,
+    /// the first tool call of a started server, which may open a browser: up to half a minute on
+    /// an Intel Mac
+    pub first: Duration,
     /// a start: the first run of npx or uvx may download the pinned package
     pub start: Duration,
     /// characters of one answer
@@ -44,6 +48,7 @@ impl Default for Limits {
     fn default() -> Self {
         Limits {
             call: Duration::from_secs(20),
+            first: Duration::from_secs(60),
             start: Duration::from_secs(120),
             size: 200_000,
             idle: Duration::from_secs(300),
@@ -181,24 +186,50 @@ pub(crate) fn base_env() -> Vec<(OsString, OsString)> {
     std::iter::once(("PATH".into(), path)).chain(kept).collect()
 }
 
+/// The Python uv runs a server with. uv would take the newest one, and a package that Python is too
+/// new for has nothing ready to install: Chroma, Qdrant, Elasticsearch and DuckDB fail on 3.15.
+const UV_PYTHON: &str = "3.13";
+
 fn command(
     command: &str,
     args: &[String],
     env: &Values,
     cwd: &Path,
 ) -> Res<tokio::process::Command> {
-    let dirs = search_dirs();
-    let exe = match command {
-        // the file server (files.rs)
-        "{brahma}" => std::env::current_exe().map_err(|e| Refusal::Failed(e.to_string()))?,
-        // a development catalog's server (BRAHMA_CONNECTOR_CATALOG_EXTRA)
-        "{python}" => find("python3", &dirs).or_else(|_| find("python", &dirs))?,
-        c => find(c, &dirs)?,
+    let mut dirs = search_dirs();
+    let tools = bundled::folder();
+    let start = tools
+        .as_ref()
+        .and_then(|t| bundled::start(t, command, args));
+    let (exe, first, args) = match start {
+        Some(s) => (s.program, s.first, &args[s.instead_of..]),
+        None => {
+            let exe = match command {
+                // the file server (files.rs)
+                "{brahma}" => {
+                    std::env::current_exe().map_err(|e| Refusal::Failed(e.to_string()))?
+                }
+                // a development catalog's server (BRAHMA_CONNECTOR_CATALOG_EXTRA)
+                "{python}" => find("python3", &dirs).or_else(|_| find("python", &dirs))?,
+                c => find(c, &dirs)?,
+            };
+            let (exe, first) = without_cmd(exe, &dirs)?;
+            (exe, first.into_iter().map(OsString::from).collect(), args)
+        }
     };
-    let (exe, first) = without_cmd(exe, &dirs)?;
     let mut cmd = tokio::process::Command::new(exe);
     cmd.args(first).args(args).current_dir(cwd).env_clear();
-    cmd.envs(base_env()).envs(env);
+    cmd.envs(base_env());
+    if command == "uvx" {
+        cmd.env("UV_PYTHON", UV_PYTHON);
+    }
+    if let Some(t) = tools {
+        // npm's scripts and Web Fetch start `node` by name
+        dirs.insert(0, t);
+        cmd.env("PATH", std::env::join_paths(dirs).unwrap_or_default());
+        cmd.envs(bundled::UV_ENV);
+    }
+    cmd.envs(env);
     Ok(cmd)
 }
 
@@ -250,6 +281,8 @@ fn http_client(headers: &Values) -> Result<reqwest::Client, String> {
 struct Live {
     service: RunningService<RoleClient, ClientConfig>,
     tools: Option<Arc<Vec<Value>>>,
+    /// a tool was called since the start
+    called: bool,
 }
 
 pub struct Conn {
@@ -350,6 +383,7 @@ impl Conn {
                 *held(&self.live) = Some(Live {
                     service,
                     tools: None,
+                    called: false,
                 });
                 Ok(peer)
             }
@@ -366,7 +400,10 @@ impl Conn {
         let me = ClientConfig::new(
             ClientCapabilities::default(),
             Implementation::new("brahma", env!("CARGO_PKG_VERSION")),
-        );
+        )
+        // `serve` opens with `initialize`, which MCP 2026-07-28 took away: a server that knows that
+        // version refuses a handshake that names it, and the SDK names its newest by default
+        .with_protocol_version(ProtocolVersion::LATEST_WITH_INITIALIZE);
         match &self.run {
             Run::Stdio {
                 command: c,
@@ -420,14 +457,37 @@ impl Conn {
         }
     }
 
+    /// The time a tool call may take: longer for the first one since the start.
+    fn call_limit(&self) -> Duration {
+        let first = held(&self.live)
+            .as_mut()
+            .is_some_and(|l| !std::mem::replace(&mut l.called, true));
+        if first {
+            self.limits.first
+        } else {
+            self.limits.call
+        }
+    }
+
     /// One request within the time limit.
     async fn ask<T, F>(self: &Arc<Self>, f: impl FnOnce(Peer<RoleClient>) -> F) -> Res<T>
     where
         F: Future<Output = Result<T, ServiceError>>,
     {
+        self.ask_within(self.limits.call, f).await
+    }
+
+    async fn ask_within<T, F>(
+        self: &Arc<Self>,
+        limit: Duration,
+        f: impl FnOnce(Peer<RoleClient>) -> F,
+    ) -> Res<T>
+    where
+        F: Future<Output = Result<T, ServiceError>>,
+    {
         let peer = self.start().await?;
         self.touch();
-        let r = tokio::time::timeout(self.limits.call, f(peer)).await;
+        let r = tokio::time::timeout(limit, f(peer)).await;
         self.touch();
         match r {
             Ok(Ok(v)) => Ok(v),
@@ -436,8 +496,8 @@ impl Conn {
                 Err(Refusal::Failed(cut(&format!("{}: {e}", self.item.id), 500)))
             }
             Err(_) => Err(Refusal::Failed(format!(
-                "{}: no answer within {:?}",
-                self.item.id, self.limits.call
+                "{}: no answer within {limit:?}",
+                self.item.id
             ))),
         }
     }
@@ -510,8 +570,12 @@ impl Conn {
 
     pub async fn call(self: &Arc<Self>, name: &str, args: Map<String, Value>) -> Res<Value> {
         let params = CallToolRequestParams::new(name.to_string()).with_arguments(args);
+        self.start().await?;
         let r = self
-            .ask(|p| async move { p.call_tool(params).await })
+            .ask_within(
+                self.call_limit(),
+                |p| async move { p.call_tool(params).await },
+            )
             .await?;
         let content: Vec<Value> = r.content.iter().map(block).collect();
         let mut out = json!({"content": content, "is_error": r.is_error == Some(true)});

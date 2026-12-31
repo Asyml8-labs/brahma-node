@@ -32,6 +32,7 @@ SERVICES = {
 def ontology() -> list[Triple]:
     sub = [("bm:SpeechModel", "bm:Model"), ("bm:SpeechToText", "bm:SpeechModel"),
            ("bm:TextToSpeech", "bm:SpeechModel"), ("bm:VoiceActivity", "bm:SpeechModel"),
+           ("bm:AudioTagging", "bm:SpeechModel"),
            ("bm:VisionModel", "bm:Model"), ("bm:OnnxGraph", "bm:Component"),
            ("bm:ServiceVertex", "bm:Vertex"), ("bm:SpeechService", "bm:ServiceVertex"),
            ("bm:VisionService", "bm:ServiceVertex"), ("bm:Microphone", "bm:Device"),

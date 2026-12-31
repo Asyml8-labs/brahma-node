@@ -526,6 +526,7 @@ async fn handle(engine: &Arc<Engine>, info: &Info, req: Value) -> (Value, bool) 
         }
         "dashboard" => crate::dashfront::control(engine, &req).await,
         "dashboard_listening" => crate::dashfront::listening(engine, &req).await,
+        "in_use" => crate::dashfront::in_use(engine).await,
         "dashboard_stop" => {
             if let Some(mut d) = engine.dashboard.lock().await.take() {
                 d.front.key.withdraw();

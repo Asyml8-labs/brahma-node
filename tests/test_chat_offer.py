@@ -6,11 +6,14 @@ import json
 from pathlib import Path
 
 import pytest
+from brahma import _native, pages
 from test_chat_agents import _Handler, idle, say, web  # noqa: F401  (web is a fixture)
 
 CATALOG = json.loads((Path(__file__).parents[1] / "native/dataplane/src/connectors/catalog.json").read_text())["connectors"]
 ASKED = "So do you know what the weather in New York is right now?"
 CANT = "I don\u2019t have live weather data or internet access here, so I can\u2019t tell you the current weather in New York."
+
+STOP = {"stop": "eos"}                                                      # how a reply ends in the real engine
 
 
 @pytest.fixture
@@ -31,7 +34,7 @@ def offer(web, monkeypatch):  # noqa: F811
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
             self.end_headers()
-            for ev in ({"type": "token", "text": node.reply, "ms": 1}, {"type": "done", "new_tokens": 2, "tok_s": 1, "ttft_ms": 1}):
+            for ev in ({"type": "token", "text": node.reply, "ms": 1}, {"type": "done", "new_tokens": 2, "tok_s": 1, "ttft_ms": 1, **STOP}):
                 self.wfile.write(f"data: {json.dumps(ev)}\n\n".encode())
             return None
         if self.path == "/api/connectors/install":
@@ -222,6 +225,17 @@ def test_what_is_offered_fits_what_is_missing(offer, asked, reply, head, link):
     assert links == ([link] if link else [])
 
 
+def test_a_reply_that_was_cut_off_gets_no_offer(offer, monkeypatch):
+    """It has a Continue button instead. One that ended by itself says so too ("eos"), and gets the offer."""
+    node, go = offer
+    monkeypatch.setitem(STOP, "stop", "length")
+    pg = go(tools=False)
+    say(pg, LATER)
+    pg.wait_for_selector(".cont")
+    pg.wait_for_timeout(300)
+    assert pg.locator(".agoffer").count() == 0
+
+
 def test_a_reply_that_sends_the_user_to_another_app_gets_the_offer(offer):
     node, go = offer
     node.reply = "Google Maps or the MTA site can show you that."
@@ -277,13 +291,34 @@ def test_which_questions_are_live(offer):
     pg = offer[1](tools=None)
     for live, texts in {
         True: [ASKED, "weather tomorrow in Oslo", "is it raining now?", "what's the latest news on the election?", "who won last night?",
-               "how do I get from Times Square to Columbus Circle by subway, with an elevator?", "coffee near Bryant Park",
+               "how do I get from Times Square to Columbus Circle by subway, with an elevator?", "coffee near Bryant Park", "What is the route and travel time to Newark Airport?", "how long does it take to drive to Boston",
+               "how do I get to the airport from Bryant Park?",
                "accessible subway route from Penn Station", "where is the nearest pharmacy?", "flights from Boston to Rome",
                "Find the weather for me in New York today, Brahma.", "Hey Brahma, what's the weather in Oslo tomorrow?", "Look up the news today Brahma"],
         False: ["write a poem about the weather today", "why does it rain?", "what's new with Brahma today, any news?", "how does a train work?",
-                "find the lease in my documents", "find my notes on the latest news", "open the weather app now", "Brahma, any news about Brahma today?", "what is the nearest neighbour algorithm?", "how do planes fly?", "the best route planning code",
+                "find the lease in my documents", "find my notes on the latest news", "open the weather app now", "Brahma, any news about Brahma today?", "what is the nearest neighbour algorithm?", "how do planes fly?", "the best route planning code", "how long did it take to get the vote?", "how far is the moon?",
                 "summarize this for me", "translate 'where is the subway to the museum'"]}.items():
         assert {t: pg.evaluate("t => ofLive(t)", t) for t in texts} == dict.fromkeys(texts, live)
+
+
+@pytest.mark.parametrize("back,told", [("Where are you starting from?", "Bryant Park"), ("Stopped.", "My address is 1 Example Street.")])
+def test_an_answer_to_what_brahma_asked_back_is_looked_up_with_the_question(offer, back, told):
+    node, go = offer
+    node.reply = back
+    pg = go(tools=False)
+    asked = "What is the travel time to Newark Airport?"
+    say(pg, asked)
+    pg.click(".agoffer [data-of=no]")
+    idle(pg)
+    say(pg, told)
+    pg.wait_for_selector(".agoffer")
+    assert pg.input_value(".agoffer textarea") == f"{asked} {told}"
+    pg.click(".agoffer [data-of=no]")
+    idle(pg)
+    say(pg, "never mind")                                                    # it asked again, but not about a live question
+    idle(pg)
+    pg.wait_for_timeout(300)
+    assert pg.locator(".agoffer").count() == 0
 
 
 def spoken(pg, text):
@@ -372,3 +407,59 @@ def test_a_question_about_brahmas_tools_is_not_searched_for(offer):
     say(pg, "and tomorrow?")
     pg.wait_for_selector(".agoffer")
     assert pg.input_value(".agoffer textarea") == "and tomorrow?"
+
+
+@pytest.fixture
+def phone(offer, monkeypatch):
+    """The chat as a paired phone gets it, on the phone's address."""
+    node, go = offer
+    facts = {"facts": pages.facts("/chat", phone=True)}
+    get, page = _Handler.do_GET, _native.render_page("/chat", json.dumps(facts))[2]
+
+    def do_get(self):
+        if self.path != "/chat":
+            return get(self)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(page)
+
+    monkeypatch.setattr(_Handler, "do_GET", do_get)
+    first = go(tools=None)
+    first.add_init_script("Object.defineProperty(window,'isSecureContext',{get:()=>false})")    # plain http
+    first.goto(first.url.replace("127.0.0.1", "brahma.localhost"))
+    first.wait_for_function("document.getElementById('mname').textContent.includes('Stub')")
+    return node, first
+
+
+def test_a_phone_looks_things_up_but_has_no_other_tools(phone):
+    node, pg = phone
+    assert pg.is_hidden("#agsw")
+    say(pg, "Can you get me the weather tomorrow?")
+    pg.wait_for_selector(".agoffer")
+    assert "Look it up with Parallel Search?" in pg.inner_text(".agoffer") and pg.locator(".agoffer a").count() == 0
+    pg.fill(".agoffer textarea", "weather Oslo tomorrow")
+    pg.click(".agoffer [data-of=yes]")
+    node.run()
+    sent = node.posts("/api/agent/run")[0]
+    assert (sent["connector"], sent["backup"], sent["search"]) == ("parallel", "exa", "weather Oslo tomorrow")
+    answer(node, "r1", "Snow.", "Parallel Search: weather Oslo tomorrow")
+    idle(pg)
+    assert "Snow." in pg.inner_text(".msg.asst")
+    node.reply = "I don\u2019t have access to your files."          # nothing to press for what a phone can't do
+    say(pg, "What is in my documents folder?")
+    idle(pg)
+    pg.wait_for_timeout(400)
+    assert pg.locator(".agoffer").count() == 0
+
+
+def test_a_phones_mic_leads_to_the_keyboards_own(phone):
+    node, pg = phone
+    assert pg.inner_text("#vst2") == "Tap the mic to talk"
+    for b in ("#orb2", "#micind"):
+        pg.evaluate("document.activeElement.blur()")
+        pg.evaluate("V.err='';vRender()")
+        pg.click(b)
+        pg.wait_for_function("document.querySelector('#vst2').textContent.includes('microphone on your keyboard')")
+        assert pg.evaluate("document.activeElement===input")
+    assert not [p for p in node.paths() if p in ("/api/senses/listen", "/api/senses/talk")]

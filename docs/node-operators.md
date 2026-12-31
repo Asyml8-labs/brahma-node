@@ -231,7 +231,7 @@ Phones and tablets:
 | `brahma device pair [--name N] [--host H] [--port P]` | Pairs a phone or tablet and prints a QR code for the browser page, its address, and the pairing link for the apps (the Settings page's Add a phone or tablet does the same, with no restart). The link is a secret: it holds the device's key. The first pair writes `devices_port` to `~/.brahma/config.json` (the `--port` value, else 47180); apply it with `brahma service restart`. Later pairs do not change it. Warns if this node was not set up with `brahma init --lan` and no `--host` is given, since a device cannot reach a node that listens on 127.0.0.1 ([devices.md](devices.md)) |
 | `brahma device list` | Lists paired devices with their id (`d-` and 12 hex digits), name, pairing date and whether they are revoked |
 | `brahma device revoke ID` | Revokes a device; a running node re-reads the device list every 2 s and then closes that device's connection |
-| `brahma device https [--renew]` | Shows the node's HTTPS name, its secure page, the certificate's expiry and renewal time, the last renewal error and the published LAN addresses. `--renew` publishes the addresses and asks for a new certificate now; a running node loads it within a few seconds. Off unless `node_api` is set in `~/.brahma/config.json` (or `BRAHMA_NODE_API`); `node_domain` sets the domain (node-https.md) |
+| `brahma device https [--renew]` | Shows the node's HTTPS name, its secure page, the certificate's expiry and renewal time, the last renewal error and the published LAN addresses. `--renew` publishes the addresses and asks for a new certificate now; a running node loads it within a few seconds. An empty `node_api` in `~/.brahma/config.json` (or `BRAHMA_NODE_API`) turns the name off; `node_domain` sets another domain (node-https.md) |
 | `brahma device run [LINK] [--budget-mb N] [--max-inflight N]` | Runs this machine as a reference device for a parent node. The link comes from the argument, `BRAHMA_DEVICE_LINK`, or a prompt that does not echo. The budget defaults to a quarter of RAM, at most 4 GB; the FP16 expert weights it accepts are at most half of it. `--max-inflight` (default 2) is how many calls it computes at once. Needs `pip install 'brahma-mesh[devices]'` |
 
 Receipts:
@@ -469,7 +469,8 @@ How to control it. Run on a wired or fast Wi-Fi network. Then:
 | TCP 47102 inbound | Federation (TLS) | Opened only once a peer is allowlisted (or the public pool or a relay port is on) and the service restarted. Bound to 0.0.0.0 by the login service; on `python -m brahma.node` it binds the gRPC address unless `--federation-bind` is given | Never moves, because peers allowlist `host:port` and port forwards dial that number. The node stops and says so | `brahma init --federation-port`, and tell your peers |
 | Relay port (`--relay-port`, e.g. 47103) | Relay for nodes behind NAT | When set | Does not move | `--relay-port` |
 | TCP 47180 inbound | Paired devices (WebSocket, every frame after the handshake sealed with AES-256-GCM) | Opened only when `devices_port` is set (by the first `brahma device pair`) and the service restarted. On the gRPC listen address (all interfaces only with `--lan`) unless `--devices-bind` is given | Does not move | `brahma device pair --port` (first pair only), or `devices_port` in `~/.brahma/config.json`. `--devices-port 0` on `python -m brahma.node` turns it off; `--devices-bind` sets its address, and `brahma init` has no flag for it |
-| TCP 47181 inbound (the devices port + 1, or `devices_tls_port`) | The browser host page over TLS (node-https.md) | Opened only when `node_api` is set and the node has a certificate for its HTTPS name. On the same address as the devices port | | `devices_tls_port` |
+| TCP 47191 inbound | The chat for paired phones over TLS ([phone.md](phone.md)) | Opened only when a phone is paired and the node has a certificate for its HTTPS name | | |
+| TCP 47181 inbound (the devices port + 1, or `devices_tls_port`) | The browser host page over TLS (node-https.md) | Opened only when the devices port is on and the node has a certificate for its HTTPS name. On the same address as the devices port | | `devices_tls_port` |
 | TCP 8443 | Team listener ([sign-in.md](sign-in.md)) | Opened only after `brahma remote enable` and a restart. Bound to 0.0.0.0 by default (127.0.0.1:8443 with `--behind-proxy`) | Does not move | `brahma remote enable --listen` |
 
 When the gRPC port or the dashboard port moves, the node logs the new port. Peers learn a moved
@@ -514,7 +515,7 @@ Models on disk:
 
 | Part | Models | Size |
 |---|---|---|
-| Voice | Parakeet about 0.67 GB, Kokoro about 0.12 GB, plus Silero VAD | about 0.8 GB |
+| Voice | Parakeet about 0.67 GB, Kokoro about 0.12 GB, plus Silero VAD and CED-Tiny | about 0.8 GB |
 | `camera` | RF-DETR Medium 121 MB, PP-OCR 32 MB and MediaPipe 14 MB | about 0.2 GB |
 | `vision-perception` | The `camera` models, plus Grounding DINO tiny 690 MB and Depth Anything V2 Small 99 MB | about 1 GB |
 
@@ -864,8 +865,8 @@ internet, which only debug builds allow (the release app refuses public parent a
 
 - `brahma --version` prints the version. `brahma update` prints how to update by hand and never pulls.
 - A running node checks for a newer release morning and night while idle, retries a failed check, installs
-  the release and restarts (releases.md). `"auto_update": false` in
-  `config.json` turns that off.
+  the release and restarts (releases.md). Settings > Updates, or
+  `"auto_update": false` in `config.json`, turns that off.
   `brahma status` shows the software and Brahma protocol version per node.
 - Nodes refuse peers with another protocol major (see releases.md).
 - This version speaks Brahma protocol 3.3 (`brahma --version` prints it).
@@ -1172,7 +1173,7 @@ system at start-up. It also carries a coarse place for the Network page's globe:
 - by default the city of the system timezone, looked up offline (no geolocation service is
   asked)
 - or `BRAHMA_GEO="lat,lon[,place]"`
-- `BRAHMA_GEO=off` reports none
+- `BRAHMA_GEO=off` reports none, and no timezone either
 
 Both are also in the reduced telemetry federated peers receive. The place is display only, never
 used for routing or placement. The login service does not pass `BRAHMA_GEO` to the node, so it

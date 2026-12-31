@@ -269,11 +269,13 @@ impl<M: Model> Agent<'_, M> {
         Ok(r.text)
     }
 
-    /// The Ponytail review of `diff`; `what` names the change.
+    /// The Ponytail review of `diff`; `what` names the change and `known` says what the diff can't:
+    /// what it is for, and which tests passed.
     pub(super) fn review(
         &mut self,
         step: usize,
         what: &str,
+        known: &str,
         diff: &str,
         band: &mut Band,
     ) -> Result<Review, String> {
@@ -281,7 +283,7 @@ impl<M: Model> Agent<'_, M> {
         let note = format!(
             "Reviewing {what} in {}. You see only this diff with 20 lines of context around each \
              change: say under `Not checked:` what that hides. Always end with a line Verdict: Ship. \
-             or Verdict: fix <numbers> first.",
+             or Verdict: fix <numbers> first.\n\n{known}",
             folder.to_string_lossy()
         );
         let mut sent = cut(diff, DIFF_CHARS).to_string();

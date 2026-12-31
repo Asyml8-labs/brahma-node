@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import re
 
-__version__ = "0.7.3094b"
+__version__ = "0.7.3173b"
 
 PROTOCOL_MAJOR = 7                 # 7: expert file version 3 (MXFP4 blocks) and KERNEL_MXFP4;
                                    # 6: brahma-expertd owns a node's gRPC ports (no xd/xf record

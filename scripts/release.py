@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Cut, check or verify a Brahma release (docs/releases.md).
 
-  python scripts/release.py cut [--mybrahma PATH] [--mybrahma-bot PATH | --no-mybrahma]
+  python scripts/release.py cut [--mybrahma PATH | --no-mybrahma]
                                [--dry-run]
                                [--skip-tests] [--no-tag] [--no-isolation] [--sign-tag]
-  python scripts/release.py check [--mybrahma PATH] [--mybrahma-bot PATH | --no-mybrahma]
+  python scripts/release.py check [--mybrahma PATH | --no-mybrahma]
   python scripts/release.py sign vX.Y.Zb COMMIT
   python scripts/release.py tag SIGNATURE
   python scripts/release.py verify dist/vX.Y.Zb [--pubkey release.pub]
@@ -18,11 +18,11 @@ beta, so names lose the "b". The script works the whole name out.
 
 Cutting a release, in order; nothing is changed in git until every step before the commit passed:
   1. checks: the version, a clean git tree, a new tag name, a non-empty "## [Unreleased]" in
-     CHANGELOG.md, exactly one release marker in every page below, and the mybrahma.com and
-     mybrahma.bot checkouts
+     CHANGELOG.md, exactly one release marker in every page below, and the mybrahma.com
+     checkout
   2. writes the new version into brahma/version.py, the asyml8.com footers (site/*.html, the docs
-     page template, the page generators), the mybrahma.com and mybrahma.bot pages (every page of
-     those checkouts with a <span data-release> marker) and the desktop app (desktop/src-tauri/
+     page template, the page generators), the mybrahma.com pages (every page of
+     that checkout with a <span data-release> marker) and the desktop app (desktop/src-tauri/
      Cargo.toml and Cargo.lock, as X.Y.Z: installers take plain semantic versions), and moves
      Unreleased to "## [X.Y.Zb] - date" in CHANGELOG.md
   3. runs the test suite (python -m pytest -q)
@@ -75,7 +75,7 @@ SITE_PAGES = ("site/index.html", "site/about.html", "site/whitepaper.html",
 SITE_RELEASE = re.compile(r"(<span data-release>)([^<]*)(</span>)")
 # The sites that show the release with the same marker, each in its own repository
 # (github.com/Asyml8-labs/<dir>): (name, checkout directory next to this one, cut/check option).
-SITES = (("mybrahma.com", "mybrahma", "mybrahma"), ("mybrahma.bot", "mybrahma.bot", "mybrahma_bot"))
+SITES = (("mybrahma.com", "mybrahma", "mybrahma"),)
 
 
 class ReleaseError(RuntimeError):
@@ -141,7 +141,7 @@ def site_dirs(a) -> list[tuple[str, Path]]:
     if getattr(a, "no_mybrahma", False):
         if any(getattr(a, opt, None) for _, _, opt in SITES):
             raise ReleaseError("--no-mybrahma leaves the sites out; don't also give a site checkout")
-        print("warning: --no-mybrahma: mybrahma.com and mybrahma.bot keep their old release", file=sys.stderr)
+        print("warning: --no-mybrahma: mybrahma.com keeps its old release", file=sys.stderr)
         return []
     return [(name, Path(getattr(a, opt, None) or ROOT.parent / d).expanduser().resolve()) for name, d, opt in SITES]
 
@@ -483,8 +483,8 @@ def tag(a) -> None:
 
 
 def check(a) -> list[str]:
-    """Every release marker shows the current version: the asyml8.com footers, the mybrahma.com and
-    mybrahma.bot pages, and the newest CHANGELOG section. Returns the pages checked."""
+    """Every release marker shows the current version: the asyml8.com footers, the mybrahma.com
+    pages, and the newest CHANGELOG section. Returns the pages checked."""
     root = Path(a.root).resolve()
     cur = read_version(root)
     bad, seen = [], []
@@ -514,7 +514,7 @@ def _site_args(p) -> None:
         p.add_argument("--" + opt.replace("_", "-"), dest=opt, default=None, metavar="PATH",
                        help=f"the {name} checkout (default {ROOT.parent / d})")
     p.add_argument("--no-mybrahma", action="store_true",
-                   help="leave mybrahma.com and mybrahma.bot out (not for releases)")
+                   help="leave mybrahma.com out (not for releases)")
 
 
 def main(argv=None) -> None:

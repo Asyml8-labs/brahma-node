@@ -1,0 +1,84 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The picture guide: finder, contents, entries, and how it prints. Colors come from app.css (the website: guides.css). */
+[hidden]{display:none!important}
+.guide h1{margin-bottom:.25em}
+.finder{position:sticky;top:var(--top,64px);z-index:20;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;align-items:end;margin:1.4em 0 1.6em;padding:14px 16px;border:1px solid var(--rule);border-radius:16px;background:var(--paper-2)}
+.finder label span{display:block;font-size:.8rem;font-weight:700;color:var(--ink-2);margin:0 0 4px}
+.finder input,.finder select{width:100%;height:44px;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:10px}
+.finder .find,.finder .by-topic,.acts{grid-column:1/-1}
+.finder :focus-visible,.toc :focus-visible,.entries :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.acts{display:flex;gap:8px}
+.acts button{flex:none}
+.acts button,.none button{font:inherit;font-weight:700;cursor:pointer}
+.acts .btn-go{border:0;padding:0 18px;height:44px;white-space:nowrap}
+.acts .btn-go:disabled{opacity:.5}
+#clear,#clear2{color:var(--ink);background:none;border:1px solid var(--ink-2);border-radius:999px;padding:0 16px;height:44px}
+#clear2{height:auto;padding:2px 12px}
+.count{grid-column:1/-1;margin:0;font-size:.9rem;color:var(--ink-2)}
+.printed{display:none}
+.toc summary{font-weight:800;cursor:pointer;padding:6px 0}
+.toc ul{list-style:none;margin:0;padding:0}
+.toc>details>ul>li{margin:0 0 12px}
+.toc>details>ul>li>a{font-weight:700}
+.toc li li{font-size:.92rem;margin:0}
+.toc a{display:block;padding:4px 0;text-decoration:none;color:var(--ink-2)}
+.toc>details>ul>li>a{color:var(--ink)}
+.toc a:hover{text-decoration:underline}
+.entries{max-width:820px}
+.topic>h2{margin:0 0 .5em;padding-top:.8em;border-top:2px solid var(--gold)}
+.topic+.topic{margin-top:3em}
+.entry{margin:0 0 2.8em}
+.entry,.topic{scroll-margin-top:calc(var(--top,64px) + var(--finder,0px) + 16px)}
+.entry h3{font-size:1.35rem;line-height:1.25;letter-spacing:-.01em;margin:0 0 .3em}
+.entry h3:not(:first-child){font-size:1.05rem;margin-top:1em}
+.link{color:var(--ink-2);text-decoration:none;font-weight:400;opacity:.6}
+.link:hover{opacity:1}
+.tags{margin:0 0 .8em;display:flex;gap:6px}
+.tag{font-size:.78rem;font-weight:700;color:var(--ink-2);border:1px solid var(--rule);border-radius:999px;padding:1px 10px}
+.entry figure{margin:1em 0}
+.entry img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:12px}
+figcaption{font-size:.9rem;color:var(--ink-2);margin:.4em 0 0}
+.entry li{margin:.3em 0;max-width:none}
+.entry details{margin:0 0 1em}
+.entry details summary{cursor:pointer;font-weight:700;padding:6px 0}
+pre.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
+.entry td:first-child{min-width:8.5em}
+.next{border-left:4px solid var(--gold);padding:4px 0 4px 14px}
+@media (min-width:640px){
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.pair figure{margin:.4em 0}
+#phone .pair{grid-template-columns:1.7fr 1fr}
+}
+@media (max-width:999px){.finder{position:static}}
+@media (min-width:1000px){
+.finder{grid-template-columns:2fr 1fr 1fr 1.3fr auto}
+.finder .find,.finder .by-topic,.acts{grid-column:auto}
+.cols{display:grid;grid-template-columns:250px minmax(0,1fr);gap:56px}
+.toc{position:sticky;top:calc(var(--top,64px) + var(--finder,150px) + 16px);align-self:start;max-height:calc(100vh - var(--top,64px) - var(--finder,150px) - 32px);overflow-y:auto;padding-right:8px}
+}
+::highlight(found){background:#f2c14e;color:#1b1915}
+
+@media print{
+@page{margin:16mm 14mm}
+:root{color-scheme:light}
+body>:not(main),.crumbs,.finder,.toc,.link,.none{display:none!important}
+body{font-size:10.5pt;line-height:1.45;background:#fff;color:#000}
+.guide{max-width:none;padding:0}
+.cols{display:block}
+h1{font-size:24pt}
+.lede{font-size:12pt;color:#333}
+.printed{display:block;font-size:9.5pt;color:#333}
+.entries{max-width:none}
+.topic+.topic{margin-top:14pt}
+.topic>h2{font-size:17pt;break-after:avoid}
+.entry{margin-bottom:14pt}
+.entry h3{font-size:13pt;break-after:avoid}
+.tags{break-after:avoid}
+figure,tr,pre,.next{break-inside:avoid}
+.entry img{width:auto;max-width:100%;max-height:95mm}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10pt}
+.pair img{max-height:70mm}
+.table{overflow:visible}
+table{font-size:9.5pt}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:8.5pt;background:#f3f1ea;color:#000;border:1px solid #ccc}
+}

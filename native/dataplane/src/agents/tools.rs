@@ -16,10 +16,10 @@ use super::{cut, permit, readpage, Args, Halt, Miss, Stop, Tool};
 use crate::chatapi::pyjson;
 use crate::code::paths::{is_secret, real, resolve, Inside};
 use crate::code::policy::{NEVER_RUN, NEVER_WRITE};
-use crate::code::sandbox::{Sandbox, HIDDEN};
+use crate::code::sandbox::{Kept, Sandbox, HIDDEN, TOO_LARGE};
 use crate::code::tools::{lines_of, Fail, Workspace, LIST_MAX, SEARCH_MAX, WRITE_MAX};
 use crate::connectors::catalog::Search;
-use crate::connectors::files::{is_document, is_here, read_text, reader};
+use crate::connectors::files::{is_document, is_extracted, is_here, read_text, reader};
 use crate::connectors::{self, Connectors, Res};
 use brahma_media::extract::Extractor;
 use regex::Regex;
@@ -42,6 +42,12 @@ const DIFF_FROM: usize = 400_000;
 /// How to use the apps' tools, for a model that sees them.
 pub const APPS: &str = "To work with an app on this computer: list_apps or open_app, then look_at_app, then press or type_text with a ref from that look. Look again to see what changed. Passwords, and anything the app says only the user may do, are the user's: ask them to do it and say when they are done.";
 const COMMAND: Duration = Duration::from_secs(600);
+/// When there is no tool for something. The app then offers the user to look it up (chat.html `ofOffer`).
+const NO_OTHER_WAY: &str =
+    "Don't look for another way, and don't run commands to find one. Tell the \
+     user in one short sentence what you can't look up or do.";
+/// A search for what to keep from a command that took this long is not done again in the same reply.
+const SLOW_SEARCH: Duration = Duration::from_secs(1);
 const SEARCH: Duration = Duration::from_secs(20);
 const SEARCH_FILE: u64 = 2 << 20;
 /// To wait for a connector before the first reply (it goes on starting), and in a search.
@@ -80,7 +86,7 @@ static BUILTIN: LazyLock<Vec<Tool>> = LazyLock::new(|| {
         tool("list_files", "List what is in a folder.", &["path"], &[]),
         tool(
             "read_file",
-            "Read a text, PDF, Word, Excel or PowerPoint file; start and end pick lines.",
+            "Read a text, PDF, Word, Excel or PowerPoint file, or measure a 3D model (STL, OBJ, 3MF); start and end pick lines.",
             &["path", "start", "end"],
             &["path"],
         ),
@@ -174,6 +180,8 @@ pub struct Plan {
     pub target: Option<String>,
     /// what a grant is checked against: a real path
     pub scope: Option<PathBuf>,
+    /// the website of the page it reads, when that can be allowed for good (permit.rs)
+    pub site: Option<String>,
     /// the service on the internet that the arguments go to
     pub sends_to: Option<String>,
     /// for the question: the diff, the whole command, the arguments
@@ -190,7 +198,8 @@ pub enum Act {
     #[default]
     None,
     Find(String),
-    Page(String),
+    /// an address, and whether to stay on its website when it leads to another one
+    Page(String, bool),
     Connector {
         id: String,
         tool: String,
@@ -343,6 +352,14 @@ fn search(at: &Inside, text: &str, docs: &Arc<Extractor>, stop: &Stop) -> Out {
     let mut rows: Vec<String> = Vec::new();
     let (mut later, mut unread) = (Vec::new(), 0);
     let mut left = vec![(at.full.clone(), at.rel.clone())];
+    if at.full.is_file() && !is_secret(&at.rel) {
+        left.clear();
+        if is_document(&at.full) {
+            later.push((at.full.clone(), at.rel.clone()));
+        } else if let Some(data) = searched(&at.full) {
+            matches(&mut rows, &at.rel, &String::from_utf8_lossy(&data), &want);
+        }
+    }
     while let Some((dir, rel)) = left.pop() {
         let (mut dirs, mut files) = (Vec::new(), Vec::new());
         for e in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
@@ -718,8 +735,10 @@ impl Links {
             let about = format!("{} {}", t.tool.name.replace('_', " "), t.tool.description);
             (shared(&want, &words(&about)), t.tool.name.clone())
         };
+        // "map directions route distance travel time" is not a question for the clock
+        let least = if by_name { 1 } else { want.len().div_ceil(3) };
         let found = self.tools.iter().filter(asked).map(score);
-        let mut found: Vec<(usize, String)> = found.filter(|f| f.0 > 0).collect();
+        let mut found: Vec<(usize, String)> = found.filter(|f| f.0 >= least.max(1)).collect();
         found.sort_by_key(|f| std::cmp::Reverse(f.0));
         Ok(found.into_iter().map(|f| f.1).collect())
     }
@@ -760,6 +779,10 @@ pub struct Toolbox {
     seen: HashSet<PathBuf>,
     /// opens PDF and Office files
     docs: Arc<Extractor>,
+    /// what a command may not read here, once looking for it in a large folder took long
+    kept: Option<Kept>,
+    /// the folder is too large for commands
+    no_commands: bool,
 }
 
 impl Toolbox {
@@ -788,6 +811,8 @@ impl Toolbox {
             apps: apps.unwrap_or_default(),
             seen: HashSet::new(),
             docs: reader(),
+            kept: None,
+            no_commands: false,
         }
     }
 
@@ -953,7 +978,7 @@ impl Toolbox {
         }
         if found.is_empty() {
             return Ok(format!(
-                "No tool for that. There are tools for: {}",
+                "No tool for that. There are tools for: {}. {NO_OTHER_WAY}",
                 self.sources()
             ));
         }
@@ -972,7 +997,9 @@ impl Toolbox {
             true => format!("\n{APPS}"),
             false => String::new(),
         };
-        Ok(format!("You can call these now:{rows}{how}"))
+        Ok(format!(
+            "You can call these now:{rows}{how}\nIf none of them does it: {NO_OTHER_WAY}"
+        ))
     }
 
     // -- one call --
@@ -997,7 +1024,9 @@ impl Toolbox {
             let url = arg(args, "url")?.trim().to_string();
             let shown = url.strip_prefix("https://").unwrap_or(&url);
             let title = format!("Read {}", short(shown, 80));
-            return Ok(look_up(title, Some(url.clone()), Act::Page(url)));
+            let site = permit::site_of(&url);
+            let plan = look_up(title, Some(url.clone()), Act::Page(url, false));
+            return Ok(Plan { site, ..plan });
         }
         if let Some(t) = self.links.tools.iter().find(|t| t.tool.name == name) {
             return Ok(self.connector(t, args));
@@ -1058,6 +1087,9 @@ impl Toolbox {
     }
 
     fn command(&self, folder: &Path, command: &str) -> Result<Plan, Miss> {
+        if self.no_commands {
+            return say(TOO_LARGE);
+        }
         if command.trim().is_empty() {
             return say("a command is needed");
         }
@@ -1209,9 +1241,9 @@ impl Toolbox {
         match &plan.act {
             Act::None => say("there is nothing to do"),
             Act::Find(query) => self.find(query),
-            Act::Page(url) => {
-                let url = url.clone();
-                let read = move || readpage::read(&url, RESULT_CHARS - 500);
+            Act::Page(url, stay) => {
+                let (url, stay) = (url.clone(), *stay);
+                let read = move || readpage::read(&url, RESULT_CHARS - 500, stay);
                 Ok(self.stop.wait(read)??)
             }
             Act::Connector {
@@ -1238,7 +1270,7 @@ impl Toolbox {
                 }
                 let mut args = args.clone();
                 args.insert("path".into(), at.rel.as_str().into());
-                let out = match is_document(&at.full) {
+                let out = match is_extracted(&at.full) {
                     true => self.document(at, &args)?,
                     false => self.workspace("read_file", &args)?,
                 };
@@ -1263,7 +1295,7 @@ impl Toolbox {
         }
     }
 
-    /// A PDF or Office file as text, and what its reader should know about it.
+    /// A PDF or Office file as text or a 3D model as measurements, and what its reader should know about it.
     fn document(&self, at: &Inside, args: &Args) -> Out {
         let (docs, path, rel) = (self.docs.clone(), at.full.clone(), at.rel.clone());
         let (text, notes) = self.stop.wait(move || read_text(&docs, &path, &rel))??;
@@ -1281,14 +1313,33 @@ impl Toolbox {
         ws.call(name, args).map_err(said)
     }
 
-    fn shell(&self, line: &str) -> Out {
+    fn shell(&mut self, line: &str) -> Out {
         let folder = self.folder.as_deref().ok_or("no folder is chosen")?;
         let env = connectors::client::base_env();
         let stopped = || self.stop.is_set();
-        let done = self.sandbox.shell(line, folder, COMMAND, &env, &stopped);
-        let done = done.map_err(|e| e.0)?;
+        let (t0, again) = (Instant::now(), self.kept.is_some());
+        let kept = match self.kept.take() {
+            Some(kept) => kept,
+            None => match self.sandbox.keeps(folder, &stopped) {
+                Some(kept) => kept,
+                None => {
+                    self.stop.check()?;
+                    self.no_commands = true;
+                    self.shown.retain(|n| n != "run_command");
+                    return say(TOO_LARGE);
+                }
+            },
+        };
+        let slow = t0.elapsed() > SLOW_SEARCH;
+        let done = self
+            .sandbox
+            .shell(line, folder, &kept, COMMAND, &env, &stopped);
+        if slow || again {
+            self.kept = Some(kept);
+        }
         self.stop.check()?;
-        Ok(format!("exit {}\n{}", done.code, done.out))
+        let done = done.map_err(|e| e.0)?;
+        Ok(ran(done.code, &done.out))
     }
 
     fn change(&mut self, at: &Inside, change: &Change) -> Out {
@@ -1326,6 +1377,26 @@ impl Toolbox {
         self.seen.insert(at.full.clone());
         Ok(format!("{done} {rel}"))
     }
+}
+
+/// The start of what is said of such a command.
+pub const NO_OUTPUT: &str = "The command finished and printed nothing.";
+
+/// A command's result. A small model takes a blank one for a failure and tries again in other
+/// words, so one that printed nothing says so, and what that means. A search that ends in `| head`
+/// finds nothing with exit 0.
+fn ran(code: i32, out: &str) -> String {
+    // "---" between two searches is no result either
+    let rule = |l: &str| l.trim().chars().all(|c| "-=*#_".contains(c));
+    if !out.lines().all(rule) {
+        return format!("exit {code}\n{out}");
+    }
+    let means = match code {
+        0 => "It worked. If it was a search, nothing was found.",
+        1 => "If it was a search or a check, such as grep, which or test, the answer is no: nothing was found.",
+        _ => "It failed without saying why.",
+    };
+    format!("exit {code}\n{NO_OUTPUT} {means}")
 }
 
 #[cfg(test)]

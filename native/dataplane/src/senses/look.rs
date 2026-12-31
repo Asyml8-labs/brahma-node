@@ -3,26 +3,13 @@
 //! (docs/vision.md). Only a look this dashboard made can be attached, so a request cannot pass
 //! any other text off as what the camera saw.
 
-use std::collections::VecDeque;
-use std::sync::Mutex;
-use std::time::{Duration, Instant};
-
 use serde_json::{json, Map, Value};
 
-use crate::auth;
+use super::kept::Kept;
 
-const KEPT: usize = 4;
-const TTL: Duration = Duration::from_secs(300);
-
-struct Look {
-    id: String,
-    at: Instant,
-    /// the camera's answer to `look`
-    said: Value,
-}
-
+/// The camera's answers to `look`.
 #[derive(Default)]
-pub struct Looks(Mutex<VecDeque<Look>>);
+pub struct Looks(Kept);
 
 /// Why a message that asked for a look has none. The page names the state, never the text.
 fn no_look(state: &str) -> Option<&'static str> {
@@ -39,7 +26,14 @@ fn no_look(state: &str) -> Option<&'static str> {
             "You can't see anything now: the camera could not be opened. Tell the user to check \
              that no other app is using it and that Mybrahma is allowed to use the camera."
         }
-        "gone" => "The camera is off. You can't see the user or the room.",
+        "gone" => {
+            "The camera is off, so you can't see the user or the room now. You can once the user \
+             turns it on with the camera button."
+        }
+        "missed" => {
+            "The camera is on, but it gave you no picture this time. Ask the user to try again in a \
+             moment, and you can look again."
+        }
         "expired" => {
             "The camera look expired before the message was sent. Ask the user to ask again."
         }
@@ -50,47 +44,30 @@ fn no_look(state: &str) -> Option<&'static str> {
 impl Looks {
     /// Keeps a look and gives its id.
     pub fn keep(&self, said: Value) -> String {
-        self.keep_at(said, Instant::now())
-    }
-
-    fn keep_at(&self, said: Value, at: Instant) -> String {
-        let id = auth::token_hex(8);
-        let mut kept = self.0.lock().unwrap();
-        kept.retain(|l| at.duration_since(l.at) <= TTL);
-        if kept.len() == KEPT {
-            kept.pop_front();
-        }
-        let look = Look {
-            id: id.clone(),
-            at,
-            said,
-        };
-        kept.push_back(look);
-        id
-    }
-
-    fn get(&self, id: &str) -> Option<Value> {
-        let kept = self.0.lock().unwrap();
-        let l = kept.iter().find(|l| l.id == id && l.at.elapsed() <= TTL)?;
-        Some(l.said.clone())
+        self.0.keep(said)
     }
 
     /// The look that /api/chat's `eyes: {look_id, include_frame, why}` or `eyes: {state}` names:
-    /// `{"items": [its report as an attachment], "frame": the JPEG in base64, or null}`. `why` is
+    /// `{"items": [its report as an attachment], "frame": the JPEG in base64, or null, "caption":
+    /// include_frame}`. The frame is for a model that reads pictures, when the message is about the
+    /// camera or the owner wants it with the others too; any other model gets a caption of it, which
+    /// is slow, only where the owner wants that (`include_frame`). `why` is
     /// "asked" (the message is about the camera, the default), "along" (the camera is on and the
     /// message is about anything) or "event" (the page tells of something the camera saw).
     pub fn for_chat(&self, eyes: &Value) -> Value {
         let asked = eyes["look_id"].as_str().filter(|id| !id.is_empty());
-        if let Some(l) = asked.and_then(|id| self.get(id)) {
+        if let Some(l) = asked.and_then(|id| self.0.get(id)) {
+            let why = ["along", "event"].into_iter().find(|w| eyes["why"] == *w);
+            let caption = eyes["include_frame"] == true;
             let frame = match &l["image_jpeg_b64"] {
-                Value::String(b) if eyes["include_frame"] == true && !b.is_empty() => json!(b),
+                Value::String(b) if (caption || why.is_none()) && !b.is_empty() => json!(b),
                 _ => Value::Null,
             };
             let mut item = attachment(&l);
-            if let Some(why) = ["along", "event"].into_iter().find(|w| eyes["why"] == *w) {
+            if let Some(why) = why {
                 item["why"] = why.into();
             }
-            return json!({"items": [item], "frame": frame});
+            return json!({"items": [item], "frame": frame, "caption": caption});
         }
         let state = asked.map_or(eyes["state"].as_str(), |_| Some("expired"));
         let Some(why) = state.and_then(no_look) else {
@@ -98,7 +75,7 @@ impl Looks {
         };
         let mut item = json!({"kind": "camera", "name": "camera", "bytes": 0, "text": why,
                               "meta": {}, "warnings": [why], "ms": 0});
-        if state == Some("gone") {
+        if matches!(state, Some("gone" | "missed")) {
             item["why"] = "gone".into();
         }
         json!({"items": [item], "frame": null})
@@ -160,9 +137,20 @@ mod tests {
             "meta": {"width": 640, "height": 480, "captured_at": "10:00:00", "source": "camera"},
             "warnings": ["Some vision models were unavailable: hands, pose"]});
         let r = looks.for_chat(&json!({"look_id": id}));
-        assert_eq!(r, json!({"items": [want], "frame": null}));
-        let r = looks.for_chat(&json!({"look_id": id, "include_frame": true}));
-        assert_eq!(r["frame"], "/9j/");
+        assert_eq!(
+            r,
+            json!({"items": [want], "frame": "/9j/", "caption": false})
+        );
+        // with a message about something else the picture goes only where the owner wants it
+        for (why, include, frame) in [
+            ("along", false, Value::Null),
+            ("event", false, Value::Null),
+            ("along", true, json!("/9j/")),
+        ] {
+            let eyes = json!({"look_id": id, "include_frame": include, "why": why});
+            let r = looks.for_chat(&eyes);
+            assert_eq!((&r["frame"], &r["caption"]), (&frame, &json!(include)));
+        }
         // why the page looked chooses the words around it, and only from ours
         for (why, want) in [
             ("along", json!("along")),
@@ -172,29 +160,16 @@ mod tests {
             let r = looks.for_chat(&json!({"look_id": id, "why": why}));
             assert_eq!(r["items"][0]["why"], want);
         }
-        let r = looks.for_chat(&json!({"state": "gone"}));
-        assert_eq!(r["items"][0]["why"], "gone");
+        for state in ["gone", "missed"] {
+            let r = looks.for_chat(&json!({"state": state}));
+            assert_eq!(r["items"][0]["why"], "gone");
+        }
     }
 
     #[test]
-    fn only_the_last_few_fresh_looks_are_kept() {
-        let looks = Looks::default();
-        let ids: Vec<_> = (0..5).map(|n| looks.keep(look(n))).collect();
-        let text = |looks: &Looks, id: &str| {
-            looks.for_chat(&json!({"look_id": id}))["items"][0]["text"].clone()
-        };
-        let expired = no_look("expired").unwrap();
-        assert_eq!(text(&looks, &ids[0]), expired);
-        assert_eq!(text(&looks, &ids[1]), "Objects: 1 cups.");
-        assert_eq!(text(&looks, "made-up"), expired);
-        let Some(long_ago) = Instant::now().checked_sub(TTL + Duration::from_secs(1)) else {
-            return; // this machine started just now
-        };
-        let looks = Looks::default();
-        let old = looks.keep_at(look(1), long_ago);
-        assert_eq!(text(&looks, &old), expired);
-        looks.keep(look(2));
-        assert_eq!(looks.0.lock().unwrap().len(), 1);
+    fn a_look_that_is_not_there_has_expired() {
+        let r = Looks::default().for_chat(&json!({"look_id": "made-up"}));
+        assert_eq!(r["items"][0]["text"], no_look("expired").unwrap());
     }
 
     #[test]

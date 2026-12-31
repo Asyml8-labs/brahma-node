@@ -290,6 +290,7 @@ fn chats_with(dir: &Path, name: &str, settings: Settings) -> NodeChats {
             name: name.into(),
             ns: String::new(),
             primary: true,
+            away: false,
         }])
         .unwrap();
     assert_eq!(names, vec![name.to_string()]);
@@ -647,6 +648,7 @@ fn memory_for_a_chat_limits_a_long_context() {
             name: "Tiny Memory".into(),
             ns: String::new(),
             primary: true,
+            away: false,
         }])
         .unwrap();
         c.max_length(None).unwrap()
@@ -764,6 +766,7 @@ fn several_models_and_no_model() {
             "model-b".into()
         },
         primary,
+        away: false,
     };
     let names = c
         .set_models(&[spec(&b, "Model B", false), spec(&a, "Model A", true)])

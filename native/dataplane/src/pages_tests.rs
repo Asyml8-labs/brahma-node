@@ -92,6 +92,9 @@ fn paths_match_as_the_dashboard_always_did() {
     assert_eq!(p("/netmap/nope"), Some(Route::Missing));
     assert_eq!(p("/network"), Some(Route::Page(Page::Network)));
     assert_eq!(p("/app/icon-192.png"), Some(Route::Public));
+    assert_eq!(p("/help/"), Some(Route::Public));
+    assert_eq!(p("/help/img/reply.webp"), Some(Route::Public));
+    assert_eq!(p("/help/../chats"), None);
     for other in [
         "/api/state",
         "/api/chats",
@@ -187,6 +190,7 @@ fn settings_is_a_view_of_the_chat_page() {
     f["phone"] = json!(true);
     let phone = render(Page::Chat, &Facts(&f));
     let member = render(Page::Chat, &Facts(&facts(&fx, "community", "chat-member")));
+    assert!(phone.contains("<body class=\"phone\">") && member.contains("<body class=\"nohear\">"));
     for page in [phone, member] {
         for id in own {
             assert_eq!(page.matches(&format!("id=\"{id}\"")).count(), 1, "{id}");
@@ -369,4 +373,109 @@ fn every_page_shows_the_brahma_mark_in_both_themes() {
     assert!(!css.contains("GOLD") && !css.contains("CLAY"));
     // the favicon's gold, light and dark
     assert!(css.contains("%238a6a1c") && css.contains("%23d9b867"));
+}
+
+/// The guide sections that a page's help icons open.
+fn help_links(html: &str) -> Vec<&str> {
+    html.split("href=\"/help/#")
+        .skip(1)
+        .map(|x| x.split('"').next().unwrap())
+        .collect()
+}
+
+fn guide() -> String {
+    String::from_utf8(file("/help/").unwrap().1.to_vec()).unwrap()
+}
+
+#[test]
+fn every_page_has_a_help_icon_that_opens_its_section_of_the_guide() {
+    let fx = fixtures();
+    let guide = guide();
+    let mut owner = vec![
+        "chat",
+        "settings",
+        "set-models",
+        "phone",
+        "set-account",
+        "set-wifi",
+        "set-apps",
+        "set-agents",
+        "set-import",
+        "set-learn",
+        "set-voice",
+        "set-camera",
+        "set-look",
+        "set-borrow",
+        "set-senses",
+    ];
+    owner.sort_unstable();
+    for (page, want) in [
+        (Page::Dashboard, vec!["set-more"]),
+        (Page::Viz, vec!["set-more"]),
+        (Page::Graph, vec!["set-more"]),
+        (Page::Explore, vec!["set-more"]),
+        (Page::Operator, vec!["set-more"]),
+        (Page::Network, vec!["network"]),
+        (Page::Marketplace, vec!["connectors"]),
+        (Page::Connectors, vec!["connectors"]),
+        (Page::Activate, vec!["activate"]),
+        (Page::Settings, owner.clone()),
+        (Page::Chat, owner),
+    ] {
+        let html = render(page, &Facts(&facts(&fx, "community", "chat")));
+        let mut got = help_links(&html);
+        got.sort_unstable();
+        assert_eq!(got, want, "{page:?}");
+        assert!(!html.contains("<!--HELP:"), "{page:?}: a marker is left");
+        for id in got {
+            assert!(guide.contains(&format!(" id=\"{id}\"")), "{page:?}: {id}");
+        }
+    }
+    // a member and a paired phone get help with what they have
+    let mut f = facts(&fx, "community", "chat");
+    f["phone"] = json!(true);
+    let html = render(Page::Chat, &Facts(&f));
+    let want = [
+        "chat",
+        "settings",
+        "switch-model",
+        "set-voice",
+        "set-camera",
+        "set-look",
+    ];
+    assert_eq!(help_links(&html), want);
+}
+
+#[test]
+fn the_guide_is_whole_and_asks_nothing_of_the_internet() {
+    let guide = guide();
+    assert!(!guide.contains("<!--"), "a marker is left");
+    let attr = |name: &str| {
+        let open = format!(" {name}=\"");
+        guide
+            .split(&open)
+            .skip(1)
+            .map(|x| x.split('"').next().unwrap().to_string())
+            .collect::<Vec<_>>()
+    };
+    // what the page loads comes from the node, and every picture packed is used
+    let src = attr("src");
+    for s in src.iter().filter(|s| !s.starts_with("data:")) {
+        assert!(s.starts_with("/help/") && file(s).is_some(), "{s}");
+    }
+    for (name, _) in HELP_PICTURES {
+        assert!(src.contains(&format!("/help/img/{name}")), "{name}");
+    }
+    for h in attr("href") {
+        let ok = match h.strip_prefix('#') {
+            Some(id) => guide.contains(&format!(" id=\"{id}\"")),
+            None => h.starts_with("https://") || file(&h).is_some(),
+        };
+        assert!(ok, "{h}");
+    }
+    for path in ["/help/guide.css", "/help/app.css"] {
+        let css = String::from_utf8(file(path).unwrap().1.to_vec()).unwrap();
+        assert!(!css.contains("url(") && !css.contains("@import"), "{path}");
+        assert!(!css.contains("SPDX"), "{path}");
+    }
 }

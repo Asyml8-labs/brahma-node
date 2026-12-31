@@ -1,0 +1,7 @@
+# The Python servers behind the connectors that are always on (catalog.json). To move one, edit it here and run:
+#   uv pip compile --universal --python-version 3.12 --generate-hashes -o desktop/runtime/tools/python.lock desktop/runtime/tools/python.in
+mcp-server-fetch==2026.11.4
+mcp-server-time==2026.11.4
+# the last with a build for Intel Macs: a newer one would need a Rust compiler there
+cryptography==48.0.1 ; sys_platform == "darwin" and platform_machine == "x86_64"
+cryptography>=51.0.1 ; sys_platform != "darwin" or platform_machine != "x86_64"

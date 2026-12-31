@@ -93,15 +93,18 @@ fn browser(home: &Path, user: bool) -> Result<Run, String> {
     if user {
         args.push("--extension".into()); // the running Chrome; the extension asks to connect
     } else {
-        let own = ["--browser", "chrome", "--user-data-dir"];
-        args.extend(own.map(String::from));
-        args.push(path("chrome"));
+        args.extend(crate::connectors::bundled::browser());
+        args.extend(["--user-data-dir".into(), path("chrome")]);
     }
     let token = std::env::var(TOKEN).ok();
     Ok(Run::Stdio {
         command: "npx".into(),
         args,
-        env: token.into_iter().map(|t| (TOKEN.to_string(), t)).collect(),
+        env: token
+            .into_iter()
+            .map(|t| (TOKEN.to_string(), t))
+            .chain(crate::connectors::bundled::screen())
+            .collect(),
         cwd: dir,
     })
 }

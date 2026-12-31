@@ -158,6 +158,8 @@ pub struct ModelSpec {
     pub name: String,
     pub ns: String,
     pub primary: bool,
+    /// this computer can't hold its dense layers: its chats run on another (`set_elsewhere`)
+    pub away: bool,
 }
 
 /// The routed experts of one model, and what the chat events show of them.
@@ -238,12 +240,37 @@ impl Loaded {
     }
 }
 
+/// A model whose chats run on another of the owner's computers (`ModelSpec::away`): what the chat
+/// page and the APIs ask of a model, without its dense layers.
+struct Away {
+    spec: ModelSpec,
+    family: String,
+    bytes: u64,
+    tok: Tokenizer,
+    trained: usize,
+    tools: bool,
+}
+
+/// Whether a request's `want` names this model: its name, slug, path or folder name.
+fn named(spec: &ModelSpec, want: &str) -> bool {
+    let s = slug(want);
+    let file = spec.dir.file_name();
+    spec.name == want
+        || slug(&spec.name) == s
+        || spec.dir.to_string_lossy() == want
+        || file.is_some_and(|f| slug(&f.to_string_lossy()) == s)
+}
+
 /// The chats of one node: every model it serves, each with its generator.
 pub struct NodeChats {
     node_id: std::sync::atomic::AtomicU32,
     settings: Settings,
     source: Arc<dyn ExpertSource>,
     models: RwLock<Vec<Arc<Loaded>>>,
+    /// the primary, when its chats run on another computer; `models` then holds the extra ones only
+    away: RwLock<Option<Arc<Away>>>,
+    /// where the chats of `away` run
+    elsewhere: OnceLock<Arc<dyn ChatService>>,
     /// one load at a time (a model's dense layers can take minutes)
     loading: std::sync::Mutex<()>,
     /// the last chat tag given out (each reply's rows carry their own)
@@ -261,6 +288,8 @@ impl NodeChats {
             settings,
             source,
             models: RwLock::new(Vec::new()),
+            away: RwLock::new(None),
+            elsewhere: OnceLock::new(),
             loading: std::sync::Mutex::new(()),
             tags: AtomicU64::new(0),
             knowledge: RwLock::new(None),
@@ -274,6 +303,20 @@ impl NodeChats {
 
     pub fn set_node_id(&self, id: u32) {
         self.node_id.store(id, Ordering::Relaxed);
+    }
+
+    /// The service that runs the chats of a model this computer can't hold (`ModelSpec::away`).
+    pub fn set_elsewhere(&self, s: Arc<dyn ChatService>) {
+        let _ = self.elsewhere.set(s);
+    }
+
+    /// The model `want` names (None: the primary), when its chats run on another computer.
+    fn away(&self, want: Option<&str>) -> Option<Arc<Away>> {
+        let a = self.away.read().unwrap().clone()?;
+        match want {
+            None | Some("") => Some(a),
+            Some(w) => named(&a.spec, w).then_some(a),
+        }
     }
 
     /// The node's knowledge layer: finished replies are read for facts, and attached documents
@@ -332,7 +375,7 @@ impl NodeChats {
 
     /// A model is open: chats can run.
     pub fn is_open(&self) -> bool {
-        !self.models.read().unwrap().is_empty()
+        !self.models.read().unwrap().is_empty() || self.away(None).is_some()
     }
 
     /// The models to serve, primary first: new ones are opened (blocking: call it off the async
@@ -350,7 +393,19 @@ impl NodeChats {
         }
         let have: Vec<Arc<Loaded>> = self.models.read().unwrap().clone();
         let mut out = Vec::with_capacity(specs.len());
-        for s in specs {
+        let away = specs.iter().find(|s| s.away);
+        if away.is_some_and(|s| !s.primary) {
+            return Err("only the primary model's chats can run on another computer".into());
+        }
+        let same = |a: &Arc<Away>| Some(&a.spec) == away;
+        let kept = self.away(None).filter(same);
+        let away = match (away, kept) {
+            (Some(s), None) => Some(Arc::new(
+                open_away(s).map_err(|e| format!("{}: {e}", s.name))?,
+            )),
+            (_, kept) => kept,
+        };
+        for s in specs.iter().filter(|s| !s.away) {
             match have.iter().find(|m| &m.spec == s) {
                 Some(m) => out.push(m.clone()),
                 None => out.push(Arc::new(
@@ -360,14 +415,27 @@ impl NodeChats {
             }
         }
         out.sort_by_key(|m| !m.spec.primary);
-        let names = out.iter().map(|m| m.spec.name.clone()).collect();
+        let names = away.iter().map(|a| a.spec.name.clone());
+        let names = names
+            .chain(out.iter().map(|m| m.spec.name.clone()))
+            .collect();
         *self.models.write().unwrap() = out;
+        *self.away.write().unwrap() = away;
         Ok(names)
     }
 
     /// The variants chats may name on model `name`, in place of those it had: (name, overlay
     /// folder). One whose overlay doesn't open is left out, and what went wrong is returned.
     pub fn set_variants(&self, name: &str, list: &[(String, PathBuf)]) -> Vec<String> {
+        if self
+            .away
+            .read()
+            .unwrap()
+            .as_ref()
+            .is_some_and(|a| a.spec.name == name)
+        {
+            return Vec::new(); // they edit dense layers, which are not here
+        }
         let models = self.models.read().unwrap();
         let Some(m) = models.iter().find(|m| m.spec.name == name) else {
             return vec![format!("{name}: not a model of this node")];
@@ -464,22 +532,20 @@ impl NodeChats {
     fn resolve(&self, model: Option<&str>) -> Result<Arc<Loaded>, ChatError> {
         let models = self.models.read().unwrap();
         let Some(first) = models.first() else {
+            if let (Some(a), Some(w)) = (self.away(None), model) {
+                return Err(ChatError::NoModel(format!(
+                    "this computer runs {}, on another of its owner's computers, not {:?}",
+                    a.spec.name,
+                    w.chars().take(80).collect::<String>()
+                )));
+            }
             return Err(ChatError::Busy("this node has no model loaded yet".into()));
         };
         let want = match model {
             None | Some("") => return Ok(first.clone()),
             Some(m) => m,
         };
-        let s = slug(want);
-        let hit = models.iter().find(|m| {
-            m.spec.name == want
-                || slug(&m.spec.name) == s
-                || m.spec.dir.to_string_lossy() == want
-                || m.spec
-                    .dir
-                    .file_name()
-                    .is_some_and(|f| slug(&f.to_string_lossy()) == s)
-        });
+        let hit = models.iter().find(|m| named(&m.spec, want));
         let hit = hit.or_else(|| models.iter().find(|m| m.variant(want).is_some()));
         hit.cloned().ok_or_else(|| {
             let names: Vec<&str> = models.iter().map(|m| m.spec.name.as_str()).collect();
@@ -516,7 +582,18 @@ impl NodeChats {
 }
 
 impl ChatService for NodeChats {
-    fn start(&self, req: ChatRequest) -> Result<ChatHandle, ChatError> {
+    fn start(&self, mut req: ChatRequest) -> Result<ChatHandle, ChatError> {
+        if self.away(req.model.as_deref()).is_some() {
+            let to = self.elsewhere.get();
+            let to =
+                to.ok_or_else(|| ChatError::Busy("no other computer runs chats here".into()))?;
+            if !req.images.is_empty() {
+                let why = "this computer's chats run on another one, which takes no images from it";
+                return Err(ChatError::Bad(why.into()));
+            }
+            req.model = None; // the one both run, whatever its folder is called there
+            return to.start(req);
+        }
         let m = self.resolve(req.model.as_deref())?;
         let params = params_of(&req, m.sampling)?;
         check_stop(&req.stop).map_err(|e| ChatError::Bad(e.to_string()))?;
@@ -554,18 +631,22 @@ impl ChatService for NodeChats {
     }
 
     fn models(&self) -> Vec<ModelInfo> {
-        self.models
-            .read()
-            .unwrap()
-            .iter()
-            .map(|m| ModelInfo {
-                id: m.spec.name.clone(),
-                path: m.spec.dir.to_string_lossy().into_owned(),
-                primary: m.spec.primary,
-                bytes: m.bytes,
-                family: m.family.clone(),
-            })
-            .collect()
+        let info = |spec: &ModelSpec, bytes: u64, family: &str| ModelInfo {
+            id: spec.name.clone(),
+            path: spec.dir.to_string_lossy().into_owned(),
+            primary: spec.primary,
+            bytes,
+            family: family.to_string(),
+        };
+        let away = self.away(None);
+        let away = away.iter().map(|a| info(&a.spec, a.bytes, &a.family));
+        let models = self.models.read().unwrap();
+        let here = models.iter().map(|m| info(&m.spec, m.bytes, &m.family));
+        away.chain(here).collect()
+    }
+
+    fn runs_here(&self) -> bool {
+        self.away(None).is_none()
     }
 
     fn variants(&self) -> Vec<String> {
@@ -578,6 +659,9 @@ impl ChatService for NodeChats {
     }
 
     fn load(&self, model: Option<&str>) -> Load {
+        if self.away(model).is_some() {
+            return Load::default();
+        }
         match self.resolve(model) {
             Ok(m) => {
                 let l = m.gen.load();
@@ -596,6 +680,9 @@ impl ChatService for NodeChats {
     }
 
     fn prefix_cache(&self, model: &str) -> Option<(u64, u64)> {
+        if self.away(Some(model)).is_some() {
+            return None;
+        }
         let m = self.resolve(Some(model)).ok()?;
         let st = m.gen.stats();
         let p = st.get("prefix")?;
@@ -607,22 +694,48 @@ impl ChatService for NodeChats {
     }
 
     fn reads_images(&self, model: Option<&str>) -> bool {
-        self.resolve(model).is_ok_and(|m| m.vision.is_some())
+        self.away(model).is_none() && self.resolve(model).is_ok_and(|m| m.vision.is_some())
     }
 
     fn calls_tools(&self, model: Option<&str>) -> bool {
+        if let Some(a) = self.away(model) {
+            return a.tools;
+        }
         self.resolve(model).is_ok_and(|m| m.tool_format.is_some())
     }
 
     fn count_tokens(&self, model: Option<&str>, text: &str) -> Option<usize> {
+        if let Some(a) = self.away(model) {
+            return Some(a.tok.encode(text, false).len());
+        }
         let m = self.resolve(model).ok()?;
         let n = m.tok.encode(text, false).len();
         Some(n)
     }
 
     fn max_length(&self, model: Option<&str>) -> Option<usize> {
+        if let Some(a) = self.away(model) {
+            return Some(a.trained);
+        }
         Some(self.resolve(model).ok()?.context)
     }
+}
+
+/// What this node needs of a model whose chats run on another computer: no dense layer is read.
+fn open_away(spec: &ModelSpec) -> Result<Away, String> {
+    let folder = Folder::open(&spec.dir).map_err(|e| e.to_string())?;
+    let tdir = spec.dir.join("tokenizer");
+    let at = |e: String| format!("{}: {e}", tdir.display());
+    let tok = Tokenizer::from_dir(&tdir).map_err(|e| at(e.to_string()))?;
+    let template = ChatTemplate::from_dir(&tdir).map_err(|e| at(e.to_string()))?;
+    Ok(Away {
+        spec: spec.clone(),
+        family: folder.cfg.model_type.clone(),
+        bytes: folder_bytes(&spec.dir),
+        tok,
+        trained: context_window(&folder),
+        tools: toolgrammar::format_of(template.as_ref().map(ChatTemplate::source)).is_some(),
+    })
 }
 
 /// The context window of a model that names none anywhere.
@@ -974,17 +1087,8 @@ impl Job {
         let mut once: Option<String> = None;
         let mut ttft = 0.0;
         let mut cached = 0usize;
-        let mut calls_all: Vec<Value> = Vec::new();
-        let take_calls = |all: &mut Vec<Value>| -> Vec<Value> {
-            match m.ledger.as_ref() {
-                Some(l) => {
-                    let c = l.calls(self.tag);
-                    all.extend(c.iter().cloned());
-                    c
-                }
-                None => Vec::new(),
-            }
-        };
+        // what each step called goes out with its event and is not kept
+        let take_calls = || m.ledger.as_ref().map_or_else(Vec::new, |l| l.calls(self.tag));
         let fin: Finished = loop {
             let ev = match events.recv() {
                 Ok(ev) => ev,
@@ -994,7 +1098,7 @@ impl Job {
                 Event::Prefill { tokens, cached: c } => {
                     cached = c;
                     ttft = t0.elapsed().as_secs_f64();
-                    let calls = take_calls(&mut calls_all);
+                    let calls = take_calls();
                     self.send(json!({"type": "prefill", "tokens": tokens, "cached": c,
                         "ms": round1(ttft * 1e3), "calls": calls}));
                 }
@@ -1013,7 +1117,7 @@ impl Job {
                         dec.step(&m.tok, id)
                     };
                     let (delta, hit) = text.add(piece.as_deref().unwrap_or(""));
-                    let calls = take_calls(&mut calls_all);
+                    let calls = take_calls();
                     let mut ev = json!({"type": "token", "text": delta, "id": id,
                         "step": out.len() - 1, "ms": round1(ms), "calls": calls});
                     if let Some(p) = probe {
@@ -1081,14 +1185,7 @@ impl Job {
         r.insert("type".into(), json!("result"));
         r.insert("vertex_compute".into(), json!("local"));
         r.insert("vertex_fallback".into(), json!(false));
-        let report = match m.ledger.as_ref() {
-            Some(l) => {
-                // what the last steps called, then the record as it stands at the end
-                calls_all.extend(l.calls(self.tag));
-                l.close(self.tag)
-            }
-            None => None,
-        };
+        let report = m.ledger.as_ref().and_then(|l| l.close(self.tag));
         r.insert(
             "privacy".into(),
             report.unwrap_or_else(|| local_report(&req.privacy_mode, self.node)),

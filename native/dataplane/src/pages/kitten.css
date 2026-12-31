@@ -1,0 +1,28 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The kitten on top of the prompt bar (kitten.js). Its strip above the bar is kept free, so it never covers text. */
+.composer{margin-top:34px}body:not(.has-msgs) #thread{padding-bottom:0}
+.kstage{position:absolute;left:20px;right:20px;bottom:100%;height:34px;pointer-events:none}
+.kit,.ktoy{position:absolute;left:0;bottom:0}
+.kit{--w:50px;width:var(--w);height:calc(var(--w)*30/44);color:var(--fg);margin-bottom:-1px}
+.kit>div,.kit>div>div{width:100%;height:100%;transform-origin:50% 100%}
+.kit svg,.ktoy svg{display:block;width:100%;height:100%;overflow:visible}
+.kit .ki{fill:currentColor}.kit .kh{fill:var(--bg)}
+.kit :is(.st,.leg,.ln){fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.kit .st{stroke-width:2.6px}.kit .leg{stroke-width:2.8px}.kit .ln{stroke:var(--bg);stroke-width:.9px}
+.kit [data-p]{display:none;transform-box:view-box;transform-origin:50% 96%;animation:k-settle .2s ease-out}@keyframes k-settle{from{transform:scale(1.05,.9)}}
+.kit[data-pose=walk] [data-p=walk],.kit[data-pose=crouch] [data-p=crouch],.kit[data-pose=pounce] [data-p=pounce],.kit[data-pose=sit] [data-p=sit],.kit[data-pose=nap] [data-p=nap]{display:inline}
+.kit :is(.la,.lb,.lc,.ld){display:none}.kit[data-leg="0"] .la,.kit[data-leg="1"] .lb,.kit[data-leg="2"] .lc,.kit[data-leg="3"] .ld{display:inline}
+.kit .hf,.kit.look .hs{display:none}.kit.look .hf{display:inline}
+.kit .ey{transform-box:fill-box;transform-origin:center;animation:k-blink .25s .7s}@keyframes k-blink{50%{transform:scaleY(.08)}}
+.kit :is(.tl,.tw){transform-box:fill-box;transform-origin:100% 100%}.kit.flick .tl,.kit .tw{animation:k-flick .5s ease-in-out 2}@keyframes k-flick{50%{transform:rotate(-14deg)}}
+.kit.jump>div>div{animation:k-jump .42s ease-out}@keyframes k-jump{45%{transform:translateY(-9px)}}
+.kit.breathe>div>div{animation:k-breathe 4s ease-in-out}@keyframes k-breathe{50%{transform:scaleY(1.05)}}
+.kz{position:absolute;left:76%;top:20%;font:600 9px/1 ui-sans-serif,system-ui,sans-serif;color:var(--mut);opacity:0}.kz.b{left:87%;top:-2%;font-size:7px}
+.kit.breathe .kz{animation:k-z 2.8s ease-in}.kit.breathe .kz.b{animation-delay:1.2s}@keyframes k-z{0%{opacity:0;transform:translate(0,3px)}30%{opacity:.95}100%{opacity:0;transform:translate(4px,-7px)}}
+.ktoy{opacity:0}.kyarn{width:15px;height:15px}.kspark{width:18px;height:18px;bottom:9px;color:var(--accent);font:18px/18px ui-sans-serif,system-ui,sans-serif;text-align:center}.kspark b{display:block;font-weight:400}
+.ktoy.go svg{animation:k-roll .55s linear infinite}.ktoy.go.rev svg{animation-direction:reverse}@keyframes k-roll{to{transform:rotate(360deg)}}
+.ktoy.go b{animation:k-bob .9s ease-in-out infinite alternate}@keyframes k-bob{from{transform:translateY(3px) rotate(-25deg)}to{transform:translateY(-4px) rotate(35deg)}}
+.ktoy.pop{opacity:0!important;scale:1.9;transition:opacity .3s ease-out,scale .3s ease-out!important}
+@media (max-width:600px){.kit{--w:44px}.kstage{left:16px;right:16px}}
+@media (max-height:460px){.kstage{display:none}.composer{margin-top:0}}   /* a phone's keyboard is up, or it lies on its side */
+@media (prefers-reduced-motion:reduce){.kstage *{animation:none!important;transition:none!important}.kit[data-pose=nap] .kz{opacity:.8}}

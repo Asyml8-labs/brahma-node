@@ -27,6 +27,7 @@ from collections import deque
 from typing import TYPE_CHECKING
 
 from . import effort, variants
+from .models_api import chats_away
 
 if TYPE_CHECKING:
     from .node import ShardNode
@@ -185,6 +186,9 @@ class HFEngine:
                 book_mesh(node, await self._front(await mesh_state(node), START_TIMEOUT_S))
             except Exception as e:                  # the chats still run, on this node's own experts
                 log.warning("node %d: the front did not take the mesh's routes: %s", node.node_id, e)
+            if chats_away(node):                    # too small for the primary's dense layers (meshswitch.py)
+                for m in models:
+                    m["away"] = m["primary"]
             r = await self._front({"op": "chat_models", "node_id": int(node.node_id), "models": models},
                                   LOAD_TIMEOUT_S)
             for err in r.get("variant_errors") or []:

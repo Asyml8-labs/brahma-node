@@ -26,6 +26,10 @@ needs travel between them, over encrypted links.
 
 This is an early release. Expect rough edges, and please report them.
 
+The [version history](https://mybrahma.com/version-history/) lists what each version adds and fixes,
+and the [Support page](https://mybrahma.com/support/#issues) lists the known issues. [CHANGELOG.md](CHANGELOG.md)
+has the full detail.
+
 ## Install
 
 On macOS 13 or newer, or Linux (x86-64 or ARM64), with 16 GB of RAM and 27 GB of free disk:

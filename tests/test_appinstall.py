@@ -52,7 +52,11 @@ async def test_app_files_need_no_key_and_nothing_else_opens():
             assert (await get(path))[:2] == (200, ctype)
         assert (await get("/app/manifest.webmanifest"))[2] == _native.page_file("/app/manifest.webmanifest")[1]
         assert (await get("/app/manifest.webmanifest", host="rebind.example"))[0] == 403    # the Host rule still applies
-        for locked in ("/app/../api/state", "/app/icon-999.png", "/api/state", "/chat"):
+        # the guide too: the app opens it in the browser, which has no key
+        for path, ctype in (("/help/", "text/html; charset=utf-8"), ("/help/guide.js", "text/javascript; charset=utf-8"),
+                            ("/help/img/reply.webp", "image/webp"), ("/help/img/mac-1-done.svg", "image/svg+xml")):
+            assert (await get(path))[:2] == (200, ctype)
+        for locked in ("/help/../api/state", "/help/img/nope.webp", "/app/../api/state", "/app/icon-999.png", "/api/state", "/chat"):
             assert (await get(locked))[0] == 401
     finally:
         await dash.stop()

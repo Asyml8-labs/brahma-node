@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-//! mybrahma.bot (Brahma Bot, docs/bot.md): web tasks in Chrome, planned by this machine's node.
+//! Brahma Bot (docs/bot.md): web tasks in Chrome, planned by this machine's node.
 //!
 //! The node's model reads the task, then calls browser tools one step at a time until it answers.
 //! The browser is the pinned Playwright MCP server (the connector catalog's `playwright` entry).
@@ -31,7 +31,7 @@ const RESULT_CHARS: usize = 12_000;
 const DESCRIPTION_CHARS: usize = 200;
 
 const SYSTEM: &str =
-    "You are mybrahma.bot. You do the user's task in their web browser, one tool call at a time.
+    "You are Brahma Bot. You do the user's task in their web browser, one tool call at a time.
 
 Rules:
 - Call exactly one tool per reply, then wait for its result.

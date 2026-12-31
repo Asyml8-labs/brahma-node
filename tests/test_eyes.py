@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from brahma import pages
+from brahma import download, pages
 from brahma.senses import eyes_graph
 from brahma.senses import eyes_models as em
 
@@ -25,12 +25,12 @@ def test_add_camera_fetches_only_the_scene_report_s_models(tmp_path, monkeypatch
     monkeypatch.setenv("BRAHMA_HOME", str(tmp_path))
     asked = []
 
-    def urlopen(url, timeout):
-        asked.append(url)
+    def urlopen(req, timeout):
+        asked.append(req.full_url)
         r = io.BytesIO(b"x" * 1_000_001)
         r.headers = {}
         return r
-    monkeypatch.setattr(em.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(download.urllib.request, "urlopen", urlopen)
     with pytest.raises(RuntimeError, match="does not match the reviewed copy"):
         em.install(log=lambda _: None, everything=False)
     assert not [p for p in tmp_path.rglob("*") if p.is_file()] and len(em.camera_missing()) == 5
@@ -125,7 +125,8 @@ def test_every_message_gets_a_look_while_the_camera_is_on():
               "process.stdout.write(JSON.stringify(o))})()")
     out = subprocess.run(["node", "-e", prog], capture_output=True, text=True, timeout=30)
     seen = [{"look_id": "l1", "include_frame": why == "asked", "why": why} for why in ("along", "asked", "event")]
-    assert json.loads(out.stdout or "null") == seen + [None, 0, {"state": "error"}, 1, {"state": "gone"}, None, None], \
+    assert json.loads(out.stdout or "null") == seen + [{"state": "missed"}, 0, {"state": "error"}, 1, {"state": "gone"}, None,
+                                                         {"state": "missed"}], \
         out.stderr
 
 

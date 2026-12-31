@@ -119,7 +119,7 @@ def test_generated_speech_is_kokoros_and_hearing_does_not_gate_it(host):
 
 def test_speech_graph_facts_types_licenses_and_placement():
     from brahma.model_graph import ontology, reasoner_for
-    avail = {"stt": True, "tts": True, "vad": True, "apple_stt": True, "say": True}
+    avail = {"stt": True, "tts": True, "vad": True, "sounds": True, "apple_stt": True, "say": True}
     asserted = sg.static_facts(avail, with_tensors=False)
     r, abox = reasoner_for(ontology() + asserted)
     facts, _ = r.materialize(abox)
@@ -130,6 +130,7 @@ def test_speech_graph_facts_types_licenses_and_placement():
     assert ("speech:kokoro-82m", "bm:license", '"Apache-2.0"') in F
     assert ("speech:parakeet-tdt-0.6b-v3", "bm:license", '"CC-BY-4.0"') in F
     assert ("speech:silero-vad", "rdf:type", "bm:VoiceActivity") in F
+    assert ("speech:ced-tiny", "rdf:type", "bm:SpeechModel") in F                       # inferred
     assert ("speech:stt", "bm:providedBy", "speech:apple-speechanalyzer") in F
     assert ("speech:tts", "rdf:type", "bm:ServiceVertex") in F                             # inferred
     assert ("speech:kokoro-82m/synthesizer", "bm:partOf", "speech:kokoro-82m") in F
@@ -166,7 +167,7 @@ def test_chat_page_is_voice_first():
     for needle in ['id="orb2"', 'id="micind"', 'class="iconbtn micind', "border-radius:50%;background:var(--ok);display:none}", 'name="smode"',
                    'id="spk"', '<div id="eyes-slot" data-compact></div>', '<script src="senses/eyes.js" defer onerror="this.remove()">',
                    "Brahma, stop listening", "audio never leaves it", "vapi('heartbeat'", "visibilitychange",
-                   "brahmaEyes.look", "getUserMedia", "What Brahma saw", 'id="attach"', "class=\"think\""]:
+                   "brahmaEyes.look", "getUserMedia", "What Brahma ${", 'id="attach"', "class=\"think\""]:
         assert needle in PAGE, needle
     comp = PAGE[PAGE.index('<div class="composer">'):PAGE.index('</footer>')]
     assert '<div id="eyes-slot" data-compact></div>' in comp and 'id="micind"' in comp, "voice lives in the composer"

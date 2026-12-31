@@ -240,6 +240,11 @@ pub trait ChatService: Send + Sync {
         Vec::new()
     }
     fn load(&self, model: Option<&str>) -> Load;
+    /// False when the primary's chats run on another computer (chatplace.rs `Biggest`): this one
+    /// then takes no other computer's chats.
+    fn runs_here(&self) -> bool {
+        true
+    }
     /// This node's id (the result's "node").
     fn node_id(&self) -> u32;
     /// How much of `req`'s prompt (0.0 to 1.0) this node's prefix cache holds for the request's

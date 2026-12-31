@@ -32,6 +32,7 @@ mod node;
 pub mod pyhost;
 mod runtime;
 mod startup_sound;
+mod updates;
 
 use std::{
     fs,
@@ -133,8 +134,11 @@ struct Shared {
     paused: AtomicBool,
     quitting: AtomicBool,
     fetching: AtomicBool,
-    /// An update is downloading or installing (install_update): a second request is ignored.
+    /// The app's files are being replaced (updates.rs): no node starts.
     updating: AtomicBool,
+    updates: updates::State,
+    /// When the phase last changed.
+    since: Mutex<Instant>,
     /// "Find my other computers" was pressed on the activation screen: set up the node first, whose own
     /// activation page searches the Wi-Fi (stops_at_activation).
     find: AtomicBool,
@@ -182,6 +186,8 @@ impl Shared {
             quitting: AtomicBool::new(false),
             fetching: AtomicBool::new(false),
             updating: AtomicBool::new(false),
+            updates: updates::State::default(),
+            since: Mutex::new(Instant::now()),
             find: AtomicBool::new(false),
             watch: AtomicU64::new(0),
             tray: Mutex::new(None),
@@ -286,6 +292,7 @@ fn emit_status(app: &AppHandle) {
 fn set_phase(app: &AppHandle, phase: Phase) {
     let s = shared(app);
     *s.phase.lock().unwrap() = phase;
+    *s.since.lock().unwrap() = Instant::now();
     emit_status(app);
     update_tray(app);
 }
@@ -331,6 +338,7 @@ fn app_page(u: &Url) -> bool {
 
 /// Bring Mybrahma forward: the node's window while the node runs, else the app's screens.
 fn show_main(app: &AppHandle) {
+    shared(app).updates.quiet.store(false, Ordering::SeqCst);
     if let Some(w) = app.get_webview_window(NODE).or_else(|| app.get_webview_window(MAIN)) {
         let _ = w.unminimize();
         let _ = w.show();
@@ -764,10 +772,15 @@ fn start_node(app: &AppHandle, s: &S) -> Result<(), String> {
     let new = || {
         let home = s.home.clone();
         let app2 = app.clone();
+        let updates = updates::said_to_node(app);
         node::Supervisor::new(
             // The marker: at the next launch migrate.rs stops this node, and only this node, if it
             // was left running; one started by hand from the same runtime has none.
-            Box::new(move || rt.command(&home, ["run", "--mybrahma-node"])),
+            Box::new(move || {
+                let mut c = rt.command(&home, ["run", "--mybrahma-node"]);
+                c.envs(updates.map(|u| ("BRAHMA_APP_UPDATES", u)));
+                c
+            }),
             Box::new(move |e| on_node_event(&app2, e)),
             Some(s.home.join("logs").join("node.log")),
         )
@@ -830,7 +843,7 @@ fn node_up(app: &AppHandle, port: u16, external: bool) {
     let s = shared(app);
     *s.port.lock().unwrap() = Some(port);
     set_phase(app, Phase::Running { port, external });
-    if window_visible(app) {
+    if window_visible(app) && !s.updates.quiet.load(Ordering::SeqCst) {
         startup_sound_once(app);
     }
     first_run_login_item(app, &s);
@@ -866,7 +879,6 @@ fn node_up(app: &AppHandle, port: u16, external: bool) {
         if !external && home::setup(&s.home).activated {
             fetch_bot_model(&app);
         }
-        check_for_update(&app);
     });
 }
 
@@ -1059,13 +1071,19 @@ fn guarded_window<'a>(app: &'a AppHandle, label: &str, url: WebviewUrl) -> Webvi
     let nav_label = label.to_string();
     let perm_port = shared(app).port.clone();
     let perm_label = label.to_string();
-    WebviewWindowBuilder::new(app, label, url)
+    let window = WebviewWindowBuilder::new(app, label, url);
+    // The chat shows its Brahma Code button where the app says that it answers it (chat.html).
+    let window = if label == NODE { window.initialization_script(format!("window.__BRAHMA_CODE__='{CODE_LINK}'")) } else { window };
+    window
         .title("Mybrahma")
         .inner_size(1180.0, 800.0)
         .min_inner_size(720.0, 520.0)
+        .focused(!shared(app).updates.quiet.load(Ordering::SeqCst))
         .on_navigation(move |u| {
             let ok = navigation_allowed(u, &nav_label, *port.lock().unwrap());
-            if !ok {
+            if nav_label == NODE && u.as_str() == CODE_LINK {
+                open_code(&nav_app);
+            } else if !ok {
                 open_outside(&nav_app, u);
             }
             ok
@@ -1204,34 +1222,9 @@ fn update_tray(app: &AppHandle) {
     let _ = t.login.set_checked(app.autolaunch().is_enabled().unwrap_or(false));
 }
 
-fn updater_enabled(app: &AppHandle) -> bool {
-    app.config()
-        .plugins
-        .0
-        .get("updater")
-        .and_then(|u| u.get("pubkey"))
-        .and_then(|k| k.as_str())
-        .map(|k| !k.trim().is_empty())
-        .unwrap_or(false)
-}
-
-fn check_for_update(app: &AppHandle) {
-    use tauri_plugin_updater::UpdaterExt;
-    if !updater_enabled(app) {
-        return;
-    }
-    let app = app.clone();
-    tauri::async_runtime::spawn(async move {
-        let Ok(updater) = app.updater() else { return };
-        if let Ok(Some(update)) = updater.check().await {
-            let item = shared(&app).tray.lock().unwrap().as_ref().and_then(|t| t.update.clone());
-            if let Some(item) = item {
-                let _ = item.set_text(format!("Install Mybrahma {}", update.version));
-                let _ = item.set_enabled(true);
-            }
-        }
-    });
-}
+/// The chat's Brahma Code button, in the node's window only: the same address from anywhere else (a
+/// website, another app) goes to handle_links, which opens no terminal.
+const CODE_LINK: &str = "mybrahma://code";
 
 /// Brahma Code in a terminal; when none opens, the log that says why.
 fn open_code(app: &AppHandle) {
@@ -1247,47 +1240,55 @@ fn open_code(app: &AppHandle) {
     }
 }
 
-fn install_update(app: &AppHandle) {
-    use tauri_plugin_updater::UpdaterExt;
-    if !shared(app).begin_update() {
-        return; // one install at a time: a second click while one runs is ignored
+/// The `brahma` command for Terminal, and what came of it on the window.
+#[cfg(target_os = "macos")]
+fn set_up_command(app: &AppHandle) {
+    let s = shared(app);
+    let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".into());
+    let done = match (s.runtime.as_ref(), home::user_home()) {
+        (Some(rt), Some(user)) => code::set_up_command(rt, &s.home, &user, &shell).map_err(|e| e.to_string()),
+        _ => Err("this app has no Brahma runtime".into()),
+    };
+    let text = done.unwrap_or_else(|why| format!("The brahma command was not set up: {why}"));
+    s.note(&format!("mybrahma app: {text}"));
+    show_main(app);
+    if app.get_webview_window(NODE).is_some() {
+        let app = app.clone();
+        thread::spawn(move || say(&app, &text));
+    } else {
+        *s.notice.lock().unwrap() = Some(text);
+        emit_status(app);
     }
-    let app = app.clone();
-    tauri::async_runtime::spawn(async move {
-        let s = shared(&app);
-        let update = match app.updater() {
-            Ok(u) => u.check().await.ok().flatten(),
-            Err(_) => None,
-        };
-        let Some(update) = update else {
-            s.updating.store(false, Ordering::SeqCst);
-            return;
-        };
-        let before = s.phase.lock().unwrap().clone();
-        let s2 = s.clone();
-        let _ = tauri::async_runtime::spawn_blocking(move || stop_for_update(&s2)).await;
-        set_phase(&app, Phase::Working { step: format!("Downloading Mybrahma {}…", update.version) });
-        // The plugin checks the update's signature against the public key in tauri.conf.json and
-        // refuses a file that does not match.
-        match update.download_and_install(|_, _| {}, || {}).await {
-            Ok(()) => app.restart(),
-            Err(e) => {
-                s.note(&format!("mybrahma app: the update did not install: {e}"));
-                let item = s.tray.lock().unwrap().as_ref().and_then(|t| t.update.clone());
-                if let Some(item) = item {
-                    let _ = item.set_text(format!("Install Mybrahma {} (the last try failed)", update.version));
-                }
-                match s.update_failed(&before) {
-                    UpdateFailed::Quitting => {}
-                    UpdateFailed::Show(p) => set_phase(&app, p),
-                    UpdateFailed::Restart => {
-                        let app = app.clone();
-                        thread::spawn(move || advance(&app));
-                    }
-                }
-            }
+}
+
+/// The app's own menu, at the top left of the screen: Brahma Code is in File as well, because macOS
+/// hides the menu bar icon behind the notch when the menu bar is full. The tray's handler answers
+/// the items of every menu.
+#[cfg(target_os = "macos")]
+fn build_app_menu(app: &AppHandle) -> tauri::Result<()> {
+    let menu = Menu::default(app)?;
+    for item in menu.items()? {
+        let Some(file) = item.as_submenu().filter(|m| m.text().is_ok_and(|t| t == "File")) else { continue };
+        file.prepend_items(&[
+            &MenuItem::with_id(app, "code", "Brahma Code", true, Some("Cmd+Shift+B"))?,
+            &MenuItem::with_id(app, "command", "Set Up the brahma Command", true, None::<&str>)?,
+            &PredefinedMenuItem::separator(app)?,
+        ])?;
+    }
+    app.set_menu(menu)?;
+    Ok(())
+}
+
+/// An update did not install, after everything was stopped for it (updates.rs): back to how it was.
+fn back_from_update(app: &AppHandle, s: &S, before: &Phase) {
+    match s.update_failed(before) {
+        UpdateFailed::Quitting => {}
+        UpdateFailed::Show(p) => set_phase(app, p),
+        UpdateFailed::Restart => {
+            let app = app.clone();
+            thread::spawn(move || advance(&app));
         }
-    });
+    }
 }
 
 /// Stop everything for an update, and stop setup the way Pause does: a step that cannot be stopped
@@ -1310,13 +1311,8 @@ enum UpdateFailed {
 }
 
 impl Shared {
-    /// Take the update slot; false while an update downloads or installs.
-    fn begin_update(&self) -> bool {
-        !self.updating.swap(true, Ordering::SeqCst)
-    }
-
-    /// An update failed after `before` was shown: give the update slot back (a later click tries
-    /// again) and say how to bring back the state before it.
+    /// An update failed after `before` was shown: nodes may start again, and how to bring back the
+    /// state before it.
     fn update_failed(&self, before: &Phase) -> UpdateFailed {
         self.updating.store(false, Ordering::SeqCst);
         if self.quitting.load(Ordering::SeqCst) {
@@ -1367,7 +1363,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     let pause_item = MenuItem::with_id(app, "pause", "Pause node", false, None::<&str>)?;
     let login = CheckMenuItem::with_id(app, "login", "Start at login", true, false, None::<&str>)?;
     let sound = CheckMenuItem::with_id(app, "sound", "Play startup sound", true, s.setting("startup_sound", true), None::<&str>)?;
-    let update = if updater_enabled(app) {
+    let update = if updates::enabled(app) {
         Some(MenuItem::with_id(app, "update", "No update available", false, None::<&str>)?)
     } else {
         None
@@ -1397,6 +1393,8 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
             "page:network" => open_page(app, "network"),
             "page:devices" | "page:settings" => open_page(app, "settings"),
             "code" => open_code(app),
+            #[cfg(target_os = "macos")]
+            "command" => set_up_command(app),
             "pause" => {
                 let paused = matches!(*shared(app).phase.lock().unwrap(), Phase::Paused | Phase::Failed { .. });
                 if paused {
@@ -1418,7 +1416,10 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
                 let _ = s.set("startup_sound", on.into());
                 let _ = sound2.set_checked(on);
             }
-            "update" => install_update(app),
+            "update" => {
+                let app = app.clone();
+                thread::spawn(move || updates::install(&app, updates::By::Hand));
+            }
             "logs" => {
                 let log = shared(app).home.join("logs").join("node.log");
                 let _ = app.opener().reveal_item_in_dir(log);
@@ -1536,6 +1537,37 @@ fn activate(window: WebviewWindow, app: AppHandle, key: String, name: Option<Str
     Ok(())
 }
 
+/// "Email me a key": one step of `brahma get-key --json`, whose request goes on stdin so that no address or
+/// code shows in the process list or the log. An empty `code` asks for one to be emailed. Off the main thread.
+#[tauri::command(async)]
+fn get_key(window: WebviewWindow, app: AppHandle, email: String, name: String, code: String) -> Result<serde_json::Value, String> {
+    local_only(&window)?;
+    let s = shared(&app);
+    let rt = s.runtime.clone().ok_or("No Brahma runtime in this app")?;
+    let mut child = rt
+        .command(&s.home, ["get-key", "--json"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|e| runtime::start_error(&e))?;
+    let ask = serde_json::json!({"email": email, "name": name, "code": code}).to_string();
+    let sent = child.stdin.take().map(|mut i| std::io::Write::write_all(&mut i, ask.as_bytes()));
+    let out = child.wait_with_output().map_err(|e| e.to_string())?;
+    drop(sent); // a child that ended early answers for itself below
+    key_answer(&out.stdout)
+}
+
+/// What `brahma get-key --json` printed: its last line is the answer, or {"error": why}.
+fn key_answer(out: &[u8]) -> Result<serde_json::Value, String> {
+    let last = String::from_utf8_lossy(out).trim().lines().last().and_then(|l| serde_json::from_str(l).ok());
+    let v: serde_json::Value = last.ok_or("That didn't work. Get your key at mybrahma.com instead.")?;
+    match v.get("error").and_then(|e| e.as_str()) {
+        Some(e) => Err(e.into()),
+        None => Ok(v),
+    }
+}
+
 #[tauri::command]
 fn pair(window: WebviewWindow, app: AppHandle, link: String, name: Option<String>, contribute: bool) -> Result<(), String> {
     local_only(&window)?;
@@ -1614,12 +1646,14 @@ pub fn run() {
         // First, so a second launch (a mybrahma:// link on Windows and Linux) goes to this one.
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| show_main(app)))
         .plugin(tauri_plugin_deep_link::init())
-        .plugin(tauri_plugin_opener::init())
+        // Without the plugin's own click script: it cancels a click on a target="_blank" link and asks for
+        // the address over IPC, which the node's pages don't have. on_new_window opens those links.
+        .plugin(tauri_plugin_opener::Builder::new().open_js_links_on_click(false).build())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec![HIDDEN_ARGS[0]])))
-        // Registered always; it checks only when tauri.conf.json has a public key (updater_enabled).
+        // Registered always; it checks only when tauri.conf.json has a public key (updates.rs).
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .invoke_handler(tauri::generate_handler![status, activate, pair, find_devices, retry, dismiss, show_log, computer::computer,
+        .invoke_handler(tauri::generate_handler![status, activate, get_key, pair, find_devices, retry, dismiss, show_log, computer::computer,
                                                  computer::computer_stop, computer::computer_answer])
         .setup(move |app| {
             let handle = app.handle().clone();
@@ -1635,11 +1669,16 @@ pub fn run() {
             if let Some(line) = host_note {
                 state.note(&line);
             }
+            let back = updates::resume(&state);
+            let hidden = hidden || back.hidden;
+            state.paused.store(back.paused, Ordering::SeqCst);
             app.manage(state);
 
             guarded_window(&handle, MAIN, WebviewUrl::App("index.html".into())).visible(!hidden).build()?;
             build_tray(&handle)?;
-            if !hidden {
+            #[cfg(target_os = "macos")]
+            build_app_menu(&handle)?;
+            if !hidden && !back.quiet {
                 startup_sound_once(&handle); // with the startup screen
             }
 
@@ -1662,8 +1701,14 @@ pub fn run() {
                 let s = shared(&start);
                 move_from_old_apps(&start, &s);
                 emit_status(&start);
-                advance(&start);
+                if back.paused {
+                    set_phase(&start, Phase::Paused);
+                } else {
+                    advance(&start);
+                }
             });
+            let updating = handle.clone();
+            thread::spawn(move || updates::watch(&updating));
             Ok(())
         })
         .build(tauri::generate_context!())
@@ -1706,6 +1751,8 @@ mod tests {
         let u = |s: &str| Url::parse(s).unwrap();
         let node = |s: &str, port| navigation_allowed(&u(s), NODE, port);
         assert!(node("http://127.0.0.1:8077/chat", Some(8077)));
+        assert!(!node(CODE_LINK, Some(8077)), "a button, not a page");
+        assert!(links::parse(CODE_LINK).is_none(), "a website's link opens no terminal");
         assert!(!node("http://127.0.0.1:8078/chat", Some(8077)), "another port");
         assert!(!node("http://127.0.0.1:8077/chat", None), "no node yet");
         assert!(node("http://127.0.0.1/chat", Some(80)), "a dashboard on port 80");
@@ -1860,6 +1907,13 @@ mod tests {
     }
 
     #[test]
+    fn a_key_request_says_what_went_wrong() {
+        assert_eq!(key_answer(b"a warning\n{\"key\": \"sending\"}\n").unwrap()["key"], "sending");
+        assert_eq!(key_answer(b"{\"error\": \"Enter your name.\"}\n"), Err("Enter your name.".into()));
+        assert!(key_answer(b"").unwrap_err().contains("mybrahma.com"), "a command that crashed");
+    }
+
+    #[test]
     fn a_paused_activation_stays_paused() {
         assert_eq!(after_activation_error(STOPPED, false), Some(Phase::Paused), "Resume can start it again");
         assert_eq!(after_activation_error(STOPPED, true), None, "quitting: nothing to show");
@@ -1987,21 +2041,17 @@ mod tests {
     }
 
     #[test]
-    fn one_update_at_a_time_and_a_failed_one_brings_the_node_back() {
+    fn a_failed_update_brings_the_node_back() {
         let home = temp_home("update");
         let s = Shared::new(home.clone(), None);
-        assert!(s.begin_update());
-        assert!(!s.begin_update(), "a second click while it downloads is ignored");
+        s.updating.store(true, Ordering::SeqCst);
         assert_eq!(s.update_failed(&Phase::Running { port: 8077, external: false }), UpdateFailed::Restart,
                    "the node runs again");
-        assert!(s.begin_update(), "after a failure a click tries again");
+        assert!(!s.updating.load(Ordering::SeqCst), "a node may start");
         assert_eq!(s.update_failed(&Phase::Starting), UpdateFailed::Restart);
-        assert!(s.begin_update());
         assert_eq!(s.update_failed(&Phase::Paused), UpdateFailed::Show(Phase::Paused), "a paused node stays paused");
         let failed = Phase::Failed { message: "x".into(), log: String::new() };
-        assert!(s.begin_update());
         assert_eq!(s.update_failed(&failed), UpdateFailed::Show(failed.clone()));
-        assert!(s.begin_update());
         s.quitting.store(true, Ordering::SeqCst);
         assert_eq!(s.update_failed(&Phase::Starting), UpdateFailed::Quitting);
         let _ = fs::remove_dir_all(&home);

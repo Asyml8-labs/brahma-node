@@ -14,11 +14,15 @@ Each node gets one colour, first match wins:
 5. mothership: its existing colour.
 
 Directory nodes (GET /directory, signed, cached 60 s) are drawn beside the mesh. At most MAX_POINTS points
-are drawn; past that, other accounts' nodes are grouped by place into clusters.
+are drawn; past that, other accounts' nodes are grouped by place into clusters. One of the account's devices
+that is also in this mesh is drawn once, as the mesh's node.
 """
 from __future__ import annotations
 
 from collections import OrderedDict
+
+from ..identity import ring_id, valid_key
+from ..nodename import device_id, title
 
 MAX_POINTS = 2000
 COLOURS = ("own", "gold", "silver", "blue", "grey", "mothership")
@@ -73,7 +77,7 @@ def directory_points(directory: dict | None, own: dict, names: dict[str, str], r
                      "mb_own": mine, "mb_status": "certified", "mb_tier": tier, "geo": geo,
                      "where": "reported" if geo else "unknown", "online": bool(d.get("online")),
                      "platform": d.get("platform"), "k": d.get("k"),
-                     "label": names.get(str(d.get("k"))) if mine else None,
+                     "title": names.get(str(d.get("k"))) if mine else None,
                      "status": ("online" if d.get("online") else "offline") + " · directory"})
     rank = {"own": 0, "gold": 1, "silver": 2, "blue": 3}
     for r in rows:
@@ -120,7 +124,7 @@ def decorate(m: dict, agent) -> dict:
         try:
             st = agent.store.state()
             own = dict(st.get("directory") or {})
-            names = {str(d.get("k")): str(d.get("name") or "") for d in st.get("devices") or []}
+            names = {str(d.get("k")): title(d.get("name"), device_id(d)) for d in st.get("devices") or []}
             status = agent.status()
             agent.want_directory()
             agent.want_devices()
@@ -130,8 +134,15 @@ def decorate(m: dict, agent) -> dict:
     rows = m.get("nodes") or []
     for r in rows:
         r["colour"] = classify(r)
+    # the account's devices by the node id their key derives: a LAN member carries no key of its own
+    mine = {ring_id(d["public_key"]): d for d in (status or {}).get("devices") or []
+            if isinstance(d.get("public_key"), str) and valid_key(d["public_key"])}
+    for r in rows:
+        if r["colour"] == "own" and r.get("node_id") in mine:
+            r["k"] = mine[r["node_id"]].get("k")
+    meshed = {r["k"] for r in rows if r.get("k")}
     room = max(0, MAX_POINTS - len(rows))
-    dpts = directory_points(directory, own, names, room)
+    dpts = [r for r in directory_points(directory, own, names, room) if r.get("k") not in meshed]
     m["nodes"] = rows + dpts
     m["directory_count"] = len(dpts)
     m["colours"] = {c: sum(1 for r in m["nodes"] if r.get("colour") == c) for c in COLOURS}
@@ -140,7 +151,9 @@ def decorate(m: dict, agent) -> dict:
         for r in m["nodes"]:
             d = own_devices.get(r.get("k")) if r.get("k") else None
             if d and not d.get("this"):
-                r["device"] = {"public_key": d.get("public_key"), "name": d.get("name"), "platform": d.get("platform")}
+                own_title = title(d.get("name"), device_id(d))
+                r.setdefault("title", own_title)
+                r["device"] = {"public_key": d.get("public_key"), "title": own_title, "platform": d.get("platform")}
         m["mybrahma"] = {k: status.get(k) for k in ("activated", "certificate", "devices", "node", "public_key",
                                                      "how", "ca_trusted")}
     return m

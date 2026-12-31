@@ -151,7 +151,7 @@ def os_fields() -> dict:
 def collect(home: str, benchmarks: bool = True) -> dict:
     """This machine's profile. `benchmarks` runs the CPU and disk benchmarks (a few seconds)."""
     from .. import profiler
-    from ..netmap import system_timezone
+    from ..netmap import geo_off, system_timezone
     hw = profiler.hardware()
     ram = round(profiler.ram_gb(), 1)
     p = {**os_fields(), "device": hw.get("device") or platform.node(), "arch": hw.get("arch") or platform.machine(),
@@ -164,7 +164,9 @@ def collect(home: str, benchmarks: bool = True) -> dict:
     bat = battery_powered()
     if bat is not None:
         p["battery"] = bat
-    tz = system_timezone()
+    # with location off the word "off" goes in the timezone's place: a field left out would keep the zone,
+    # and so the city, that the mothership has from before
+    tz = "off" if geo_off() else system_timezone()
     if tz:
         p["tz"] = tz
     if benchmarks:

@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 
@@ -118,6 +119,71 @@ async def test_a_chat_whose_experts_run_on_other_nodes_holds_the_check_and_the_r
         node.engine.chats = 1
     c = await loop(monkeypatch, tmp_path, [["v99.0.1b"]], node=node, apply=chat_starts, ticks=300)
     assert c["installs"] == ["preload", "v99.0.1b"] and c["restarts"] == 0
+
+
+class Front:
+    """A node's brahma-expertd, asked over its control channel."""
+    ready = True
+
+    def __init__(self, said):
+        self.said, self.control = said, self
+
+    async def request(self, req, timeout):
+        assert req == {"op": "in_use"}
+        if isinstance(self.said, Exception):
+            raise self.said
+        return self.said
+
+
+async def test_what_the_front_a_download_and_an_import_run_is_use(monkeypatch):
+    from brahma import importweb, models_api
+    node = Node()
+    node.idle = 900.0
+    assert await updater.in_use(node) == {"idle_s": 900.0, "busy": []}
+    node.expertd = Front({"ok": True, "idle_s": 12.0, "busy": ["agent"]})
+    assert await updater.in_use(node) == {"idle_s": 12.0, "busy": ["agent"]}      # whoever used it last
+    node.expertd = Front({"ok": False, "error": "the dashboard is not running"})
+    assert await updater.in_use(node) == {"idle_s": 900.0, "busy": []}
+    node.expertd = Front(TimeoutError())
+    assert (await updater.in_use(node))["busy"] == ["unknown"]                    # it runs and did not say
+    node.expertd.ready = False
+    assert (await updater.in_use(node))["busy"] == []                             # down: nobody uses it
+    monkeypatch.setattr(models_api, "adding", lambda: {"key": "qwen", "state": "running", "line": ""})
+    monkeypatch.setattr(importweb, "_job", {"from": "claude", "state": "running", "line": ""})
+    assert (await updater.in_use(node))["busy"] == ["download", "import"]
+    monkeypatch.setattr(models_api, "adding", lambda: {"key": "qwen", "state": "done", "line": ""})
+    monkeypatch.setattr(importweb, "_job", {"from": "claude", "state": "done", "line": ""})
+    assert (await updater.in_use(node))["busy"] == []
+
+
+async def test_turning_updates_off_and_on_in_settings_holds_for_the_running_node(monkeypatch, tmp_path):
+    from brahma import updateweb
+    config = tmp_path / "config.json"
+    config.write_text('{"mesh_key": "k"}')
+    monkeypatch.setattr(updateweb, "config_path", lambda: str(config))
+    monkeypatch.setattr(updater, "source", lambda: ("/repo", True, "copy"))
+    monkeypatch.setenv("BRAHMA_RUN", "1")
+    node = Node()
+    node.cfg = SimpleNamespace(auto_update="on")
+    assert updateweb.status(node) == {"on": True, "version": version.__version__, "how": "node"}
+    assert updateweb.turn(node, False)["on"] is False
+    assert json.loads(config.read_text()) == {"mesh_key": "k", "auto_update": False}
+    if os.name == "posix":
+        assert config.stat().st_mode & 0o777 == 0o600
+    assert (await loop(monkeypatch, tmp_path, [["v99.0.1b"]], node=node, ticks=200))["checks"] == []
+    updateweb.turn(node, True)
+    assert json.loads(config.read_text())["auto_update"] is True
+    assert (await loop(monkeypatch, tmp_path, [["v99.0.1b"]], node=node))["restarts"] == 1
+
+
+def test_settings_says_who_updates_this_computer(monkeypatch):
+    from brahma import updateweb
+    node = SimpleNamespace(cfg=SimpleNamespace(auto_update="on"))
+    how = lambda: updateweb.status(node)["how"]        # noqa: E731
+    monkeypatch.setattr(updater, "source", lambda: (None, False, "wheel"))      # the app's runtime is no checkout
+    for app, says in (("self", "app"), ("offers", "app_offers"), ("", "hand")):
+        monkeypatch.setenv("BRAHMA_APP_UPDATES", app)
+        assert how() == says
 
 
 async def test_a_release_that_does_not_start_is_not_restarted_into(monkeypatch, tmp_path):
@@ -512,3 +578,15 @@ def test_only_a_node_in_the_installer_virtualenv_installs(monkeypatch, tmp_path)
     assert updater.source(str(tmp_path / "venv"), str(tmp_path)) == ("/repo", True, "copy")
     repo, can_install, kind = updater.source(str(tmp_path / "conda"), str(tmp_path))
     assert repo == "/repo" and not can_install and "outside" in kind
+
+
+def test_the_coordinators_own_reads_of_the_store_are_not_use():
+    """It reads the store every graph_interval_s (2 minutes), so counting them, no node was ever idle for IDLE_S."""
+    from brahma.node import ShardNode
+    store = {"idle_s": 1.0, "handing_off": False}
+    n = SimpleNamespace(inflight=0, last_active=time.time() - 900, _front_status=lambda what: store)
+    assert ShardNode._idle_for(n) >= 900
+    store["handing_off"] = True
+    assert ShardNode._idle_for(n) == 0
+    store["handing_off"], n.inflight = False, 1
+    assert ShardNode._idle_for(n) == 0

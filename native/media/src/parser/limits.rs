@@ -81,6 +81,10 @@ mod unix {
             (libc::RLIMIT_NOFILE, 64),
             (libc::RLIMIT_CORE, 0),
         ];
+        // A write past the file limit fails without ending the process: on Intel Macs the system
+        // tries one when it turns a photo upright, and manages without it.
+        // SAFETY: ignoring a signal installs no handler.
+        unsafe { libc::signal(libc::SIGXFSZ, libc::SIG_IGN) };
         for (resource, value) in limits {
             let mut now = libc::rlimit {
                 rlim_cur: 0,

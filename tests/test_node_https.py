@@ -25,7 +25,7 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 
-from brahma import controlclient, expertd, identity
+from brahma import config, controlclient, expertd, identity
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 needs_bin = pytest.mark.skipif(controlclient.find_binary() is None, reason="brahma-expertd not built")
@@ -193,7 +193,19 @@ def test_sql_store_accept_take_and_cert_records(pg):
     rec = json.loads(call(f"select node_https_last_cert('{k}');"))
     assert rec["cert_id"] == "aki.serial"
     assert datetime.datetime.fromisoformat(rec["not_after"]) == datetime.datetime(2027, 2, 1, tzinfo=datetime.timezone.utc)
+    # the functions' settings, out of Vault
+    pg("create schema vault; create table vault.decrypted_secrets (name text, decrypted_secret text);"
+       "create function vault.create_secret(s text, n text, d text) returns void language sql as "
+       "$f$ insert into vault.decrypted_secrets values (n, s) $f$;")
+    assert [call(f"select node_https_account_key('{k}');") for k in ("one", "two")] == ["one", "one"]   # the first one stays
+    assert call("select node_https_config();") == ""
+    pg("insert into vault.decrypted_secrets values ('OTHER', 'x'), ('NODE_HTTPS_CONFIG', '{\"NODE_DOMAIN\": \"node.example\"}');")
+    assert json.loads(call("select node_https_config();")) == {"NODE_DOMAIN": "node.example"}
     # the API roles other than the service role cannot call them
+    with pytest.raises(AssertionError):
+        pg("set role anon;\nselect node_https_config();")
+    with pytest.raises(AssertionError):
+        pg("set role anon;\nselect node_https_account_key(null);")
     with pytest.raises(AssertionError):
         pg(f"set role anon;\nselect node_https_accept('{k}', 'node-dns', 500);")
     with pytest.raises(AssertionError):
@@ -210,7 +222,7 @@ def test_cli_https_status_and_pair_links(tmp_path, monkeypatch, capsys):
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("BRAHMA_HOME", str(home))
-    monkeypatch.delenv("BRAHMA_NODE_API", raising=False)
+    monkeypatch.setenv("BRAHMA_NODE_API", "")
     monkeypatch.delenv("BRAHMA_NODE_DOMAIN", raising=False)
     import brahma.cli as cli
     cli = importlib.reload(cli)
@@ -261,11 +273,11 @@ def test_cli_https_status_and_pair_links(tmp_path, monkeypatch, capsys):
     assert "--devices-tls-port 47999" in joined
 
 
-def test_the_devices_hub_gets_secure_names_only_with_a_mothership_url(tmp_path, monkeypatch):
-    """What the node tells brahma-expertd (the control op `devices`): the secure name's settings only
-    when a mothership URL is configured."""
+def test_the_devices_hub_gets_secure_names_unless_they_are_off(tmp_path, monkeypatch):
+    """What the node tells brahma-expertd (the control op `devices`): the secure name's settings,
+    unless the mothership's URL is set to nothing."""
     from types import SimpleNamespace
-    monkeypatch.delenv("BRAHMA_NODE_API", raising=False)
+    monkeypatch.setenv("BRAHMA_NODE_API", "")
     cfg = SimpleNamespace(node_api=None, identity_home=str(tmp_path / "id"), devices_tls_port=0, devices_port=47180,
                           devices_home=str(tmp_path), devices_bind=None, bind_host="0.0.0.0", host="192.168.1.30",
                           node_domain="node.example")
@@ -278,5 +290,12 @@ def test_the_devices_hub_gets_secure_names_only_with_a_mothership_url(tmp_path, 
     assert expertd.ExpertServer._devices(srv)["https"] == {
         "api": "https://mothership.example/functions/v1", "domain": "node.example", "tls_port": 48000,
         "identity_home": str(tmp_path / "id")}
+    monkeypatch.delenv("BRAHMA_NODE_API")
+    monkeypatch.delenv("BRAHMA_NODE_DOMAIN", raising=False)
+    cfg.node_domain = None
+    https = expertd.ExpertServer._devices(srv)["https"]
+    assert (https["api"], https["domain"]) == (config.NODE_API, "node.mybrahma.app")   # Mybrahma's, when nothing is set
+    cfg.node_api = ""
+    assert "https" not in expertd.ExpertServer._devices(srv)
     cfg.devices_port = 0
     assert expertd.ExpertServer._devices(srv) is None                          # the devices port is off

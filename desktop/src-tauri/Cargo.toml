@@ -3,7 +3,7 @@
 # Python runtime holding Brahma (desktop/runtime/build_runtime.py) and runs the node as its child.
 [package]
 name = "mybrahma"
-version = "0.7.3094"
+version = "0.7.3173"
 description = "Mybrahma: run one open-weight AI model across the computers you already have"
 authors = ["Asyml8"]
 license = "AGPL-3.0-only"

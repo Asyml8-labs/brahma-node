@@ -47,7 +47,7 @@ pub const COMMANDS: [(&str, &str, &str); 19] = [
     ("commit", "[TITLE]", "test, review and commit the changes"),
     ("undo", "", "take back the last request's changes"),
     ("clear", "", "start a new conversation; changes stay"),
-    ("mode", "", "edits run, or ask first (Shift+Tab)"),
+    ("mode", "", "edits run, Auto, or edits ask (Shift+Tab)"),
     ("model", "[NAME]", "list the models, or switch"),
     ("init", "", "write the project's steering files"),
     ("status", "", "steering, commands, sandbox and specs"),
@@ -565,7 +565,8 @@ impl App {
 
     fn switch(&mut self) {
         self.mode.set(match self.mode.get() {
-            Mode::Autopilot => Mode::Supervised,
+            Mode::Autopilot => Mode::Auto,
+            Mode::Auto => Mode::Supervised,
             Mode::Supervised => Mode::Autopilot,
         });
     }
@@ -671,6 +672,15 @@ impl App {
             (Some("quit" | "exit"), _) => return Act::Quit,
             (Some("mode"), _) => {
                 self.switch();
+                let says = match self.mode.get() {
+                    Mode::Autopilot => "Edits run. Every command asks.",
+                    Mode::Auto => {
+                        "Auto: edits run, and so do commands that only read or test the project. \
+                         Everything else asks. /undo takes back edits."
+                    }
+                    Mode::Supervised => "Edits ask, and so does every command.",
+                };
+                self.add(Item::Note(says.into()));
                 return Act::None;
             }
             (Some("mouse"), _) => {

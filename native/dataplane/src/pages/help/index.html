@@ -1,0 +1,1468 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Brahma guide</title>
+<!--APPTHEME-->
+<link rel="stylesheet" href="/help/app.css"><link rel="stylesheet" href="/help/guide.css">
+</head><body>
+<main class="guide">
+<div class="logo">Mybrahma<span>.</span></div>
+<h1>The Brahma guide</h1>
+<p class="lede">How to install Mybrahma, use it, and find every setting and command. This copy came with your version, so it works offline.</p>
+
+<form class="finder" role="search" hidden>
+<label class="find"><span>Search the guide</span><input type="search" id="q" placeholder="Try phone, microphone or models" autocomplete="off" enterkeyhint="search"></label>
+<label><span>Your device</span><select id="os"><option value="">Any device</option><option value="mac">Mac</option><option value="windows">Windows</option><option value="linux">Linux</option><option value="phone">Phone or tablet</option></select></label>
+<label><span>Level</span><select id="level"><option value="">All levels</option><option value="start">Start here</option><option value="everyday">Everyday</option><option value="deep">Going deeper</option></select></label>
+<label class="by-topic"><span>Topic</span><select id="topic"><option value="">Every topic</option><option value="install">Install and start</option><option value="chat">Chat</option><option value="voice">Voice and camera</option><option value="tools">Tools and your apps</option><option value="connect">Connectors and plugins</option><option value="devices">Computers and phones</option><option value="settings">Settings</option><option value="code">Brahma Code</option><option value="cli">Command line</option><option value="fix">Problems and privacy</option></select></label>
+<div class="acts"><button type="button" class="btn-go" id="pdf">Save as PDF</button><button type="button" id="clear" hidden>Clear</button></div>
+<p class="count" id="count" role="status">82 sections</p>
+</form>
+<p class="printed" id="printed" data-from="The guide that came with Mybrahma"></p>
+
+<div class="cols">
+<nav class="toc" aria-label="In this guide"><details open><summary>In this guide</summary><ul>
+<li data-toc="install"><a href="#topic-install">Install and start</a><ul>
+<li><a href="#need">What you need</a></li>
+<li><a href="#install-mac">Install on a Mac</a></li>
+<li><a href="#install-windows">Install on Windows</a></li>
+<li><a href="#install-linux">Install on Linux</a></li>
+<li><a href="#check-file">Check that your download is ours</a></li>
+<li><a href="#activate">Activate it with your key</a></li>
+<li><a href="#first-model">The first model download</a></li>
+<li><a href="#menu">The menu bar and tray icon</a></li>
+<li><a href="#update">Update Mybrahma</a></li>
+<li><a href="#uninstall">Uninstall it</a></li>
+</ul></li>
+<li data-toc="chat"><a href="#topic-chat">Chat</a><ul>
+<li><a href="#chat">Find your way around the chat</a></li>
+<li><a href="#ask">Ask something</a></li>
+<li><a href="#effort">Choose how hard it thinks</a></li>
+<li><a href="#attach">Add photos and files</a></li>
+<li><a href="#switch-model">Switch models</a></li>
+<li><a href="#chats">Find, rename and group chats</a></li>
+<li><a href="#lookup">Let it look something up</a></li>
+<li><a href="#slash">Make pictures, video, speech and music</a></li>
+</ul></li>
+<li data-toc="voice"><a href="#topic-voice">Voice and camera</a><ul>
+<li><a href="#talk">Talk to Brahma</a></li>
+<li><a href="#see">Show it something</a></li>
+</ul></li>
+<li data-toc="tools"><a href="#topic-tools">Tools and your apps</a><ul>
+<li><a href="#tools">Let it work with your files</a></li>
+<li><a href="#asks">What it asks before doing</a></li>
+<li><a href="#computer">Let it use your apps</a></li>
+</ul></li>
+<li data-toc="connect"><a href="#topic-connect">Connectors and plugins</a><ul>
+<li><a href="#connectors">Connect Notion, GitHub and other services</a></li>
+<li><a href="#plugins">Plugins</a></li>
+</ul></li>
+<li data-toc="devices"><a href="#topic-devices">Computers and phones</a><ul>
+<li><a href="#link">Link your other computers</a></li>
+<li><a href="#phone">Chat from your phone</a></li>
+<li><a href="#network">See your computers on the Network page</a></li>
+</ul></li>
+<li data-toc="settings"><a href="#topic-settings">Settings</a><ul>
+<li><a href="#settings">Open Settings</a></li>
+<li><a href="#set-models">Models</a></li>
+<li><a href="#set-voice">Voice</a></li>
+<li><a href="#set-camera">Camera</a></li>
+<li><a href="#set-look">Appearance</a></li>
+<li><a href="#set-phone">Use on your phone</a></li>
+<li><a href="#set-account">This device and your account</a></li>
+<li><a href="#set-wifi">Devices on your Wi-Fi</a></li>
+<li><a href="#set-apps">Use Brahma in other apps</a></li>
+<li><a href="#set-agents">Tools and agents</a></li>
+<li><a href="#set-import">Bring your chats</a></li>
+<li><a href="#set-learn">What Brahma learns from your chats</a></li>
+<li><a href="#set-borrow">Borrow power from a phone or tablet</a></li>
+<li><a href="#set-senses">Camera and voice, photos and recordings</a></li>
+<li><a href="#set-more">More pages</a></li>
+</ul></li>
+<li data-toc="code"><a href="#topic-code">Brahma Code</a><ul>
+<li><a href="#code">Open Brahma Code</a></li>
+<li><a href="#code-commands">Brahma Code: commands</a></li>
+<li><a href="#code-keys">Brahma Code: keys</a></li>
+<li><a href="#code-specs">Brahma Code: plan bigger work as a spec</a></li>
+<li><a href="#code-example">Brahma Code: a sample project, from spec to delivery</a></li>
+</ul></li>
+<li data-toc="cli"><a href="#topic-cli">Command line</a><ul>
+<li><a href="#cli">Set up the command line</a></li>
+<li><a href="#cli-status">brahma status: See what is running</a></li>
+<li><a href="#cli-open">brahma open: Open a page</a></li>
+<li><a href="#cli-models">brahma models: Add and switch models</a></li>
+<li><a href="#cli-generate">brahma generate: Make pictures, video, speech and music</a></li>
+<li><a href="#cli-code">brahma code: Brahma Code</a></li>
+<li><a href="#cli-review">brahma review: Review a code change</a></li>
+<li><a href="#cli-bot">brahma bot: Do a task in Chrome</a></li>
+<li><a href="#cli-import">brahma import: Bring chats from Claude or ChatGPT</a></li>
+<li><a href="#cli-connectors">brahma connectors: Connectors</a></li>
+<li><a href="#cli-plugins">brahma plugins: Plugins</a></li>
+<li><a href="#cli-mcp">brahma mcp: Use Brahma from Claude</a></li>
+<li><a href="#cli-capabilities">brahma capabilities: Camera, voice, photos and recordings</a></li>
+<li><a href="#cli-senses">brahma senses: Test the microphone, voice and camera</a></li>
+<li><a href="#cli-knowledge">brahma knowledge: Facts Brahma has kept</a></li>
+<li><a href="#cli-memory">brahma memory: Old prompt snapshots</a></li>
+<li><a href="#cli-activate">brahma activate: Activate this computer</a></li>
+<li><a href="#cli-get-key">brahma get-key: Get a key by email</a></li>
+<li><a href="#cli-pair">brahma pair: Pair with another of your computers</a></li>
+<li><a href="#cli-lan">brahma lan: Computers on your Wi-Fi</a></li>
+<li><a href="#cli-device">brahma device: Phones and tablets that lend power</a></li>
+<li><a href="#cli-net">brahma net: Test your connection</a></li>
+<li><a href="#cli-peer">brahma peer: Computers outside your network</a></li>
+<li><a href="#cli-join">brahma join: Join another node by key</a></li>
+<li><a href="#cli-init">brahma init: Set up a node</a></li>
+<li><a href="#cli-run">brahma run: Run without the app</a></li>
+<li><a href="#cli-service">brahma service: Run in the background without the app</a></li>
+<li><a href="#cli-update">brahma update: Check the version</a></li>
+<li><a href="#cli-telemetry">brahma telemetry: Usage counts</a></li>
+<li><a href="#cli-receipts">brahma receipts: Records of shared work</a></li>
+<li><a href="#cli-remote">brahma remote: Sign-in for a team</a></li>
+<li><a href="#cli-quantize">brahma quantize: Make a model smaller</a></li>
+<li><a href="#cli-release">brahma release: Check a model's signature</a></li>
+</ul></li>
+<li data-toc="fix"><a href="#topic-fix">Problems and privacy</a><ul>
+<li><a href="#fix">Something isn't working</a></li>
+<li><a href="#private">What stays on your computer</a></li>
+</ul></li>
+</ul></details></nav>
+<div class="entries">
+<p class="none" id="none" hidden>Nothing matches. Try fewer words, or <button type="button" id="clear2">show everything</button>.</p>
+<section class="topic" id="topic-install" data-topic="install">
+<h2>Install and start</h2>
+<section class="entry" id="need" data-os="mac windows linux" data-level="start" data-words="requirements ram memory disk gpu">
+<h3>What you need <a class="link" href="#need" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Start here</span></p>
+<p>Brahma runs an AI model on your own computer. You don't need a graphics card.</p>
+<div class="table">
+<table><thead>
+<tr><th scope="col"></th><th scope="col">What works</th></tr></thead><tbody>
+<tr><td>Mac</td><td>macOS 14 or later on Apple silicon (M1 or newer), or macOS 13 or later on an Intel Mac.</td></tr>
+<tr><td>Windows</td><td>Windows 10 or 11, 64-bit, on an Intel or AMD computer from about 2013 or later</td></tr>
+<tr><td>Linux</td><td>Ubuntu 22.04 or newer, or similar, on a 64-bit Intel or AMD computer from about 2013 or later</td></tr>
+<tr><td>Memory</td><td>16 GB. With less, Brahma starts with a smaller model, Marco-Nano 8B</td></tr>
+<tr><td>Free disk space</td><td>About 25 GB</td></tr>
+<tr><td>Activation key</td><td>Free, by email. <a href="https://mybrahma.com/download/#key" target="_blank" rel="noopener">Get one here</a></td></tr></tbody></table></div>
+<p><a href="https://mybrahma.com/download/" target="_blank" rel="noopener">Download Mybrahma</a>, then follow the steps for your computer.</p>
+</section>
+<section class="entry" id="install-mac" data-os="mac" data-level="start" data-words="gatekeeper unsigned not opened malware privacy security open anyway dmg">
+<h3>Install on a Mac <a class="link" href="#install-mac" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Start here</span><span class="tag">Mac</span></p>
+<p>This is a public beta and the app isn't signed with Apple yet, so your Mac questions it the first time. Allow it only if you downloaded it from mybrahma.com. Leave Gatekeeper switched on.</p>
+<ol>
+<li>Open the .dmg you downloaded, press Agree on the license, and drag Mybrahma to Applications.</li>
+<li>Open Mybrahma from Applications. Your Mac says it was not opened. Click <strong>Done</strong>, not Move to Trash.</li>
+<li>Open <strong>System Settings &gt; Privacy &amp; Security</strong>, scroll down to Security, and click <strong>Open Anyway</strong>. The button stays there for about an hour after you tried to open the app.</li>
+<li>Click <strong>Open Anyway</strong> once more, then enter your Mac password or use Touch ID.</li></ol>
+<div class="pair">
+<figure><a href="/help/img/mac-1-done.svg"><img src="/help/img/mac-1-done.svg" width="560" height="380" loading="lazy" alt="A Mac warning that Mybrahma was not opened, with Done circled"></a><figcaption>Click Done</figcaption></figure>
+<figure><a href="/help/img/mac-2-open-anyway.svg"><img src="/help/img/mac-2-open-anyway.svg" width="560" height="380" loading="lazy" alt="System Settings, Privacy and Security, with Open Anyway circled"></a><figcaption>Open Anyway, under Security</figcaption></figure>
+<figure><a href="/help/img/mac-3-confirm.svg"><img src="/help/img/mac-3-confirm.svg" width="560" height="380" loading="lazy" alt="The second question, with Open Anyway circled"></a><figcaption>Open Anyway once more</figcaption></figure>
+<figure><a href="/help/img/mac-4-firewall.svg"><img src="/help/img/mac-4-firewall.svg" width="560" height="380" loading="lazy" alt="The Mac firewall question, with Allow circled"></a><figcaption>With the firewall on: Allow lets your phone and other computers connect</figcaption></figure></div>
+<p class="fine">These four pictures are drawings. The wording can differ a little between macOS versions.</p>
+</section>
+<section class="entry" id="install-windows" data-os="windows" data-level="start" data-words="smartscreen unsigned protected your pc run anyway unblock smart app control exe">
+<h3>Install on Windows <a class="link" href="#install-windows" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Start here</span><span class="tag">Windows</span></p>
+<p>This is a public beta and the installer isn't signed with Microsoft yet, so Windows questions it the first time. Allow it only if you downloaded it from mybrahma.com. Leave SmartScreen switched on.</p>
+<ol>
+<li>Open the file you downloaded. If your browser holds it back, open the downloads list and choose to keep it.</li>
+<li>On the blue message, click <strong>More info</strong>.</li>
+<li>Click <strong>Run anyway</strong> and follow the installer.</li>
+<li>Open Mybrahma from the Start menu.</li></ol>
+<div class="pair">
+<figure><a href="/help/img/windows-1-more-info.svg"><img src="/help/img/windows-1-more-info.svg" width="560" height="380" loading="lazy" alt="Windows protected your PC, with More info circled"></a><figcaption>Click More info</figcaption></figure>
+<figure><a href="/help/img/windows-2-run-anyway.svg"><img src="/help/img/windows-2-run-anyway.svg" width="560" height="380" loading="lazy" alt="The same message with Run anyway circled"></a><figcaption>Click Run anyway</figcaption></figure></div>
+<p>No Run anyway button? Right-click the file, choose Properties, tick Unblock and press OK. Then open it again.</p>
+<p>If the message comes from Smart App Control, Windows 11 has no way to allow one app. Leave it on and wait for our signed version, or use another computer.</p>
+<p class="fine">These two pictures are drawings.</p>
+</section>
+<section class="entry" id="install-linux" data-os="linux" data-level="start" data-words="deb rpm appimage ubuntu debian fedora apt dnf">
+<h3>Install on Linux <a class="link" href="#install-linux" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Start here</span><span class="tag">Linux</span></p>
+<ol>
+<li>Download the .deb for Ubuntu and Debian, the .rpm for Fedora, or the AppImage for others.</li>
+<li>Install it in your Downloads folder with the matching command below.</li>
+<li>Open Mybrahma from your apps.</li></ol>
+<pre>sudo apt install ./Mybrahma-linux-x86_64.deb       # Ubuntu, Debian
+sudo dnf install ./Mybrahma-linux-x86_64.rpm       # Fedora
+chmod +x Mybrahma-linux-x86_64.AppImage            # AppImage, then open it</pre>
+<div class="pair">
+<figure><a href="/help/img/linux-1-deb.svg"><img src="/help/img/linux-1-deb.svg" width="560" height="380" loading="lazy" alt="A terminal installing the .deb with apt"></a><figcaption>The .deb</figcaption></figure>
+<figure><a href="/help/img/linux-2-appimage.svg"><img src="/help/img/linux-2-appimage.svg" width="560" height="380" loading="lazy" alt="File properties with Executable as Program turned on"></a><figcaption>The AppImage: make it executable</figcaption></figure></div>
+</section>
+<section class="entry" id="check-file" data-os="mac windows linux" data-level="everyday" data-words="sha256 checksum verify hash certutil shasum">
+<h3>Check that your download is ours <a class="link" href="#check-file" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<p>Every download has a fingerprint, called a SHA-256 checksum. Work out the one for your file and compare it with <a href="https://dl.mybrahma.com/mybrahma/latest/SHA256SUMS" target="_blank" rel="noopener">our list</a>. If they differ, delete the file and download it again from mybrahma.com.</p>
+<pre>shasum -a 256 ~/Downloads/Mybrahma-macos-arm64.dmg                 # Mac
+certutil -hashfile Mybrahma-windows-x64-setup.exe SHA256           # Windows
+sha256sum Mybrahma-linux-x86_64.deb                                # Linux</pre>
+</section>
+<section class="entry" id="activate" data-os="mac windows linux" data-level="start" data-words="activation key MB1 email pair first run">
+<h3>Activate it with your key <a class="link" href="#activate" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Start here</span></p>
+<p>The app opens on this screen. Paste the activation key from your email, give the computer a name if you like, and press Activate.</p>
+<figure><a href="/help/img/activate.webp"><img src="/help/img/activate.webp" width="1175" height="910" loading="lazy" alt="The Mybrahma activation screen with a box for the key, a name, and an Activate button"></a><figcaption>The first screen</figcaption></figure>
+<ul>
+<li>No key? Press <strong>Email me a key</strong>, give your name and email, and type the 6-digit code that arrives. The key follows by email. This works again if you lose it.</li>
+<li>A key works once, on your first computer. To add another computer, choose <strong>Find my other computers</strong> or <strong>Pair with another device instead</strong>. You don't need a second key.</li>
+<li><strong>Help the network when this computer is idle</strong> is off unless you tick it.</li>
+<li>Activation sends this computer's name, a public key, and measurements of its CPU, memory and network to mybrahma.com. Your chats are not sent.</li></ul>
+</section>
+<section class="entry" id="first-model" data-os="mac windows linux" data-level="start" data-words="minicpm marco starter download 10.5 gb qwen4 first start loading">
+<h3>The first model download <a class="link" href="#first-model" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Start here</span></p>
+<p>After activation the app downloads its first AI model, then opens the chat. This happens once. Keep the computer awake and online while it runs.</p>
+<div class="table">
+<table><thead>
+<tr><th scope="col">Your computer</th><th scope="col">First model</th></tr></thead><tbody>
+<tr><td>16 GB of memory or more</td><td>MiniCPM5 15B, a 10.5 GB download</td></tr>
+<tr><td>Less than 16 GB</td><td>Marco-Nano 8B, which is smaller</td></tr>
+<tr><td>48 GB of memory or more, and about 53 GB of free disk</td><td>Starts with MiniCPM5 15B, then downloads Qwen4-35B (39 GB) in the background and uses it from the next start</td></tr></tbody></table></div>
+<p>Once a model is on your computer, chatting with it needs no internet connection.</p>
+</section>
+<section class="entry" id="menu" data-os="mac windows linux" data-level="start" data-words="tray quit pause start at login startup sound log file background">
+<h3>The menu bar and tray icon <a class="link" href="#menu" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Start here</span></p>
+<p>Closing the window doesn't stop Brahma. It keeps running behind an icon in the menu bar on a Mac, or in the system tray on Windows and Linux. Click the icon (right-click on Windows) for this menu:</p>
+<div class="table">
+<table><thead>
+<tr><th scope="col">Menu item</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><td>Open Mybrahma, Chat, Network, Devices, Settings</td><td>Open that page</td></tr>
+<tr><td>Brahma Code</td><td>Opens the coding agent in a terminal</td></tr>
+<tr><td>Pause node</td><td>Stops the model and frees its memory. Choose Resume to start it again</td></tr>
+<tr><td>Start at login</td><td>Whether Brahma starts when you sign in</td></tr>
+<tr><td>Play startup sound</td><td>Turns the sound on or off</td></tr>
+<tr><td>No update available</td><td>Changes to Install Mybrahma and the version number when there is a new one</td></tr>
+<tr><td>Show log file</td><td>The file to send us when something goes wrong</td></tr>
+<tr><td>Quit Mybrahma</td><td>Stops everything</td></tr></tbody></table></div>
+<p>No icon on your Mac? When the menu bar is full, macOS hides the icons that don't fit beside the notch. Quit a few other menu bar apps and it comes back. You can do without it: click Mybrahma in the Dock to open the window.</p>
+</section>
+<section class="entry" id="update" data-os="mac windows linux" data-level="everyday" data-words="upgrade new version">
+<h3>Update Mybrahma <a class="link" href="#update" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<p>When a new version is out, the menu bar or tray menu shows <strong>Install Mybrahma</strong> with its number. Click it. You can also download the new version from the <a href="https://mybrahma.com/download/" target="_blank" rel="noopener">Downloads page</a> and install it over the old one. Your chats, models and settings stay.</p>
+<p>Until our packages are signed, your computer may ask you to allow a version you download yourself, with the same steps as the first time.</p>
+</section>
+<section class="entry" id="uninstall" data-os="mac windows linux" data-level="everyday" data-words="remove delete">
+<h3>Uninstall it <a class="link" href="#uninstall" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<p>First choose Quit Mybrahma in the menu bar or tray menu. Then:</p>
+<div class="table">
+<table><thead>
+<tr><th scope="col">Computer</th><th scope="col">Remove the app</th><th scope="col">Where your chats, models and keys stay</th></tr></thead><tbody>
+<tr><td>Mac</td><td>Drag Mybrahma from Applications to the Trash</td><td><code>~/.brahma</code></td></tr>
+<tr><td>Windows</td><td>Settings &gt; Apps &gt; Mybrahma &gt; Uninstall</td><td><code>%LOCALAPPDATA%\Brahma</code></td></tr>
+<tr><td>Linux</td><td><code>sudo apt remove mybrahma</code>, <code>sudo dnf remove mybrahma</code>, or delete the AppImage</td><td><code>~/.brahma</code></td></tr></tbody></table></div>
+<p>Deleting that folder removes your chats and models for good. Keep it if you might come back.</p>
+</section>
+</section>
+<section class="topic" id="topic-chat" data-topic="chat">
+<h2>Chat</h2>
+<section class="entry" id="chat" data-os="mac windows linux" data-level="start" data-words="buttons composer icons window">
+<h3>Find your way around the chat <a class="link" href="#chat" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Start here</span></p>
+<figure><a href="/help/img/parts.webp"><img src="/help/img/parts.webp" width="1500" height="1036" loading="lazy" alt="The chat window with twelve numbered buttons"></a><figcaption>The numbers are explained below</figcaption></figure>
+<ol>
+<li><strong>+</strong> adds photos and files, and holds your skills, connectors, plugins, effort and memory.</li>
+<li><strong>Tools</strong> lets Brahma work with your files and apps. It asks first.</li>
+<li>The <strong>folder</strong> Tools may use. Click it to pick another.</li>
+<li>The <strong>model</strong> that answers. Click it to switch.</li>
+<li><strong>Camera</strong>. The slash means it is off.</li>
+<li><strong>Microphone</strong> on or off.</li>
+<li><strong>Speaker</strong>: read replies out loud, or not.</li>
+<li>The <strong>8 ball</strong> gives you an idea when you don't know what to ask.</li>
+<li><strong>Send</strong>. It turns into Stop while Brahma writes.</li>
+<li><strong>Settings</strong>.</li>
+<li><strong>New chat</strong>. Your earlier chats are listed under it.</li>
+<li><strong>Help</strong> opens this guide. Every page has one, and so does each heading in Settings.</li></ol>
+<p>The icon beside the 8 ball shows how many devices are helping. The kitten sleeps until Brahma starts working.</p>
+</section>
+<section class="entry" id="ask" data-os="mac windows linux phone" data-level="start" data-words="send stop reply tokens private copy reaction queue message">
+<h3>Ask something <a class="link" href="#ask" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Start here</span></p>
+<p>Type a message and press Enter. Shift+Enter makes a new line. The reply appears as it is written. Press the square button to stop it.</p>
+<figure><a href="/help/img/reply.webp"><img src="/help/img/reply.webp" width="1500" height="1036" loading="lazy" alt="A question about a Sunday in Lisbon and Brahma's answer, with the speed and a Private label under it"></a><figcaption>The line under a reply shows its length, its speed and which machines helped</figcaption></figure>
+<ul>
+<li>Send another message while Brahma is busy and it waits in line above the box. <strong>Send now</strong> moves it ahead.</li>
+<li>Point at a message for reactions and a <strong>⋯</strong> menu with Copy and Select text.</li>
+<li><strong>Private</strong> under a reply means only your own trusted machines worked on it.</li></ul>
+<p>A small model can be wrong. Check anything important.</p>
+</section>
+<section class="entry" id="effort" data-os="mac windows linux phone" data-level="everyday" data-words="effort low medium high max layers plus menu">
+<h3>Choose how hard it thinks <a class="link" href="#effort" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<p>Press <strong>+</strong>, then Effort.</p>
+<figure><a href="/help/img/plus.webp"><img src="/help/img/plus.webp" width="1500" height="938" loading="lazy" alt="The plus menu with files, skills, connectors, plugins, devices, effort, layers and memory, and the effort list open beside it"></a></figure>
+<div class="table">
+<table><thead>
+<tr><th scope="col">Effort</th><th scope="col">You get</th></tr></thead><tbody>
+<tr><td>Low</td><td>Short, quick answers</td></tr>
+<tr><td>Medium</td><td>A balance. This is the default</td></tr>
+<tr><td>High</td><td>Longer, more careful answers</td></tr>
+<tr><td>Max</td><td>Step by step, the longest answers</td></tr></tbody></table></div>
+<p>When <strong>Layers</strong> is in this menu, several models answer together and the reply shows how.</p>
+</section>
+<section class="entry" id="attach" data-os="mac windows linux phone" data-level="everyday" data-words="attach pdf word excel powerpoint image audio video drag drop paste upload">
+<h3>Add photos and files <a class="link" href="#attach" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<p>Press <strong>+ &gt; Add files or photos</strong>, drag files onto the message box, or paste them. They are read on your computer and not uploaded.</p>
+<div class="table">
+<table><thead>
+<tr><th scope="col">File</th><th scope="col">What Brahma reads</th></tr></thead><tbody>
+<tr><td>Text, code, CSV, PDF</td><td>The text. A scanned PDF has no text to read</td></tr>
+<tr><td>Word, PowerPoint, Excel</td><td>Paragraphs, slide text and notes, rows of each sheet</td></tr>
+<tr><td>Photos</td><td>A description and any text in it. Qwen4 sees the picture itself; other models need the Photos download in Settings</td></tr>
+<tr><td>Sound and video</td><td>What is said, after the Recordings download in Settings</td></tr></tbody></table></div>
+<p>Up to 5 files in a message, 25 MB each, 40 MB together. <strong>What Brahma saw</strong> on a reply shows the text it got.</p>
+</section>
+<section class="entry" id="switch-model" data-os="mac windows linux phone" data-level="everyday" data-words="model picker change use">
+<h3>Switch models <a class="link" href="#switch-model" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<p>Click the model's name in the message box. The models on this computer are at the top. Press <strong>Add</strong> to download another one.</p>
+<figure><a href="/help/img/model.webp"><img src="/help/img/model.webp" width="1500" height="1036" loading="lazy" alt="The model menu, with the model in use ticked and others to add"></a></figure>
+<p>More about each model is in <a href="#set-models">Settings &gt; Models</a>.</p>
+</section>
+<section class="entry" id="chats" data-os="mac windows linux" data-level="everyday" data-words="history sidebar group rename delete saved conversations">
+<h3>Find, rename and group chats <a class="link" href="#chats" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<p>Your chats are listed on the left and saved on this computer only. Point at one and press <strong>⋯</strong> to rename it, move it to a group or delete it. <strong>+ New group</strong> at the bottom makes a group. The button at the top right of the list hides it.</p>
+</section>
+<section class="entry" id="lookup" data-os="mac windows linux phone" data-level="start" data-words="web search internet weather news parallel exa lookup online live">
+<h3>Let it look something up <a class="link" href="#lookup" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Start here</span></p>
+<p>Brahma's model doesn't know today's news. When you ask about something live, such as weather, scores or directions, it asks before it searches.</p>
+<figure><a href="/help/img/lookup.webp"><img src="/help/img/lookup.webp" width="1500" height="1036" loading="lazy" alt="A card that asks: Look it up with Parallel Search? It shows the exact text that would be sent"></a><figcaption>Only the text in the box leaves your computer. You can edit it first</figcaption></figure>
+<ul>
+<li><strong>Connect and look it up</strong> sends that text to Parallel, or to Exa if Parallel can't answer. No account is needed.</li>
+<li><strong>Answer without it</strong> keeps everything on your computer.</li>
+<li>It asks again for every search. To read a page on a website, the card also has <strong>Always for</strong> that site.</li></ul>
+</section>
+<section class="entry" id="slash" data-os="mac windows linux" data-level="everyday" data-words="/image /video /speak /music slash commands generate imagine draw say ponytail">
+<h3>Make pictures, video, speech and music <a class="link" href="#slash" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<p>Start a message with one of these. Brahma makes it on your own computer.</p>
+<div class="table">
+<table><thead>
+<tr><th scope="col">Type</th><th scope="col">Example</th></tr></thead><tbody>
+<tr><td><code>/image</code></td><td><code>/image a lighthouse at dusk, oil painting</code>. With a photo attached, it redraws the photo</td></tr>
+<tr><td><code>/video</code></td><td><code>/video a paper boat drifting down a rainy street</code></td></tr>
+<tr><td><code>/speak</code></td><td><code>/speak Good morning. Here is today's plan.</code></td></tr>
+<tr><td><code>/music</code></td><td><code>/music 30 calm lo-fi with warm piano chords</code> (30 is seconds)</td></tr></tbody></table></div>
+<p>Each needs its own model first. <code>/speak</code> comes with the voice download in Settings. Pictures, video and music are added from the <a href="#cli-models">command line</a>, for example <code>brahma models add image</code>. They are large, and slow without a graphics card.</p>
+<p>Typing <code>/</code> lists commands from your <a href="#plugins">plugins</a> too.</p>
+</section>
+</section>
+<section class="topic" id="topic-voice" data-topic="voice">
+<h2>Voice and camera</h2>
+<section class="entry" id="talk" data-os="mac windows linux" data-level="start" data-words="voice microphone mic hold direct ambient wake word hey listen speech">
+<h3>Talk to Brahma <a class="link" href="#talk" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Start here</span></p>
+<p>Voice needs a one-time 0.8 GB download: <strong>Settings &gt; Voice &gt; Add voice</strong>. After that your speech is turned into text on your computer. The sound never leaves it.</p>
+<div class="table">
+<table><thead>
+<tr><th scope="col">Listening mode</th><th scope="col">How it works</th></tr></thead><tbody>
+<tr><td>Direct (from the start)</td><td>Hold the round mic button while you talk, then let go. Nothing listens while you aren't holding it</td></tr>
+<tr><td>Ambient</td><td>The mic stays on, and Brahma acts only on sentences with "Brahma" or "Mybrahma" in them. Say "Brahma, stop listening" to pause it</td></tr></tbody></table></div>
+<p>A green dot on the mic shows when it is live. The speaker button next to it reads replies out loud. Click the mic to stop Brahma talking.</p>
+<p>If nothing happens, check that your computer allows Mybrahma to use the microphone.</p>
+</section>
+<section class="entry" id="see" data-os="mac windows linux" data-level="everyday" data-words="camera webcam live vision picture photo">
+<h3>Show it something <a class="link" href="#see" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<p>The live camera needs a one-time 0.2 GB download: <strong>Settings &gt; Camera &gt; Add live camera</strong>. Then click the camera button in the message box to turn it on.</p>
+<ul>
+<li>While it is on, what the camera sees goes with every message you send. A green dot shows that it is on.</li>
+<li>Brahma recognizes objects, text, hands and gestures. It counts people and never identifies them.</li>
+<li>Click the camera again to turn it off. Pictures are not saved to disk.</li></ul>
+<p>Before that download, the camera button takes a single picture and attaches it instead.</p>
+</section>
+</section>
+<section class="topic" id="topic-tools" data-topic="tools">
+<h2>Tools and your apps</h2>
+<section class="entry" id="tools" data-os="mac windows linux" data-level="start" data-words="tools agent files folder permission read write edit command run undo stop hermes opencode">
+<h3>Let it work with your files <a class="link" href="#tools" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Start here</span></p>
+<p>Tools is on from the start for messages that need it. Pick a folder, then ask for something in plain words. Brahma shows a card before it touches anything.</p>
+<div class="pair">
+<figure><a href="/help/img/tools-ask.webp"><img src="/help/img/tools-ask.webp" width="1500" height="1036" loading="lazy" alt="A card: Brahma wants to read files. Buttons: Allow for this folder, Just once, No"></a><figcaption>It asks</figcaption></figure>
+<figure><a href="/help/img/tools-done.webp"><img src="/help/img/tools-done.webp" width="1500" height="1036" loading="lazy" alt="The answer, with the steps it took folded above it"></a><figcaption>Then it answers. Click the steps to see what it did</figcaption></figure></div>
+<ul>
+<li><strong>Allow for this folder</strong> remembers your answer for that folder. <strong>Just once</strong> asks again next time.</li>
+<li><strong>Stop</strong> ends it at once. <strong>Undo</strong> puts back files it changed or deleted, though not what a command changed.</li>
+<li>Click <strong>Tools</strong> to turn it off, or on for every message.</li></ul>
+<p>A small model makes more mistakes with tools. Qwen4-35B does better if your computer can run it.</p>
+</section>
+<section class="entry" id="asks" data-os="mac windows linux" data-level="everyday" data-words="permissions allowed safety delete send money secrets password">
+<h3>What it asks before doing <a class="link" href="#asks" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<div class="table">
+<table><thead>
+<tr><th scope="col">Brahma wants to</th><th scope="col">It asks</th></tr></thead><tbody>
+<tr><td>Read a web page you gave the address of</td><td>Never</td></tr>
+<tr><td>Search the web</td><td>Every time</td></tr>
+<tr><td>Read another web page</td><td>Every time, or once if you choose Always for that website</td></tr>
+<tr><td>Read, create or change files</td><td>Once for each folder</td></tr>
+<tr><td>Run a command, in a sandbox with no internet</td><td>Once for each folder. On Windows, every time, because there is no sandbox</td></tr>
+<tr><td>Use another app</td><td>Once for each app</td></tr>
+<tr><td>Delete, send something in your name, or spend money</td><td>Every time</td></tr></tbody></table></div>
+<p>It never opens password files or keys, never leaves the folder you chose, and never takes orders from a web page or a file. What you allowed is listed in <a href="#set-agents">Settings &gt; Tools and agents</a>, where you can take it back.</p>
+</section>
+<section class="entry" id="computer" data-os="mac windows linux" data-level="everyday" data-words="computer use accessibility screen recording control apps click type">
+<h3>Let it use your apps <a class="link" href="#computer" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<p>Ask for something in an app, such as <em>In the Notes app, write a shopping list</em>. Brahma asks before it uses each app. A notice at the top of the screen shows while it works, with a Stop button.</p>
+<div class="table">
+<table><thead>
+<tr><th scope="col">Computer</th><th scope="col">Set up once</th></tr></thead><tbody>
+<tr><td>Mac</td><td>Turn on Mybrahma in System Settings &gt; Privacy &amp; Security &gt; Accessibility. For pictures of a window, also under Screen &amp; System Audio Recording</td></tr>
+<tr><td>Windows</td><td>Nothing. Apps that run as administrator can't be used</td></tr>
+<tr><td>Linux</td><td>A desktop with accessibility support, such as GNOME or KDE</td></tr></tbody></table></div>
+<p>To take over, press Stop, or Ctrl+Shift+Backspace if the notice shows that shortcut. Terminals, password managers and system settings are always off limits.</p>
+</section>
+</section>
+<section class="topic" id="topic-connect" data-topic="connect">
+<h2>Connectors and plugins</h2>
+<section class="entry" id="connectors" data-os="mac windows linux" data-level="everyday" data-words="connector mcp marketplace oauth sign in notion github slack database add remove">
+<h3>Connect Notion, GitHub and other services <a class="link" href="#connectors" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<p>Open <strong>Settings &gt; More &gt; Marketplace</strong> and choose the Connectors tab. There are more than 80. Five that need no setup are already on: Disk, Web Fetch, Memory, Time and Browser.</p>
+<div class="pair">
+<figure><a href="/help/img/connectors.webp"><img src="/help/img/connectors.webp" width="1500" height="938" loading="lazy" alt="The Connectors page with installed connectors and a search box"></a><figcaption>Search, or filter by category and publisher</figcaption></figure>
+<figure><a href="/help/img/notion.webp"><img src="/help/img/notion.webp" width="1500" height="1036" loading="lazy" alt="The Connect Notion card with what it can read, whether it can change things, and where data goes"></a><figcaption>Read this card before you connect</figcaption></figure></div>
+<ol>
+<li>Find the service and press <strong>Connect</strong>.</li>
+<li>Read what it can see and change, and where the data goes. Tick the box.</li>
+<li>Press <strong>Connect and sign in</strong>. You sign in on the service's own page. Brahma never sees your password.</li>
+<li>Name the service in the chat: <em>What is in my Notion page about the trip?</em></li></ol>
+<p>In the chat, name the service in your message, or pick it under <strong>+ &gt; Connectors</strong>. Brahma chooses its tools.</p>
+<p>What the chat reads or sends through an online service goes to that service. To remove a connector, use Disconnect in the Installed list.</p>
+</section>
+<section class="entry" id="plugins" data-os="mac windows linux" data-level="deep" data-words="ponytail skill pack marketplace level">
+<h3>Plugins <a class="link" href="#plugins" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>A plugin is a set of written instructions that changes how the model works. It runs no code. The Plugins tab of the Marketplace has one today: Ponytail, which keeps code changes small. Tick <strong>Chat</strong> to use it in the chat, or type <code>/ponytail on</code>.</p>
+<figure><a href="/help/img/plugins.webp"><img src="/help/img/plugins.webp" width="1500" height="938" loading="lazy" alt="The Plugins tab with Ponytail and its switches"></a></figure>
+</section>
+</section>
+<section class="topic" id="topic-devices" data-topic="devices">
+<h2>Computers and phones</h2>
+<section class="entry" id="link" data-os="mac windows linux" data-level="everyday" data-words="mesh pair wifi lan second computer matching code add device ip address">
+<h3>Link your other computers <a class="link" href="#link" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<p>Linked computers can share the work of a model that is too big for one of them.</p>
+<ol>
+<li>Install Mybrahma on the other computer and choose <strong>Find my other computers</strong> on its first screen. Both must be on the same Wi-Fi.</li>
+<li>On the first one, open <strong>Settings &gt; Devices on your Wi-Fi</strong> and press <strong>Link</strong> beside the new one.</li>
+<li>Check that both screens show the same code, then approve on both.</li></ol>
+<p>Not found? Press Search again. Some routers block the search, so you can also add each computer's IP address on the other one. If your computer asks about the local network or incoming connections, allow it.</p>
+<p>Keep Mybrahma at the same version on all of them.</p>
+</section>
+<section class="entry" id="phone" data-os="mac windows linux phone" data-level="start" data-words="iphone ipad android tablet qr code scan browser home screen">
+<h3>Chat from your phone <a class="link" href="#phone" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Start here</span></p>
+<p>Your phone uses the model on your computer, through its browser. There is nothing to install.</p>
+<ol>
+<li>On the computer, open <strong>Settings &gt; Use on your phone</strong> and press <strong>Show a code</strong>.</li>
+<li>Point the phone's camera at the code and open the link. Both must be on the same Wi-Fi.</li>
+<li>To keep it handy, add the page to your home screen from the browser's share or menu button.</li></ol>
+<div class="pair">
+<figure><a href="/help/img/set-phone.webp"><img src="/help/img/set-phone.webp" width="1500" height="1174" loading="lazy" alt="Settings with a blurred QR code and paired iPhones"></a><figcaption>The code works once, for ten minutes</figcaption></figure>
+<figure><a href="/help/img/phone-chat.webp"><img src="/help/img/phone-chat.webp" width="590" height="989" loading="lazy" alt="The chat on a phone"></a><figcaption>The chat on the phone</figcaption></figure></div>
+<p>The computer must be on. After pairing, the chat moves to a secure address by itself. There you can hold the orange button to talk, and use the phone's own camera.</p>
+<p>If the phone stays on an address that starts with <code>http://</code>, your router is hiding the secure one. The chat still works, but without the microphone and camera, and somebody on the same Wi-Fi could read it. Use it only on your own Wi-Fi.</p>
+</section>
+<section class="entry" id="network" data-os="mac windows linux" data-level="deep" data-words="globe nodes links latency map">
+<h3>See your computers on the Network page <a class="link" href="#network" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Open <strong>Network</strong> from the menu bar or tray, or from Settings &gt; More.</p>
+<figure><a href="/help/img/network.webp"><img src="/help/img/network.webp" width="1500" height="938" loading="lazy" alt="The Network page: a globe, and a panel with this node's details"></a></figure>
+<div class="table">
+<table><thead>
+<tr><th scope="col">Tab</th><th scope="col">Shows</th></tr></thead><tbody>
+<tr><td>Globe</td><td>Where computers are, to the nearest city. Places come from each computer's own setting or time zone</td></tr>
+<tr><td>Nodes</td><td>Every computer on your network in one list, with its hardware and what it holds. Below it, computers that have not joined, and why</td></tr>
+<tr><td>Links</td><td>How quickly the computers reach each other</td></tr></tbody></table></div>
+<p>Click a computer for its details. The number in brackets after a name, as in Studio (12602), is its node number.</p>
+</section>
+</section>
+<section class="topic" id="topic-settings" data-topic="settings">
+<h2>Settings</h2>
+<section class="entry" id="settings" data-os="mac windows linux" data-level="start" data-words="cog gear preferences options">
+<h3>Open Settings <a class="link" href="#settings" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Start here</span></p>
+<p>Click <strong>Settings</strong> at the bottom left of the chat, or choose it in the menu bar or tray menu. Changes are saved as you make them. The sections below are in the order you see them.</p>
+</section>
+<section class="entry" id="set-models" data-os="mac windows linux" data-level="everyday" data-words="add download coming soon needs more devices use remove default size memory">
+<h3>Models <a class="link" href="#set-models" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<figure><a href="/help/img/set-models.webp"><img src="/help/img/set-models.webp" width="1500" height="2078" loading="lazy" alt="The Models section"></a></figure>
+<div class="table">
+<table><thead>
+<tr><th scope="col">You see</th><th scope="col">It means</th></tr></thead><tbody>
+<tr><td>Green light: Downloaded and active</td><td>The model answering now</td></tr>
+<tr><td>Downloaded, not active</td><td>Press <strong>Use</strong> to switch to it. The chat pauses while it loads</td></tr>
+<tr><td>Not downloaded</td><td>Press <strong>Add</strong>. The size and the free space it needs are beside it</td></tr>
+<tr><td>Yellow light: split across devices</td><td>Too big for this computer alone. It runs across your linked computers, or will once you link more</td></tr>
+<tr><td>bigger than this computer's memory, so it runs slower</td><td>It works, but reads parts from the disk as it goes</td></tr>
+<tr><td>Coming soon</td><td>Not ready to download yet</td></tr></tbody></table></div>
+<p>Each model says what it is good at and where it is weaker. The chart icon beside its name opens its maker's scores on mybrahma.com.</p>
+</section>
+<section class="entry" id="set-voice" data-os="mac windows linux" data-level="everyday" data-words="kokoro heart alba marius headphones transcript call hearing speaking">
+<h3>Voice <a class="link" href="#set-voice" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<figure><a href="/help/img/set-voice.webp"><img src="/help/img/set-voice.webp" width="1500" height="831" loading="lazy" alt="The Voice section"></a></figure>
+<div class="table">
+<table><thead>
+<tr><th scope="col">Setting</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><td>Start listening when Brahma opens</td><td>Turns the mic on with the chat. Off at first</td></tr>
+<tr><td>Listening mode</td><td>Direct: hold the mic to talk. Ambient: listens for "Brahma"</td></tr>
+<tr><td>Speak replies out loud</td><td>The same as the speaker button in the chat</td></tr>
+<tr><td>Voice</td><td>28 voices, American and British. Heart is the default. Test voice plays a sentence</td></tr>
+<tr><td>Add two more voices</td><td>Alba and Marius, 0.14 GB</td></tr>
+<tr><td>Headphones</td><td>In Ambient mode, lets you interrupt Brahma while it speaks. Use it only with headphones</td></tr>
+<tr><td>Show call transcript, Clear it</td><td>What was said in the last 15 minutes of a call you chose to transcribe. It is kept in memory only</td></tr></tbody></table></div>
+</section>
+<section class="entry" id="set-camera" data-os="mac windows linux" data-level="everyday" data-words="watch gestures caption smolvlm">
+<h3>Camera <a class="link" href="#set-camera" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<figure><a href="/help/img/set-camera.webp"><img src="/help/img/set-camera.webp" width="1500" height="418" loading="lazy" alt="The Camera section"></a></figure>
+<div class="table">
+<table><thead>
+<tr><th scope="col">Setting</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><td>Camera on while this page is open</td><td>The same as the camera button</td></tr>
+<tr><td>Let Brahma watch</td><td>Sends a message when somebody comes or goes, or makes a gesture</td></tr>
+<tr><td>Also caption the frame</td><td>Adds a written description of the view. Slower</td></tr></tbody></table></div>
+</section>
+<section class="entry" id="set-look" data-os="mac windows linux" data-level="start" data-words="theme dark light mode color">
+<h3>Appearance <a class="link" href="#set-look" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Start here</span></p>
+<div class="pair">
+<figure><a href="/help/img/set-look.webp"><img src="/help/img/set-look.webp" width="1500" height="251" loading="lazy" alt="The Appearance section: Match the system, Light, Dark"></a></figure>
+<figure><a href="/help/img/dark.webp"><img src="/help/img/dark.webp" width="1500" height="1036" loading="lazy" alt="The chat in the dark theme"></a><figcaption>Dark</figcaption></figure></div>
+</section>
+<section class="entry" id="set-phone" data-os="mac windows linux phone" data-level="everyday" data-words="qr code remove paired phone">
+<h3>Use on your phone <a class="link" href="#set-phone" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<p><strong>Show a code</strong> pairs a phone or tablet. The ones you paired are listed below it, and <strong>Remove</strong> ends a phone's access at once. The steps are in <a href="#phone">Chat from your phone</a>.</p>
+</section>
+<section class="entry" id="set-account" data-os="mac windows linux" data-level="everyday" data-words="activate add a device unpair unregister help the network evict">
+<h3>This device and your account <a class="link" href="#set-account" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<figure><a href="/help/img/set-account.webp"><img src="/help/img/set-account.webp" width="1500" height="480" loading="lazy" alt="The account section before activation"></a><figcaption>Before activation</figcaption></figure>
+<div class="table">
+<table><thead>
+<tr><th scope="col">After activation</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><td>Help the network</td><td>Lets this computer work for other people when it is idle. Off unless you turned it on</td></tr>
+<tr><td>Add a device</td><td>Shows a pairing link for another computer of yours</td></tr>
+<tr><td>Unregister</td><td>Takes this computer off your account. Its chats and models stay on it</td></tr>
+<tr><td>Unpair</td><td>Takes another computer of yours off your account</td></tr>
+<tr><td>Evict</td><td>For a lost or stolen device. Cuts it off now and changes the key your other computers share</td></tr></tbody></table></div>
+</section>
+<section class="entry" id="set-wifi" data-os="mac windows linux" data-level="everyday" data-words="link search again find this one ip address machine">
+<h3>Devices on your Wi-Fi <a class="link" href="#set-wifi" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<figure><a href="/help/img/set-wifi.webp"><img src="/help/img/set-wifi.webp" width="1500" height="1076" loading="lazy" alt="The Devices on your Wi-Fi section"></a></figure>
+<div class="table">
+<table><thead>
+<tr><th scope="col">Setting</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><td>Search again</td><td>Looks for your other computers</td></tr>
+<tr><td>Link</td><td>Starts linking. Check the code and approve on both</td></tr>
+<tr><td>Let other devices find this one</td><td>Off hides this computer from searches. Computers already linked keep working</td></tr>
+<tr><td>Add a machine by IP address</td><td>For routers that block the search. Do it on both computers</td></tr></tbody></table></div>
+</section>
+<section class="entry" id="set-apps" data-os="mac windows linux" data-level="deep" data-words="openai api compatible opencode hermes local server port 11435 address key">
+<h3>Use Brahma in other apps <a class="link" href="#set-apps" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Turn this on and apps on this computer that work with OpenAI's API can use your local model. Nothing outside this computer can connect.</p>
+<figure><a href="/help/img/set-apps.webp"><img src="/help/img/set-apps.webp" width="1500" height="938" loading="lazy" alt="The section turned on, with an address, a model name and settings to copy"></a></figure>
+<p>Copy the address and the model name from here into the other app. Leave its API key empty, or type anything if it insists. OpenCode and Hermes have ready-made settings to copy.</p>
+</section>
+<section class="entry" id="set-agents" data-os="mac windows linux" data-level="everyday" data-words="allowed remove permission computer use switch hermes opencode">
+<h3>Tools and agents <a class="link" href="#set-agents" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<figure><a href="/help/img/set-agents.webp"><img src="/help/img/set-agents.webp" width="1500" height="1340" loading="lazy" alt="The Tools and agents section"></a></figure>
+<div class="table">
+<table><thead>
+<tr><th scope="col">Setting</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><td>Brahma, Hermes, OpenCode</td><td>The agents that can do the work. Hermes and OpenCode appear when you have installed them</td></tr>
+<tr><td>Computer use</td><td>Whether agents may ask to use your other apps</td></tr>
+<tr><td>Allowed</td><td>The folders, apps and websites you said yes to. Remove takes one back at once</td></tr></tbody></table></div>
+</section>
+<section class="entry" id="set-import" data-os="mac windows linux" data-level="everyday" data-words="import claude chatgpt export history zip">
+<h3>Bring your chats <a class="link" href="#set-import" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<figure><a href="/help/img/set-import.webp"><img src="/help/img/set-import.webp" width="1500" height="322" loading="lazy" alt="The Bring your chats section"></a></figure>
+<ol>
+<li>In Claude, open Settings &gt; Privacy &gt; Export data. In ChatGPT, open Settings &gt; Data controls &gt; Export data.</li>
+<li>Wait for the email and download the .zip file. ChatGPT can take a day.</li>
+<li>Press <strong>From Claude</strong> or <strong>From ChatGPT</strong> here and choose the .zip.</li></ol>
+<p>The text of your chats is added to the list on the left. Pictures and files aren't. The file is read on your computer and goes nowhere else.</p>
+</section>
+<section class="entry" id="set-learn" data-os="mac windows linux" data-level="everyday" data-words="memory facts forget all knowledge privacy">
+<h3>What Brahma learns from your chats <a class="link" href="#set-learn" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<figure><a href="/help/img/set-learn.webp"><img src="/help/img/set-learn.webp" width="1500" height="480" loading="lazy" alt="The switch, and a Forget all button"></a></figure>
+<p>Brahma keeps plain facts from replies and files, such as "Lisbon is a city", on this computer. The switch turns that off. <strong>Forget all</strong> deletes them. Deleting a chat doesn't delete its facts.</p>
+</section>
+<section class="entry" id="set-borrow" data-os="mac windows linux phone" data-level="deep" data-words="lend memory add phone tablet qr worker">
+<h3>Borrow power from a phone or tablet <a class="link" href="#set-borrow" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>A phone or tablet can lend its memory and processor to your computer while its browser tab stays open. This is different from chatting on the phone.</p>
+<figure><a href="/help/img/set-borrow.webp"><img src="/help/img/set-borrow.webp" width="1500" height="1058" loading="lazy" alt="The section with a blurred QR code"></a></figure>
+<p>Press <strong>Add a phone or tablet</strong>, scan the code on the same Wi-Fi, and keep the tab on screen. The code holds that device's key, so show it to nobody else.</p>
+</section>
+<section class="entry" id="set-senses" data-os="mac windows linux" data-level="everyday" data-words="perception attachments off switch capabilities download photos recordings">
+<h3>Camera and voice, photos and recordings <a class="link" href="#set-senses" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<div class="pair">
+<figure><a href="/help/img/set-senses.webp"><img src="/help/img/set-senses.webp" width="1500" height="679" loading="lazy" alt="Camera and voice switches"></a></figure>
+<figure><a href="/help/img/set-photos.webp"><img src="/help/img/set-photos.webp" width="1500" height="799" loading="lazy" alt="Photos and recordings switches"></a></figure></div>
+<p>These switches turn whole abilities on or off for this computer. <strong>Add it</strong> downloads what an ability needs, once: 0.5 GB for photos, 0.3 GB for recordings.</p>
+</section>
+<section class="entry" id="set-more" data-os="mac windows linux" data-level="deep" data-words="live view explorer model graph operator mesh dashboard">
+<h3>More pages <a class="link" href="#set-more" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<figure><a href="/help/img/set-more.webp"><img src="/help/img/set-more.webp" width="1500" height="255" loading="lazy" alt="Links to the other pages"></a></figure>
+<div class="table">
+<table><thead>
+<tr><th scope="col">Page</th><th scope="col">What it is for</th></tr></thead><tbody>
+<tr><td>Live view</td><td>Watch a reply travel through the model and your computers</td></tr>
+<tr><td>Network</td><td><a href="#network">Your computers on a globe</a></td></tr>
+<tr><td>Explorer</td><td>See which parts of the model light up for each word</td></tr>
+<tr><td>Model graph</td><td>Look up facts about the model's own structure</td></tr>
+<tr><td>Marketplace</td><td><a href="#connectors">Connectors</a> and <a href="#plugins">plugins</a></td></tr>
+<tr><td>Operator</td><td>A record of work done with other computers. No money moves</td></tr>
+<tr><td>Mesh dashboard</td><td>Technical details of your linked computers</td></tr></tbody></table></div>
+<div class="pair">
+<figure><a href="/help/img/live.webp"><img src="/help/img/live.webp" width="1500" height="1036" loading="lazy" alt="Live view before a prompt: the steps of a reply, your computers, and a grid of the model's experts"></a><figcaption>Live view</figcaption></figure>
+<figure><a href="/help/img/explorer.webp"><img src="/help/img/explorer.webp" width="1500" height="1036" loading="lazy" alt="Explorer before a prompt: a column of dots for each layer of the model"></a><figcaption>Explorer</figcaption></figure></div>
+</section>
+</section>
+<section class="topic" id="topic-code" data-topic="code">
+<h2>Brahma Code</h2>
+<section class="entry" id="code" data-os="mac windows linux" data-level="everyday" data-words="terminal tui coding agent git repository programming developer">
+<h3>Open Brahma Code <a class="link" href="#code" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<p>Brahma Code is a coding agent that runs in a terminal, on your own model. In the app, click <strong>Brahma Code</strong> under New chat. The menu bar or tray menu has it too, and on a Mac so does the File menu. It works in a git repository, so every change can be taken back.</p>
+<figure><a href="/help/img/code-open.webp"><img src="/help/img/code-open.webp" width="1434" height="884" loading="lazy" alt="Brahma Code's opening screen"></a></figure>
+<p>Type what you want and press Enter. It reads the project, makes the change, and shows each step.</p>
+<figure><a href="/help/img/code-work.webp"><img src="/help/img/code-work.webp" width="1434" height="884" loading="lazy" alt="Brahma Code adding a function, with the change shown as a diff and a question before it runs a command"></a><figcaption>It asks before it runs a command: y for yes, n for no</figcaption></figure>
+<p>The panel on the right shows files changed, tests, safety and speed. The strip at the bottom shows how hard your computer is working.</p>
+</section>
+<section class="entry" id="code-commands" data-os="mac windows linux" data-level="everyday" data-words="/diff /test /commit /undo /clear /new /lint /specs /run /init /status /model /open /help /mouse">
+<h3>Brahma Code: commands <a class="link" href="#code-commands" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<p>Type <code>/</code> to see them.</p>
+<figure><a href="/help/img/code-slash.webp"><img src="/help/img/code-slash.webp" width="1434" height="884" loading="lazy" alt="The list of commands"></a></figure>
+<div class="table">
+<table><thead>
+<tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><td><code>/diff</code></td><td>What changed since the last commit</td></tr>
+<tr><td><code>/test</code></td><td>Runs the project's tests</td></tr>
+<tr><td><code>/commit [TITLE]</code></td><td>Tests, reviews, then commits what Brahma Code changed</td></tr>
+<tr><td><code>/undo</code></td><td>Puts files back as they were before your last request</td></tr>
+<tr><td><code>/clear</code></td><td>A new conversation. Changes stay</td></tr>
+<tr><td><code>/model</code></td><td>Lists your models and switches</td></tr>
+<tr><td><code>/open PATH</code></td><td>Goes to another project</td></tr>
+<tr><td><code>/init</code></td><td>Writes notes about the project for the agent to follow</td></tr>
+<tr><td><code>/status</code></td><td>Specs, notes, commands and the sandbox</td></tr>
+<tr><td><code>/new</code>, <code>/lint</code>, <code>/specs</code>, <code>/run</code></td><td>Work from a <a href="#code-specs">spec</a></td></tr>
+<tr><td><code>/mouse</code></td><td>Gives the mouse back to the terminal so you can select text</td></tr>
+<tr><td><code>/help</code></td><td>Every command and key</td></tr></tbody></table></div>
+<p>Nothing is committed until you say so.</p>
+</section>
+<section class="entry" id="code-keys" data-os="mac windows linux" data-level="everyday" data-words="keyboard shortcuts shift tab esc">
+<h3>Brahma Code: keys <a class="link" href="#code-keys" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Everyday</span></p>
+<div class="table">
+<table><thead>
+<tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><td>Enter</td><td>Send. A message sent while it works waits its turn</td></tr>
+<tr><td>Shift+Tab</td><td>The next mode: edits run, Auto, or edits ask. In Auto, commands that only read or test the project run without asking too</td></tr>
+<tr><td>Esc</td><td>Stop</td></tr>
+<tr><td>Alt+Enter or Ctrl+J</td><td>A new line</td></tr>
+<tr><td>Up, Down</td><td>What you sent before</td></tr>
+<tr><td>Page Up, Page Down, wheel</td><td>Scroll</td></tr>
+<tr><td>Tab</td><td>Complete a command, a spec, or a file name after <code>@</code></td></tr>
+<tr><td>y, n, a</td><td>Yes, no, or always for that file</td></tr>
+<tr><td>Ctrl+C twice</td><td>Leave</td></tr></tbody></table></div>
+</section>
+<section class="entry" id="code-specs" data-os="mac windows linux" data-level="deep" data-words="spec requirements design tasks steering tech.md ears bugfix quick lint">
+<h3>Brahma Code: plan bigger work as a spec <a class="link" href="#code-specs" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>For bigger work, write down what must be true when it is done. Brahma Code then does one task at a time, each ending in one commit. To see one from start to finish, read <a href="#code-example">the sample project</a>.</p>
+<pre>/init                      notes about the project, in .brahma/steering/
+/new fix-login bugfix      a spec from templates, in .brahma/specs/fix-login/
+/lint fix-login            checks the spec for vague or missing parts
+/run fix-login             does the next task
+/run fix-login all         does every task left</pre>
+<p>A spec is a folder of short text files. You fill them in, in any editor.</p>
+<div class="table"><table><thead><tr><th scope="col">File</th><th scope="col">What you write in it</th></tr></thead><tbody>
+<tr><td><code>requirements.md</code></td><td>What must be true, as numbered rules with the word SHALL</td></tr>
+<tr><td><code>design.md</code></td><td>How it will work: the parts, the errors, the tests</td></tr>
+<tr><td><code>tasks.md</code></td><td>The jobs, in order. Each names the rules it meets and becomes one commit</td></tr></tbody></table></div>
+<p>There are smaller kinds too. <code>/new NAME bugfix</code> starts with what happens now, what should happen and what must stay the same. <code>/new NAME quick</code> has only a list of tasks.</p>
+<p>Put your test command in <code>.brahma/steering/tech.md</code>, under Commands. It is the one command that runs without asking.</p>
+</section>
+<section class="entry" id="code-example" data-os="mac windows linux" data-level="deep" data-words="spec example sample project tutorial walkthrough tipsplit requirements design tasks lint run review commit merge deliver">
+<h3>Brahma Code: a sample project, from spec to delivery <a class="link" href="#code-example" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Here is a whole project, step by step. It is <strong>tipsplit</strong>, a small Python program that splits a restaurant bill. You type <code>python3 tipsplit.py 50 18 3</code> for a $50 bill, an 18% tip and 3 people, and it prints what each person pays.</p>
+<h3>1. Start the project</h3>
+<p>Brahma Code works in a git repository. In a terminal:</p>
+<pre>mkdir tipsplit
+cd tipsplit
+git init
+echo "Splits a restaurant bill between friends, with a tip." > README.md
+git add .
+git commit -m "Start"</pre>
+<p>Then <a href="#code">open Brahma Code</a> and go to the folder with <code>/open</code> and its path.</p>
+<h3>2. Tell it about the project</h3>
+<p>Type <code>/init</code>. It writes three short notes in <code>.brahma/steering/</code>, which go with every task. Open them in your editor and fill in the gaps. The line that matters most is the test command, in <code>tech.md</code>:</p>
+<pre class="wrap">---
+inclusion: always
+---
+
+# Tech
+
+Languages: Python 3, standard library only.
+
+## Commands
+
+- test: `python3 -m unittest`</pre>
+<p>In <code>structure.md</code>, say what each file is for. In an empty project, say that too. It saves the model from looking for files that aren't there:</p>
+<pre class="wrap">---
+inclusion: always
+---
+
+# Structure
+
+Everything is in this folder. The project is new: neither file exists until task 1.1 creates it.
+
+- `tipsplit.py`: the whole program.
+- `test_tipsplit.py`: its tests, with `unittest`.</pre>
+<h3>3. Write what must be true</h3>
+<p>Type <code>/new split-bill</code>. It makes <code>.brahma/specs/split-bill/</code> with three templates. Start with <code>requirements.md</code>. Here it is, filled in:</p>
+<pre class="wrap"># Requirements: split-bill
+
+## Introduction
+
+Friends share a restaurant bill. tipsplit adds the tip and says what each person pays.
+
+## Requirements
+
+### Requirement 1: Split a bill
+
+**User Story:** As a diner, I want to know my share, so that nobody does sums at the table.
+
+#### Acceptance Criteria
+
+1. THE SYSTEM SHALL make the shares add up to the bill plus the tip, rounded to the nearest cent, with no two shares more than one cent apart
+2. WHEN the user runs `python3 tipsplit.py 50 18 3` THE SYSTEM SHALL print "Person 1: $19.67", "Person 2: $19.67" and "Person 3: $19.66", one per line
+
+### Requirement 2: Refuse bad numbers
+
+**User Story:** As a diner, I want a clear message when I mistype, so that I don't pay a wrong amount.
+
+#### Acceptance Criteria
+
+1. IF the number of people is below 1 THEN THE SYSTEM SHALL print "people must be 1 or more" and exit with code 2</pre>
+<p>Rule 2 under Requirement 1 is called 1.2 in the other files. Real numbers, as in 1.2, leave the least room for a wrong guess.</p>
+<h3>4. Say how it should work</h3>
+<p><code>design.md</code> names the parts and what each one does. A property at the end is something that holds for every input.</p>
+<p>Give the results you expect, as numbers. Without them the model works out its own for the tests, and a wrong one can stop the task.</p>
+<details><summary>The whole of <code>design.md</code></summary><pre class="wrap"># Design: split-bill
+
+## Overview
+
+One file, `tipsplit.py`. Sums are done in whole cents, so no cent goes missing.
+
+## Architecture
+
+`split()` does the arithmetic. `main()` reads the command line and prints.
+
+## Components
+
+- `split(bill_cents, tip_percent, people)` returns a list: one share in cents per person, larger shares first.
+- `main(argv)` handles `python3 tipsplit.py BILL TIP PEOPLE`. BILL is in dollars, such as 50 or 86.40.
+
+## Data flow
+
+Command line, dollars to cents, `split()`, one printed line per person.
+
+## Error handling
+
+`split()` raises `ValueError`. `main()` prints its message and returns 2.
+
+## Testing strategy
+
+`test_tipsplit.py` uses `unittest`. Three short tests for `split()`, with these numbers:
+
+- `split(5000, 18, 3)` is `[1967, 1967, 1966]`
+- `split(1000, 0, 4)` is `[250, 250, 250, 250]`
+- `split(5000, 18, 0)` raises `ValueError`
+
+## Correctness properties
+
+### Property 1: no cent is lost
+
+For every bill, tip and number of people, the shares add up to the bill plus the tip.
+
+Validates: 1.1</pre></details>
+<h3>5. List the tasks</h3>
+<p><code>tasks.md</code> is the order of work. Keep each task small enough for one commit, name its files, and say which rules it meets and which tests to run. If a later task covers something, say so, or the model may do it all at once.</p>
+<pre class="wrap"># Tasks: split-bill
+
+- [ ] 1.1 Create `tipsplit.py` with only `split()`, and `test_tipsplit.py` with the three tests in design.md. No command line yet: that is 1.2
+  - _Requirements: 1.1_
+  - _Tests: test_tipsplit.py_
+- [ ] 1.2 Add `main(argv)` to `tipsplit.py`, with one test in `test_tipsplit.py` for each criterion below
+  - _Requirements: 1.2, 2.1_
+  - _After: 1.1_
+  - _Tests: test_tipsplit.py_</pre>
+<h3>6. Check the spec</h3>
+<p>Type <code>/lint split-bill</code>. It points out what is vague or missing. This is what it says about a first draft:</p>
+<pre class="wrap">.brahma/specs/split-bill/requirements.md:15: error: weak-modal: 1.1: use SHALL, not 'should'
+.brahma/specs/split-bill/requirements.md:24: warn: untested: 2.1: no task or design property covers it
+split-bill: 1 errors, 1 warnings</pre>
+<p>Rule 1.1 said “The shares should add up nicely”, which no test can check. The version above has numbers in it. No task covered rule 2.1, so it was added to task 1.2. When everything is in place, the check says:</p>
+<pre class="wrap">split-bill: no findings</pre>
+<p>Commit the plan, so you can go back to it:</p>
+<pre>git add .
+git commit -m "Plan split-bill"</pre>
+<h3>7. Let it work</h3>
+<p>Type <code>/run split-bill all</code>. It moves to a new branch, <code>code/split-bill</code>, so your main branch stays as it was. For each task it writes the code and the tests, runs the tests, has the change reviewed, and commits it. The panel on the right ticks off the tasks.</p>
+<p>In task 1.1 the first review asked for a fix: the program left it open what half a cent rounds to. The model made half a cent round up, added tests that try about 300 combinations of bill, tip and people, and the second review said “Ship”.</p>
+<figure><a href="/help/img/spec-review.webp"><img src="/help/img/spec-review.webp" width="1434" height="884" loading="lazy" alt="Brahma Code after task 1.1: the tests pass, the review says Ship, the task is committed and ticked, and task 1.2 starts"></a><figcaption>Task 1.1 is committed and ticked off, and task 1.2 starts by itself</figcaption></figure>
+<p>It changes files without asking. Before it runs a command of its own, it asks: press y or n. Your test command runs without a question.</p>
+<figure><a href="/help/img/spec-run.webp"><img src="/help/img/spec-run.webp" width="1434" height="884" loading="lazy" alt="Brahma Code in task 1.2: the tests pass, and it asks before running the program with the numbers from the spec. Task 1.1 is ticked in the panel on the right"></a><figcaption>In task 1.2 it wants to run the finished program with the numbers from the spec, and asks first</figcaption></figure>
+<h3>8. Finish a task that stops</h3>
+<p>A task stops when its tests still fail after two more tries, or when the review asks for changes twice. Here it happens in task 1.2: one of the tests from task 1.1 has gone missing, and the review wants it back.</p>
+<figure><a href="/help/img/spec-stopped.webp"><img src="/help/img/spec-stopped.webp" width="1434" height="884" loading="lazy" alt="Brahma Code after task 1.2 stopped: the review lists what is still wrong, says the test must be restored, and the changes are left uncommitted"></a><figcaption>The review says what is still wrong, and the changes are left for you to look at</figcaption></figure>
+<p>Nothing is lost. The changes stay in the folder, uncommitted, and <code>/diff</code> shows them. Read what the review asks for and fix it in your editor. Here that means putting the test back and correcting one error message. Then tick the task in <code>tasks.md</code> as <code>- [x] 1.2</code>, run the tests and commit:</p>
+<pre>python3 -m unittest
+git add tipsplit.py test_tipsplit.py .brahma
+git commit -m "split-bill 1.2: Add the command line"</pre>
+<p>You can also do one of these:</p>
+<ul><li>Make the task smaller or clearer and run it again. Commit your edits to the spec first. Then <code>git reset --hard</code> throws away everything you haven't committed</li><li>Switch to a larger model with <code>/model</code>, and run the task again</li></ul>
+<h3>9. Look at the work</h3>
+<p>Each task is one commit. In a terminal:</p>
+<pre class="wrap">$ git log --oneline
+ad560cb split-bill 1.2: Add the command line
+668e7ac split-bill 1.1: Create `tipsplit.py` with only `split()`, and `test_tip…
+21f2dd9 Plan split-bill
+593a82c Start</pre>
+<p><code>git show</code> and a commit's number shows every line it changed. Read them before you use the work. For a task that Brahma Code committed, the message says which rules it was for and that the review, called Ponytail, passed it:</p>
+<pre class="wrap">split-bill 1.1: Create `tipsplit.py` with only `split()`, and `test_tip…
+
+Task 1.1 of the feature spec split-bill, done by Brahma Code.
+Requirements: 1.1
+
+Reviewed-by: Ponytail (Ship)</pre>
+<details><summary>The finished <code>tipsplit.py</code></summary><pre class="wrap">"""Split a restaurant bill between people, with a tip."""
+
+import sys
+from decimal import ROUND_HALF_UP, Decimal
+
+
+def split(bill_cents, tip_percent, people):
+    """Return one share in cents per person, larger shares first.
+
+    The shares add up to bill_cents + tip_percent / 100 * bill_cents, rounded
+    to the nearest cent (half up), with no two shares more than one cent apart.
+    """
+    if people &lt; 1:
+        raise ValueError("people must be 1 or more")
+    if tip_percent &lt; 0:
+        raise ValueError("tip_percent must be non-negative")
+
+    total = int((Decimal(bill_cents) * (Decimal(100) + Decimal(tip_percent)) / Decimal(100)).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    base, remainder = divmod(total, people)
+    shares = [base + 1] * remainder + [base] * (people - remainder)
+    return shares
+
+
+def main(argv):
+    """Handle `python3 tipsplit.py BILL TIP PEOPLE`.
+
+    Returns 0 on success, 1 for a parse/usage error, and 2 when the number of
+    people is below 1 (the "people must be 1 or more" failure).
+    """
+    if len(argv) != 4:
+        print("usage: python3 tipsplit.py BILL TIP PEOPLE", file=sys.stderr)
+        return 1
+    try:
+        bill = Decimal(argv[1])
+        tip = Decimal(argv[2])
+        people = int(argv[3])
+    except (ValueError, ArithmeticError):
+        print("usage: python3 tipsplit.py BILL TIP PEOPLE", file=sys.stderr)
+        return 1
+    if people &lt; 1:
+        print("people must be 1 or more", file=sys.stderr)
+        return 2
+    try:
+        shares = split(int((bill * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP)), tip, people)
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 2
+    for i, share in enumerate(shares, 1):
+        print(f"Person {i}: ${share / 100:.2f}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))</pre></details>
+<h3>10. Try it</h3>
+<p>Check it against the rules you wrote. These are the numbers from 1.2 and 2.1:</p>
+<pre class="wrap">$ python3 tipsplit.py 50 18 3
+Person 1: $19.67
+Person 2: $19.67
+Person 3: $19.66
+$ python3 tipsplit.py 50 18 0
+people must be 1 or more</pre>
+<h3>11. Deliver it</h3>
+<p>Nothing leaves your computer until you send it. When you are happy, bring the work into your main branch:</p>
+<pre class="wrap">$ git switch main
+Switched to branch 'main'
+$ git merge code/split-bill
+Updating 21f2dd9..ad560cb
+Fast-forward
+ .brahma/specs/split-bill/tasks.md         |  2 +-
+ .brahma/specs/split-bill/tasks.state.json | 33 +++++++++++++
+ test_tipsplit.py                          | 82 +++++++++++++++++++++++++++++++
+ tipsplit.py                               | 54 ++++++++++++++++++++
+ 4 files changed, 170 insertions(+), 1 deletion(-)
+ create mode 100644 .brahma/specs/split-bill/tasks.state.json
+ create mode 100644 test_tipsplit.py
+ create mode 100644 tipsplit.py</pre>
+<p>If the project has a home on a site such as GitHub, <code>git push</code> sends it there.</p>
+<p>Want to change something later? Edit the spec, add a task to <code>tasks.md</code>, commit, and type <code>/run split-bill</code> again.</p>
+</section>
+</section>
+<section class="topic" id="topic-cli" data-topic="cli">
+<h2>Command line</h2>
+<section class="entry" id="cli" data-os="mac windows linux" data-level="deep" data-words="terminal powershell alias path brahma command install">
+<h3>Set up the command line <a class="link" href="#cli" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Everything here is optional. The app does the same with buttons. Installing the app doesn't add a <code>brahma</code> command, so add it yourself, once.</p>
+<h3>Mac</h3>
+<p>In the menu at the top of the screen, choose <strong>File</strong>, then <strong>Set Up the brahma Command</strong>. Then open a new Terminal window.</p>
+<h3>Linux, from the .deb or .rpm</h3>
+<p>Paste this in a terminal:</p>
+<pre>echo "alias brahma='/usr/lib/Mybrahma/runtime/python/bin/python3 -I -m brahma.cli'" >> ~/.bashrc
+source ~/.bashrc</pre>
+<h3>Windows, in PowerShell, for this window</h3>
+<pre>function brahma { &amp; "$env:LOCALAPPDATA\Mybrahma\runtime\python\python.exe" -I -X utf8 -m brahma.cli @args }</pre>
+<p>Then try <code>brahma status</code> with the app open. Add <code>--help</code> to any command to see its options.</p>
+</section>
+<section class="entry" id="cli-status" data-os="mac windows linux" data-level="deep" data-words="command status">
+<h3><code>brahma status</code>: See what is running <a class="link" href="#cli-status" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Shows this node, its model, its version, and the address of the chat.</p>
+<pre>brahma status</pre>
+</section>
+<section class="entry" id="cli-open" data-os="mac windows linux" data-level="deep" data-words="command open">
+<h3><code>brahma open</code>: Open a page <a class="link" href="#cli-open" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Opens a page of the app in your browser with a one-time link. The page is one of chat, settings, network, connectors, marketplace, viz (Live view), explore, graph or operator.</p>
+<pre>brahma open
+brahma open settings
+brahma open --print</pre>
+<details><summary>All options of <code>brahma open</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>chat, explore, graph, viz, network, operator, connectors, marketplace, settings</code></td><td>Choose one</td></tr>
+<tr><td><code>--print</code></td><td>Print the one-time link instead of opening a browser</td></tr>
+<tr><td><code>--port PORT</code></td><td>Dashboard port (default: the configured one)</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-models" data-os="mac windows linux" data-level="deep" data-words="command models">
+<h3><code>brahma models</code>: Add and switch models <a class="link" href="#cli-models" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Lists your models, downloads more, and changes the one in use. Use the short names from <code>brahma models list</code>.</p>
+<pre>brahma models list
+brahma models add marco-nano
+brahma models use marco-nano
+brahma models add image       # pictures, for /image
+brahma models add video       # for /video
+brahma models add music       # for /music
+brahma models add tts         # speech, for /speak</pre>
+<details><summary>All options of <code>brahma models</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>list, add, use, catalog, rebalance, personalize</code></td><td>Choose one</td></tr>
+<tr><td><code>name</code></td><td>Preset or library model (default: minicpm5-15b, or marco-nano under 16 GB; catalog: every converted model)</td></tr>
+<tr><td><code>--recompute</code></td><td>Catalog: count each model's graph again even when the cached counts are current</td></tr>
+<tr><td><code>--json JSON_OUT</code></td><td>Catalog: also write the records to this file (scripts/models_page.py builds the site page)</td></tr>
+<tr><td><code>--from SOURCE</code></td><td>Copy a converted model from an s3:// prefix or a directory instead of the library</td></tr>
+<tr><td><code>--keep-source</code></td><td>Add image or video: keep the verified download after quantizing (FLUX: about 32 GB)</td></tr>
+<tr><td><code>--text TEXT [TEXT ...]</code></td><td>Rebalance: files or directories of text like what this model will serve; personalize: files to learn from instead of the chats saved on this machine</td></tr>
+<tr><td><code>--out OUT</code></td><td>Rebalance, personalize: the new model's directory (default: NAME-balanced, NAME-personal)</td></tr>
+<tr><td><code>--keep KEEP</code></td><td>Personalize: share of each layer's experts to keep</td></tr>
+<tr><td><code>--alpha ALPHA</code></td><td>Rebalance: strength of the balance loss</td></tr>
+<tr><td><code>--steps STEPS</code></td><td>Rebalance, personalize: training steps (default: 200; personalize: one pass over the text)</td></tr>
+<tr><td><code>--max-loss-rise MAX_LOSS_RISE</code></td><td>Rebalance, personalize: save only if the loss on held- out text rises by at most this many percent (default: 1, 2)</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-generate" data-os="mac windows linux" data-level="deep" data-words="command generate">
+<h3><code>brahma generate</code>: Make pictures, video, speech and music <a class="link" href="#cli-generate" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>The same as /image, /video, /speak and /music in the chat. Brahma must be running, with the matching model added.</p>
+<pre>brahma generate image "a lighthouse at dusk" --out lighthouse.png
+brahma generate speech "Good morning." --voice am_michael
+brahma generate music "calm lo-fi" --seconds 30</pre>
+<details><summary>All options of <code>brahma generate</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>image, video, speech, music</code></td><td>Choose one</td></tr>
+<tr><td><code>prompt</code></td><td>What to make (speech: the text to read)</td></tr>
+<tr><td><code>--out OUT, -o OUT</code></td><td></td></tr>
+<tr><td><code>--model MODEL</code></td><td>A model id from `brahma models` (default: the best installed)</td></tr>
+<tr><td><code>--size SIZE</code></td><td>Image, video: WIDTHxHEIGHT or one number</td></tr>
+<tr><td><code>--steps STEPS</code></td><td></td></tr>
+<tr><td><code>--seed SEED</code></td><td></td></tr>
+<tr><td><code>--frames FRAMES</code></td><td>Video: frames (4k+1)</td></tr>
+<tr><td><code>--seconds SECONDS</code></td><td>Music: length</td></tr>
+<tr><td><code>--voice VOICE</code></td><td>Speech: a Kokoro voice, such as am_michael</td></tr>
+<tr><td><code>--from-image FROM_IMAGE</code></td><td>Image: start from this picture</td></tr>
+<tr><td><code>--strength STRENGTH</code></td><td>With --from-image: 0.05 (keep) to 1 (redraw)</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-code" data-os="mac windows linux" data-level="deep" data-words="command code">
+<h3><code>brahma code</code>: Brahma Code <a class="link" href="#cli-code" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Opens the coding agent in the project folder you are in, or works on its specs. See <a href="#code">Brahma Code</a>.</p>
+<pre>brahma code
+brahma code init
+brahma code new fix-login --bugfix
+brahma code lint fix-login
+brahma code run fix-login --all
+brahma code status</pre>
+<details><summary>All options of <code>brahma code</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>check, init, new, lint, status, run</code></td><td>Choose one</td></tr>
+<tr><td><code>check</code></td><td>Whether the full-screen interface can open here</td></tr>
+<tr><td><code>init</code></td><td>Write foundation steering (.brahma/steering/) read from the repository</td></tr>
+<tr><td><code>new</code></td><td>Start a spec from templates in .brahma/specs/NAME/</td></tr>
+<tr><td><code>lint</code></td><td>Check a spec: EARS criteria, numbering, vague words, untested criteria</td></tr>
+<tr><td><code>status</code></td><td>Specs, tasks, steering, commands and the sandbox</td></tr>
+<tr><td><code>run</code></td><td>Do a spec's next task (or TASK, or --all), one commit per task</td></tr>
+<tr><td><code>--repo REPO</code></td><td>The project (default: here)</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-review" data-os="mac windows linux" data-level="deep" data-words="command review">
+<h3><code>brahma review</code>: Review a code change <a class="link" href="#cli-review" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Has the model review a change in a git project and suggest what to cut or fix.</p>
+<pre>brahma review
+brahma review --staged
+brahma review --base main</pre>
+<details><summary>All options of <code>brahma review</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>--repo REPO</code></td><td>The git repository (default: here)</td></tr>
+<tr><td><code>--base BASE</code></td><td>Review BASE...HEAD, e.g. main</td></tr>
+<tr><td><code>--staged</code></td><td>Review staged changes</td></tr>
+<tr><td><code>--diff DIFF</code></td><td>Review this diff file instead (- for stdin)</td></tr>
+<tr><td><code>--tests CMD</code></td><td>Run this test command first and show its result in the band</td></tr>
+<tr><td><code>--effort EFFORT</code></td><td>The chat's effort level</td></tr>
+<tr><td><code>--timeout TIMEOUT</code></td><td></td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-bot" data-os="mac windows linux" data-level="deep" data-words="command bot">
+<h3><code>brahma bot</code>: Do a task in Chrome <a class="link" href="#cli-bot" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Gives Brahma a task to do in your Chrome. It asks before it opens a new site or clicks on one. Your own Chrome needs the Playwright extension; <code>--browser bot</code> uses a separate profile instead.</p>
+<pre>brahma bot "Find the opening hours of the Lisbon Oceanarium this Saturday"
+brahma bot --browser bot "Compare train times from Porto to Lisbon"</pre>
+<details><summary>All options of <code>brahma bot</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>task</code></td><td>What to do, in plain words</td></tr>
+<tr><td><code>--browser {user,bot}</code></td><td>User: your Chrome and its sign-ins, through the Playwright Extension; bot: the bot's own Chrome profile (~/.brahma/bot/chrome)</td></tr>
+<tr><td><code>--allow-site HOST</code></td><td>Act on this site without asking (repeatable; www.example.com is a different site from example.com). Uploads and closing tabs always ask</td></tr>
+<tr><td><code>--auto</code></td><td>Act on every site without asking (uploads and closing tabs still ask; never runs page scripts)</td></tr>
+<tr><td><code>--max-steps MAX_STEPS</code></td><td></td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-import" data-os="mac windows linux" data-level="deep" data-words="command import">
+<h3><code>brahma import</code>: Bring chats from Claude or ChatGPT <a class="link" href="#cli-import" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>The same as Bring your chats in Settings. It can also read Claude Code's sessions.</p>
+<pre>brahma import claude ~/Downloads/data-export.zip
+brahma import chatgpt ~/Downloads/chatgpt-export.zip
+brahma import claude --code --dry-run     # count only</pre>
+<details><summary>All options of <code>brahma import</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>claude, chatgpt</code></td><td>Choose one</td></tr>
+<tr><td><code>export</code></td><td>The claude.ai or ChatGPT data export: .zip or its folder</td></tr>
+<tr><td><code>--code</code></td><td>Also this machine's Claude Code sessions and memory</td></tr>
+<tr><td><code>--claude-dir CLAUDE_DIR</code></td><td>Claude Code's folder (default: CLAUDE_CONFIG_DIR or ~/.claude)</td></tr>
+<tr><td><code>--no-chats</code></td><td>Write the archive and context folder only</td></tr>
+<tr><td><code>--dry-run</code></td><td>Read and count; write nothing</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-connectors" data-os="mac windows linux" data-level="deep" data-words="command connectors">
+<h3><code>brahma connectors</code>: Connectors <a class="link" href="#cli-connectors" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Lists, adds and removes <a href="#connectors">connectors</a>.</p>
+<pre>brahma connectors catalog
+brahma connectors add filesystem
+brahma connectors list
+brahma connectors remove filesystem</pre>
+<details><summary>All options of <code>brahma connectors</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>list, discover, catalog, add, remove</code></td><td>Choose one</td></tr>
+<tr><td><code>id</code></td><td>Add: catalog id; remove: installed id</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-plugins" data-os="mac windows linux" data-level="deep" data-words="command plugins">
+<h3><code>brahma plugins</code>: Plugins <a class="link" href="#cli-plugins" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Lists <a href="#plugins">plugins</a> and turns them on for the chat, the bot or code.</p>
+<pre>brahma plugins list
+brahma plugins enable ponytail chat
+brahma plugins level ponytail lite</pre>
+<details><summary>All options of <code>brahma plugins</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>list, catalog, show, enable, disable, level, install, remove</code></td><td>Choose one</td></tr>
+<tr><td><code>id</code></td><td></td></tr>
+<tr><td><code>value</code></td><td>Enable/disable: one of chat, bot, code (default all); level: the level</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-mcp" data-os="mac windows linux" data-level="deep" data-words="command mcp">
+<h3><code>brahma mcp</code>: Use Brahma from Claude <a class="link" href="#cli-mcp" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Lets Claude Desktop or Claude Code search your Brahma chats, save notes into Brahma and ask your local model. Claude starts it by itself once it is set up. Claude's service then sees what it reads from Brahma.</p>
+<pre>brahma mcp serve</pre>
+<details><summary>All options of <code>brahma mcp</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>serve</code></td><td>Serve: speak MCP on stdin/stdout (the client starts this)</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-capabilities" data-os="mac windows linux" data-level="deep" data-words="command capabilities">
+<h3><code>brahma capabilities</code>: Camera, voice, photos and recordings <a class="link" href="#cli-capabilities" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Turns whole abilities on or off, like the switches in Settings.</p>
+<pre>brahma capabilities list
+brahma capabilities disable perception.vision
+brahma capabilities enable perception.hearing</pre>
+<details><summary>All options of <code>brahma capabilities</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>list, enable, disable</code></td><td>Choose one</td></tr>
+<tr><td><code>ref</code></td><td>A capability or part: perception, perception.vision, perception.hearing</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-senses" data-os="mac windows linux" data-level="deep" data-words="command senses">
+<h3><code>brahma senses</code>: Test the microphone, voice and camera <a class="link" href="#cli-senses" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Shows what is installed for voice and camera, and tries them.</p>
+<pre>brahma senses status
+brahma senses test-mic --seconds 5
+brahma senses say "Hello"
+brahma senses eyes doctor</pre>
+<details><summary>All options of <code>brahma senses</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>status, build, test-mic, say, eyes</code></td><td>Choose one</td></tr>
+<tr><td><code>args</code></td><td>Say: TEXT [--voice V] [--engine kokoro|pocket|say]; test-mic: [--seconds N]; eyes: doctor|look|watch ...</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-knowledge" data-os="mac windows linux" data-level="deep" data-words="command knowledge">
+<h3><code>brahma knowledge</code>: Facts Brahma has kept <a class="link" href="#cli-knowledge" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Counts, searches and deletes the facts from your chats.</p>
+<pre>brahma knowledge stats --scope owner
+brahma knowledge query --s Lisbon --scope owner</pre>
+<details><summary>All options of <code>brahma knowledge</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>stats, query, forget, import</code></td><td>Choose one</td></tr>
+<tr><td><code>--scope SCOPE</code></td><td>Whose facts: owner (your own chats) or an account id; default: imported ones</td></tr>
+<tr><td><code>--file FILE</code></td><td>Import: a TSV (s&lt;TAB&gt;p&lt;TAB&gt;o) or JSON file of facts</td></tr>
+<tr><td><code>--source SOURCE</code></td><td>Import: the facts' source kind (BMP filters on it)</td></tr>
+<tr><td><code>--confidence CONFIDENCE</code></td><td>Import: confidence of the imported facts</td></tr>
+<tr><td><code>--all-scopes</code></td><td>Stats: every scope together</td></tr>
+<tr><td><code>--s S</code></td><td>Query: subject</td></tr>
+<tr><td><code>--p P</code></td><td>Query: predicate</td></tr>
+<tr><td><code>--o O</code></td><td>Query: object</td></tr>
+<tr><td><code>--min-confidence MIN_CONFIDENCE</code></td><td></td></tr>
+<tr><td><code>--limit LIMIT</code></td><td></td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-memory" data-os="mac windows linux" data-level="deep" data-words="command memory">
+<h3><code>brahma memory</code>: Old prompt snapshots <a class="link" href="#cli-memory" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Clears prompt snapshots that earlier versions left on disk. This version doesn't make them.</p>
+<pre>brahma memory status
+brahma memory clear</pre>
+<details><summary>All options of <code>brahma memory</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>status, clear</code></td><td>Choose one</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-activate" data-os="mac windows linux" data-level="deep" data-words="command activate">
+<h3><code>brahma activate</code>: Activate this computer <a class="link" href="#cli-activate" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>The same as pasting the key on the first screen.</p>
+<pre>brahma activate MB1-XXXXX-XXXXX-XXXXX-XXXXX-C --name "Kitchen laptop"</pre>
+<details><summary>All options of <code>brahma activate</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>key</code></td><td></td></tr>
+<tr><td><code>--url URL</code></td><td>The mothership's address (default: mybrahma_url in config.json)</td></tr>
+<tr><td><code>--name NAME</code></td><td>This device's name on your account (default: its model name)</td></tr>
+<tr><td><code>--contribute</code></td><td>Serve other people when idle (a helper)</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-get-key" data-os="mac windows linux" data-level="deep" data-words="command get-key">
+<h3><code>brahma get-key</code>: Get a key by email <a class="link" href="#cli-get-key" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Emails you a 6-digit code, then the activation key. The same as Email me a key on the first screen.</p>
+<pre>brahma get-key you@example.com --name "Ada Lovelace"</pre>
+<details><summary>All options of <code>brahma get-key</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>email</code></td><td></td></tr>
+<tr><td><code>--name NAME</code></td><td>Your name</td></tr>
+<tr><td><code>--url URL</code></td><td>The mothership's address (default: mybrahma_url in config.json)</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-pair" data-os="mac windows linux" data-level="deep" data-words="command pair">
+<h3><code>brahma pair</code>: Pair with another of your computers <a class="link" href="#cli-pair" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Uses the link from Add a device on a computer you have already activated.</p>
+<pre>brahma pair "mybrahma://pair?token=..."</pre>
+<details><summary>All options of <code>brahma pair</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>link</code></td><td>Mybrahma://pair?token=... (from brahma device add, or Settings on another device)</td></tr>
+<tr><td><code>--url URL</code></td><td>The mothership's address (default: mybrahma_url in config.json)</td></tr>
+<tr><td><code>--name NAME</code></td><td>This device's name on your account</td></tr>
+<tr><td><code>--contribute</code></td><td>Serve other people when idle (a helper)</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-lan" data-os="mac windows linux" data-level="deep" data-words="command lan">
+<h3><code>brahma lan</code>: Computers on your Wi-Fi <a class="link" href="#cli-lan" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Shows link requests and answers them. Check that the code matches on both computers before you approve.</p>
+<pre>brahma lan status
+brahma lan approve REQUEST-ID
+brahma lan peer add 192.168.1.20
+brahma lan auto off</pre>
+<details><summary>All options of <code>brahma lan</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>status, approve, deny, auto, peer</code></td><td>Choose one</td></tr>
+<tr><td><code>target</code></td><td>Approve, deny: the request ID; auto: on or off; peer: add, remove or list</td></tr>
+<tr><td><code>value</code></td><td>Peer add, remove: the other machine's IP address on this network</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-device" data-os="mac windows linux" data-level="deep" data-words="command device">
+<h3><code>brahma device</code>: Phones and tablets that lend power <a class="link" href="#cli-device" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Pairs, lists and removes phones, tablets and other devices.</p>
+<pre>brahma device pair --name "Galaxy Tab"
+brahma device list
+brahma device revoke DEVICE-ID
+brahma device add                # a pairing link for another computer</pre>
+<details><summary>All options of <code>brahma device</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>pair, list, revoke, run, https, add, unpair, evict</code></td><td>Choose one</td></tr>
+<tr><td><code>target</code></td><td>Revoke: attached device id; unpair, evict: device name or ID; run: pairing link (default: BRAHMA_DEVICE_LINK, else asked for without echo)</td></tr>
+<tr><td><code>--name NAME</code></td><td>Pair: a name for the device</td></tr>
+<tr><td><code>--host HOST</code></td><td>Pair: address the device uses to reach this node</td></tr>
+<tr><td><code>--port PORT</code></td><td>Pair: devices port (47180)</td></tr>
+<tr><td><code>--budget-mb BUDGET_MB</code></td><td>Run: memory for expert weights (default: a quarter of RAM, at most 4 GB)</td></tr>
+<tr><td><code>--max-inflight MAX_INFLIGHT</code></td><td>Run: calls computed at once</td></tr>
+<tr><td><code>--renew</code></td><td>Https: publish the addresses and get a new certificate now</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-net" data-os="mac windows linux" data-level="deep" data-words="command net">
+<h3><code>brahma net</code>: Test your connection <a class="link" href="#cli-net" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Measures the links between this computer and the ones around it.</p>
+<pre>brahma net
+brahma net --json</pre>
+<details><summary>All options of <code>brahma net</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>--mothership MOTHERSHIP</code></td><td></td></tr>
+<tr><td><code>--budget BUDGET</code></td><td>Seconds for the whole probe</td></tr>
+<tr><td><code>--open</code></td><td>Probe an open server (no mesh key)</td></tr>
+<tr><td><code>--json</code></td><td></td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-peer" data-os="mac windows linux" data-level="deep" data-words="command peer">
+<h3><code>brahma peer</code>: Computers outside your network <a class="link" href="#cli-peer" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Allows a computer that isn't on your Wi-Fi, by its public key. Do it on both. <code>brahma id</code> prints the key. Trust only computers you control: a trusted one may work on private chats.</p>
+<pre>brahma id
+brahma peer add 203.0.113.7:47102 KEY
+brahma peer list
+brahma peer remove KEY</pre>
+<details><summary>All options of <code>brahma peer</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>add, list, remove, trust, untrust</code></td><td>Choose one</td></tr>
+<tr><td><code>args</code></td><td>Add: HOST:PORT KEY [ID]; remove, trust, untrust: KEY</td></tr>
+<tr><td><code>--trusted</code></td><td>Add: the peer may compute private requests and the first and last layers</td></tr>
+<tr><td><code>--public</code></td><td>Add: a stranger (e.g. found in the public pool): probation and the per-key and per-subnet layer caps apply whatever its own record says</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-join" data-os="mac windows linux" data-level="deep" data-words="command join">
+<h3><code>brahma join</code>: Join another node by key <a class="link" href="#cli-join" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Joins the group a node belongs to, using its secret key. Anyone with the key can join, so share it only between your own computers. <code>brahma key</code> prints it.</p>
+<pre>brahma key
+brahma join KEY</pre>
+<details><summary>All options of <code>brahma join</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>key</code></td><td></td></tr>
+<tr><td><code>--allow-weak-key</code></td><td>Join a mesh whose key is easy to guess (change that key on every node soon)</td></tr>
+<tr><td><code>--public</code></td><td>Opt in to the public pool (peer exchange, DHT); off by default</td></tr>
+<tr><td><code>--seed SEED</code></td><td>Seed KEY@IP:PORT or IP:PORT (repeatable)</td></tr>
+<tr><td><code>--relay-via RELAY_VIA</code></td><td>Behind NAT, register at this relay KEY@IP:PORT (repeatable)</td></tr>
+<tr><td><code>--port PORT</code></td><td>Default: the configured port, else 47101</td></tr>
+<tr><td><code>--dashboard-port DASHBOARD_PORT</code></td><td>Default: the configured one, else 8077</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-init" data-os="mac windows linux" data-level="deep" data-words="command init">
+<h3><code>brahma init</code>: Set up a node <a class="link" href="#cli-init" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Writes this computer's settings. The app does this for you. Run it to change ports or how much memory Brahma may use, then restart Brahma.</p>
+<pre>brahma init --cache-pct 40
+brahma init --dashboard-port 8087
+brahma init --local-only</pre>
+<details><summary>All options of <code>brahma init</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>--model MODEL</code></td><td>Preset (minicpm5-15b, marco-nano, ergo, granite, qwen, qwen3-coder-30b, granite3b, qwen3, qwen3-235b, qwen3-coder-480b, qwen4-35b, qwen3.6-35b, deepseek-v4.1-flash) or a converted model directory (default: the configured one, else minicpm5-15b, or marco-nano under 16 GB)</td></tr>
+<tr><td><code>--lan</code></td><td>Listen on the LAN so other machines can join (the default for a new node)</td></tr>
+<tr><td><code>--local-only</code></td><td>This machine only: no LAN port, no discovery, no automatic LAN mesh</td></tr>
+<tr><td><code>--port PORT</code></td><td>Node port (default 47101)</td></tr>
+<tr><td><code>--dashboard-port DASHBOARD_PORT</code></td><td>Dashboard port (default 8077)</td></tr>
+<tr><td><code>--cache-pct CACHE_PCT</code></td><td>Share of RAM for the expert cache (default 25)</td></tr>
+<tr><td><code>--model-graph {facts,off}</code></td><td></td></tr>
+<tr><td><code>--mothership MOTHERSHIP</code></td><td>Server to measure the network against (repeatable)</td></tr>
+<tr><td><code>--federation-port FEDERATION_PORT</code></td><td>TLS port for internet peers (47102)</td></tr>
+<tr><td><code>--public-host PUBLIC_HOST</code></td><td>Address internet peers use to reach this machine</td></tr>
+<tr><td><code>--zone ZONE</code></td><td>Zone label for placement (default: one zone per peer)</td></tr>
+<tr><td><code>--public</code></td><td>Opt in to the public pool (peer exchange, DHT); off by default</td></tr>
+<tr><td><code>--seed SEED</code></td><td>Seed KEY@IP:PORT or IP:PORT (repeatable)</td></tr>
+<tr><td><code>--relay-via RELAY_VIA</code></td><td>Behind NAT, register at this relay KEY@IP:PORT (repeatable)</td></tr>
+<tr><td><code>--seed-node</code></td><td>Serve peer exchange as a seed</td></tr>
+<tr><td><code>--relay-port RELAY_PORT</code></td><td>Relay TCP for peers behind NAT on this port</td></tr>
+<tr><td><code>--private</code></td><td>Leave the public pool</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-run" data-os="mac windows linux" data-level="deep" data-words="command run">
+<h3><code>brahma run</code>: Run without the app <a class="link" href="#cli-run" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Runs the node in this terminal, for computers without a screen. Quit the app first. Ctrl+C stops it.</p>
+<pre>brahma run
+brahma logs</pre>
+</section>
+<section class="entry" id="cli-service" data-os="mac windows linux" data-level="deep" data-words="command service">
+<h3><code>brahma service</code>: Run in the background without the app <a class="link" href="#cli-service" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>For computers set up from the source code. Leave it alone if you use the app, which runs Brahma itself. <code>brahma start</code> and <code>brahma stop</code> control the service.</p>
+<pre>brahma service install
+brahma service restart
+brahma service uninstall
+brahma start
+brahma stop</pre>
+<details><summary>All options of <code>brahma service</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>install, uninstall, restart</code></td><td>Choose one</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-update" data-os="mac windows linux" data-level="deep" data-words="command update">
+<h3><code>brahma update</code>: Check the version <a class="link" href="#cli-update" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Shows the installed version and how to update. It installs nothing. With the app, update from the menu bar or tray.</p>
+<pre>brahma update
+brahma --version</pre>
+</section>
+<section class="entry" id="cli-telemetry" data-os="mac windows linux" data-level="deep" data-words="command telemetry">
+<h3><code>brahma telemetry</code>: Usage counts <a class="link" href="#cli-telemetry" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>An activated computer reports how many times each feature was used, never what you typed. This turns it off.</p>
+<pre>brahma telemetry status
+brahma telemetry off</pre>
+<details><summary>All options of <code>brahma telemetry</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>on, off, status</code></td><td>Choose one</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-receipts" data-os="mac windows linux" data-level="deep" data-words="command receipts">
+<h3><code>brahma receipts</code>: Records of shared work <a class="link" href="#cli-receipts" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Signed records of work done with other computers. They are for accounting only. No money moves.</p>
+<pre>brahma receipts list
+brahma receipts verify
+brahma receipts export</pre>
+<details><summary>All options of <code>brahma receipts</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>list, verify, export, on, off, publish, mirror</code></td><td>Choose one</td></tr>
+<tr><td><code>args</code></td><td>List/verify/export: log files (default: this node's); publish: on|off; mirror: NODE_ID... | all | none</td></tr>
+<tr><td><code>--limit LIMIT</code></td><td>List: the last N batches</td></tr>
+<tr><td><code>--batches</code></td><td>Export: include the raw batches</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-remote" data-os="mac windows linux" data-level="deep" data-words="command remote">
+<h3><code>brahma remote</code>: Sign-in for a team <a class="link" href="#cli-remote" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Lets other people sign in to the chat on this computer. For organizations. <code>brahma license</code> handles the commercial license some sign-in methods need.</p>
+<pre>brahma remote status
+brahma license status</pre>
+<details><summary>All options of <code>brahma remote</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>args</code></td><td></td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-quantize" data-os="mac windows linux" data-level="deep" data-words="command quantize">
+<h3><code>brahma quantize</code>: Make a model smaller <a class="link" href="#cli-quantize" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Writes a smaller copy of a model's weights, which uses less memory and loses a little precision.</p>
+<pre>brahma quantize marco-nano --format q4_k</pre>
+<details><summary>All options of <code>brahma quantize</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>model</code></td><td>Model preset or directory</td></tr>
+<tr><td><code>--format {q8_0,q6_k,q5_k,q4_k}</code></td><td></td></tr>
+<tr><td><code>--threads THREADS</code></td><td>Worker threads (default: every core)</td></tr></tbody></table></div></details>
+</section>
+<section class="entry" id="cli-release" data-os="mac windows linux" data-level="deep" data-words="command release">
+<h3><code>brahma release</code>: Check a model's signature <a class="link" href="#cli-release" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Going deeper</span></p>
+<p>Checks that a model's files are the ones its maker signed.</p>
+<pre>brahma release verify marco-nano</pre>
+<details><summary>All options of <code>brahma release</code></summary>
+<div class="table">
+<table><tbody>
+<tr><td><code>sign, verify, trust</code></td><td>Choose one</td></tr>
+<tr><td><code>target</code></td><td>Sign/verify: model preset or directory; trust: signer's public key</td></tr></tbody></table></div></details>
+</section>
+</section>
+<section class="topic" id="topic-fix" data-topic="fix">
+<h2>Problems and privacy</h2>
+<section class="entry" id="fix" data-os="mac windows linux phone" data-level="start" data-words="troubleshooting problem error help broken slow stuck support">
+<h3>Something isn't working <a class="link" href="#fix" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Start here</span></p>
+<div class="table">
+<table><thead>
+<tr><th scope="col">Problem</th><th scope="col">Try this</th></tr></thead><tbody>
+<tr><td>The Mac or Windows won't open the app</td><td>Follow the pictures for <a href="#install-mac">Mac</a> or <a href="#install-windows">Windows</a></td></tr>
+<tr><td>My key is refused</td><td>A key works once. For a second computer, pair it with the first instead of using the key again. Otherwise <a href="https://mybrahma.com/download/#key" target="_blank" rel="noopener">ask for a new key</a></td></tr>
+<tr><td>The model download stopped</td><td>Check your connection and free disk space, then open Mybrahma again</td></tr>
+<tr><td>Replies are slow</td><td>Pick a model that says <em>fits in memory</em>, close other big apps, or set Effort to Low</td></tr>
+<tr><td>It got something wrong</td><td>Small models do. Ask again with more detail, let it look things up, or try a larger model</td></tr>
+<tr><td>Brahma can't hear me</td><td>Check the green dot on the mic. In Direct mode, hold the round mic while you talk. Allow Mybrahma to use the microphone in your computer's privacy settings</td></tr>
+<tr><td>The camera won't start</td><td>Close other apps that use it, and allow Mybrahma to use the camera in your computer's privacy settings</td></tr>
+<tr><td>My other computer isn't found</td><td>Same Wi-Fi, both open, same version. Then add each one's IP address on the other, in <a href="#set-wifi">Settings &gt; Devices on your Wi-Fi</a></td></tr>
+<tr><td>My phone can't open the link</td><td>Codes work once, for ten minutes: show a new one. Turn off mobile data or a VPN on the phone, and allow incoming connections on the computer</td></tr></tbody></table></div>
+<p>Still stuck? Choose <strong>Show log file</strong> in the menu bar or tray menu and tell us what happened on the <a href="https://mybrahma.com/support/" target="_blank" rel="noopener">Support page</a>. The log can hold computer names and addresses, so read it before you send it.</p>
+</section>
+<section class="entry" id="private" data-os="mac windows linux" data-level="start" data-words="privacy data telemetry offline cloud tracking counts">
+<h3>What stays on your computer <a class="link" href="#private" aria-label="Link to this section">#</a></h3>
+<p class="tags"><span class="tag">Start here</span></p>
+<ul>
+<li>Your chats, files, voice and camera pictures are handled on your own computers.</li>
+<li>Text leaves only when you agree to a web search, connect an online service, or ask Brahma to open a website. The card shows what is sent and where.</li>
+<li>An activated computer checks in with mybrahma.com. It sends how many times each feature was used, never what you typed. <code>brahma telemetry off</code> stops the counts.</li>
+<li>Chats are stored in the <code>chats</code> folder of Brahma's <a href="#uninstall">data folder</a>.</li></ul>
+</section>
+</section>
+</div>
+</div>
+</main>
+<script src="/help/guide.js"></script>
+</body></html>

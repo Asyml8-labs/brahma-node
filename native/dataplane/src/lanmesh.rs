@@ -44,6 +44,7 @@ use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::tcp::{OwnedReadHalf, OwnedWriteHalf};
 use tokio::net::{TcpListener, TcpStream, UdpSocket};
 
+use crate::blake2b::ring_id;
 use crate::canon::{canon, truthy};
 use crate::discovery::{clean_model_id, multicast_listener, multicast_sender, now_s};
 
@@ -357,6 +358,33 @@ fn err<T>(s: &str) -> Result<T, HandshakeError> {
     Err(HandshakeError(s.to_string()))
 }
 
+/// How `LineReader::recv` ends when the other side hangs up.
+const CLOSED: &str = "connection closed";
+/// The call was taken and hung up on before a word: the app there never saw it (macOS's firewall does
+/// this to an app it blocks, and an antivirus's or VPN's network filter can), or `inbound` takes no
+/// calls (hidden, joining a mesh).
+pub const NO_WORD: &str = "the connection closed without an answer. A firewall, antivirus or VPN on either \
+                           computer may be cutting it, that computer may be hidden in its Settings, or \
+                           Mybrahma there needs a restart";
+/// It answered, proved its key and hung up: `run` refuses a denied or busy peer this way.
+pub const REFUSED: &str =
+    "it answered, then refused: this computer was refused there in the last day, or a \
+                           request between the two is still open";
+pub const NO_CALL: &str =
+    "it could not be reached. Its firewall, antivirus or VPN, or the router, may be blocking \
+                           Mybrahma";
+
+/// Says what a hang-up at this point means.
+fn closed_means(why: &'static str) -> impl Fn(HandshakeError) -> HandshakeError {
+    move |e| {
+        if e.0 == CLOSED {
+            HandshakeError(why.into())
+        } else {
+            e
+        }
+    }
+}
+
 fn nonce(n: u64) -> Nonce {
     let mut b = [0u8; 12];
     b[4..].copy_from_slice(&n.to_be_bytes());
@@ -411,15 +439,15 @@ impl LineReader {
             lim.read_until(b'\n', &mut line).await
         };
         match tokio::time::timeout(timeout, read).await {
-            Err(_) => return err("timed out"),
-            Ok(Err(_)) => return err("connection closed"),
+            Err(_) => return err("it did not answer in time"),
+            Ok(Err(_)) => return err(CLOSED),
             Ok(Ok(_)) => {}
         }
         if line.last() != Some(&b'\n') {
             return err(if line.len() > MAX_LINE {
                 "message too long"
             } else {
-                "connection closed"
+                CLOSED
             });
         }
         line.pop();
@@ -538,6 +566,20 @@ pub struct PeerInfo {
     pub model: Model,
 }
 
+impl PeerInfo {
+    fn title(&self) -> String {
+        titled(&self.name, &self.key)
+    }
+}
+
+/// A computer as a person reads it: its name with its node number, "Io (12602)" (brahma/nodename.py).
+pub fn titled(name: &str, key: &str) -> String {
+    match ring_id(key) {
+        Some(n) => format!("{name} ({n})"),
+        None => name.to_string(),
+    }
+}
+
 fn hello_fields(m: &Map<String, Value>) -> Option<PeerInfo> {
     let n = match m.get("n") {
         Some(v) if truthy(Some(v)) => pyint(v)?,
@@ -654,7 +696,7 @@ pub async fn handshake(
         ]));
         let hi_i = hi(&[("commit", json!(commit))]);
         w.send(&Value::Object(hi_i.clone())).await?;
-        let hi_r = r.recv(step).await?;
+        let hi_r = r.recv(step).await.map_err(closed_means(NO_WORD))?;
         if !is_hi(&hi_r) {
             return err("not a Brahma LAN handshake");
         }
@@ -837,6 +879,8 @@ struct Inner {
     found: BTreeMap<String, Found>,
     hidden: bool,
     fast_until: f64,
+    /// calls to a device that got nowhere, since the last that did: how many in a row, and why the last
+    failed: HashMap<String, (u64, String)>,
 }
 
 impl Inner {
@@ -1119,6 +1163,8 @@ impl LanMesh {
         }
         let key = h.key.clone();
         i.found.retain(|_, f| now - f.last <= FOUND_KEEP_S);
+        let Inner { failed, found, .. } = &mut *i;
+        failed.retain(|k, _| found.contains_key(k));
         let free = i.found.get(&key).map_or(now, |f| f.free);
         match i.found.get(&key) {
             Some(f) if h.t <= f.hello.t => return, // a copy: the unicast twin, or a replay
@@ -1258,18 +1304,35 @@ impl LanMesh {
     }
 
     async fn dial(self: Arc<Self>, h: Hello) -> Result<(), HandshakeError> {
+        let key = h.key.clone();
+        let r = self.clone().call(h).await;
+        if let Err(e) = &r {
+            let mut i = self.inner.lock().unwrap();
+            let f = i.failed.entry(key).or_default();
+            *f = (f.0 + 1, e.0.clone());
+        }
+        r
+    }
+
+    async fn call(self: Arc<Self>, h: Hello) -> Result<(), HandshakeError> {
         let addr = format!("{}:{}", h.host, h.port);
         let s = match tokio::time::timeout(self.cfg.timing.step, TcpStream::connect(&addr)).await {
             Ok(Ok(s)) => s,
             Ok(Err(e)) => {
-                log::info!("lan: could not reach {} at {addr} ({e})", h.name);
+                log::info!(
+                    "lan: could not reach {} at {addr} ({e})",
+                    titled(&h.name, &h.key)
+                );
                 self.done(&h.key);
-                return err("could not reach it");
+                return err(NO_CALL);
             }
             Err(_) => {
-                log::info!("lan: could not reach {} at {addr} (timed out)", h.name);
+                log::info!(
+                    "lan: could not reach {} at {addr} (timed out)",
+                    titled(&h.name, &h.key)
+                );
                 self.done(&h.key);
-                return err("could not reach it");
+                return err(NO_CALL);
             }
         };
         self.run(s, true, h.host.clone(), Some(h.key.clone())).await
@@ -1336,9 +1399,13 @@ impl LanMesh {
         }
         .await;
         if let Err(e) = &r {
-            log::info!("lan: handshake with {host} ended: {e}");
+            let way = if initiator { "to" } else { "from" };
+            log::info!("lan: call {way} {host} ended: {e}");
         }
         if let (Some(k), true) = (key, owned) {
+            if r.is_ok() {
+                self.inner.lock().unwrap().failed.remove(&k); // whichever side called
+            }
             self.done(&k);
         }
         r
@@ -1351,7 +1418,8 @@ impl LanMesh {
             &json!({"t": "trust", "same_account": account.same, "activated": account.activated}),
         )
         .await?;
-        let their = s.r.recv(self.cfg.timing.step).await?;
+        let their = s.r.recv(self.cfg.timing.step).await;
+        let their = their.map_err(closed_means(REFUSED))?;
         if their.get("t").and_then(Value::as_str) != Some("trust") {
             return err("expected the trust message");
         }
@@ -1360,7 +1428,7 @@ impl LanMesh {
             if one_mesh {
                 return Ok(());
             }
-            let note = models_note(&self.cfg.model, &s.peer.model, &s.peer.name);
+            let note = models_note(&self.cfg.model, &s.peer.model, &s.peer.title());
             if let Some(n) = &note {
                 log::warn!("lan: {n}");
             }
@@ -1414,7 +1482,7 @@ impl LanMesh {
         let id = hex::encode(rand::random::<[u8; 6]>());
         let since = now_s();
         let we_join = peer.mesh != self.mesh && !keeps(mine, &peer, link);
-        let note = models_note(&self.cfg.model, &peer.model, &peer.name);
+        let note = models_note(&self.cfg.model, &peer.model, &peer.title());
         let full = {
             let mut i = self.inner.lock().unwrap();
             let open = i.open_requests();
@@ -1444,7 +1512,7 @@ impl LanMesh {
         }
         log::warn!(
             "lan: {} ({host}) asks to join ({}): code {code}. Approve on both nodes: Settings, or brahma lan approve {id}{}",
-            peer.name,
+            peer.title(),
             if we_join { "this node would move into theirs" } else { "it would join this node's mesh" },
             note.as_ref().map(|n| format!(". {n}")).unwrap_or_default()
         );
@@ -1667,7 +1735,7 @@ impl LanMesh {
             if done.get("t").and_then(Value::as_str) != Some("done") {
                 return err("the other node did not take the mesh key");
             }
-            log::warn!("lan: {} joined this node's mesh", s.peer.name);
+            log::warn!("lan: {} joined this node's mesh", s.peer.title());
         } else {
             let m = s.r.recv(self.cfg.timing.step).await?;
             let new_key = match m.get("mesh_key") {
@@ -1683,7 +1751,7 @@ impl LanMesh {
                 .apply_key(&new_key, m.get("coordinated") == Some(&json!(true)))
                 .await
             {
-                log::warn!("lan: could not take {}'s mesh key: {e}", s.peer.name);
+                log::warn!("lan: could not take {}'s mesh key: {e}", s.peer.title());
                 s.w.send(&json!({"t": "failed"})).await?;
                 return err("could not save the new mesh key");
             }
@@ -1691,7 +1759,7 @@ impl LanMesh {
             s.w.send(&json!({"t": "done"})).await?;
             log::warn!(
                 "lan: joining {}'s mesh; restarting with its mesh key",
-                s.peer.name
+                s.peer.title()
             );
         }
         Ok(())
@@ -1724,7 +1792,7 @@ impl LanMesh {
             .iter()
             .filter(|(_, r)| matches!(r.state, "waiting" | "approved here"))
             .map(|(id, r)| {
-                json!({"id": id, "name": r.peer.name, "key": r.peer.key.chars().take(16).collect::<String>(),
+                json!({"id": id, "title": r.peer.title(), "key": r.peer.key.chars().take(16).collect::<String>(),
                        "host": r.host, "code": r.code, "state": r.state, "approved_there": r.peer_ok,
                        "model": r.peer.model.name, "models_note": r.note, "we_join": r.we_join,
                        "link": r.link.json(),
@@ -1742,8 +1810,11 @@ impl LanMesh {
         out.sort_by(|a, b| (&a.hello.name, &a.hello.key).cmp(&(&b.hello.name, &b.hello.key)));
         out.iter()
             .map(|f| {
-                json!({"key": f.hello.key, "name": f.hello.name, "host": f.hello.host,
-                       "same_mesh": f.hello.mesh == self.mesh})
+                let same = f.hello.mesh == self.mesh;
+                let failed = i.failed.get(&f.hello.key).filter(|_| !same);
+                json!({"key": f.hello.key, "name": f.hello.name, "title": titled(&f.hello.name, &f.hello.key), "host": f.hello.host,
+                       "same_mesh": same, "tries": failed.map_or(0, |f| f.0),
+                       "why": failed.map(|f| &f.1)})
             })
             .collect()
     }
@@ -1759,7 +1830,7 @@ impl LanMesh {
                 i.hidden,
             )
         };
-        json!({"on": true, "mesh": self.mesh, "members": self.hooks.members().max(1), "name": self.cfg.name,
+        json!({"on": true, "mesh": self.mesh, "members": self.hooks.members().max(1), "title": titled(&self.cfg.name, &self.cfg.ident.key),
                "requests": self.pending(), "recent": recent, "joined": joined, "peers": peers,
                "found": self.found(), "hidden": hidden,
                "hellos": self.hellos(), "model": self.cfg.model.name})
@@ -1797,7 +1868,7 @@ impl LanMesh {
 
     fn note(&self, peer: &PeerInfo, host: &str, outcome: &str, why: &str) {
         let mut i = self.inner.lock().unwrap();
-        i.history.push(json!({"name": peer.name, "key": peer.key.chars().take(16).collect::<String>(),
+        i.history.push(json!({"title": peer.title(), "key": peer.key.chars().take(16).collect::<String>(),
                               "host": host, "model": peer.model.name, "outcome": outcome, "why": why,
                               "at": now_s() as i64}));
         let n = i.history.len();

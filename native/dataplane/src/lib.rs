@@ -43,6 +43,7 @@ pub mod hedging;
 pub mod hexastore;
 pub mod hosting;
 pub mod hyperplace;
+pub mod inuse;
 pub mod jsonapi;
 pub mod lanmesh;
 pub mod leases;

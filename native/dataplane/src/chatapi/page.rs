@@ -30,7 +30,8 @@ use axum::body::{Body, Bytes};
 use axum::extract::State;
 use axum::response::Response;
 use brahma_engine::about::{self, Topic};
-use brahma_media::extract::Extractor;
+use brahma_media::extract::{self, is_shape, Extractor};
+use brahma_media::shape::VIEWS;
 use brahma_media::sniff::image_kind;
 use brahma_media::text::clean_name;
 use futures::future::BoxFuture;
@@ -717,6 +718,29 @@ async fn read_images(
     (images, shown, rest)
 }
 
+/// Each file's four views (brahma_media::shape), for the files that hold a 3D model.
+async fn draw_shapes(
+    files: Arc<Extractor>,
+    docs: &[File],
+) -> Result<Vec<Option<brahma_engine::image::Rgb>>, String> {
+    if !docs.iter().any(|f| is_shape(&f.name, &f.data).is_some()) {
+        return Ok(Vec::new());
+    }
+    let docs = docs.to_vec();
+    tokio::task::spawn_blocking(move || {
+        let file = |f: &File| {
+            files.views(&extract::File {
+                name: &f.name,
+                data: &f.data,
+                mime: f.mime.as_deref(),
+            })
+        };
+        docs.iter().map(file).collect()
+    })
+    .await
+    .map_err(|e| format!("drawing an attached 3D model failed: {e}"))
+}
+
 impl DefaultPrep {
     /// The request's checks, in dashboard.py's order: each refusal is an HTTP error.
     fn check(&self, mut body: Map<String, Value>, caller: &Caller) -> Result<Checked, PrepError> {
@@ -730,7 +754,14 @@ impl DefaultPrep {
         if caller.member {
             // the camera, the room's microphone, voice and the owner's connected accounts belong
             // to the node's owner, not to a member
-            for k in ["eyes", "ambient", "speak", "voice_input", "connectors"] {
+            for k in [
+                "eyes",
+                "sounds",
+                "ambient",
+                "speak",
+                "voice_input",
+                "connectors",
+            ] {
                 body.remove(k);
             }
             if caller.role == "service" {
@@ -890,7 +921,10 @@ impl DefaultPrep {
         let on = |k: &str| c.body.get(k).is_some_and(pyjson::truthy);
         // capabilities.enabled: the microphone and speaker, the camera
         let mut refs = Vec::new();
-        if on("speak") || on("ambient") || on("voice_input") {
+        if ["speak", "ambient", "voice_input", "sounds"]
+            .into_iter()
+            .any(on)
+        {
             refs.push("perception.hearing");
         }
         if on("eyes") {
@@ -903,12 +937,16 @@ impl DefaultPrep {
         };
         let cap = |r: &str| caps.get(r).copied().unwrap_or(false);
         let hearing = cap("perception.hearing");
-        // a camera look the user asked for
-        let mut extra = if on("eyes") && cap("perception.vision") {
-            node_senses::eyes(node, self.files.clone(), &c.body["eyes"]).await?
-        } else {
-            Vec::new()
-        };
+        let reads = !c.deep && !c.mux && self.service.reads_images(c.model.as_deref());
+        let (mut extra, mut frame) = (Vec::new(), None);
+        if on("eyes") && cap("perception.vision") {
+            let reads = reads && self.files.is_some();
+            let eyes = &c.body["eyes"];
+            (extra, frame) = node_senses::eyes(node, self.files.clone(), eyes, reads).await?;
+        }
+        if on("sounds") {
+            extra.extend(node_senses::sounds(node, &c.body["sounds"], hearing).await?);
+        }
         // plugins: the chat's modes and /commands, only for the chat page itself (API clients
         // and other pages don't say source "chat")
         let chat_page = c.body.get("source").and_then(Value::as_str) == Some("chat");
@@ -926,7 +964,6 @@ impl DefaultPrep {
         let mut msgs = c.messages.clone();
         let mut docs = c.files;
         let mut images = Vec::new();
-        let reads = !c.deep && !c.mux && self.service.reads_images(c.model.as_deref());
         if let (false, true, Some(files)) = (docs.is_empty(), reads, self.files.as_ref()) {
             // a model with a vision tower reads images itself
             let (im, shown, rest) = read_images(&Pictures(files.clone()), docs).await;
@@ -936,12 +973,37 @@ impl DefaultPrep {
                 opening.push(json!({"type": "attachments", "items": shown, "context": ""}));
             }
         }
+        // it also sees the shape of a 3D file, which is read as a document too: the number of each
+        // file's picture
+        let mut drawn = Vec::new();
+        if let (true, Some(files)) = (reads, self.files.as_ref()) {
+            for views in draw_shapes(files.clone(), &docs).await? {
+                let drew = views.is_some();
+                images.extend(views);
+                drawn.push(drew.then_some(images.len()));
+            }
+        }
+        if let (Some(frame), Some(files)) = (frame, self.files.as_ref()) {
+            // last, after the user's own pictures
+            let seen = Pictures(files.clone()).decode(frame).await;
+            images.push(
+                seen.map_err(|e| format!("the camera's picture: {e}"))?
+                    .image,
+            );
+        }
         if !docs.is_empty() || !extra.is_empty() {
             let mut processed = if docs.is_empty() {
                 Vec::new()
             } else {
                 node_senses::extract(node, self.reader()?, docs).await?
             };
+            for (picture, item) in drawn.into_iter().zip(&mut processed) {
+                if let Some(n) = picture {
+                    let text = item["text"].as_str().unwrap_or_default();
+                    let seen = format!("Picture {n} of this message shows the model four times");
+                    item["text"] = json!(format!("{seen}: {VIEWS}.\n{text}"));
+                }
+            }
             processed.extend(extra);
             msgs = self
                 .attach(c.model.clone(), msgs, processed.clone(), c.gen.max_new)
@@ -1086,7 +1148,14 @@ impl DefaultPrep {
 }
 
 /// What is read at send time, not with the draft: `/api/read_ahead` answers these itself.
-const SENT_ONLY: [&str; 5] = ["connectors", "eyes", "ambient", "voice_input", "continue"];
+const SENT_ONLY: [&str; 6] = [
+    "connectors",
+    "eyes",
+    "sounds",
+    "ambient",
+    "voice_input",
+    "continue",
+];
 
 impl DefaultPrep {
     fn reader(&self) -> Result<Arc<Extractor>, String> {
@@ -1133,9 +1202,8 @@ impl DefaultPrep {
         let c = self
             .check(body.clone(), &Caller::owner())
             .map_err(|e| Box::new(err(e.status, &e.message)))?;
-        if c.files.iter().any(|f| image_kind(&f.data).is_some())
-            && self.service.reads_images(c.model.as_deref())
-        {
+        let seen = |f: &File| image_kind(&f.data).is_some() || is_shape(&f.name, &f.data).is_some();
+        if c.files.iter().any(seen) && self.service.reads_images(c.model.as_deref()) {
             // the model reads the picture itself: there is no text to read ahead
             return Err(skipped(json!({"reason": "images"})));
         }

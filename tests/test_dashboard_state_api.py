@@ -13,6 +13,7 @@ from brahma import dashboard
 class _Node:
     node_id = "test-node"
     on_changed = ()
+    members = {}
 
 
 class _Coordinator:
@@ -46,4 +47,4 @@ async def test_python_dashboard_serves_state_api(monkeypatch):
     finally:
         await dash.stop()
     assert status == 200, f"GET /api/state answered HTTP {status}"
-    assert json.loads(body) == {"nodes": []}
+    assert json.loads(body) == {"nodes": [], "names": {}}

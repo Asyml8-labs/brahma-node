@@ -1084,6 +1084,8 @@
       "launch": {
         "command": "uvx",
         "args": [
+          "--with",
+          "pydantic<2.14",
           "chroma-mcp@0.2.6",
           "--client-type",
           "persistent",
@@ -1465,7 +1467,7 @@
         "args": [
           "-y",
           "@playwright/mcp@0.0.85",
-          "--isolated"
+          "{browser}"
         ],
         "env": {}
       },
@@ -1493,7 +1495,7 @@
         "read_only_option": "",
         "network": "internet",
         "remote_service": "the websites it opens",
-        "notes": "Can act on websites (submit forms, post, buy) as whoever is signed in. --isolated keeps the profile in memory so no saved logins are reused. Opens a visible (headed) browser by default; --allowed-origins is explicitly not a security boundary. Playwright may need to install a browser on first use."
+        "notes": "Can act on websites (submit forms, post, buy) as whoever is signed in. Uses Chrome or Edge with a profile of its own, apart from your own browsing; sites you sign in to there stay signed in. --allowed-origins is explicitly not a security boundary."
       },
       "discovery": {
         "mdns": [],

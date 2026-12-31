@@ -2,9 +2,10 @@
 """Automatic software updates (docs/releases.md, "Automatic updates").
 
 A node started by `brahma run` asks its release source for a newer release twice a day, in the
-morning and at night (local time), once it is idle. A check that fails (no internet, the source
-unreachable) is retried until it gets through, so a machine that was asleep or offline updates as
-soon as it is back online (after 8 failures in a row it waits for the next morning or night check).
+morning and at night (local time), once nobody uses it (in_use), unless Settings > Updates is off.
+A check that fails (no internet, the source unreachable) is retried until it gets through, so a machine
+that was asleep or offline updates as soon as it is back online (after 8 failures in a row it waits for
+the next morning or night check).
 A newer release is installed with its own `install.sh --upgrade`, checked to start in a fresh
 process, and the node restarts itself once it is idle again.
 
@@ -274,10 +275,40 @@ def stop_helpers() -> None:
         log.debug("senses host not stopped: %s", type(e).__name__)
 
 
-def _busy(node) -> bool:
-    """Not idle for IDLE_S yet, or a chat is running in this node's engine. _idle_for() counts only
-    expert work done here and store use: a chat whose experts all run on other nodes does not move it."""
-    return node._idle_for() < IDLE_S or bool(getattr(getattr(node, "engine", None), "_node_busy", lambda: 0)())
+async def in_use(node) -> dict:
+    """{idle_s, busy}: the seconds since someone last used this node, and what runs on it now.
+
+    This node's expert work (_idle_for), which linked computers cause too; the chats of
+    its engine; the front's requests, chats, agents, pictures and open microphone or camera
+    (native/dataplane/src/inuse.rs); a model that downloads and chats being imported."""
+    from . import importweb, models_api
+    idle, busy = node._idle_for(), []
+    if getattr(getattr(node, "engine", None), "_node_busy", lambda: 0)():
+        busy.append("chat")                 # its experts may all run on other nodes: _idle_for() misses it
+    front = getattr(node, "expertd", None)
+    if getattr(front, "ready", False):      # a front that is down serves nobody
+        try:
+            said = await front.control.request({"op": "in_use"}, timeout=5.0)
+        except Exception as e:
+            log.debug("the front did not say whether it is used: %s", e)
+            busy.append("unknown")
+        else:
+            if said.get("ok"):              # not ok: it serves no dashboard
+                idle = min(idle, said["idle_s"])
+                busy += [w for w in said["busy"] if w not in busy]
+    if (models_api.adding() or {}).get("state") == "running":
+        busy.append("download")
+    if (importweb.status()["job"] or {}).get("state") == "running":
+        busy.append("import")
+    return {"idle_s": round(max(idle, 0.0), 1), "busy": busy}
+
+
+async def _waits(node) -> bool:
+    """Turned off in Settings, or not idle for IDLE_S yet."""
+    if getattr(getattr(node, "cfg", None), "auto_update", "on") != "on":
+        return True
+    now = await in_use(node)
+    return bool(now["busy"]) or now["idle_s"] < IDLE_S
 
 
 def _state(home: str, installed: str | None = None) -> str | None:
@@ -349,7 +380,7 @@ async def run(node, *, home: str | None = None, src=None, tags=remote_tags, appl
     due, retry, failed = now(), RETRY_S[0], 0           # first check soon after start: it may have been off for days
     refused = set()                                     # tag objects that installed and did not start
     while True:
-        while now() < due or _busy(node):       # wall clock: a laptop's sleep still counts
+        while now() < due or await _waits(node):    # wall clock: a laptop's sleep still counts
             await asyncio.sleep(tick_s)
         try:
             found = await asyncio.to_thread(tags, repo)
@@ -377,7 +408,7 @@ async def run(node, *, home: str | None = None, src=None, tags=remote_tags, appl
                       "(run install.sh from a new checkout)", tag, version.__version__)
         else:
             log.info("installing release %s (this node runs %s)", tag, version.__version__)
-            while _busy(node):                          # the check took time: work may have arrived since
+            while await _waits(node):                 # the check took time: work may have arrived since
                 await asyncio.sleep(tick_s)
             try:
                 await asyncio.to_thread(load)           # before the files change under this process
@@ -395,7 +426,7 @@ async def run(node, *, home: str | None = None, src=None, tags=remote_tags, appl
                 await _put_back(found, repo, home, apply, starts)
                 continue
             _state(home, tag)
-            while _busy(node):                          # work that arrived during the install finishes first
+            while await _waits(node):                 # work that arrived during the install finishes first
                 await asyncio.sleep(tick_s)
             log.info("release %s installed; restarting this node", tag)
             await asyncio.to_thread(helpers)

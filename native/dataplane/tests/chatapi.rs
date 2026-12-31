@@ -39,6 +39,7 @@ mod chatapi {
     use brahma_media::limits::Times;
     use brahma_media::office::Office;
     use brahma_media::pdf::{self, Pdf};
+    use brahma_media::shape;
     use brahma_media::video::Video;
     use futures::future::BoxFuture;
     use http_body_util::BodyExt;
@@ -1344,6 +1345,36 @@ mod chatapi {
         json!([{"type": "function", "function": {"name": "get_weather", "description": "",
             "parameters": {"type": "object", "properties": {"city": {"type": "string"},
             "days": {"type": "integer"}}}}}])
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_stream_is_never_quiet_for_long() {
+        // the prompt is still being read
+        let fake = Fake::with(|f| f.hold = true, &["tiny-test"], vec![]);
+        let app = compat(fake.clone(), None);
+        let body = completion(json!({"stream": true}));
+        let req = request("POST", "/v1/chat/completions", &[], Some(&body));
+        let mut body = app.oneshot(req).await.unwrap().into_body();
+        let mut frame = async || {
+            let wait = std::time::Duration::from_secs(60);
+            let f = tokio::time::timeout(wait, body.frame())
+                .await
+                .expect("quiet");
+            f.map(|f| f.unwrap().into_data().unwrap())
+        };
+        assert!(frame().await.unwrap().starts_with(b"data: "));
+        for _ in 0..12 {
+            assert_eq!(frame().await.unwrap(), ": still working\n\n");
+        }
+        // the reply itself is as ever
+        let tx = fake.open.lock().unwrap().pop().unwrap();
+        tx.send(token("Hi")).unwrap();
+        tx.send(result(json!({}))).unwrap();
+        let mut rest = String::new();
+        while let Some(f) = frame().await {
+            rest += std::str::from_utf8(&f).unwrap();
+        }
+        assert!(rest.contains(r#""content":"Hi""#) && rest.ends_with("data: [DONE]\n\n"));
     }
 
     #[tokio::test]
@@ -2899,6 +2930,16 @@ mod chatapi {
         ) -> brahma_media::Result<Office> {
             unreachable!("no test attaches an Office file")
         }
+
+        fn shape(
+            &self,
+            data: &[u8],
+            format: shape::Format,
+            side: usize,
+            _: Duration,
+        ) -> brahma_media::Result<shape::Shape> {
+            shape::read(data, format, side)
+        }
     }
 
     /// Both models, installed: every picture is a red square and every recording says hello.
@@ -2984,6 +3025,50 @@ mod chatapi {
         assert_eq!(items[0]["meta"]["read_by"], "model");
         assert_eq!(items[0]["meta"]["width"], 3);
         assert!(ev.iter().any(|e| e["type"] == "done"));
+    }
+
+    #[tokio::test]
+    async fn a_3d_file_is_measured_and_a_model_that_reads_images_sees_it_too() {
+        let tetra = "o Roof\nv 0 0 0\nv 30 0 0\nv 0 20 0\nv 0 0 10\n\
+                     f 1 3 2\nf 1 2 4\nf 2 3 4\nf 3 1 4\n";
+        // far past the 60,000 characters a text file is cut at
+        let long = format!("{tetra}{}", "# made by a CAD program\n".repeat(20_000));
+        let body = json!({"messages": [{"role": "user", "content": "will it print"}],
+                          "attachments": [{"name": "roof.obj", "data_b64": b64(long.as_bytes())},
+                                          {"name": "a.png", "data_b64": b64(&png(3, 2, 9))}]});
+        let fake = seeing(&["vl"]);
+        let app = page_with(fake.clone(), None, FakeNode::new());
+        let r = chat(&app, body.clone(), None).await;
+        assert_eq!(r.status, 200, "{}", r.text());
+        let calls = fake.calls();
+        // the user's picture first, then the four views
+        assert_eq!(calls[0].images.len(), 2);
+        assert_eq!(calls[0].images[0], rgb(3, 2, 9));
+        assert_eq!(calls[0].images[1].width, 1024);
+        let text = seen(&fake);
+        assert!(text.contains("Picture 2 of this message shows the model four times: top left"));
+        assert!(text.contains("30 x 20 x 10"), "{text}");
+        assert!(text.chars().count() < 5000 && !text.contains("made by a CAD"));
+        // a model that reads text only gets the words
+        let fake = Fake::new(&["m"], hello());
+        let node = FakeNode::new();
+        node.caps(&[]);
+        let app = page_with(fake.clone(), None, node);
+        let r = chat(&app, body, None).await;
+        assert_eq!(r.status, 200, "{}", r.text());
+        assert!(fake.calls()[0].images.is_empty());
+        let text = seen(&fake);
+        assert!(
+            text.contains("30 x 20 x 10") && !text.contains("Picture 2"),
+            "{text}"
+        );
+        let kinds: Vec<Value> = events(&r)[0]["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|i| i["kind"].clone())
+            .collect();
+        assert!(kinds.contains(&json!("3d")), "{kinds:?}");
     }
 
     #[tokio::test]
@@ -3603,18 +3688,20 @@ mod chatapi {
                 json!({"refs": ["perception.vision"]})
             )
         );
-        // the look's frame is described like an attached picture
+        // without a model that reads pictures, the look's frame is described, as part of the look
         node.caps(&["perception.vision", "attachments.photos"]);
         let frame = b64(&png(2, 2, 1));
         node.on("front_eyes", move |_| {
             Ok(
                 json!({"items": [{"name": "camera", "kind": "camera", "text": "A desk."}],
-                      "frame": frame}),
+                      "frame": frame, "caption": true}),
             )
         });
         let evs = events(&chat(&app, body.clone(), None).await);
-        assert_eq!(evs[0]["items"][1]["name"], "camera-frame.jpg");
-        assert!(seen(&fake).contains("a red square"));
+        assert_eq!(evs[0]["items"].as_array().unwrap().len(), 1);
+        let sent = seen(&fake);
+        assert!(sent.contains("A desk.\nThe whole view: ") && sent.contains("a red square"));
+        assert!(!sent.contains("The user attached"), "{sent}");
         // why the page looked chooses the words before it
         for (why, want) in [
             ("along", "You have a camera, this machine's, and it is on"),
@@ -3622,7 +3709,10 @@ mod chatapi {
                 "event",
                 "You are looking through this machine's camera, and you just saw",
             ),
-            ("gone", "The camera is off, which matters only"),
+            (
+                "gone",
+                "You have no view through the camera now, which matters only",
+            ),
         ] {
             node.on("front_eyes", move |_| {
                 Ok(
@@ -3645,6 +3735,75 @@ mod chatapi {
         assert_eq!(kinds(&evs), ["done"]);
         assert_eq!(node.ops(), ["front_capabilities"]);
         assert_eq!(seen(&fake), "what do you see?");
+    }
+
+    #[tokio::test]
+    async fn a_model_that_reads_pictures_gets_the_cameras_own() {
+        let fake = seeing(&["vl"]);
+        let node = FakeNode::new();
+        node.caps(&["perception.vision"]);
+        let frame = b64(&png(20, 12, 9));
+        for (why, want) in [
+            (
+                "asked",
+                "The picture with this message is what you see right now",
+            ),
+            ("along", "The picture with this message is what you see, so"),
+        ] {
+            let frame = frame.clone();
+            node.on("front_eyes", move |_| {
+                Ok(
+                    json!({"items": [{"name": "camera", "kind": "camera", "text": "A desk.",
+                                     "why": why}], "frame": frame, "caption": false}),
+                )
+            });
+            let app = page_with(fake.clone(), None, node.clone());
+            // the user's own picture comes first
+            let att =
+                json!([{"name": "p.png", "mime": "image/png", "data_b64": b64(&png(20, 12, 7))}]);
+            let body = json!({"messages": [{"role": "user", "content": "what do you see?"}],
+                              "eyes": {"look_id": "L1"}, "attachments": att});
+            chat(&app, body, None).await;
+            let last = fake.calls().pop().unwrap();
+            assert_eq!(last.images, vec![rgb(20, 12, 7), rgb(20, 12, 9)]);
+            let sent = seen(&fake);
+            assert!(sent.contains(want) && sent.contains("A desk."), "{sent}");
+        }
+    }
+
+    #[tokio::test]
+    async fn what_the_microphone_heard_is_attached() {
+        let fake = Fake::new(&["qwen3"], hello());
+        let node = FakeNode::new();
+        let app = page_with(fake.clone(), None, node.clone());
+        let body = json!({"messages": [{"role": "user", "content": "what song is this?"}],
+                          "sounds": {"sound_id": "S1"}});
+        node.on("front_sounds", |req| {
+            let (text, warnings) = match req["sounds"]["sound_id"].as_str() {
+                Some("S1") => ("I hear music and guitar.", json!([])),
+                _ => ("Turned off.", json!([req["sounds"]["state"]])),
+            };
+            Ok(
+                json!({"items": [{"name": "microphone", "kind": "sound", "bytes": 0, "ms": 3,
+                                 "text": text, "meta": {}, "warnings": warnings}]}),
+            )
+        });
+        for (caps, header, text) in [
+            (
+                &["perception.hearing"][..],
+                "You are listening through this machine's microphone",
+                "I hear music and guitar.",
+            ),
+            (&[], "The user asked you to listen through", "Turned off."),
+        ] {
+            node.caps(caps);
+            let evs = events(&chat(&app, body.clone(), None).await);
+            assert_eq!(kinds(&evs), ["attachments", "done"]);
+            let sent = seen(&fake);
+            assert!(sent.starts_with(header) && sent.contains(text), "{sent}");
+            assert!(sent.ends_with("what song is this?"), "{sent}");
+            assert!(!sent.contains("The user attached"), "{sent}");
+        }
     }
 
     /// Every transform in dashboard.py's order: the camera and the files, the room, the voice

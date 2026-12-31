@@ -57,8 +57,22 @@ body.has-msgs .starters{display:none}
 .msg:not(:hover):not(:focus-within) .rx.set button[aria-pressed="false"]{display:none}
 .rx .rxpop{animation:rxpop .35s ease-out}@keyframes rxpop{40%{transform:scale(1.4)}}
 @media (prefers-reduced-motion:reduce){.rx .rxpop{animation:none}}
-.rxg{display:flex;gap:2px}.rx .mm{font-size:15px;letter-spacing:1px}@media (hover:hover){.msg:not(:hover):not(:focus-within) .rx .mm:not([aria-expanded="true"]){opacity:0}}
-/* message menu (Copy, Select text): its short "Copied" note */
+.rxg,.ra,.vs{display:flex;gap:2px}.rx .mm{font-size:15px;letter-spacing:1px}.ra svg,.vs svg{display:block}.rx :is(.ra,.vs) button{padding:0 4px;color:var(--fg)}
+@media (hover:hover){.msg:not(:hover):not(:focus-within) .rx :is(.mm:not([aria-expanded="true"]),.ra){opacity:0}.msg:not(:hover):not(:focus-within) .rx.set .ra{display:none}}
+/* the versions of an edited message or of a reply that was asked for again: "2 / 3" between two arrows, always there */
+.rx.ver{opacity:1}.vs{align-items:center;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}.rx .vs button:disabled{opacity:.25;cursor:default;background:none}
+.user .rx.ver .vs{order:9}@media (hover:hover){.msg:not(:hover):not(:focus-within) .rx.ver:not(.set) .rxg{opacity:0}}
+/* Reply: the quote above a message, and what is being answered above the message box */
+.rq{display:flex;align-items:center;gap:6px;max-width:min(85%,460px);margin:0 6px 4px;padding:2px 4px;background:none;border:0;border-radius:6px;font:inherit;font-size:12.5px;color:var(--mut);cursor:pointer}.rq:hover{color:var(--fg)}
+.rq svg{flex:none}.rq span,#reply-strip .rl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#reply-strip{display:flex;align-items:center;gap:6px;margin:0 0 8px;padding:3px 4px 3px 10px;background:var(--soft);border-radius:10px;font-size:13px;color:var(--mut)}#reply-strip .rl{flex:1}.reply-label{color:var(--fg)}
+.msg::before{content:"";position:absolute;inset:-8px -10px;border-radius:14px;background:var(--soft);opacity:0;transition:opacity .4s;z-index:-1;pointer-events:none}.msg.found::before{opacity:1}@media (prefers-reduced-motion:reduce){.msg::before{transition:none}}
+/* one message being edited, and the line left where one was deleted */
+.med{width:100%;max-width:85%;background:var(--soft);border-radius:18px;padding:12px 14px}.med textarea{display:block;width:100%;box-sizing:border-box;min-height:46px;max-height:50vh;resize:none;border:0;outline:0;background:none;color:var(--fg);font:inherit}
+.med:focus-within{box-shadow:0 0 0 1px var(--focus)}.med .row2{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;margin-top:8px}.med .hint{flex:1 1 220px;margin:0;font-size:12.5px;color:var(--mut)}.med .go{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.user.editing :is(.b,.rx){display:none}.gone{margin:0 0 26px;font-size:13.5px;color:var(--mut)}.gone button{background:none;border:0;padding:4px 6px;font:inherit;color:var(--fg);text-decoration:underline;cursor:pointer}
+@media (max-width:420px){.rx button,.rx :is(.ra,.vs) button{padding:0 2px}}@media (max-width:600px){.med{max-width:100%}.med .hint{flex-basis:100%}.med textarea{font-size:16px}}
+/* message menu (Copy, Select text, Edit, Retry, Delete): its short "Copied" note */
 .mmnote{position:absolute;bottom:-46px;left:0;font-size:12px;color:var(--mut);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1px 7px}.user .mmnote{left:auto;right:0}
 footer{padding:8px 16px 16px}
 .composer{max-width:740px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:12px 12px 10px 18px;box-shadow:0 2px 12px rgba(0,0,0,.05);transition:border-color .15s}
@@ -94,15 +108,17 @@ textarea:focus-visible{outline:none}textarea::placeholder{color:var(--mut)}
 .composer{position:relative}
 #cplus{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mut);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 #cplus:hover,#cplus:focus-visible,#cplus[aria-expanded="true"]{color:var(--fg);border-color:var(--mut)}
-.cmenu{position:absolute;left:8px;bottom:calc(100% + 8px);width:min(340px,calc(100% - 16px));max-height:min(440px,60vh);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;z-index:30;font-size:14px;display:none;box-shadow:0 8px 28px rgba(0,0,0,.12)}
-.cmenu .ci.mi{display:flex;align-items:center;gap:10px;padding:8px}.cmenu .mi svg{color:var(--mut)}
-.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer}.mrow:hover{background:var(--soft)}.mrow[hidden]{display:none}
-.mrow small{display:block;color:var(--mut);font-size:12px}.mrow select{font:inherit;font-size:13.5px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:3px 6px;cursor:pointer}
-.mrow input{accent-color:var(--accent-strong);width:16px;height:16px}#effnote{padding:0 8px 4px}.msep{border-top:1px solid var(--line);margin:6px 2px}
-.cmenu.open{display:block}.cmenu .cs{color:var(--mut);font-size:12px;padding:2px 8px 6px}.cmenu .cs a{color:inherit}
-.cmenu .ci{display:block;width:100%;text-align:left;background:none;border:none;border-radius:8px;padding:6px 8px;color:var(--fg);cursor:pointer;font:inherit}
-.cmenu .ci .cs{padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cmenu .ci:hover,.cmenu .ci:focus-visible{background:var(--soft)}.cmenu .ch{font-weight:600}.cmenu .cl{padding-left:10px}
+.cmenu{position:absolute;left:8px;bottom:calc(100% + 8px);width:min(264px,calc(100% - 16px));max-height:min(480px,60vh);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;z-index:41;font-size:14px;display:none;box-shadow:0 8px 28px rgba(0,0,0,.12)}
+.cmenu.open{display:block}#csub{width:min(320px,calc(100% - 16px))}
+.cmenu.below{bottom:auto;top:calc(100% - 4px)}
+.cmenu .cs{color:var(--mut);font-size:12px;padding:2px 8px 6px}.cmenu .cs a{color:inherit}.cmenu .msep{border-top:1px solid var(--line);margin:6px 2px}
+.cmenu .ci{display:block;width:100%;text-align:left;background:none;border:none;border-radius:8px;padding:6px 8px;color:var(--fg);cursor:pointer;font:inherit;text-decoration:none;box-sizing:border-box}
+.cmenu .ci .cs{display:block;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmenu .mi{display:flex;align-items:center;gap:10px;min-height:36px}.cmenu .mi[hidden]{display:none}.cmenu .mi>svg{flex:none;color:var(--mut)}.cmenu .mi>span{flex:1;min-width:0}
+.cmenu .mi kbd,.cmenu .mi i{font:12.5px ui-sans-serif,system-ui,sans-serif;color:var(--mut)}.cmenu .mi i.warn{color:var(--warn)}
+.cmenu .mi .ck{flex:none;width:16px;color:var(--accent-text);visibility:hidden}.cmenu .mi[aria-checked="true"] .ck{visibility:visible}
+.cmenu .ci:hover,.cmenu .ci:focus-visible,.cmenu .ci[aria-expanded="true"]{background:var(--soft)}
+.cmenu .cback{display:none}@media (max-width:600px){.cmenu.drill{display:none}.cmenu .cback{display:flex;font-weight:600}.cmenu .mi{min-height:42px}.cmenu .mi kbd{display:none}#csub,.cmenu{width:calc(100% - 16px)}}
 .saw{margin:0 0 10px;font-size:12.5px;color:var(--mut);border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .saw summary{cursor:pointer;padding:6px 10px;list-style-position:inside}.saw .si{padding:6px 10px;border-top:1px solid var(--line)}
 .saw .si b{color:var(--fg);font-weight:600}.saw ul{margin:4px 0 0;padding-left:18px;color:var(--warn)}
@@ -116,7 +132,7 @@ textarea:focus-visible{outline:none}textarea::placeholder{color:var(--mut)}
 .qi .qt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qi .qa{color:var(--mut);font-size:12px;white-space:nowrap}
 .qnow{flex:none;font:inherit;font-size:12px;border:1px solid var(--accent-strong);background:none;color:var(--accent-text);border-radius:99px;padding:2px 10px;cursor:pointer;white-space:nowrap}
 .qnow:hover,.qnow:focus-visible{background:var(--accent-strong);color:var(--accent-ink)}
-.qi .ax{background:none;border:none;color:var(--mut);cursor:pointer;font-size:15px;line-height:1;padding:3px 5px;border-radius:6px}
+:is(.qi,#reply-strip) .ax{background:none;border:none;color:var(--mut);cursor:pointer;font-size:15px;line-height:1;padding:3px 5px;border-radius:6px}
 .qi .ax:hover,.qi .ax:focus-visible{color:var(--fg);background:var(--line)}
 /* voice (docs/voice.md) */
 /* top-bar pills: the model picker, the camera chip of the eyes plugin and the audio controls share this look */
@@ -184,7 +200,7 @@ textarea:focus-visible{outline:none}textarea::placeholder{color:var(--mut)}
 body.pane-closed .pane{display:none}body:not(.pane-closed) .when-closed{display:none}
 .ptop{display:flex;align-items:center;gap:8px;padding:10px 10px 6px 12px}.ptop .logo{flex:1}
 .pnew{display:flex;align-items:center;gap:10px;margin:2px 8px 10px;padding:8px 10px;border-radius:9px;border:none;background:none;color:var(--fg);font:inherit;font-size:14px;cursor:pointer}
-.pnew:hover{background:color-mix(in srgb,var(--fg) 6%,transparent)}.pnew svg{color:var(--accent-text)}
+.pnew[hidden]{display:none}.pnew:hover{background:color-mix(in srgb,var(--fg) 6%,transparent)}.pnew svg{color:var(--accent-text)}
 .plist{flex:1;overflow-y:auto;padding:2px 6px 8px;font-size:14px}
 .pgh{display:flex;align-items:center;gap:2px;margin-top:8px}
 .pgh .gt{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:none;border:none;color:var(--mut);font:500 12.5px/1.3 inherit;padding:6px;border-radius:7px;cursor:pointer;text-align:left}
@@ -208,6 +224,8 @@ body.pane-closed .pane{display:none}body:not(.pane-closed) .when-closed{display:
 .pgnew{background:none;border:none;color:var(--mut);font:inherit;font-size:13px;padding:6px 8px;cursor:pointer;border-radius:7px;margin:2px 6px 0}
 .pgnew:hover,.pgnew:focus-visible{color:var(--fg);background:var(--soft)}
 .cog{display:flex;align-items:center;gap:9px;width:100%;background:none;border:none;color:var(--fg);font:inherit;font-size:14px;padding:8px;border-radius:8px;cursor:pointer}
+.help{display:inline-flex;flex:none;padding:7px;color:var(--mut);border-radius:8px}.help:hover{color:var(--fg);background:var(--soft)}.pfoot .help{order:1}
+#settings h2:has(+.help){display:inline-block}#settings h2+.help{padding:3px;margin-left:4px;vertical-align:-4px}#settings h2+.help svg{width:15px;height:15px}
 .cog:hover,.cog:focus-visible{background:var(--soft)}.cog svg{color:var(--mut)}
 .scrim{display:none}
 @media (max-width:760px){.pane{position:fixed;left:0;top:0;bottom:0;z-index:70;width:min(300px,86vw);border-right:1px solid var(--line)}
@@ -233,6 +251,14 @@ body.insettings:not(.pane-closed) header{display:none}.cog[aria-current]{backgro
 #settings .sw:disabled{opacity:.45;cursor:default}
 #settings .note{max-width:none;margin:12px 0;text-align:left;font-size:12.5px;color:var(--mut)}#settings .err{color:var(--warn);font-size:13px;min-height:1.2em}
 #settings a.doc{color:var(--mut);font-size:12.5px}
+/* Settings > Models: a light and its words for each state, and the icon that opens a model's leaderboard page */
+#settings .mss{display:flex;flex-wrap:wrap;gap:2px 14px;margin:3px 0 4px;font-size:12.5px}#settings .ms{display:inline-flex;align-items:center;gap:7px}#settings #dm p b{color:var(--fg);font-weight:600}
+#settings .led{flex:none;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--mut)}#settings .led.here{background:var(--mut)}
+#settings .led.on{--led:#22c55e;border-color:#15803d}#settings .led.split{--led:#facc15;border-color:#a16207}
+#settings .led:is(.on,.split){background:var(--led);box-shadow:0 0 5px 1px var(--led),0 0 11px 2px var(--led);animation:led 2.4s ease-in-out infinite}
+@keyframes led{50%{box-shadow:0 0 3px 0 var(--led),0 0 6px 1px var(--led)}}@media (prefers-reduced-motion:reduce){#settings .led{animation:none!important}}
+#settings .lb{display:inline-flex;padding:5px;margin:-5px 0 -5px 3px;border-radius:7px;vertical-align:-3px;color:var(--mut)}#settings .lb:is(:hover,:focus-visible){color:var(--fg);background:color-mix(in srgb,var(--fg) 9%,transparent)}
+#settings #dm svg{width:15px;height:15px;fill:currentColor}#settings #dm .help svg{fill:none}#settings #dm .note svg{width:12px;height:12px;vertical-align:-1px}
 #settings .acts{display:flex;gap:6px;flex:none}#settings .acts button{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:5px 13px;font:inherit;font-size:13px;cursor:pointer}
 #settings .acts button:hover:not(:disabled){border-color:var(--mut)}#settings .acts button:disabled{opacity:.45;cursor:default}#settings #mb-add,#settings #mb-act,#settings #dev-add,#settings .acts button[data-link],#settings .acts button[data-ok="1"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
 @media (max-width:520px){#settings .top,#settings .part{gap:10px}}
@@ -290,19 +316,22 @@ summary.ags:hover .tt{text-decoration:underline;text-underline-offset:3px}
 .agch{display:flex;align-items:flex-start;gap:12px;margin:12px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:13.5px}.agch details{flex:1;min-width:0}.agch summary{cursor:pointer;padding:3px 0}.agch ul{list-style:none;margin:2px 0 4px;padding:0;color:var(--mut);font:12px/1.7 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}.agch .btn{flex:none;padding:3px 11px;font-size:13px}
 .aglive{flex:none;width:7px;height:7px;border-radius:50%;background:var(--accent);margin:0 4px}
 @media (max-width:600px){.agsw{padding:0 9px}.agsw span{display:none}#agdir{font-size:16px}.agrow{flex-wrap:wrap}.agask .btn{flex:1 1 auto}}
+body.phone .oncomputer{display:none!important}
 body.nohear #micind,body.nohear #spk,body.nohear #svoicesec,body.nohear #vdock,body.nohear .orb,body.nohear .vst,body.nohear .partial{display:none!important}
+/*KITTEN_CSS*/
 </style></head><body class="/*BRAHMA_BODY*/">
 <aside class="pane" id="pane" aria-label="Chats">
 <div class="ptop"><div class="logo">Mybrahma<span>.</span></div><button class="hbtn" id="pclose" type="button" aria-label="Close the chats pane" aria-controls="pane" aria-expanded="true" title="Close the chats pane"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>
 <button class="pnew" id="new" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
+<button class="pnew" id="codeopen" type="button" title="The coding agent, in your terminal" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7l5 5-5 5M13 17h6"/></svg>Brahma Code</button>
 <div class="plist" id="plist" aria-live="polite"><div class="pempty">Loading chats…</div></div>
 <button class="pgnew" id="gnew" type="button">+ New group</button>
-<div class="pfoot"><!--SOURCE_LINK_PANE--><button class="cog" id="cog" type="button" aria-controls="settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Settings</button></div>
+<div class="pfoot"><!--SOURCE_LINK_PANE--><!--HELP:chat|the guide--><button class="cog" id="cog" type="button" aria-controls="settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Settings</button></div>
 </aside><div class="scrim" id="scrim"></div>
 <div class="main"><header><button class="hbtn when-closed" id="popen" type="button" aria-label="Open the chats pane" aria-controls="pane" aria-expanded="false" title="Open the chats pane"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
 <div class="logo when-closed">Mybrahma<span>.</span></div><button class="hbtn when-closed" id="new2" type="button" aria-label="New chat" title="New chat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 </header>
-<main id="settings" aria-labelledby="sh" hidden><div class="sh"><h1 id="sh" tabindex="-1">Settings</h1><button class="hbtn" id="sclose" type="button" aria-label="Close settings" title="Back to the chat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<main id="settings" aria-labelledby="sh" hidden><div class="sh"><h1 id="sh" tabindex="-1">Settings</h1><!--HELP:settings|Settings--><button class="hbtn" id="sclose" type="button" aria-label="Close settings" title="Back to the chat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <!--SETTINGS-->
 <section class="cap" aria-labelledby="sh-more"><h2 id="sh-more">More</h2><p class="hint" id="schats"></p>
 <!--OWNER_LINKS--><p class="hint srcline"><!--SOURCE_LINE--> <!--SOURCE_LINK--></p></section>
@@ -310,9 +339,9 @@ body.nohear #micind,body.nohear #spk,body.nohear #svoicesec,body.nohear #vdock,b
 <div id="scroll"><div id="thread"></div></div><div class="sr" id="agsay" role="alert"></div>
 <footer>
 <div class="vdock" id="vdock"><button class="orb sm" id="orb2" type="button" aria-label="Pause or resume listening"><span class="ring r1"></span><span class="ring r2"></span><span class="core"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><span class="vst" id="vst2"></span><div class="partial" id="partial2" aria-live="polite"></div></div>
-<div class="composer"><div class="pmenu" id="pmenu" aria-label="Plugin commands"></div><div class="cmenu" id="cmenu" aria-label="Add to your message"><button class="ci mi" id="attach" type="button" title="Images, PDF, text, code, WAV: read on this machine"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.1l-9.2 9.2a6 6 0 01-8.5-8.5l9.2-9.2a4 4 0 015.7 5.7l-9.2 9.2a2 2 0 01-2.8-2.8l8.5-8.5"/></svg>Add photos and files</button><div class="mrow"><label for="effort">Effort</label><select id="effort" aria-describedby="effnote"><!--BRAHMA_EFFORT--></select></div><div class="cs" id="effnote"></div><label class="mrow" id="layrow" hidden title="Layer cake: the reasoner, partner meshes and specialist models answer together, and the reply shows how (docs/layer-cake.md)"><span>Layers<small>Several models answer together</small></span><input type="checkbox" id="layers"></label><div class="msep"></div><div id="cbody"></div></div><div class="queue" id="queue" aria-label="Queued messages" aria-live="polite"></div><div class="atts" id="atts" aria-label="Attached files and connector items"></div><textarea id="in" rows="1" placeholder="How can I help you today?" aria-label="Message"></textarea><div class="agrow" id="agrow" hidden><button id="agbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="agmenu" title="Choose who does the work"><span id="agname">Brahma</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><input id="agdir" type="text" placeholder="Folder to work in" aria-label="Folder to work in" title="The full path of a folder on this computer" autocomplete="off" autocapitalize="off" spellcheck="false"><span id="agpick" role="group" aria-label="Pick a folder"><button type="button" data-dir="~/Documents">Documents</button><button type="button" data-dir="~/Desktop">Desktop</button><button type="button" data-dir="~/Downloads">Downloads</button></span></div><div class="pop" id="agmenu" aria-label="Agents on this computer"></div>
+<div class="composer"><div class="pmenu" id="pmenu" aria-label="Plugin commands"></div><div class="cmenu" id="cmenu" role="menu" aria-label="Add to your message"><button class="ci mi" id="attach" type="button" role="menuitem" title="Images, PDF, text, code, WAV: read on this machine"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.1l-9.2 9.2a6 6 0 01-8.5-8.5l9.2-9.2a4 4 0 015.7 5.7l-9.2 9.2a2 2 0 01-2.8-2.8l8.5-8.5"/></svg><span>Add files or photos</span><kbd id="attkey"></kbd></button><button class="ci mi" id="campick" type="button" role="menuitem" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Take a picture</span></button><button class="ci mi" id="c-group" type="button" role="menuitem" data-sub="group" aria-haspopup="menu" aria-expanded="false" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span>Add to group</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="msep" role="separator"></div><button class="ci mi" id="c-skills" type="button" role="menuitem" data-sub="skills" aria-haspopup="menu" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h5M9 8h3"/></svg><span>Skills</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button class="ci mi" id="c-connectors" type="button" role="menuitem" data-sub="connectors" aria-haspopup="menu" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 3v7M14 6.5h7"/></svg><span>Connectors</span><i class="warn" id="cwarn"></i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button class="ci mi" id="c-plugins" type="button" role="menuitem" data-sub="plugins" aria-haspopup="menu" aria-expanded="false" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4"/></svg><span>Plugins</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button class="ci mi" id="c-devices" type="button" role="menuitem" data-sub="devices" aria-haspopup="menu" aria-expanded="false" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Devices</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="msep" role="separator"></div><button class="ci mi" id="c-effort" type="button" role="menuitem" data-sub="effort" aria-haspopup="menu" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a9 9 0 1116 0M12 14l4-5"/></svg><span>Effort</span><i id="effnow"></i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button class="ci mi" id="laypick" type="button" role="menuitemcheckbox" aria-checked="false" title="Several models answer together, and the reply shows how" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg><span>Layers</span><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button><button class="ci mi" id="mempick" type="button" role="menuitemcheckbox" aria-checked="false" title="Brahma keeps the plain facts in your chats and files, on this computer. This is for all chats" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 00-5.6 1.5A3.5 3.5 0 005 13a3.5 3.5 0 003 5.5 2.6 2.6 0 004 .5zM12 5a3 3 0 015.6 1.5A3.5 3.5 0 0119 13a3.5 3.5 0 01-3 5.5 2.6 2.6 0 01-4 .5"/></svg><span>Memory</span><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button></div><div class="cmenu" id="csub" role="menu"></div><select id="effort" hidden><!--BRAHMA_EFFORT--></select><input type="checkbox" id="layers" hidden><div class="queue" id="queue" aria-label="Queued messages" aria-live="polite"></div><div id="replying"></div><div class="atts" id="atts" aria-label="Attached files and connector items"></div><textarea id="in" rows="1" placeholder="How can I help you today?" aria-label="Message"></textarea><div class="agrow" id="agrow" hidden><button id="agbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="agmenu" title="Choose who does the work"><span id="agname">Brahma</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><input id="agdir" type="text" placeholder="Folder to work in" aria-label="Folder to work in" title="The full path of a folder on this computer" autocomplete="off" autocapitalize="off" spellcheck="false"><span id="agpick" role="group" aria-label="Pick a folder"><button type="button" data-dir="~/Documents">Documents</button><button type="button" data-dir="~/Desktop">Desktop</button><button type="button" data-dir="~/Downloads">Downloads</button></span></div><div class="pop" id="agmenu" aria-label="Agents on this computer"></div>
 <div class="pop ballsay" id="ballsay" role="status"></div><div class="pop ballsay shot" id="shot" role="dialog" aria-label="Take a picture"><video id="shotv" autoplay playsinline muted></video><button class="go" type="button">Take picture</button><button type="button">Cancel</button></div>
-<div class="bar"><input type="file" id="file" multiple hidden><button id="cplus" type="button" aria-label="Add files, effort, layers and connectors" aria-haspopup="true" aria-expanded="false" aria-controls="cmenu" title="Add files, effort, layers and connectors"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="agsw" class="agsw" type="button" role="switch" aria-checked="false" aria-label="Tools" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 00-5.4 5.2L3.6 17.2a2 2 0 002.8 2.8l5.7-5.7a4 4 0 005.2-5.4l-2.5 2.5-2.6-.6-.6-2.6z"/></svg><span>Tools</span></button><span class="modes" id="modes"></span><div class="sp"></div><div class="mpick" id="mpick"><button class="pill" id="model" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu"><span class="mn" id="mname">connecting…</span><span class="ms" id="msub"></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="pop" id="mmenu" aria-label="Models on this node"></div></div>
+<div class="bar"><input type="file" id="file" multiple hidden><button id="cplus" type="button" aria-label="Add files, connectors and more" aria-haspopup="menu" aria-expanded="false" aria-controls="cmenu" title="Add files, connectors and more"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="agsw" class="agsw" type="button" role="switch" aria-checked="false" aria-label="Tools" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 00-5.4 5.2L3.6 17.2a2 2 0 002.8 2.8l5.7-5.7a4 4 0 005.2-5.4l-2.5 2.5-2.6-.6-.6-2.6z"/></svg><span>Tools</span></button><span class="modes" id="modes"></span><div class="sp"></div><div class="mpick" id="mpick"><button class="pill" id="model" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu"><span class="mn" id="mname">connecting…</span><span class="ms" id="msub"></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="pop" id="mmenu" aria-label="Models on this node"></div></div>
 <div class="pill apill" id="apill" role="group" aria-label="Camera, microphone, speaker, ideas and linked devices"><div id="eyes-slot" data-compact></div>
 <button id="cam" class="iconbtn" type="button" aria-haspopup="dialog" aria-label="Take a picture" title="Take a picture for Brahma" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button id="micind" class="iconbtn micind" type="button" aria-pressed="false" aria-live="polite" title="Microphone off. Turn listening on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/><path class="slash" d="M2 2l20 20"/></svg><i class="dot" aria-hidden="true"></i><span class="sr">Mic off</span></button>
 <button id="spk" class="iconbtn" type="button" aria-pressed="false" title="Speak replies" aria-label="Speak replies"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path id="spkw" d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14"/><path id="spkx" d="M16 9l6 6M22 9l-6 6" style="display:none"/></svg></button>
@@ -320,6 +349,7 @@ body.nohear #micind,body.nohear #spk,body.nohear #svoicesec,body.nohear #vdock,b
 <a id="links" class="iconbtn alone" href="/settings#mb" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.7 7.3L6.8 14.7M13.3 7.3l3.9 7.4M8.2 17.5h7.6"/><circle cx="12" cy="5" r="2.6"/><circle cx="5.5" cy="17.5" r="2.6"/><circle cx="18.5" cy="17.5" r="2.6"/></svg></a></div><button id="send" title="Send (Enter)" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div>
 <div class="starters" id="starters"></div><div class="band" id="band" aria-label="What this chat cost" hidden></div><div class="note" id="note"></div></footer></div>
 <script>
+/*KITTEN_JS*/
 /*APPASK*/const $=s=>document.querySelector(s),thread=$('#thread'),input=$('#in'),send=$('#send');
 let history=[],busy=false,checking=false,ctrl=null,info={},chatId=null;
 const Q={items:[],seq:0,now:null,held:false},Q_MAX=10;   /* the queue: messages sent while a reply streams */
@@ -409,49 +439,50 @@ try{if(w==='on'||w==='off')await post('set',{id:p.id,surface:'chat',on:w==='on'}
 p.surfaces.chat=w!=='off';if(w!=='on'&&w!=='off')p.level=w;PLUG.cmds=PLUG.modes.filter(x=>x.surfaces.chat).flatMap(x=>x.commands);
 attNote(w==='off'?`${p.name} is off for all chats.`:`${p.name} is on for all chats${w==='on'?'':`, level ${w} (the bot and brahma review use this level too)`}.`)}catch(e){attNote(e.message)}return true}
 const pmenu=$('#pmenu');
-input.addEventListener('input',()=>{const v=input.value,items=/^\/[a-z0-9-]*$/i.test(v)?[...PLUG.cmds.map(c=>['/'+c,'']),...PLUG.modes.map(p=>['/'+p.id+' ',(p.surfaces.chat?'on':'off')+': lite, full, ultra, on, off'])].filter(([c])=>c.startsWith(v)):[];
-pmenu.innerHTML=items.map(([c,h])=>`<button type="button" data-c="${escA(c)}">${esc(c)} <small>${esc(h)}</small></button>`).join('');pmenu.classList.toggle('open',items.length>0)});
+input.addEventListener('input',()=>{const v=input.value,items=/^\/[a-z0-9-]+$/i.test(v)?[...cSkills(),...PLUG.modes.map(p=>['/'+p.id+' ',(p.surfaces.chat?'on':'off')+': lite, full, ultra, on, off'])].filter(([c])=>c.startsWith(v)):[];
+pmenu.innerHTML=items.map(([c,h])=>`<button type="button" data-c="${escA(c)}">${esc(c)} <small>${esc(h)}</small></button>`).join('');pmenu.classList.toggle('open',items.length>0);if(v==='/')cOpen();else cClose()});
 pmenu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;input.value=b.dataset.c.trimEnd()+' ';pmenu.classList.remove('open');input.focus()});
-input.addEventListener('keydown',e=>{if(e.key==='Escape')pmenu.classList.remove('open')});
+input.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(pmenu.classList.contains('open'))pmenu.classList.remove('open');else reSet(null)});
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit()}});   /* while busy, submit queues */
-const effortSel=$('#effort'),effortNote=()=>{const o=effortSel.selectedOptions[0];$('#effnote').textContent=o?o.dataset.note:'';modesRender()};
-function modesRender(){const o=effortSel.selectedOptions[0],lb=$('#layers'),def=effortSel.querySelector('option[selected]');$('#modes').innerHTML=(o&&o!==def?`<button type="button" class="mode" data-mode="effort" title="Effort: ${escA(o.dataset.note||'')}">${esc(o.textContent)} effort</button>`:'')+(lb&&lb.checked?'<button type="button" class="mode" data-mode="layers" title="Layer cake is on. Click to turn it off">Layers ×</button>':'')}
-$('#modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b)return;e.stopPropagation();if(b.dataset.mode==='layers'){layersBox.checked=false;layersBox.onchange()}else cOpen()});
+const effortSel=$('#effort'),effortNote=()=>{$('#effnow').textContent=effortSel.selectedOptions[0]?.textContent||'';modesRender()};
+function modesRender(){$('#laypick').setAttribute('aria-checked',String($('#layers').checked));const o=effortSel.selectedOptions[0],lb=$('#layers'),def=effortSel.querySelector('option[selected]');$('#modes').innerHTML=(o&&o!==def?`<button type="button" class="mode" data-mode="effort" title="Effort: ${escA(o.dataset.note||'')}">${esc(o.textContent)} effort</button>`:'')+(lb&&lb.checked?'<button type="button" class="mode" data-mode="layers" title="Layer cake is on. Click to turn it off">Layers ×</button>':'')}
+$('#modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b)return;e.stopPropagation();if(b.dataset.mode==='layers'){layersBox.checked=false;layersBox.onchange()}else{cOpen();cSub('effort')}});
 try{const v=localStorage.getItem('brahma.effort');if([...effortSel.options].some(o=>o.value===v))effortSel.value=v}catch(e){}
 effortNote();effortSel.onchange=()=>{effortNote();try{localStorage.setItem('brahma.effort',effortSel.value)}catch(e){}};
 const layersBox=$('#layers');try{layersBox.checked=localStorage.getItem('brahma.layers')==='1'}catch(e){}
 layersBox.onchange=()=>{try{localStorage.setItem('brahma.layers',layersBox.checked?'1':'0')}catch(e){}modesRender()};modesRender();
-function layersShow(){const on=!!(info&&info.layers);$('#layrow').hidden=!on;if(!on&&layersBox.checked){layersBox.checked=false;modesRender()}}   /* only where layer mode can change the answer */
+function layersShow(){const on=!!(info&&info.layers);$('#laypick').hidden=!on;if(!on&&layersBox.checked){layersBox.checked=false;modesRender()}}   /* only where layer mode can change the answer */
 const cLeave=()=>{if(ctrl)(ctrl.leave||ctrl.abort).call(ctrl)};   /* another chat: a reply stops, an agent's run goes on */
 function newChat(){qReturn();cLeave();vStop();history=[];chatId=null;bandReset();ls.set('brahma.chat','');empty();pRender();paneAuto();input.focus()}
+if(window.__BRAHMA_CODE__){$('#codeopen').hidden=false;$('#codeopen').onclick=()=>{location.href=window.__BRAHMA_CODE__}}   /* in the desktop app (lib.rs, CODE_LINK) */
 $('#new').onclick=newChat;$('#new2').onclick=newChat;
 send.onclick=()=>busy&&ctrl&&!draft()?ctrl.abort():submit();
-function setBusy(b){busy=b;if(window.brahmaEyes)brahmaEyes.busy=b;autosize();qRender()}
-function traceHTML(last,lats,stats,self){if(!last||!last.length)return '';const byL={},n={};last.forEach(c=>{(byL[c.layer]=byL[c.layer]||[]).push(c);n[c.host]=(n[c.host]||0)+1});
+function setBusy(b){busy=b;kitten.busy(b);if(window.brahmaEyes)brahmaEyes.busy=b;autosize();qRender()}
+function traceHTML(last,lats,stats,self,names={}){if(!last||!last.length)return '';const byL={},n={};last.forEach(c=>{(byL[c.layer]=byL[c.layer]||[]).push(c);n[c.host]=(n[c.host]||0)+1});
 const others=Object.keys(n).map(Number).filter(h=>h!=self).sort((a,b)=>a-b),hosts=(n[self]?[self]:[]).concat(others);   /* this node first, then the others by id */
-const col=h=>h==self?'var(--self)':`var(${NODE_COLS[others.indexOf(h)%NODE_COLS.length]})`,who=h=>h==self?`this node (${h})`:`node ${h}`;
+const col=h=>h==self?'var(--self)':`var(${NODE_COLS[others.indexOf(h)%NODE_COLS.length]})`,who=h=>names[h]||`Node ${h}`;
 const rows=Object.keys(byL).sort((a,b)=>a-b).map(l=>`<div style="color:var(--mut)">L${escA(l)}</div><div class="row">${byL[l].sort((a,b)=>hosts.indexOf(a.host)-hosts.indexOf(b.host)).map(c=>`<div class="chip${c.host==self?' me':''}" title="${escA(c.expert)} on ${escA(who(c.host))} · ${escA(c.enc)} · ${escA(c.ms)} ms" style="background:${col(c.host)}">${escA(c.host)}</div>`).join('')}</div>`).join('');
 const mx=Math.max(...lats,1);
 return `<h4>Per-token latency (${lats.length} tokens)</h4><div class="lat">${lats.map(v=>`<div style="height:${Math.max(4,100*v/mx)}%" title="${escA(v)} ms"></div>`).join('')}</div>
 <h4 style="margin-top:10px">Last token: which node ran each routed expert, per layer</h4><div class="grid">${rows}</div>
-<div class="legend">${hosts.map(h=>`<span><i style="background:${col(h)}"></i>${h==self?`<b>This node</b> ${escA(h)}`:`Node ${escA(h)}`} · ${escA(n[h])} call${n[h]==1?'':'s'}</span>`).join('')}<span>${escA(stats)}</span></div>`}
+<div class="legend">${hosts.map(h=>`<span><i style="background:${col(h)}"></i>${escA(who(h))}${h==self?', <b>this node</b>':''} · ${escA(n[h])} call${n[h]==1?'':'s'}</span>`).join('')}<span>${escA(stats)}</span></div>`}
 async function submit(opts){opts=opts||{};const it=opts.item;let q=it?it.q:input.value.trim();const q0=q,pend=it?it.atts:atts;   /* it: a queued message */
 if(!q&&!pend.length){if(!it&&!busy&&Q.items.length)qSend(Q.items[0].id);return}
 if(!it&&await plugCmd(q)){input.value='';autosize();return}   /* a mode switch runs at once, even mid-reply */
-if(!it&&OF?.go&&(OF.first||!busy)&&!pend.length&&OF.turn===ofLast()&&OF_YES.test(q)){input.value='';autosize();return OF.go()}
-const {on,auto}=AG,msg=it||{id:++Q.seq,q,atts:pend,opts:on&&auto?{}:{tools:on}},first=()=>{Q.items.unshift(msg);qRender()},taken=()=>{atts=[];renderAtts();input.value='';autosize()};
+if(!it&&!RE&&OF?.go&&(OF.first||!busy)&&!pend.length&&OF.turn===ofLast()&&OF_YES.test(q)){input.value='';autosize();return OF.go()}
+const {on,auto}=AG,msg=it||{id:++Q.seq,q,atts:pend,re:RE,opts:on&&auto?{}:{tools:on}},first=()=>{Q.items.unshift(msg);qRender()},taken=()=>{atts=[];renderAtts();input.value='';reSet(null);autosize()};
 if(busy||checking){if(it)first();else if(qAdd(msg))taken();return}
 /* the message leaves the box, with its files and the Tools switch, before the wait: what is typed or sent during it is kept */
 if(!it)taken();checking=true;if(!it?.again)try{await cFresh()}catch(e){}checking=false;if(busy)return first();
-Q.held=false;if(GEN_RE.test(q))return genSubmit(q,it,pend);
+Q.held=false;const re=reNow(msg.re);if(GEN_RE.test(q))return genSubmit(q,it,pend,re);
 if(q&&EYES_RE.test(q)&&window.brahmaEyes&&typeof window.brahmaEyes.forPrompt!=='function'&&typeof window.brahmaEyes.look==='function'){const add=await eyesLook(pend);if(add)q=add+(q?'\n\n'+q:'')}
 if(!history.length){thread.innerHTML='';document.body.classList.add('has-msgs')}
-ofDrop();clearTimeout(raT);raLast='';const sent=pend;const uo=sent.length?{role:'user',content:q,display:q||sent.map(a=>a.name).join(', ')}:{role:'user',content:q};history.push(uo);
+ofDrop();mGone();clearTimeout(raT);raLast='';const sent=pend;const uo=sent.length?{role:'user',content:q,display:q||sent.map(a=>a.name).join(', ')}:{role:'user',content:q};if(re)uo.re=re;history.push(uo);mSent.set(uo,sent);
 thread.insertAdjacentHTML('beforeend',sent.length?`<div class="msg user"><div class="ucol"><div class="atts">${attChips(sent,false)}</div>${q?`<div class="b">${esc(q)}</div>`:''}</div></div>`:`<div class="msg user"><div class="b">${esc(q)}</div></div>`);rxBind(thread.lastElementChild,uo);
-const m=document.createElement('div');m.className='msg asst';m.innerHTML='<div class="txt"><span class="cursor"></span></div><div class="meta"></div><div class="trace"></div>';thread.appendChild(m);
-const ao={role:'assistant',content:''};history.push(ao);rxBind(m,ao);V.ask=opts.voice?{at:Date.now(),q:q0,atts:sent,turn:ao,h:history,els:[m.previousElementSibling,m]}:null;
-const look=!sent.length&&await ofFirst(m,ao,q,opts);if(look==='end')return;if(look)return agStart(m,ao,look);
-if(opts.tools??agFor(q,on,auto)){if(mPlain())attNote('This experimental model answers without tools.');else if(!sent.length&&!EYES_RE.test(q))return agStart(m,ao,null,opts);else if(!AG.auto)attNote('Attached files and the camera are answered without tools.')}
+const ao={role:'assistant',content:''},m=mBlank(ao);history.push(ao);thread.appendChild(m);V.ask=opts.voice?{at:Date.now(),q:q0,atts:sent,turn:ao,h:history,els:[m.previousElementSibling,m]}:null;return answer(m,ao,q,sent,{on,auto,...opts})}
+/* the last message's answer: from a look-up, from Tools or from the model. opts.again: it was answered before */
+async function answer(m,ao,q,sent,opts){const {on,auto}=opts,files=sent.length||opts.files,look=!files&&await ofFirst(m,ao,q,opts);if(look==='end')return;if(look)return agStart(m,ao,look);
+if(opts.tools??agFor(q,on,auto)){if(mPlain())attNote('This experimental model answers without tools.');else if(!files&&!EYES_RE.test(q))return agStart(m,ao,null,opts);else if(!AG.auto)attNote('Attached files and the camera are answered without tools.')}
 cSave();await stream(m,false,sent,opts)}
 // Privacy badge (privacy.py): which mode the reply ran in and which operators computed for it.
 function pvHTML(p){if(!p)return '';const far=(p.operators||[]).filter(o=>!o.trusted);
@@ -460,20 +491,22 @@ return `<span class="pv mesh">Mesh · ${far.length?far.map(o=>esc(o.operator)+' 
 /* a reply being written into txt: the settled prefix (appended to, never rebuilt), the tail rebuilt per token, and `end` after it */
 function mdLive(txt){let sSt,sDone,sTail;return(out,end)=>{if(!sDone||sDone.parentNode!==txt){txt.innerHTML='<div class="sdone"></div><div class="stail"></div>';[sDone,sTail]=txt.children;sSt={src:''}}
 const r=mdFeed(sSt,out);if(r.reset)sDone.textContent='';if(r.add)sDone.insertAdjacentHTML('beforeend',r.add);sTail.innerHTML=r.tail;let e=sTail;while(e.lastElementChild&&/^(P|UL|OL|LI|H\d|PRE|BLOCKQUOTE)$/.test(e.lastElementChild.tagName))e=e.lastElementChild;e.insertAdjacentHTML('beforeend',end)}}
-/* the chat as a model is given it. A reply that was stopped before it began is left out, so what was said around it is one message */
-function mTold(l){const o=[];for(const x of l){const p=o[o.length-1];if(x.role==='assistant'&&(!x.content||x.content==='Stopped.'))continue;
-if(p&&p.role==='user'&&x.role==='user')p.content+='\n\n'+x.content;else o.push({role:x.role,content:x.content})}return o}
+/* the chat as a model is given it. A reply that was stopped before it began is left out, so what was said around it is one message.
+   So is what stood around a deleted message: some models take only questions and answers in turn, from a question on.
+   A message that answers an earlier one has that one's quote in front */
+function mTold(l){const o=[];for(const m of l){const p=o[o.length-1],x={role:m.role,content:reQuote(l,m)+m.content};if(m.role==='assistant'&&(!m.content||m.content==='Stopped.'))continue;
+if(!p&&x.role==='assistant')o.push({role:'user',content:'(The start of this chat is missing.)'});if(p&&p.role===x.role)p.content+='\n\n'+x.content;else o.push(x)}return o}
 /* what the camera sees goes with every message while it is on (eyes.js forPrompt). u.seen: this message had it; in a
    chat opened again the camera's block says so */
 const camHad=h=>h.some(x=>x.role==='user'&&(x.seen||/<attachment [^>]*kind="camera"[^>]* captured_at=/.test(x.content)));
 async function camLook(u,event){const E=window.brahmaEyes;if(!u||!E||typeof E.forPrompt!=='function')return null;
-const ey=await E.forPrompt(u.content||'',{event,had:camHad(history)});if(ey?.look_id)u.seen=true;return ey}
+if(mHas(u,'camera'))return null;const ey=await E.forPrompt(u.content||'',{event,had:camHad(history)});if(ey?.look_id)u.seen=true;return ey}
 async function stream(m,cont,sent,opts){opts=opts||{};
 const txt=m.querySelector('.txt'),meta=m.querySelector('.meta'),tr=m.querySelector('.trace');scrollDown();
-const turn=history[history.length-1],msgs=cont?history.map(m=>({role:m.role,content:m.content})):mTold(history.slice(0,-1)),lead=cont?'':msgs[msgs.length-1].content.slice(0,-history[history.length-2].content.length||undefined);   /* lead: what mTold put before the last message */
-let out=turn.content,lats=[],last=null,nodes=new Set(),calls=0,int4=0,prefill=null,fb=null,stopped=null,budget=null,muxed=false;let ok=true;setBusy(true);ctrl=new AbortController();
+const turn=history[history.length-1],msgs=cont?mTold(history):mTold(history.slice(0,-1)),lead=cont?'':msgs[msgs.length-1].content.slice(0,-history[history.length-2].content.length||undefined);   /* lead: what mTold put before the last message */
+let out=turn.content,lats=[],last=null,nodes=new Set(),calls=0,int4=0,prefill=null,fb=null,stopped=null,budget=null,muxed=false;let err='',ok=true;setBusy(true);ctrl=new AbortController();
 let thinking=true,phase=cont?1:0,vi=0,t0=Date.now();const vcut=V.cut;
-const VERBS=[['Reading your prompt','Routing to the mesh','Loading experts'],['Thinking','Pondering','Consulting experts','Weighing tokens','Gathering nodes','Mulling it over'],['Refining with larger models','Asking better experts','Comparing answers']];
+const VERBS=[['Reading your prompt','Routing to the mesh','Loading experts'],['Thinking','Pondering','Consulting experts','Weighing tokens','Gathering nodes','Mulling it over'],['Refining with larger models','Asking better experts','Comparing answers'],['Listening']];
 const thinkHTML=()=>`<span class="think"><i class="spark">✻</i><span class="tw">${VERBS[phase][vi%VERBS[phase].length]}…</span><span class="ts">${Math.floor((Date.now()-t0)/1000)}s</span></span>`;
 const live=mdLive(txt),render=done=>{if(done)txt.innerHTML=md(out);else live(out,thinking?(out?' ':'')+thinkHTML():'<span class="cursor"></span>')};
 let n=0;const tick=setInterval(()=>{if(!thinking)return;if(++n%5===0)vi++;const w=txt.querySelector('.think .tw'),ts=txt.querySelector('.think .ts');
@@ -481,10 +514,10 @@ if(w){w.textContent=VERBS[phase][vi%VERBS[phase].length]+'…';ts.textContent=Ma
 vThinking(true);try{const req={messages:msgs,source:'chat',today:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),continue:cont,effort:effortSel.value,speak:V.speak,voice:vPick().voice,tts_engine:vPick().engine||'auto',voice_input:!!opts.voice,ambient:!!(opts.voice&&V.mode==='ambient')};if(V.speak)vAudioReady();
 if(layersBox.checked&&info&&info.layers&&!cont)req.mode='layers';
 const xv=mVar(M.x);if(M.x&&!req.mode&&(!cont||xv))req.model=M.x;muxed=!!req.model&&!xv;   /* chat/mux.rs: the smallest model streams, larger ones revise. A variant is one model, and continues its own replies */
-const sf=(sent||[]).filter(a=>a.kind!=='connector'),sc=(sent||[]).filter(a=>a.kind==='connector');
+const sf=sent||[];
 if(sf.length){await Promise.all(sf.map(a=>a.preview));req.attachments=sf.map(a=>({name:a.name,mime:a.mime,data_b64:a.b64}))}
-if(sc.length)req.connectors=sc.map(a=>a.sel);
 if(!cont){const ey=await camLook(history[history.length-2],opts.event);/* a photo is what is looked at instead */if(ey&&(ey.look_id||!sf.some(a=>/^(image|video)\//.test(a.mime||''))))req.eyes=ey}
+if(!cont&&!opts.event&&!mHas(history[history.length-2],'sound')&&!sf.some(a=>/^(audio|video)\//.test(a.mime||''))){const stop=()=>hearEnd?.();ctrl.signal.addEventListener('abort',stop);phase=HEAR_RE.test(history[history.length-2].content)?3:1;const h=await hearRoom(history[history.length-2].content);ctrl.signal.removeEventListener('abort',stop);phase=1;if(h)req.sounds=h}
 const r=await fetch('api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,body:JSON.stringify(req)});
 if(!r.ok){let j={};try{j=await r.json()}catch(e){}throw new Error(j.error||('HTTP '+r.status))}
 const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
@@ -496,34 +529,35 @@ else if(ev.type==='fallback'){fb=ev;meta.innerHTML=fbHTML(ev,true)}
 else if(ev.type==='done'){if(!ev.fixed)bandAdd(ev,Date.now()-t0);meta.innerHTML=`${fbHTML(ev.fallback,false)}${(ev.plugins||[]).length?`<span>${esc(ev.plugins.join(' · '))}</span>`:''}${ev.model?`<span title="${escA(ev.model_reason||'named in the request')}">${esc(String(ev.model))}</span>`:''}${ev.fixed?'<span>Fixed answer, not written by a model</span>':`<span>${escA(ev.new_tokens)} tokens · ${escA(ev.tok_s)} tok/s · first token ${escA(ev.ttft_ms)} ms</span>`}${nodes.size<2?'':`<span>${nodes.size} nodes · ${Math.round(calls/Math.max(1,lats.length-1))} expert calls/token · ${calls?Math.round(100*int4/calls):0}% INT4</span>`}${ev.fixed?'':'<button>Mesh trace</button>'}`;
 if(ev.forgot)meta.insertAdjacentHTML('afterbegin','<span class="cut">The oldest part of this chat no longer fits in the model\u2019s memory and was left out.</span>');
 meta.insertAdjacentHTML('beforeend',pvHTML(ev.privacy));if(ev.privacy&&ev.privacy.mode==='mesh')turn.privacy='mesh';
-const mt=meta.querySelector('button');if(mt)mt.onclick=()=>tr.classList.toggle('open');tr.innerHTML=traceHTML(last,lats,`node ${ev.node} ran attention`,info.token_node);stopped=ev.stop;budget=ev.max_new;thinking=false;turn.content=out;vThinking(false);cSave()}
-else if(ev.type==='attachments'){const got=ev.items.filter(i=>i.kind!=='camera'||req.eyes?.state!=='gone');if(got.length)m.insertAdjacentHTML('afterbegin',sawHTML(got));const u=msgs[msgs.length-1],hu=history[history.length-2];if(u&&u.role==='user'&&ev.context){u.content=ev.context;if(hu&&hu.role==='user'){hu.display=hu.display||hu.content;hu.content=ev.context.replace(lead,'')}}}
+const mt=meta.querySelector('button');if(mt)mt.onclick=()=>tr.classList.toggle('open');tr.innerHTML=traceHTML(last,lats,`${info.names?.[ev.node]||'Node '+ev.node} ran attention`,info.token_node,info.names);stopped=ev.stop;budget=ev.max_new;thinking=false;turn.content=out;vThinking(false);cSave()}
+else if(ev.type==='attachments'){const got=ev.items.filter(i=>i.kind!=='camera'||!['gone','missed'].includes(req.eyes?.state));if(got.length)m.insertAdjacentHTML('afterbegin',sawHTML(got));const u=msgs[msgs.length-1],hu=history[history.length-2];if(!ev.context)hu.pictures=ev.items.map(i=>i.name);   /* the model looks at these itself: the chat keeps no text of them */
+else if(u&&u.role==='user'){u.content=ev.context;if(hu&&hu.role==='user'){hu.display=hu.display||hu.content;hu.content=ev.context.replace(lead,'');hu.pictures=hu.pictures?.filter(n=>!ev.items.some(i=>i.name===n));if(!hu.pictures?.length)delete hu.pictures;mSent.set(hu,(sent||[]).filter(a=>hu.pictures?.includes(a.name)))}}}
 else if(ev.type==='layers'){m.insertAdjacentHTML('beforeend',layersHTML(ev.report))}
 else if(ev.type==='mux'){thinking=true;phase=2;vi=0;n=0;render(false);turn.content=out;cSave()}   /* the larger models can take minutes: keep the draft now */
 else if(ev.type==='revise'){thinking=false;await wipe(txt,out,ev.text);out=ev.text;turn.content=out;cSave();thinking=!!(ev.pending||[]).length;render(false);scrollDown(true)}
 else if(ev.type==='mux_report'){m.insertAdjacentHTML('beforeend',muxHTML(ev.report))}
 else if(ev.type==='speech'){vPlay(ev,vcut)}
 else if(ev.type==='speech_error'){meta.insertAdjacentHTML('beforeend',`<span class="cut">Not spoken: ${esc(ev.error)}</span>`)}
-else if(ev.type==='error'){ok=false;txt.insertAdjacentHTML('beforeend',`<div class="err">${esc(ev.error)}</div>`)}}}
-}catch(e){ok=false;if(e.name!=='AbortError')txt.insertAdjacentHTML('beforeend',`<div class="err">${esc(String(e))}</div>`);else meta.insertAdjacentHTML('afterbegin','<span>Stopped</span>')}
-clearInterval(tick);thinking=false;render(true);turn.content=out;setBusy(false);ctrl=null;V.reply=false;vThinking(false);cSave();if(input.value.trim())raSoon(300);
+else if(ev.type==='error'){ok=false;err+=`<div class="err">${esc(ev.error)}</div>`}}}
+}catch(e){ok=false;if(e.name!=='AbortError')err+=`<div class="err">${esc(String(e))}</div>`;else meta.insertAdjacentHTML('afterbegin','<span>Stopped</span>')}
+clearInterval(tick);thinking=false;render(true);txt.insertAdjacentHTML('beforeend',err);turn.content=out;setBusy(false);ctrl=null;V.reply=false;vThinking(false);cSave();if(input.value.trim())raSoon(300);
 const cut={length:`Stopped at the ${escA(budget)}-token limit`,loop:'Stopped because the reply was repeating itself',context:'The model\u2019s memory is full. Send a message to carry on without the oldest part of this chat.'}[stopped];
 if(cut){meta.insertAdjacentHTML('afterbegin',`<span class="cut">${cut}</span>${muxed||stopped==='context'?'':'<button class="cont">Continue</button>'}`);
 const b=meta.querySelector('.cont');if(b)b.onclick=()=>{if(busy)return;if(history[history.length-1]!==turn){b.disabled=true;b.textContent='Only the latest reply can continue';return}stream(m,true)}}
-if(!V.held)input.focus();if(ok&&!stopped)ofOffer(m,turn);qDrain(ok)}
+if(!V.held)input.focus();if(ok&&!cut&&stopped!=='cancel')ofOffer(m,turn);qDrain(ok)}
 /* -- attachments: converted to text on this node, never sent elsewhere (docs/attachments.md) -- */
 const ATT={files:5,file:25*1048576,body:44*1048576},attBox=$('#atts'),fileIn=$('#file'),composer=$('.composer');
 let atts=[],attSeq=0;
-const KIND_TAG={text:'TXT',code:'CODE',pdf:'PDF',image:'IMG',audio:'AUDIO',video:'VIDEO',office:'DOC',unsupported:'?'};
+const KIND_TAG={text:'TXT',code:'CODE',pdf:'PDF',image:'IMG',audio:'AUDIO',video:'VIDEO',office:'DOC','3d':'3D',unsupported:'?'};
 const fmtSize=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1)+' MB';
 const guessKind=f=>/^image\//.test(f.type)?'image':/^audio\//.test(f.type)?'audio':f.type==='application/pdf'?'pdf':'text';
 const escA=s=>esc(String(s)).replace(/"/g,'&quot;');
 const fbHTML=(f,live)=>f&&f.model?`<span class="fb" title="load fallback: the model asked for had no free slot">${esc(String(f.asked))} ${live?'is':'was'} busy: ${esc(String(f.model))} ${live?'is answering':'answered'} after a ${(Number(f.waited_ms||0)/1000).toFixed(1)} s wait</span>`:'';
 function attChips(list,removable){return list.map(a=>{const w=a.res&&a.res.warnings.length?a.res.warnings.join(' '):'';
-const st=a.kind==='connector'?(a.sel.uri?'connector resource':'connector tool, read-only'):a.status==='reading'?'reading…':a.status==='bad'?'not readable':fmtSize(a.size)+' · '+(a.kind||'file')+(w?' · note':'');
+const st=a.status==='reading'?'reading…':a.status==='bad'?'not readable':fmtSize(a.size)+' · '+(a.kind||'file')+(w?' · note':'');
 return `<div class="att ${a.status==='warn'?'warn':a.status==='bad'?'bad':''}" role="group" aria-label="${escA(a.name+', '+st)}" title="${escA(w||a.name)}">${a.thumb?`<img src="${a.thumb}" alt="">`:`<span class="ak" aria-hidden="true">${KIND_TAG[a.kind]||'FILE'}</span>`}<span class="ai"><span class="an">${esc(a.name)}</span><span class="as">${esc(st)}</span></span>${removable?`<button class="ax" type="button" data-id="${a.id}" aria-label="Remove ${escA(a.name)}">×</button>`:''}</div>`}).join('')}
 function renderAtts(){attBox.innerHTML=attChips(atts,true);autosize()}
-function attNote(t){const n=$('#note');n.innerHTML=`<span class="attnote">${esc(t)}</span>`;clearTimeout(attNote.t);attNote.t=setTimeout(()=>n.textContent='',6000)}
+function attNote(t,ms=6000){const n=$('#note');n.innerHTML=`<span class="attnote">${esc(t)}</span>`;clearTimeout(attNote.t);attNote.t=setTimeout(()=>n.textContent='',ms)}
 /* -- the queue: a message sent while a reply streams waits here, and the next one goes as soon as the
    reply finishes. Send now stops the reply (keeping what it wrote) and sends that message at once. Stop,
    or a reply that fails, holds the queue until Send or Send now. Kept in this page only; a new or another
@@ -539,14 +573,14 @@ it.id=++Q.seq;if(now)Q.items.unshift(it);else Q.items.push(it);qRender();if(now)
 function qTake(id){const it=Q.items.find(x=>x.id===id);if(it){Q.items=Q.items.filter(x=>x!==it);if(Q.now===id)Q.now=null}return it}
 function qSend(id){if(!Q.items.some(x=>x.id===id))return;if(busy){Q.now=id;qRender();if(ctrl)ctrl.abort();return}
 const it=qTake(id);qRender();submit(Object.assign({},it.opts,{item:it}))}
-const qFiles=l=>l.filter(a=>a.kind!=='connector').length;
-function qEdit(id){const q=Q.items.find(x=>x.id===id);if(!q)return;if(qFiles(q.atts)+qFiles(atts)>ATT.files){attNote(`With the files in the message box that is more than ${ATT.files} files. Send or remove some first.`);return}const it=qTake(id);input.value=it.q+(input.value.trim()?'\n\n'+input.value:'');atts=it.atts.concat(atts);renderAtts();qRender();input.focus();raSoon()}
+const qFiles=l=>l.length;
+function qEdit(id){const q=Q.items.find(x=>x.id===id);if(!q)return;if(qFiles(q.atts)+qFiles(atts)>ATT.files){attNote(`With the files in the message box that is more than ${ATT.files} files. Send or remove some first.`);return}const it=qTake(id);if(it.re)reSet(it.re);input.value=it.q+(input.value.trim()?'\n\n'+input.value:'');atts=it.atts.concat(atts);renderAtts();qRender();input.focus();raSoon()}
 function qDel(id){qTake(id);qRender();input.focus()}
 /* after a reply: Send now's message first; otherwise the next one, unless the reply was stopped or failed */
 function qDrain(ok){const b=V.back;V.back=V.ask=null;if(b&&b.h===history){const i=history.indexOf(b.turn);if(i>0){history.splice(i-1,2);cSave()}}
 const it=Q.now!=null?qTake(Q.now):ok?Q.items.shift():null;Q.now=null;Q.held=!it&&Q.items.length>0;qRender();
 if(it)setTimeout(()=>submit(Object.assign({},it.opts,{item:it})),0)}
-function qReturn(){V.back=V.ask=null;if(V.said){input.value=vJoin(V.said,input.value.trim());atts=V.saidAtts.concat(atts);vDrop();renderAtts()}
+function qReturn(){V.back=V.ask=null;reSet(null);if(V.said){input.value=vJoin(V.said,input.value.trim());atts=V.saidAtts.concat(atts);vDrop();renderAtts()}
 if(!Q.items.length)return;let n=qFiles(atts),k=0;while(k<Q.items.length&&n+qFiles(Q.items[k].atts)<=ATT.files)n+=qFiles(Q.items[k++].atts);
 const back=Q.items.splice(0,k),t=back.map(x=>x.q).filter(Boolean).join('\n\n');   /* what would pass the file limit goes back; the rest stays queued, held */
 input.value=[t,input.value.trim()?input.value:''].filter(Boolean).join('\n\n');atts=back.flatMap(x=>x.atts).concat(atts);Q.now=null;Q.held=Q.items.length>0;
@@ -555,7 +589,7 @@ qBox.addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(
 attBox.addEventListener('click',e=>{const b=e.target.closest('.ax');if(!b)return;atts=atts.filter(a=>a.id!=b.dataset.id);renderAtts();raSoon();input.focus()});
 function b64Size(){return atts.reduce((s,a)=>s+(a.b64?a.b64.length:Math.ceil(a.size*4/3)),0)}
 function addFiles(list){for(const f of list){
-if(atts.filter(a=>a.kind!=='connector').length>=ATT.files){attNote(`Up to ${ATT.files} files per message.`);break}
+if(atts.length>=ATT.files){attNote(`Up to ${ATT.files} files per message.`);break}
 if(f.size>ATT.file){attNote(`${f.name} is ${fmtSize(f.size)}; the limit is 25 MB per file.`);continue}
 if(b64Size()+Math.ceil(f.size*4/3)>ATT.body){attNote('These files are too large to send together; send them in separate messages.');continue}
 const a={id:++attSeq,name:f.name||'pasted file',size:f.size,mime:f.type||'',kind:guessKind(f),status:'reading',b64:null,res:null,
@@ -565,7 +599,7 @@ rd.onload=async()=>{a.b64=String(rd.result).split(',')[1]||'';try{const r=await 
 body:JSON.stringify({name:a.name,mime:a.mime,data_b64:a.b64})});const j=await r.json();if(!r.ok)throw new Error(j.error);
 a.res=j;a.kind=j.kind;a.status=j.kind==='unsupported'?'bad':j.warnings.length?'warn':'ok'}catch(e){a.status='ok'}renderAtts();done();raSoon(0)};rd.readAsDataURL(f)});}
 renderAtts()}
-$('#attach').onclick=()=>{cClose();fileIn.click()};
+$('#attach').onclick=()=>{cPick();fileIn.click()};
 /* -- read-ahead (hfengine.read_ahead): the draft is read into the prefix cache while it is written,
    so sending reads only its end. Sent on a typing pause and once an attachment is read; the node
    reads ahead only in private mode and only while it runs no chat. -- */
@@ -573,7 +607,7 @@ let raLast='',raT=null,raBusy=0;
 function raSoon(ms){clearTimeout(raT);raT=setTimeout(raSend,ms==null?700:ms)}
 function raStable(d){if(/\s$/.test(d))return d.trimEnd();const i=d.search(/\s\S*$/);return i<0?'':d.slice(0,i)}
 async function raSend(){const d=input.value.replace(/^\s+/,'');if(busy||agFor(d)||mPlain()||window.brahmaEyes?.active)return;   /* what the camera sees goes in front of the message */
-if(!d&&!atts.length)return;if(atts.some(a=>a.kind==='connector'||!a.b64))return;if(d&&EYES_RE.test(d))return;
+if(!d&&!atts.length)return;if(atts.some(a=>!a.b64))return;if(d&&EYES_RE.test(d))return;
 const key=raStable(d)+'|'+atts.map(a=>a.id).join(',')+'|'+effortSel.value+'|'+history.length;if(key===raLast)return;raLast=key;
 const msgs=history.map(m=>({role:m.role,content:m.content}));msgs.push({role:'user',content:d});
 const req={messages:msgs,effort:effortSel.value};if(atts.length)req.attachments=atts.map(a=>({name:a.name,mime:a.mime,data_b64:a.b64}));
@@ -594,43 +628,83 @@ SW.done.add(model);SW.todo=[...IDEAS.starters.map(i=>i.ask),BALL.next().ask];swR
 function swAdd(q){if(!SW.done.has(swModel()))return;SW.todo.push(q);if(!SW.run)swRun()}
 async function swRun(){const model=swModel(),run=SW.run={},live=()=>SW.run===run&&swModel()===model&&swReady();
 try{while(SW.todo.length){const q=SW.todo[0];for(let n=0;;n++){if(!live())return;let j;
-try{j=await (await fetch('api/read_ahead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:q}],effort:effortSel.value})})).json()}catch(e){return}
+try{j=await (await fetch('api/read_ahead?ideas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:q}],effort:effortSel.value})})).json()}catch(e){return}
 if(j.status==='started'){await swWait(SW.gap);break}
 if((j.reason==='busy'&&n<SW.tries)||(j.status==='queued'&&n<SW.waits)){await swWait(SW.gap);continue}
 if(j.reason==='short'||j.reason==='stored')break;if(j.reason==='not_loaded')SW.done.delete(model);return}
 if(SW.run!==run)return;SW.todo.shift()}}
 finally{if(SW.run===run){SW.run=null;SW.todo=[]}}}
 input.addEventListener('input',()=>{SW.run=null;ballClose()});
-/* -- connectors: read-only context from installed MCP connectors, fetched on this node when the
-   message is sent and attached as untrusted data (docs/connectors.md) -- */
-KIND_TAG.connector='MCP';
-const cmenu=$('#cmenu'),cbody=$('#cbody'),cplus=$('#cplus'),C_MAX=8;
+/* The + menu: files, then lists that open beside it (over it on a phone), then switches. "/" in an empty message opens it too. */
+const cmenu=$('#cmenu'),csub=$('#csub'),cplus=$('#cplus'),C={sub:null,conns:null,err:'',t:0};
+const C_ICON=(d,c='')=>`<svg${c&&` class="${c}"`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`,
+C_CK=C_ICON('M5 12l5 5 9-10','ck'),cWide=()=>innerWidth>600;
 async function cJSON(u){const r=await fetch(u);const j=await r.json();if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
-function cClose(){cmenu.classList.remove('open');cplus.setAttribute('aria-expanded','false')}
-async function cOpen(){cmenu.classList.add('open');cplus.setAttribute('aria-expanded','true');cbody.innerHTML='<div class="cs">Connectors…</div>';
-try{const list=(await cJSON('api/connectors/installed')).filter(c=>c.enabled!==false);
-if(!list.length){cbody.innerHTML='<div class="cs"><a href="/connectors">Connectors</a></div>';return}
-cbody.innerHTML='<div class="cs" title="Fetched on this machine when you send, and treated as untrusted data">Read-only context from a connector</div>'
-+list.map(c=>`<div class="cg" data-id="${escA(c.id)}"><button class="ci ch" type="button" data-open="1" aria-expanded="false">${esc(c.name)}${c.remote_service?` <span class="cs">· reads from ${esc(c.remote_service)}</span>`:''}</button><div class="cl"></div></div>`).join('')}
-catch(e){cbody.innerHTML=`<div class="cs">Connectors unavailable: ${esc(String(e.message||e))}</div>`}}
-async function cLoad(g){const id=g.dataset.id,box=g.querySelector('.cl');box.innerHTML='<div class="cs">Starting the connector…</div>';
-try{const q=encodeURIComponent(id);const [res,tools]=await Promise.all([cJSON('api/connectors/resources?id='+q).catch(()=>({resources:[]})),cJSON('api/connectors/tools?id='+q)]);
-g._items=[...(res.resources||[]).slice(0,50).map(r=>({label:r.title||r.name||r.uri,sub:r.uri,sel:{connector_id:id,uri:r.uri}})),
-...tools.filter(t=>!t.needs_confirmation).slice(0,50).map(t=>({label:t.title||t.name,sub:'tool · '+(t.description||''),tool:t,sel:{connector_id:id,tool:t.name,args:{}}}))];
-box.innerHTML=g._items.length?g._items.map((it,i)=>`<button class="ci" type="button" data-i="${i}">${esc(String(it.label))}<div class="cs">${esc(String(it.sub).slice(0,140))}</div></button>`).join(''):'<div class="cs">No resources or read-only tools.</div>'}
-catch(e){g._items=null;box.innerHTML=`<div class="cs">${esc(String(e.message||e))}</div>`}}
-async function cArgs(t){const sc=t.input_schema||{},props=sc.properties||{},args={};
-for(const k of (sc.required||[])){const p=props[k]||{},v=await ask(`${t.name}: ${k}${p.description?' ('+p.description+')':''}`,{input:true});if(v===null)return null;
-args[k]=p.type==='number'||p.type==='integer'?Number(v):p.type==='boolean'?/^(1|true|yes)$/i.test(v):v}
-return args}
-cmenu.addEventListener('click',async e=>{const o=e.target.closest('[data-open]');if(o){const g=o.closest('.cg');o.setAttribute('aria-expanded','true');if(!g._items)cLoad(g);return}
-const b=e.target.closest('[data-i]');if(!b)return;const it=b.closest('.cg')._items[+b.dataset.i];let sel=it.sel;
-if(it.tool){const a=await cArgs(it.tool);if(a===null)return;sel={...sel,args:a}}
-if(atts.filter(a=>a.kind==='connector').length>=C_MAX){attNote(`Up to ${C_MAX} connector items per message.`);return}
-atts.push({id:++attSeq,name:String(it.label),size:0,mime:'',kind:'connector',status:'ok',sel});renderAtts();cClose();input.focus()});
-cplus.onclick=e=>{e.stopPropagation();cmenu.classList.contains('open')?cClose():cOpen()};
-document.addEventListener('click',e=>{if(cmenu.classList.contains('open')&&!cmenu.contains(e.target)&&!cplus.contains(e.target))cClose()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cmenu.classList.contains('open')){cClose();cplus.focus()}});
+const C_GEN={image:'Make a picture',video:'Make a video',speech:'Read text aloud',music:'Make music'};
+const cSkills=()=>[...Object.keys(GEN.tasks||{}).filter(genCan).filter(k=>C_GEN[k]).map(k=>['/'+(k==='speech'?'speak':k),C_GEN[k]]),...PLUG.cmds.map(c=>['/'+c,''])];   /* what / runs in a chat */
+function cClose(){clearTimeout(C.t);cSub(null);cmenu.classList.remove('open');cplus.setAttribute('aria-expanded','false')}
+function cPick(){if(input.value==='/'){input.value='';autosize()}cClose()}   /* the "/" that opened the menu has done its work */
+function cOpen(){cmenu.classList.add('open');cplus.setAttribute('aria-expanded','true');
+$('#campick').hidden=camb.hidden;$('#c-devices').hidden=links.hidden;$('#c-group').hidden=!P.chats.some(c=>c.id===chatId);$('#c-connectors').hidden=!AG.here;$('#c-plugins').hidden=!OWNER||!PLUG.modes.length;
+cFit();cKnow();
+C.conns=null;C.err='';if(AG.here)cJSON('api/connectors/installed').then(l=>{C.conns=l.filter(c=>c.enabled!==false&&!c.system&&c.catalog_id!=='network-share')}).catch(e=>{C.err=String(e.message||e)}).then(()=>{
+const n=(C.conns||[]).filter(cNeeds).length;$('#cwarn').textContent=n?'⚠ '+n:'';$('#cwarn').title=n?'Need your attention':'';if(C.sub==='connectors')cDraw()})}
+const cKnow=()=>{if(OWNER)cJSON('api/knowledge').then(s=>cMem(s.on)).catch(()=>{$('#mempick').hidden=true})};   /* asked as the page loads too, so the menu opens at its full height */
+const cNeeds=c=>c.sign_in==='needed'?'Sign in again':c.error?'Not working':'';
+function cMem(on){const b=$('#mempick');b.hidden=false;b.disabled=false;b.setAttribute('aria-checked',String(!!on));if(cmenu.classList.contains('open'))cFit()}
+const cRow=(act,label,on,sub)=>`<button class="ci mi" type="button" role="${on===undefined?'menuitem':'menuitemradio'}"${on===undefined?'':` aria-checked="${!!on}"`} data-act="${escA(act)}"><span>${esc(label)}${sub?`<span class="cs">${esc(sub)}</span>`:''}</span>${on===undefined?'':C_CK}</button>`,
+cLink=(href,label)=>`<div class="msep" role="separator"></div><a class="ci mi" role="menuitem" href="${href}"><span>${label}</span></a>`,
+cSay=t=>`<div class="cs">${esc(t)}</div>`;
+const C_SUB={
+group:()=>{const at=P.chats.find(c=>c.id===chatId)?.group||'';return P.groups.map(g=>cRow('g:'+g.id,g.name,g.id===at)).join('')+(at?cRow('g:','No group'):'')+(P.groups.length?'<div class="msep" role="separator"></div>':'')+cRow('gnew','New group…')},
+skills:()=>{const l=cSkills();return (l.length?l.map(([c,h])=>cRow('s:'+c,h||c,undefined,h?c:'')).join(''):cSay(OWNER?'No skills are on. A plugin such as Ponytail adds some.':'No skills are on.'))+(OWNER?cLink('/marketplace','Manage skills'):'')},
+plugins:()=>PLUG.modes.map(p=>cRow('p:'+p.id,p.name,p.surfaces.chat,'For all chats')).join('')+cLink('/marketplace','Manage plugins'),
+devices:()=>cSay(links.title.split('.')[0])+'<a class="ci mi" role="menuitem" href="/network"><span>Open the network map</span></a><a class="ci mi" role="menuitem" href="/settings#mb"><span>Link a device</span></a>',
+effort:()=>[...effortSel.options].map(o=>cRow('e:'+o.value,o.textContent,o.selected,o.dataset.note)).join(''),
+/* the services Brahma can ask; which of their tools it uses is its own business. Picking one names it in the message, as typing the name does */
+connectors:()=>C.err?cSay('Connectors unavailable: '+C.err):!C.conns?cSay('Loading…'):(C.conns.length?C.conns.map(c=>cNeeds(c)?`<a class="ci mi" role="menuitem" href="/connectors"><span>${esc(c.name)}</span><i class="warn">${cNeeds(c)}</i></a>`:cRow('c:'+c.name,c.name)).join(''):cSay('No services are connected yet.'))+cLink('/connectors','Manage connectors')};
+function cDraw(){const b=$('#c-'+C.sub);csub.innerHTML=`<button class="ci mi cback" type="button">${C_ICON('M15 6l-6 6 6 6')}<span>${b.querySelector('span').textContent}</span></button>`+C_SUB[C.sub]();cPlace()}
+/* under the message box where it fits, else on the side with more room */
+function cFit(){cmenu.style.maxHeight='none';const r=cmenu.offsetParent.getBoundingClientRect(),up=r.top-16,down=innerHeight-r.bottom-8,below=cWide()&&(cmenu.scrollHeight+2<=down||down>up);
+for(const m of [cmenu,csub]){m.classList.toggle('below',below);m.style.maxHeight=(below?down:up)+'px'}}
+/* beside its row, on the side with room, and never off the screen */
+function cPlace(){csub.style.cssText=cWide()?'':`max-height:${cmenu.style.maxHeight}`;if(!cWide()||!C.sub)return;const o=csub.offsetParent.getBoundingClientRect(),m=cmenu.getBoundingClientRect(),r=$('#c-'+C.sub).getBoundingClientRect(),w=csub.offsetWidth,h=csub.offsetHeight;
+const x=m.right+4+w<=innerWidth-8?m.right+4:Math.max(8,innerWidth-w-8),y=Math.max(8,Math.min(r.top-7,innerHeight-h-8));
+csub.style.cssText=`left:${x-o.left}px;top:${y-o.top}px;bottom:auto;max-height:${innerHeight-16}px`}
+function cSub(k,focus){clearTimeout(C.t);if(C.sub!==k){if(C.sub)$('#c-'+C.sub).setAttribute('aria-expanded','false');C.sub=k;csub.classList.toggle('open',!!k);cmenu.classList.toggle('drill',!!k);
+if(k){const b=$('#c-'+k);b.setAttribute('aria-expanded','true');csub.setAttribute('aria-label',b.querySelector('span').textContent);cDraw()}}
+if(k&&focus)cRows(csub)[0]?.focus()}
+const cRows=m=>[...m.querySelectorAll('.ci')].filter(b=>b.offsetParent&&!b.disabled);
+/* a mouse opens a list by resting on its row; the short wait lets it cross other rows on the way to the list */
+cmenu.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||!cWide())return;const b=e.target.closest('.ci');if(!b)return;clearTimeout(C.t);C.t=setTimeout(()=>cSub(b.dataset.sub||null),C.sub?220:90)});
+csub.addEventListener('pointerover',()=>clearTimeout(C.t));
+cmenu.addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(b)cSub(b.dataset.sub,!e.detail||!cWide())});
+for(const m of [cmenu,csub])m.addEventListener('keydown',e=>{const l=cRows(m),i=l.indexOf(document.activeElement),go={ArrowDown:i+1,ArrowUp:i-1+l.length,Home:0,End:l.length-1}[e.key];
+if(go!==undefined){e.preventDefault();l[go%l.length]?.focus()}
+else if(e.key==='ArrowRight'&&m===cmenu&&l[i]?.dataset.sub){e.preventDefault();cSub(l[i].dataset.sub,true)}
+else if(e.key==='ArrowLeft'&&m===csub){e.preventDefault();cBack()}});
+function cBack(){const b=$('#c-'+C.sub);cSub(null);b.focus()}
+$('#campick').onclick=()=>{cPick();camOpen()};
+$('#laypick').onclick=()=>{layersBox.checked=!layersBox.checked;layersBox.onchange()};
+$('#mempick').onclick=async()=>{const b=$('#mempick'),on=b.getAttribute('aria-checked')!=='true';b.disabled=true;
+try{const r=await fetch('api/knowledge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({on})}),j=await r.json();if(!r.ok)throw new Error(j.message||j.error);cMem(j.on)}
+catch(e){cMem(!on);attNote('Memory was not changed: '+e.message)}};
+async function cAct(a){const v=a.slice(2);
+if(a.startsWith('e:')){effortSel.value=v;effortSel.onchange();cPick()}
+else if(a.startsWith('s:')){cClose();input.value=v+' '+input.value.replace(/^\/$/,'');autosize();input.dispatchEvent(new Event('input'))}
+else if(a.startsWith('c:')){cPick();const now=input.value,said=`In ${v}, `;if(!now.startsWith(said))input.value=said+now;autosize();input.dispatchEvent(new Event('input'));
+if(!AG.on)attNote(`Tools is off. Turn it on for Brahma to use ${v}.`)}
+else if(a.startsWith('p:')){const p=PLUG.modes.find(p=>p.id===v);await plugCmd(`/${v} ${p.surfaces.chat?'off':'on'}`);if(C.sub==='plugins')cDraw();return}
+else if(a==='gnew'){const id=chatId;cPick();try{const g=(await cApi({op:'group_new',name:'New group'})).group;await moveTo(id,g.id);paneSet(true);pRename('group',g.id)}catch(e){attNote(e.message)}return}
+else{cPick();moveTo(chatId,v||null)}
+input.focus()}
+csub.addEventListener('click',e=>{if(e.target.closest('.cback'))return cBack();const act=e.target.closest('[data-act]');if(act)cAct(act.dataset.act)});
+cplus.onclick=e=>{e.stopPropagation();if(cmenu.classList.contains('open'))return cClose();cOpen();if(!e.detail)cRows(cmenu)[0].focus()};
+document.addEventListener('click',e=>{if(cmenu.classList.contains('open')&&!e.composedPath().some(n=>n===cmenu||n===csub||n===cplus))cClose()});
+document.addEventListener('keydown',e=>{const open=cmenu.classList.contains('open');if(e.key==='Escape'&&open){e.preventDefault();const typing=e.target===input;cClose();(typing?input:cplus).focus()}
+else if(e.key==='ArrowDown'&&open&&e.target===input){e.preventDefault();cRows(cmenu)[0].focus()}
+else if(e.key.toLowerCase()==='u'&&(isMac?e.metaKey:e.ctrlKey)&&!e.shiftKey&&!e.altKey&&!sOn()&&!document.querySelector('dialog[open]')){e.preventDefault();$('#attach').click()}});
+window.addEventListener('resize',()=>{if(cmenu.classList.contains('open')){cFit();cPlace()}});
 fileIn.onchange=()=>{addFiles([...fileIn.files]);fileIn.value='';input.focus()};
 const hasFiles=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');
 composer.addEventListener('dragover',e=>{if(hasFiles(e)){e.preventDefault();composer.classList.add('drop')}});
@@ -665,7 +739,7 @@ return `<details class="saw lc"><summary>How this answer was made · ${L.length}
 <div class="si"><b>Plan</b> ${esc(r.plan.reason)}${r.combined?'; drafts combined':''}${r.early_exit?'; drafts agreed, first returned':''}</div>
 <div class="si"><table><tr><th>Layer</th><th>Kind</th><th>Where</th><th>Stage</th><th>Status</th><th>Time</th><th>Gave</th></tr>${rows}</table></div>
 ${facts?`<div class="si"><b>Facts</b><ol>${facts}</ol></div>`:''}${sent}</details>`}
-function sawHTML(items){return `<details class="saw"><summary>What Brahma saw · ${items.every(i=>/^camera/.test(i.name))?'camera':`${items.length} ${items.some(i=>i.kind==='connector')?'item':'file'}${items.length>1?'s':''}`}</summary>${items.map(it=>`<div class="si"><b>${esc(it.name)}</b> <span>${esc(metaLine(it))}</span>${it.warnings.length?`<ul>${it.warnings.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}${it.text?`<pre>${esc(it.text.length>1200?it.text.slice(0,1200)+'…':it.text)}</pre>`:''}</div>`).join('')}</details>`}
+function sawHTML(items){return `<details class="saw"><summary>What Brahma ${items.every(i=>i.kind==='sound')?'heard':items.some(i=>i.kind==='sound')?'saw and heard':'saw'} · ${items.every(i=>i.kind==='sound')?'microphone':items.every(i=>/^camera/.test(i.name))?'camera':`${items.length} ${items.some(i=>i.kind==='connector')?'item':'file'}${items.length>1?'s':''}`}</summary>${items.map(it=>`<div class="si"><b>${esc(it.name)}</b> <span>${esc(metaLine(it))}</span>${it.warnings.length?`<ul>${it.warnings.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}${it.text?`<pre>${esc(it.text.length>1200?it.text.slice(0,1200)+'…':it.text)}</pre>`:''}</div>`).join('')}</details>`}
 function scrollDown(soft){const s=$('#scroll');if(!soft||s.scrollHeight-s.scrollTop-s.clientHeight<160)s.scrollTop=s.scrollHeight}
 loadInfo();setInterval(loadInfo,10000);input.focus();
 /* -- voice (docs/voice.md): the mic is live only while this page is open and visible ---------- */
@@ -673,30 +747,43 @@ const CAPS=/*BRAHMA_CAPS*/{};   /* capabilities on this machine (docs/capabiliti
 function micSupport(){if(!window.isSecureContext)return'insecure';if(!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=='function')return'noapi';return'ok'}
 function micErrorText(name){if(name==='NotAllowedError')return'Permission denied: allow the microphone for this site in the browser\'s settings.';if(name==='NotFoundError')return'No microphone found: connect one.';if(name==='NotReadableError')return'The microphone is in use by another app: close it and try again.';return'The microphone could not start. Type below instead.'}
 function micSupportReason(){const m=micSupport();if(m==='insecure')return 'Voice needs a secure page. Open Brahma at https://'+location.hostname+(location.port?':'+location.port:'')+' or on this machine at http://localhost:'+(location.port||'8000')+'.';if(m==='noapi')return 'This browser can\'t use the microphone here. Type below instead.';return ''}
+/* a paired phone uses its own microphone (pHost), never the computer's. On the plain address its browser has none to give, so there
+   the mic buttons lead to the secure address, or else to the keyboard's own microphone (phoneMic) */
+const PHONE=document.body.classList.contains('phone'),KEYS=PHONE&&micSupport()!=='ok';
 const PAGE=((typeof self!=='undefined'&&self.crypto&&self.crypto.randomUUID)?self.crypto.randomUUID():String(Math.random()).slice(2)).slice(0,24);
 const VH={'Content-Type':'application/json','X-Brahma':'1'};
 const SAY_PLAIN=/^(Samantha|Alex|Daniel|Karen|Moira|Tessa|Rishi|Aman|Tara)\b/;   /* the Mac's ordinary English voices; the rest of its plain ones are novelties */
-const isMac=/Mac/.test(navigator.platform||navigator.userAgent),HERE=isMac?'this Mac':'this computer';
+const isMac=/Mac/.test(navigator.platform||navigator.userAgent),HERE=isMac?'this Mac':'this computer';$('#attkey').textContent=isMac?'⌘U':'Ctrl+U';
+/* asks Brahma to listen to the room (hearRoom). Not "did you hear about ...", nor a song that is only talked about */
+const HEAR_RE=/\b((can|can'?t|cannot|could|do|don'?t|are|aren'?t) (you|u) (even |still |actually |really |not |able to )*(hear|hearing|listening to|listen to (this|that|it|me|us|what|the (music|song|sound|noise|room)))\b(?! (about|from|of|back|yourself)\b)|you (can|can'?t|cannot|can not|should|could|do|don'?t) (be able to |still |actually |really |not )*hear (me|us|it|this|that|the (music|song|sound|noise|room))\b|(what|anything) (do|can|are) (you|u) (hear|hearing)\b(?! (about|from|of)\b)|(listen|listening) to (this|that|it|the (music|song|sound|noise|room)|what'?s playing)\b|(use|turn on|open|check) (your|the|my) (microphone|mic)\b|is (the|my|your) (microphone|mic) (on|working)\b|what(?:'?s| is) (that|this) (song|music|tune|sound|noise)\b|what (song|music|tune|track) (is|am|are) (this|that|playing|on|it|i|we|you)\b|what(?:'?s| is) (the )?(song|music|tune|track) (playing|that'?s playing|in the background)|what(?:'?s| is) (that |this )?playing\b(?! (at|in) (the )?(cinema|theat|movie))|who (sings|is singing|'s singing|is playing) (this|that|it)\b|who (wrote|made) (this|that) (song|tune|track)\b|(name|identify|recogni[sz]e) (this|that|the) (song|tune|music|track|sound|noise)\b)/i;
 const EYES_RE=/\b(what (do|can) you see(\s+(now|right now|here|there|yet|ok|okay|clearly|well|at all|today|again|too|then|in front of you|(through|on|in|with) (the|my|your) (camera|webcam|video)( on)?))*(?=\s*([?.!,]|$))|what('?s| is) (in front of|behind|next to) (me|you|the camera)|(can|can'?t|cannot|could|do|don'?t|did) (you|u) (even |still |actually |really |not )?see (me|us)\b(?! (as|being|becoming|getting|having))|you (can|can'?t|cannot|can not|should|could|do|don'?t) (be able to |still |actually |really |not )?see (me|us)\b(?! (as|being|becoming|getting|having))|(are|aren'?t) you (still |not )?(able to see|seeing|looking at|watching) (me|us)\b|(can|can'?t|do|don'?t|are you able to) (you )?(even |still |actually |really )?see (this|that|it|anything|anyone|someone|my (hands?|fingers?|face|eyes|hair|desk|room|screen|shirt|hat|glasses|cat|dog|phone|mug|cup|bottle|book|whiteboard|drawing|sketch|notebook|paper|sign|label|keyboard|setup|plant|outfit))(\s+(now|right now|here|there|yet|ok|okay|clearly|well|at all|today|again|too|then|in front of you|(through|on|in|with) (the|my|your) (camera|webcam|video)( on)?))*(?=\s*([?.!,]|$))|can you see(\s+(now|right now|here|there|yet|ok|okay|clearly|well|at all|today|again|too|then|in front of you|(through|on|in|with) (the|my|your) (camera|webcam|video)( on)?))*(?=\s*([?.!,]|$))|(take a )?look at (me|this|that|my (hands?|fingers?|face|eyes|hair|desk|room|screen|shirt|hat|glasses|cat|dog|phone|mug|cup|bottle|book|whiteboard|drawing|sketch|notebook|paper|sign|label|keyboard|setup|plant|outfit))(\s+(now|right now|here|there|yet|ok|okay|clearly|well|at all|today|again|too|then|in front of you|(through|on|in|with) (the|my|your) (camera|webcam|video)( on)?))*(?=\s*([?.!,]|$))|(how|what) do i look( like)?(\s+(now|right now|here|there|yet|ok|okay|clearly|well|at all|today|again|too|then|in front of you|(through|on|in|with) (the|my|your) (camera|webcam|video)( on)?))*(?=\s*([?.!,]|$))|am i (visible|in (the )?(frame|view|shot|picture))|what am i (holding( up)?|showing you|wearing|doing|pointing at)(\s+(now|right now|here|there|yet|ok|okay|clearly|well|at all|today|again|too|then|in front of you|(through|on|in|with) (the|my|your) (camera|webcam|video)( on)?))*(?=\s*([?.!,]|$))|how many fingers( up)?(?=\s*([?.!,]|$)|\s+(am i|are we|do you see|can you see|do i have up|is (this|that)))|what does (this|that|it) say(?=\s*([?.!,]|$))|(read|what does) (this|that) (sign|label|note|page|paper|card|screen)|use (the|your) (camera|eyes)|(through|on) (the|my|your) (camera|webcam)|(is|are) (the|my|your) (camera|webcam|video|eyes) (even )?(on|off|working|live|open|enabled)(?=\s*([?.!,]|$))|(the|my|your) (camera|webcam|video)( is|'s) (on|enabled|live)(\s+(now|right now|here|there|yet|ok|okay|clearly|well|at all|today|again|too|then|in front of you|(through|on|in|with) (the|my|your) (camera|webcam|video)( on)?))*(?=\s*([?.!,]|$))|(turned|switched|have) (on )?(the|my) (camera|webcam|video)( on)?(\s+(now|right now|here|there|yet|ok|okay|clearly|well|at all|today|again|too|then|in front of you|(through|on|in|with) (the|my|your) (camera|webcam|video)( on)?))*(?=\s*([?.!,]|$)))/i;
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const V={want:false,live:false,paused:false,state:'off',mode:ls.get('brahma.mode')||'direct',speak:ls.get('brahma.speak')==='1',
 headphones:ls.get('brahma.hp')==='1',voice:ls.get('brahma.voice')||'',source:null,engine:null,es:null,ctx:null,playEnd:0,srcs:[],
 hostPlaying:false,hostEnd:0,cut:0,reply:false,ahead:0,line:Promise.resolve(),   /* cut: how often the talking was stopped; reply: the reply being written is spoken; ahead, line: vReader's pieces not sounding yet, one after the other */
-mic:null,sending:new Set(),hint:'',hb:null,autoPaused:false,starting:false,ready:true,held:false,ending:0,lost:false,backT:null,backs:0,call:null,   /* held: push to talk, the button is down; ending: it was let go, and the last words are being written down; lost: the host stopped by itself (vBack); call: the call capture agreed to */
+mic:null,clip:[],sending:new Set(),hint:'',hb:null,autoPaused:false,starting:false,ready:true,held:false,ending:0,lost:false,backT:null,backs:0,call:null,   /* held: push to talk, the button is down; ending: it was let go, and the last words are being written down; lost: the host stopped by itself (vBack); call: the call capture agreed to */
 thinking:false,avail:null,err:'',micErr:'',ambient:[],
 part:'',partAt:0,   /* the words of an utterance still being said */
 said:'',saidAtts:[],again:false,saidT:null,ask:null,back:null,cutOff:null};   /* the spoken message being put together (vMore); ask: the one sent last, while it can be taken back; back: the one being taken back; again: said holds one that was taken back, so the saved chat may still have it */
 /* every senses call has a deadline, so none can hold one of the browser's few connections to this node;
    a 503 "unavailable" (senses host down or starting, senses/web.rs) carries retry_after_s */
 async function vapi(path,body,ms){if(CAPS['perception.hearing']===false)throw new Error('Hearing is turned off in Settings.');
+if(PHONE&&path!=='say'&&path!=='play')return pHost(path,body);
 const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms||(path==='listen'?50000:20000));let r,j;
 try{r=await fetch('api/senses/'+path,{method:'POST',headers:VH,body:JSON.stringify(Object.assign({page:PAGE},body||{})),signal:ac.signal});j=await r.json().catch(e=>{if(ac.signal.aborted)throw e;return{}})}
 catch(e){throw new Error(e.name==='AbortError'?'the senses host did not answer in time':e.message)}finally{clearTimeout(t)}
 if(!r.ok){const er=new Error(j.error==='unavailable'?j.message:j.error||('HTTP '+r.status));er.retry=j.retry_after_s;er.status=r.status;throw er}return j}
+/* what the senses host does for the computer's own page, for a phone: the sound is kept here while the button is held, and written down when it is let go */
+async function pHost(path,b){const st={listening:true,source:'browser',paused:path==='pause'};
+if(path==='listen'&&!b.on||path!=='listen'&&path!=='talk'&&path!=='pause')return{};
+const clip=new Blob(V.clip);V.clip=[];if(path!=='talk'||b.on)return st;
+st.paused=true;if(clip.size<8000)return st;   /* a quarter of a second */
+try{const r=await fetch('api/senses/transcribe',{method:'POST',headers:{'X-Brahma':'1','Content-Type':'application/octet-stream'},body:clip,signal:AbortSignal.timeout(90000)}),j=await r.json();
+if(!r.ok)throw new Error(j.message||j.error);V.said=vJoin(V.said,(j.text||'').trim())}catch(e){V.err=e.name==='TimeoutError'?'The computer did not answer in time.':e.message;throw e}return st}
 const MIC_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>';
-const vHold=()=>V.mode!=='ambient';   /* Direct mode is push to talk, with the button above the message box */
-function vStateText(){return V.micErr||(V.err?V.err:{off:vHold()?V.hint||'Hold the mic to talk':'Click the mic to listen for "Brahma"',paused:vHold()?V.hint||'Hold the mic to talk':'Paused. Tap to listen again.',listening:!V.ready?'One moment, the microphone is starting…':vHold()?'Listening. Let go to send.':'Say "Brahma" and ask.',
-hearing:'Hearing you…',thinking:'Thinking…',speaking:'Speaking. '+(vHold()?'Hold the mic to interrupt.':'Tap to stop.')}[V.state]||'')}
+const vHold=()=>PHONE||V.mode!=='ambient';   /* Direct mode is push to talk, with the button above the message box */
+function vStateText(){return V.micErr||(V.err?V.err:{off:KEYS?'Tap the mic to talk':vHold()?V.hint||'Hold the mic to talk':'Click the mic to listen for "Brahma"',paused:vHold()?V.hint||'Hold the mic to talk':'Paused. Tap to listen again.',listening:!V.ready?'One moment, the microphone is starting…':vHold()?'Listening. Let go to send.':'Say "Brahma" and ask.',
+hearing:'Hearing you…',thinking:'Thinking…',speaking:'Speaking. '+(!KEYS&&vHold()?'Hold the mic to interrupt.':'Tap to stop.')}[V.state]||'')}
 function firstRunHTML(){if(!V.micErr)return '';
 return `<div class="firstrun" id="firstrun"><b>Type below to chat.</b><p class="frerr">${esc(V.micErr)}</p><div class="row2"><button id="frStart" type="button">Try voice again</button><button class="alt" id="frType" type="button">Type instead</button></div></div>`}
 function firstRunRender(){const old=$('#firstrun'),html=firstRunHTML();
@@ -720,7 +807,7 @@ if(!V.want){if(await vStart({talk:true}))ls.set('brahma.voice.ok','1');else V.he
 V.paused=false;if(V.lost)return vBack();
 try{vApply(await vTell(true));if(V.held&&V.live&&V.source==='browser')await vMicStart()}catch(e){V.held=false;V.err=e.message;vStop()}
 if(!V.held)vMicStop();vIdle()}
-async function vTalkEnd(){if(!V.held)return;V.held=false;V.rest=0;V.ending=setTimeout(vTalked,6000);const turn=V.ending;vIdle();
+async function vTalkEnd(){if(!V.held)return;V.held=false;V.rest=0;V.ending=setTimeout(vTalked,PHONE?100000:6000);const turn=V.ending;vIdle();
 await new Promise(r=>setTimeout(r,200));if(V.ending!==turn)return;   /* people let go on the last syllable */
 if(V.starting)return vTalked();   /* it was never on */
 V.paused=true;vMicStop();await Promise.allSettled([...V.sending]);if(V.ending!==turn)return;
@@ -728,8 +815,12 @@ try{const st=await vTell(false);if(V.ending!==turn)return;vApply(st);V.rest=st.r
 /* all of it is written down */
 function vTalked(){if(V.held)return;clearTimeout(V.ending);V.ending=0;if(V.part){V.said=vJoin(V.said,V.part);V.part=''}
 if(V_STOP.test(V.said))vDrop();else if(V.said)vSend();else V.hint='Hold the mic while you talk, then let go';vIdle()}
-$('#micind').onclick=micSwitch;
-{const b=$('#orb2');let ptr=false;   /* held by a finger or a mouse: only that lets go, not the focus moving */
+async function phoneMic(){if(vTalking())return vStopPlayback();input.focus();   /* before any wait, or an iPhone keeps its keyboard down */
+if(!input.value.trim()&&!atts.length&&!busy)try{const j=await (await fetch('phone/secure',{method:'POST',headers:VH})).json();
+if(j.link){await fetch(new URL('/phone/ping',j.link),{mode:'no-cors',signal:AbortSignal.timeout(4000)});location.href=j.link;return}}catch(e){}
+V.err='This browser can\'t use the microphone here. Tap the microphone on your keyboard and talk.';vRender()}
+$('#micind').onclick=KEYS?phoneMic:micSwitch;
+if(KEYS)$('#orb2').onclick=phoneMic;else{const b=$('#orb2');let ptr=false;   /* held by a finger or a mouse: only that lets go, not the focus moving */
 b.onpointerdown=e=>{if(!vHold()||e.button)return;ptr=true;try{b.setPointerCapture(e.pointerId)}catch(x){}vTalk()};
 b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{ptr=false;vTalkEnd()};b.onblur=()=>{if(!ptr)vTalkEnd()};
 b.onkeydown=e=>{if(!vHold()||e.key!==' '&&e.key!=='Enter')return;e.preventDefault();if(!e.repeat)vTalk()};
@@ -741,10 +832,10 @@ function vRender(){headingRender();const st=V.err&&!V.live?'off':V.state;documen
 const mi=$('#micind'),live=V.live&&!V.paused&&(!vHold()||V.held);const on=vHold()?V.on:live;mi.className='iconbtn micind'+(vHold()&&V.on?' on':'')+(live?' live':V.want&&V.paused&&!vHold()?' paused':'');$('#apill').classList.toggle('live',live);
 mi.setAttribute('aria-pressed',on);
 mi.querySelector('span').textContent=live?('Listening'+(vHold()?'':' for "Brahma"')+(V.source==='browser'?' · browser mic':'')):V.want&&V.paused&&!vHold()?'Listening paused':on?'Mic on':'Mic off';
-mi.title=vHold()?(V.on?'Microphone on: hold the button above the message box to talk. Click to turn it off':'Microphone off. Click to turn it on'):vTalking()?'Brahma is talking. Click to stop':live?'The microphone is live. Brahma takes only what is said to it by name. Click to pause.':V.want&&V.paused?'Listening is paused. Click to resume.':'Microphone off. Click to listen for "Brahma"';
+mi.title=KEYS?'Talk to Brahma':vHold()?(V.on?'Microphone on: hold the button above the message box to talk. Click to turn it off':'Microphone off. Click to turn it on'):vTalking()?'Brahma is talking. Click to stop':live?'The microphone is live. Brahma takes only what is said to it by name. Click to pause.':V.want&&V.paused?'Listening is paused. Click to resume.':'Microphone off. Click to listen for "Brahma"';
 document.title=(live?'● ':'')+'Brahma Chat';
 ['#vst2'].forEach(id=>{const e=$(id);if(e)e.textContent=vStateText()});
-$('#orb2').setAttribute('aria-label',vHold()?'Hold to talk to Brahma':vTalking()?'Stop talking':'Pause or resume listening');
+$('#orb2').setAttribute('aria-label',KEYS?'Talk to Brahma':vHold()?'Hold to talk to Brahma':vTalking()?'Stop talking':'Pause or resume listening');
 $('#spk').setAttribute('aria-pressed',V.speak);$('#spk').title=V.speak?'Replies are spoken (click to mute)':'Replies are not spoken (click to speak them)';
 $('#spkw').style.display=V.speak?'':'none';$('#spkx').style.display=V.speak?'none':'';
 const sm=document.querySelector(`input[name=smode][value=${V.mode}]`);if(sm)sm.checked=true;$('#sspk').checked=V.speak}
@@ -786,7 +877,7 @@ if(!why||why==='no chat page open'){V.lost=true;V.paused=was;vKeep();vBack()}els
 let starting=null;
 if(V.want&&V.live&&!V.paused&&V.source==='browser')starting=vMicStart();
 if(V.source!=='browser'||V.paused||!V.live)vMicStop();vIdle();return starting}
-function vEvents(){if(V.es)return;V.es=new EventSource('api/senses/events');V.es.onmessage=e=>{let ev;try{ev=JSON.parse(e.data)}catch(x){return}
+function vEvents(){if(V.es||PHONE)return;V.es=new EventSource('api/senses/events');V.es.onmessage=e=>{let ev;try{ev=JSON.parse(e.data)}catch(x){return}
 if(ev.event==='status'){vApply(ev)}
 else if(ev.event==='partial'){if(ev.speaker!=='others'){if(!OF?.first)vTakeBack();vSoon(5000);V.part=ev.text||'';V.partAt=Date.now();vPartial(vJoin(V.said,ev.text));if(!V.thinking&&!vTalking())setV('hearing')}}
 else if(ev.event==='utterance'){const mine=ev.speaker!=='others';if(mine)V.part='';if(mine&&ev.kind==='prompt'&&ev.owner===PAGE)vPrompt(ev.prompt);else if(!mine)vHeard(ev);else vSoon();
@@ -821,7 +912,7 @@ function vSoon(ms){clearTimeout(V.saidT);if(V.said&&!V.held&&!V.ending)V.saidT=s
 function vDrop(){clearTimeout(V.saidT);V.said='';V.saidAtts=[];V.again=false;vPartial('')}
 function vSend(){if(busy){if(ctrl&&V.cutOff!==ctrl)(V.cutOff=ctrl).abort();return vSoon(100)}   /* the reply is still stopping: what is said until then joins too */
 const it={id:++Q.seq,q:V.said,atts:V.saidAtts.concat(atts),opts:{voice:true},again:V.again};atts=[];renderAtts();vDrop();submit({voice:true,item:it})}
-function vTakeBack(){const a=V.ask;if(!a||a.h!==history||!ctrl||a.begun&&Date.now()-a.at>2000)return;V.ask=null;V.back=a;V.again=true;V.said=vJoin(a.q,V.said);V.saidAtts=a.atts.concat(V.saidAtts);a.els.forEach(e=>e.remove());ctrl.abort()}
+function vTakeBack(){const a=V.ask;if(!a||a.h!==history||!ctrl||a.begun&&Date.now()-a.at>2000)return;V.ask=null;V.back=a;V.again=true;V.said=vJoin(a.q,V.said);V.saidAtts=a.atts.concat(V.saidAtts);if(a.els[0]._m.re)reSet(a.els[0]._m.re);a.els.forEach(e=>e.remove());ctrl.abort()}
 /* -- speaking: sentences arrive as WAV while the model writes; played gaplessly on one clock -- */
 function vAudioReady(){try{if(!V.ctx)V.ctx=new (window.AudioContext||window.webkitAudioContext)();if(V.ctx.state==='suspended')V.ctx.resume()}catch(e){}}
 /* a sentence of a reply that began after `cut` stops: a stop ends the whole reply's speech, not only this sentence's */
@@ -846,33 +937,48 @@ function vStopPlayback(){const had=vTalking();V.cut++;V.reply=false;V.ahead=0;V.
 if(had){vapi('speaking',{on:false}).catch(()=>{});vapi('stop_playback').catch(()=>{})}vHostEnd();vIdle()}
 /* -- browser microphone (fallback where the native listener is not available): 16 kHz PCM to this node -- */
 function vBrowserUnavailable(reason){V.err=reason;V.micErr=reason;vStop();V.want=false;V.live=false;vMicStop();firstRunRender();headingRender();vRender();input.focus()}
-async function vMicStart(){if(V.mic)return true;if(V.micStarting)return false;V.micStarting=true;
-const why=micSupportReason();if(why){V.micStarting=false;vBrowserUnavailable(why);return false}
-let stream=null;
-try{vAudioReady();
-stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
-const ctx=V.ctx,code='class P extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor("brahma-mic",P)';
+/* `on` gets the microphone's sound as 16 kHz 16-bit mono, a tenth of a second at a time */
+async function micOpen(audio,on){vAudioReady();const stream=await navigator.mediaDevices.getUserMedia({audio:{...audio,channelCount:1}});
+try{const ctx=V.ctx,code='class P extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor("brahma-mic",P)';
 await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
 const src=ctx.createMediaStreamSource(stream),node=new AudioWorkletNode(ctx,'brahma-mic'),mute=ctx.createGain();mute.gain.value=0;src.connect(node);node.connect(mute);mute.connect(ctx.destination);
 let parts=[],n=0;const ratio=ctx.sampleRate/16000,per=Math.round(ctx.sampleRate*0.1);
 node.port.onmessage=e=>{parts.push(e.data);n+=e.data.length;if(n<per)return;const all=new Float32Array(n);let o=0;parts.forEach(p=>{all.set(p,o);o+=p.length});parts=[];n=0;
 const m=Math.floor(all.length/ratio),out=new Int16Array(m);for(let i=0;i<m;i++){const a=Math.floor(i*ratio),b=Math.min(all.length,Math.floor((i+1)*ratio));let s=0;for(let k=a;k<b;k++)s+=all[k];const v=s/Math.max(1,b-a);out[i]=Math.max(-32768,Math.min(32767,v*32767))}
-const sent=fetch('api/senses/audio',{method:'POST',headers:{'X-Brahma':'1','Content-Type':'application/octet-stream'},body:out.buffer,signal:AbortSignal.timeout(4000)}).then(async r=>{if(V.said&&r.ok&&(await r.json()).in_speech)vSoon(2000)}).catch(()=>{});V.sending.add(sent);sent.finally(()=>V.sending.delete(sent))};
-V.mic={stream,src,node};if(!V.want||V.paused||vHold()&&!V.held)vMicStop();   /* let go while it was starting */
-return true}catch(e){if(stream&&typeof stream.getTracks==='function')stream.getTracks().forEach(t=>t.stop());vBrowserUnavailable(micErrorText(e.name));return false}finally{V.micStarting=false}}
-function vMicStop(){if(!V.mic)return;try{V.mic.node.port.onmessage=null;V.mic.src.disconnect();V.mic.node.disconnect();V.mic.stream.getTracks().forEach(t=>t.stop())}catch(e){}V.mic=null}
+on(out)};
+return {stream,src,node}}catch(e){stream.getTracks().forEach(t=>t.stop());throw e}}
+function micClose(mic){try{mic.node.port.onmessage=null;mic.src.disconnect();mic.node.disconnect()}catch(e){}mic.stream.getTracks().forEach(t=>t.stop())}
+async function vMicStart(){if(V.mic)return true;if(V.micStarting)return false;V.micStarting=true;
+const why=micSupportReason();if(why){V.micStarting=false;vBrowserUnavailable(why);return false}
+try{V.mic=await micOpen({echoCancellation:true,noiseSuppression:true,autoGainControl:true},out=>{
+if(PHONE){V.clip.push(out);if(V.clip.length>=590)vTalkEnd();return}   /* a minute is the most written down in one go */
+const sent=fetch('api/senses/audio',{method:'POST',headers:{'X-Brahma':'1','Content-Type':'application/octet-stream'},body:out.buffer,signal:AbortSignal.timeout(4000)}).then(async r=>{if(V.said&&r.ok&&(await r.json()).in_speech)vSoon(2000)}).catch(()=>{});V.sending.add(sent);sent.finally(()=>V.sending.delete(sent))});
+if(!V.want||V.paused||vHold()&&!V.held)vMicStop();   /* let go while it was starting */
+return true}catch(e){vBrowserUnavailable(micErrorText(e.name));return false}finally{V.micStarting=false}}
+function vMicStop(){if(!V.mic)return;micClose(V.mic);V.mic=null}
+/* -- "can you hear this song?": five seconds of the room, recorded only because the message asks. Its sounds and words come
+   back from this node, which keeps no recording (senses/sound.rs). Without the voice filters, which remove music -- */
+const HEAR_S=5;let hearEnd=null;
+async function hearRoom(q){if(!q||!HEAR_RE.test(q))return null;if(CAPS['perception.hearing']===false)return {state:'off'};if(micSupport()!=='ok')return {state:'refused'};
+const got=[];let mic=null,cut=false,full;const heard=new Promise(r=>{full=r});hearEnd=()=>{cut=true;full()};
+try{mic=await micOpen({echoCancellation:false,noiseSuppression:false,autoGainControl:false},out=>{if(got.push(out)>=HEAR_S*10)full()});
+if(!cut){attNote(`Listening for ${HEAR_S} seconds…`);await Promise.race([heard,swWait(HEAR_S*1000+1500)])}
+micClose(mic);mic=null;if(cut||!got.length)return {state:'failed'};
+const r=await fetch('api/senses/sounds',{method:'POST',headers:{'X-Brahma':'1','Content-Type':'application/octet-stream'},body:new Blob(got),signal:AbortSignal.timeout(60000)}),j=await r.json();
+return r.ok?j.sound_id?{sound_id:j.sound_id}:{state:j.state}:{state:r.status===403?'off':'failed'}}
+catch(e){return {state:e.name==='NotAllowedError'?'refused':'failed'}}finally{if(mic)micClose(mic);hearEnd=null}}
 /* -- the camera button: one picture, taken when you click, attached like any other image. The camera runs only
    while its card is open. It is there where live video (the eyes plugin) is not part of the install (Intel Macs). -- */
 const shot=$('#shot'),camb=$('#cam');let camS=null,camNo='';
 function camClose(){shot.classList.remove('open');if(camS)camS.getTracks().forEach(t=>t.stop());camS=null;$('#shotv').srcObject=null}
-async function camOpen(){cClose();ballClose();try{const s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},facingMode:'user'}});camClose();camS=s;$('#shotv').srcObject=s;shot.classList.add('open');shot.querySelector('.go').focus()}
+async function camOpen(){cClose();ballClose();try{const s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},facingMode:PHONE?'environment':'user'}});camClose();camS=s;$('#shotv').srcObject=s;shot.classList.add('open');shot.querySelector('.go').focus()}
 catch(e){attNote({NotAllowedError:'Brahma may not use the camera. Allow it for '+(isMac?'Mybrahma in System Settings, Privacy & Security, Camera':'this page in the browser\'s settings')+', then try again.',NotFoundError:'No camera found. Connect one and try again.',NotReadableError:'Another app is using the camera. Close it and try again.'}[e.name]||'The camera did not start: '+e.message)}}
 camb.onclick=()=>shot.classList.contains('open')?camClose():camOpen();
 shot.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!b.classList.contains('go')){camClose();camb.focus();return}
 const v=$('#shotv');if(!v.videoWidth)return;const k=Math.min(1,1024/v.videoWidth),c=document.createElement('canvas');c.width=v.videoWidth*k;c.height=v.videoHeight*k;c.getContext('2d').drawImage(v,0,0,c.width,c.height);
 c.toBlob(f=>{addFiles([new File([f],'camera.jpg',{type:'image/jpeg'})]);input.focus()},'image/jpeg',.9);camClose();camHelp()};
 async function camHelp(){try{if((await cJSON('api/models')).pictures===false)attNote('To let Brahma see pictures, add picture reading in Settings, under Camera.')}catch(e){}}
-if(CAPS['perception.vision']===false&&micSupport()==='ok')cJSON('api/capabilities').then(j=>{for(const c of j.capabilities)for(const p of c.parts||[])if(p.ref==='perception.vision')camNo=p.unsupported||'';camb.hidden=!camNo}).catch(()=>{});
+if(PHONE)camb.hidden=KEYS;else if(CAPS['perception.vision']===false&&micSupport()==='ok')cJSON('api/capabilities').then(j=>{for(const c of j.capabilities)for(const p of c.parts||[])if(p.ref==='perception.vision')camNo=p.unsupported||'';camb.hidden=!camNo}).catch(()=>{});
 window.addEventListener('pagehide',camClose);
 /* -- the linked-devices icon: grey while this device is on its own, lit while others are connected to it -- */
 const links=$('#links');
@@ -902,13 +1008,14 @@ const sv=(voices.say||[]).filter(v=>/^en/.test(v.locale)&&(v.quality!=='standard
 p.innerHTML=`<div class="r"><label>Voice <select id="vvoice"><option value="">Default (${av.tts?'Kokoro · '+esc(kName((voices.default||'').replace(/^kokoro:/,'')||'af_heart')):av.pocket?'Pocket TTS':'macOS say'})</option>${kv}${pv}${sv}</select></label><button class="alt" id="vtest" type="button">Test voice</button></div>
 <p class="hint" id="vmsg" role="status">${why?esc(tries<12?'Starting the voice service…':'The voice service did not start: '+why):''}</p>
 ${av.tts&&(av.stt||av.apple_stt)?'':`<div class="r"><button class="alt" id="vadd" type="button">Add voice (0.8 GB)</button><span class="hint" id="vaddm" role="status">${av.tts?'Lets Brahma hear you.':av.stt||av.apple_stt?'Adds Brahma\'s own voices.':'Lets Brahma hear you, and adds its own voices.'} One download, kept on ${HERE}.</span></div>`}
+${av.sounds||!st.available||!(av.stt||av.apple_stt)||!av.tts?'':`<div class="r"><button class="alt" id="vadds" type="button">Add sound recognition (7 MB)</button><span class="hint" id="vaddsm" role="status">Lets Brahma name music and other sounds when you ask it to listen. One download, kept on ${HERE}.</span></div>`}
 ${av.pocket||!st.available?'':`<div class="r"><button class="alt" id="vaddp" type="button">Add two more voices (0.14 GB)</button><span class="hint" id="vaddpm" role="status">Alba and Marius, in English. One download, kept on ${HERE}.</span></div>`}
-<div class="r"><label><input type="checkbox" id="vhp" ${V.headphones?'checked':''}> Headphones: in Ambient mode, keep the microphone on while Brahma speaks, so you can interrupt it</label></div>
+<div class="r oncomputer"><label><input type="checkbox" id="vhp" ${V.headphones?'checked':''}> Headphones: in Ambient mode, keep the microphone on while Brahma speaks, so you can interrupt it</label></div>
 <div class="r">Hearing: ${esc(st.engine==='apple'?'Apple SpeechAnalyzer, on this Mac':st.engine==='parakeet'?'Parakeet TDT 0.6B v3, on this computer':av.apple_stt?'Apple SpeechAnalyzer (when listening)':av.stt?'Parakeet TDT 0.6B v3 (browser microphone)':'not installed')} · Speaking: ${esc([av.tts&&'Kokoro-82M',av.pocket&&'Pocket TTS by Kyutai (CC BY 4.0)'].filter(Boolean).join(', ')||(av.say?'macOS say':'not installed'))}</div>
-${av.apple_stt?`<div class="r"><label><input type="checkbox" id="vcc" ${st.call_capture?'checked':''}> Also transcribe the other side of calls</label>
+${av.apple_stt?`<div class="r oncomputer"><label><input type="checkbox" id="vcc" ${st.call_capture?'checked':''}> Also transcribe the other side of calls</label>
 <select id="vccapp"><option value="zoom">Zoom</option><option value="teams">Teams</option><option value="meet">Meet (whole browser)</option><option value="facetime">FaceTime</option><option value="all">Everything this Mac plays</option></select></div>
-<p class="hint">In some places everyone on a call must agree before it is transcribed: ask them first. Their speech is labelled "Others", is never a prompt, and stays in memory on this Mac.</p>`:isMac?'<p class="hint">Transcribing the other side of your calls is not part of this version yet.</p>':''}
-<div class="r"><button class="alt" id="vamb" type="button">Show call transcript (${st.ambient_items||0} lines, last ${st.ambient_minutes||15} min, memory only)</button><button class="alt" id="vclr" type="button">Clear it</button></div><pre id="vambt" hidden></pre>`;
+<p class="hint oncomputer">In some places everyone on a call must agree before it is transcribed: ask them first. Their speech is labelled "Others", is never a prompt, and stays in memory on this Mac.</p>`:isMac?'<p class="hint">Transcribing the other side of your calls is not part of this version yet.</p>':''}
+<div class="r oncomputer"><button class="alt" id="vamb" type="button">Show call transcript (${st.ambient_items||0} lines, last ${st.ambient_minutes||15} min, memory only)</button><button class="alt" id="vclr" type="button">Clear it</button></div><pre id="vambt" hidden></pre>`;
 $('#vvoice').onchange=e=>{V.voice=e.target.value;ls.set('brahma.voice',V.voice)};
 /* said in the dialog itself: the composer's note is behind it. The test plays whether or not replies are spoken. */
 const vMsg=t=>{const m=$('#vmsg');if(m)m.textContent=t};
@@ -916,6 +1023,7 @@ $('#vtest').onclick=async e=>{const b=e.currentTarget;vAudioReady();b.disabled=t
 try{await vSound(await vapi('say',{text:'Hello, I am Brahma, speaking from '+HERE+'.',...vPick()},60000));vMsg('Playing. If you hear nothing, check the volume and the sound output.')}
 catch(x){vMsg('The voice test failed: '+x.message)}b.disabled=false};
 if($('#vadd'))$('#vadd').onclick=vAdd;
+if($('#vadds'))$('#vadds').onclick=async()=>{if(await sAdd('sounds','#vadds','#vaddsm','sound recognition'))await vSettings()};
 if($('#vaddp'))$('#vaddp').onclick=async()=>{if(await sAdd('pocket','#vaddp','#vaddpm','the voices'))await vSettings()};
 $('#vhp').onchange=e=>{V.headphones=e.target.checked;ls.set('brahma.hp',V.headphones?'1':'0');if(V.want&&!vHold())vapi('listen',{on:true,mode:V.mode,headphones:V.headphones,...V.call}).then(vApply).catch(()=>{})};
 if($('#vcc'))$('#vcc').onchange=async e=>{const b=e.target;if(b.checked&&!await ask('Transcribe the other side of your calls? Everyone on the call should agree first; in some places it is required by law.',{ok:'Transcribe'})){b.checked=false;return}
@@ -955,21 +1063,25 @@ const loose=by['']||[];if(P.groups.length&&loose.length)h+='<div class="pgh"><sp
 h+=loose.map(pItem).join('');if(!P.chats.length)h+='<div class="pempty">No saved chats yet. Conversations are kept here, on this machine.</div>';
 L.innerHTML=h;$('#schats').textContent=P.file?'Chats are saved on this machine only, in '+P.file+'.':''}
 function showHistory(){if(!history.length)return empty();document.body.classList.add('has-msgs');
-thread.innerHTML=history.map(m=>m.role==='user'?`<div class="msg user"><div class="b">${esc(m.display||m.content)}</div></div>`:`<div class="msg asst">${agSaved(m,'steps')}<div class="txt">${md(m.content)}</div>${agSaved(m,'changed')}<div class="meta">${m.privacy==='mesh'?'<span class="pv mesh">Mesh · outside operators computed part of this reply</span>':''}</div></div>`).join('');
-thread.querySelectorAll(':scope>.msg').forEach((el,i)=>{rxBind(el,history[i]);const r=agRuns().find(r=>!r.live&&r.chat===chatId&&r.n===i);if(r)agUndo(el,history[i],r.run)});scrollDown()}
-function cShow(c){history=(c.messages||[]).map(m=>Object.assign({},m));history.id=c.id;history.at=c.updated;showHistory()}
+thread.replaceChildren(...history.map(mShown));RE=reNow(RE,true);reShow();scrollDown()}
+function cShow(c){history=cLinked(c.messages||[]);history.id=c.id;history.at=c.updated;showHistory()}
 /* the open chat may have gone on elsewhere (a paired phone, another window): show what is saved now. It runs when this
    window comes to the front and before a message is sent */
-async function cFresh(){const h=history;if(busy||pm||!h.id)return;await saving;await pLoad();const c=P.chats.find(c=>c.id===h.id);if(!c||c.updated===h.at)return;
+async function cFresh(){const h=history;if(busy||pm||!h.id||thread.querySelector('.med'))return;await saving;await pLoad();const c=P.chats.find(c=>c.id===h.id);if(!c||c.updated===h.at)return;
 try{const r=await fetch('api/chats/'+h.id),j=await r.json();if(r.ok&&history===h&&!busy)cShow(j)}catch(e){}}
 window.addEventListener('focus',cFresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cFresh()});
 async function pOpen(id){if(id===chatId)return paneAuto();try{const r=await fetch('api/chats/'+encodeURIComponent(id)),c=await r.json();if(!r.ok)throw new Error(c.error||('HTTP '+r.status));
 qReturn();cLeave();chatId=c.id;bandReset();cShow(c);pRender();paneAuto();input.focus();agResume()}catch(e){attNote('Could not open that chat: '+e.message)}}
 let saving=Promise.resolve();
-function cSave(){const msgs=history.filter(m=>m.role==='user'||m.content).map(m=>{const o={role:m.role,content:m.content};
-if(m.display)o.display=m.display;if(m.privacy==='mesh')o.privacy='mesh';if(m.reaction)o.reaction=m.reaction;if(m.notes)o.notes=m.notes;return o}),h=history;   /* h.id: the chat these messages belong to, whichever is open when the save runs; h.at: its time when this page last read or saved it */
-if(!msgs.length)return saving;saving=saving.then(async()=>{const make=async()=>{const f=h.find(m=>m.role==='user')||{};
-const t=String(f.display||f.content||'New chat').replace(/\s+/g,' ').trim().slice(0,60);const c=(await cApi({op:'new',title:t})).chat;h.id=c.id;h.at=c.updated;if(history===h){chatId=h.id;pRender()}},
+/* messages as the store takes them, each with its other versions; a reply that never began is left out unless it has some */
+function cClean(l,before=[]){l=l.filter(m=>m.role==='user'||m.content||m.versions);const all=[...before,...l];return l.map((m,n)=>{const o={role:m.role,content:m.content},at=before.length+n,to=reAt(all.slice(0,at),m);
+if(to>=0)o.reply_to={index:to,excerpt:m.re.excerpt};for(const k of ['display','reaction','notes','pictures','run'])if(m[k])o[k]=m[k];if(m.privacy==='mesh')o.privacy='mesh';if(m.versions)o.versions={at:m.versions.at,tails:m.versions.tails.map(t=>cClean(t,all.slice(0,at)))};return o})}
+/* and back: the store has the place of the message that one answers (reply_to), the page the message itself (re.to), which stays right when others go */
+function cLinked(l,before=[]){const all=[...before];for(const {reply_to:r,...m} of l){if(r&&all[r.index])m.re={to:all[r.index],excerpt:r.excerpt};
+if(m.versions)m.versions={at:m.versions.at,tails:m.versions.tails.map(t=>cLinked(t,all))};all.push(m)}return all.slice(before.length)}
+const cTitle=l=>{const f=l.find(m=>m.role==='user')||{};return String(f.display||f.content||'New chat').replace(/\s+/g,' ').trim().slice(0,60)};
+function cSave(){const msgs=cClean(history),h=history;   /* h.id: the chat these messages belong to, whichever is open when the save runs; h.at: its time when this page last read or saved it */
+if(!msgs.length&&!h.id)return saving;saving=saving.then(async()=>{const make=async()=>{const c=(await cApi({op:'new',title:cTitle(h)})).chat;h.id=c.id;h.at=c.updated;if(history===h){chatId=h.id;pRender()}},
 put=async()=>{h.at=(await cApi({op:'save',id:h.id,messages:msgs,seen:h.at})).chat.updated};
 try{if(!h.id)await make();try{await put()}catch(e){if(e.status!==409)throw e;await make();await put();   /* it went on elsewhere during this reply: keep both */
 attNote('This chat also went on in another window, so what you see here is now saved as a chat of its own.')}}catch(e){attNote('This chat was not saved: '+e.message)}});return saving}
@@ -1021,7 +1133,7 @@ $('#mname').textContent=M.state==='restarting'?`Restarting with ${M.targetName}�
 $('#msub').textContent=busy||M.offline||!info.model?'':`· ${info.nodes} node${info.nodes==1?'':'s'}${info.loaded===false?' · loads on first message':''}`;
 $('#model').title=M.state==='restarting'?'The node is restarting to load the new model. Replies are unavailable until it is back.':M.state==='loading'?'Loading the model weights into memory. The first reply waits for this.':mVar(M.x)?'Experimental: this model refuses far less than the original':M.x?'Experimental: the smallest model here answers first, and larger ones rewrite the reply':'Choose the model this node serves'}
 async function mLoad(){try{const r=await fetch('api/models',{cache:'no-store'});M.list=r.ok?await r.json():null}catch(e){M.list=null}
-if(M.list&&M.x&&!(M.list.experimental||[]).some(x=>x.id===M.x&&x.accepted!==false))mX('');mPill();return M.list}   /* a node that no longer offers it */
+if(M.list&&M.x&&!(M.list.experimental||[]).some(x=>x.id===M.x&&x.accepted!==false&&!x.why))mX('');mPill();return M.list}   /* a node that no longer offers it */
 function mX(id){M.x=id;ls.set('brahma.xmodel',id);mPill()}
 /* the abliterated variant `id` names (brahma/variants.py), or undefined; `accepted` says the owner took its terms */
 const mPlain=()=>!!M.x&&(!M.list||!!mVar(M.x));   /* a variant gets no tools: the agent would answer with the stock model */
@@ -1029,21 +1141,26 @@ function mVar(id){return id&&M.list?(M.list.experimental||[]).find(x=>x.id===id&
 M.xon=ls.get('brahma.experimental')==='1';M.x=M.xon?ls.get('brahma.xmodel')||'':'';if(M.x){mPill();mLoad()}
 function mHTML(){const L=M.list;if(!L)return '<div class="ph">The node did not answer. It may be restarting.</div>';
 const tv=mVar(M.terms);if(tv)return mTerms(tv)+(M.err?`<div class="why" role="alert">${esc(M.err)}</div>`:'');
-let h='<div class="ph">Models on this node</div>'+(L.models.map(m=>`<button class="mopt" type="button" role="menuitemradio" aria-checked="${m.active&&!M.x}" data-model="${escA(m.id)}"${(m.active?!M.x:!L.can_switch)||M.state?' disabled':''}><span class="ck" aria-hidden="true">${m.active&&!M.x?'✓':''}</span><span><b>${esc(m.name)}</b><small>${esc(m.id)}${m.ram_gb?` · about ${m.ram_gb} GB`:''}${mFit(m.fit)}${m.active?' · in use':''}</small></span></button>`).join('')||'<div class="ph">No converted chat models found. Add one: brahma models add</div>');
+let h='<div class="ph">Models on this node</div>'+(L.models.map(m=>`<button class="mopt" type="button" role="menuitemradio" aria-checked="${m.active&&!M.x}" data-model="${escA(m.id)}"${(m.active?!M.x:!L.can_switch)||M.state==='restarting'?' disabled':''}><span class="ck" aria-hidden="true">${m.active&&!M.x?'✓':''}</span><span><b>${esc(m.name)}</b><small>${esc(m.id)}${m.ram_gb?` · about ${m.ram_gb} GB`:''}${mFit(m.fit)}${m.active?' · in use':''}</small></span></button>`).join('')||'<div class="ph">No converted chat models found. Add one: brahma models add</div>');
 const ad=L.adding;if(ad)h+=`<div class="why"${ad.state==='failed'?' role="alert"':''}>${ad.state==='running'?'Adding':ad.state==='done'?'Added':'Could not add'} ${esc(ad.key)}: ${esc(ad.line||'')}</div>`;
 if((L.available||[]).length)h+='<div class="ph">In the catalog, not on this node yet</div>'+L.available.map(a=>`<div class="mav"><span><b>${esc(a.name)}</b><small>about ${a.ram_gb} GB${mFit(a.fit)}${a.hosted?` · needs ${a.disk_gb} GB of disk${a.disk_ok?'':' (not free)'}${a.license?` · ${esc(a.license)} licence`:''}`:' · coming soon'}</small></span>${a.hosted&&a.fit!=='assist'&&a.disk_ok&&!(ad&&ad.state==='running')?`<button class="btn" type="button" data-madd="${escA(a.key)}">Add</button>`:''}</div>`).join('');
 else if(L.models.length===1)h+='<div class="ph">Add another in <a href="settings">Settings</a>, then pick it here.</div>';
 if(!L.can_switch&&L.why_not&&L.models.length>1)h+=`<div class="why">${esc(L.why_not)}</div>`;
 h+=mExp(L);if(M.err)h+=mErr();
-const m=M.confirm&&L.models.find(x=>x.id===M.confirm);
-if(m)h+=`<div class="mconf">Switch to <b>${esc(m.name)}</b>? This node restarts to load it, so replies are unavailable for a little while and a reply being written now stops. Your chats are kept.<div class="row2"><button class="btn primary" type="button" data-mgo="${escA(m.id)}">Switch and restart</button><button class="btn" type="button" data-mcancel="1">Cancel</button></div></div>`;
-return h}
+return h+mConf(L)}
+/* a model that needs the linked computers switches them too */
+function mWith(m,L){const n=(L.linked||[]).map(d=>d.title);if(m.fit!=='mesh'||!n.length)return '';
+const all=n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n[0];
+return `This model needs more than one of your computers, so ${all} ${n.length>1?'switch to it and restart':'switches to it and restarts'} too. `}
+/* asked before a switch, in the picker and in Settings */
+function mConf(L){const m=M.confirm&&L.models.find(x=>x.id===M.confirm);
+return m?`<div class="mconf">Switch to <b>${esc(m.name)}</b>? This node restarts to load it, so replies are unavailable for a little while and a reply being written now stops. ${esc(mWith(m,L))}Your chats are kept.<div class="row2"><button class="btn primary" type="button" data-mgo="${escA(m.id)}">Switch and restart</button><button class="btn" type="button" data-mcancel="1">Cancel</button></div></div>`:''}
 /* the Experimental switch and the models it reveals: in the picker, and in Settings */
-function mExp(L){if(!(L.experimental||[]).length)return '';let h=`<div class="xrow"><span><b id="xlab">Experimental</b><small>Models still being tried out. They can be slower or wrong.</small></span><button class="xsw" type="button" role="switch" aria-checked="${!!M.xon}" aria-labelledby="xlab" data-xtoggle="1"></button></div>`;
-if(M.xon)h+=L.experimental.map(x=>`<button class="mopt" type="button" role="menuitemradio" aria-checked="${M.x===x.id}" data-xmodel="${escA(x.id)}"><span class="ck" aria-hidden="true">${M.x===x.id?'✓':''}</span><span><b>${esc(x.name)}</b><small>${esc(x.note)}${M.x===x.id?' · in use':''}</small></span></button>${x.accepted?`<div class="mvar"><a href="${escA(x.source)}" target="_blank" rel="noopener noreferrer">Source</a> · ${esc(x.license)} · <button class="lnk" type="button" data-vdrop="${escA(x.id)}">Remove</button></div>`:''}`).join('');return h}
+function mExp(L){const sw=x=>x.switch_to&&L.can_switch&&M.state!=='restarting';if(!(L.experimental||[]).length)return '';let h=`<div class="xrow"><span><b id="xlab">Experimental</b><small>${L.experimental.length} more still being tried out. They can be slower or wrong.</small></span><button class="xsw" type="button" role="switch" aria-checked="${!!M.xon}" aria-labelledby="xlab" data-xtoggle="1"></button></div>`;
+if(M.xon)h+=L.experimental.map(x=>`<button class="mopt" type="button" role="menuitemradio" aria-checked="${M.x===x.id}" data-xmodel="${escA(x.id)}"${x.why&&!sw(x)?' disabled':''}><span class="ck" aria-hidden="true">${M.x===x.id?'✓':''}</span><span><b>${esc(x.name)}</b><small>${esc(x.note)}${M.x===x.id?' · in use':''}${x.why?`<br>${esc(x.why)}${sw(x)?' Click to switch.':''}`:''}</small></span></button>${x.accepted?`<div class="mvar"><a href="${escA(x.source)}" target="_blank" rel="noopener noreferrer">Source</a> · ${esc(x.license)} · <button class="lnk" type="button" data-vdrop="${escA(x.id)}">Remove</button></div>`:''}`).join('');return h}
 const mErr=()=>`<div class="why" role="alert">${esc(M.err)}</div>`;
 /* in Settings: the owner's page lists the models itself (settings.html) */
-function sModel(){return !OWNER?mHTML():!M.list?'':mVar(M.terms)?mHTML():mExp(M.list)+(M.err?mErr():'')}
+function sModel(){return !OWNER?mHTML():!M.list?'':mVar(M.terms)?mHTML():mExp(M.list)+mConf(M.list)+(M.err?mErr():'')}
 /* what the owner reads and accepts before an abliterated model's first use */
 function mTerms(x){const t=M.list.variant_terms||{text:[]};return `<div class="mconf vform" role="group" aria-labelledby="vth"><b id="vth" tabindex="-1">Before you use ${esc(x.name)}</b><ul class="vterms">${t.text.map(s=>`<li>${esc(s)}</li>`).join('')}</ul><small>${esc(x.note)} ${esc(x.license)} licence. <a href="${escA(x.source)}" target="_blank" rel="noopener noreferrer">Source</a></small><label class="vagree"><input type="checkbox" id="vagree"> I am an adult, I have read this and I accept it.</label><div class="row2"><button class="btn primary" type="button" data-vgo="${escA(x.id)}" disabled>Accept and use</button><button class="btn" type="button" data-mcancel="1">Cancel</button></div></div>`}
 async function mVariant(id,accept){M.err='';try{const r=await fetch('api/models/variant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,accept,terms:(M.list.variant_terms||{}).version})});
@@ -1062,21 +1179,22 @@ const b=document.querySelector('.open [data-xtoggle],#settings:not([hidden]) [da
 const ag=e.target.closest('#vagree');if(ag){ag.closest('.mconf').querySelector('[data-vgo]').disabled=!ag.checked;return}
 const vg=e.target.closest('[data-vgo]');if(vg){vg.disabled=true;vg.textContent='Getting it…';mVariant(vg.dataset.vgo,true);return}
 const vd=e.target.closest('[data-vdrop]');if(vd){vd.disabled=true;mVariant(vd.dataset.vdrop,false);return}
-const xo=e.target.closest('[data-xmodel]');if(xo){const id=xo.dataset.xmodel,v=mVar(id);M.err='';if(v&&!v.accepted){M.terms=id;mRenderAll();const b=document.querySelector('.open #vth,#settings:not([hidden]) #vth');if(b)b.focus();return}M.terms=null;mX(id);mRenderAll();return}
+const xo=e.target.closest('[data-xmodel]');if(xo){const id=xo.dataset.xmodel,v=mVar(id);M.err='';if(v&&v.why){M.confirm=v.switch_to;mRenderAll();const g=document.querySelector('.open [data-mgo],#settings:not([hidden]) [data-mgo]');if(g)g.focus();return}if(v&&!v.accepted){M.terms=id;mRenderAll();const b=document.querySelector('.open #vth,#settings:not([hidden]) #vth');if(b)b.focus();return}M.terms=null;mX(id);mRenderAll();return}
 const o=e.target.closest('[data-model]');if(o&&!o.disabled){if(M.x&&M.list&&M.list.active===o.dataset.model){mX('');mRenderAll();return}M.confirm=o.dataset.model;M.err='';mRenderAll();const g=document.querySelector('.open [data-mgo],#settings:not([hidden]) [data-mgo]');if(g)g.focus();return}
 const ad=e.target.closest('[data-madd]');if(ad){ad.disabled=true;mAdd(ad.dataset.madd);return}
 if(e.target.closest('[data-mcancel]')){M.confirm=null;M.terms=null;mRenderAll();return}const go=e.target.closest('[data-mgo]');if(go)mSwitch(go.dataset.mgo)}
 $('#mmenu').addEventListener('click',e=>{e.stopPropagation();mClick(e)});$('#smodel').addEventListener('click',mClick);
 document.addEventListener('click',e=>{if($('#mmenu').classList.contains('open')&&!$('#mpick').contains(e.target))mClose()});
-async function mSwitch(id){M.confirm=null;M.err='';try{const r=await fetch('api/models/switch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+async function mSwitch(id){const mesh=M.list&&(M.list.models.find(m=>m.id===id)||{}).fit==='mesh';M.confirm=null;M.err='';if(mesh){mRenderAll();attNote('Asking your other computers…')}try{const r=await fetch('api/models/switch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
 const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));if(!j.restarting){mRenderAll();return}
-if(ctrl)ctrl.abort();vStop();mX('');M.state='restarting';M.target=id;M.targetName=j.name;mClose();if(sOn())sGo(false);mPill();attNote(j.message||'Restarting…');mWait()}
-catch(e){M.err='Not switched: '+e.message;mRenderAll()}}
-async function mWait(){const t0=Date.now();for(;;){await new Promise(r=>setTimeout(r,1500));
+if(ctrl)ctrl.abort();vStop();mX('');M.state='restarting';M.target=id;M.targetName=j.name;M.left=(j.left_out||[]).map(d=>`${d.title} ${d.why}.`).join(' ');M.mesh=j.fit==='mesh';mClose();if(sOn())sGo(false);mPill();attNote(j.message||'Restarting…');mWait()}
+catch(e){M.err='Not switched: '+e.message;if(mesh)attNote(M.err,20000);mRenderAll()}}
+async function mWait(){const t0=Date.now(),n=M.wait=(M.wait||0)+1;   /* another model can be picked while this one loads: the newest wait counts */
+for(;;){await new Promise(r=>setTimeout(r,1500));if(n!==M.wait)return;
 try{const i=await (await fetch('api/info',{cache:'no-store'})).json();if(i.model_id===M.target){info=i;break}}catch(e){}
 if(Date.now()-t0>240000){M.state='';M.err='The node has not come back after 4 minutes. Check it with: brahma status, then brahma logs';mPill();attNote(M.err);return}}
 M.state='loading';M.offline=false;mPill();try{await fetch('api/models/warm',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})}catch(e){}
-M.state='';M.list=null;await loadInfo();attNote(`${M.targetName} is loaded and answering.`)}
+if(n!==M.wait)return;M.state='';M.list=null;await loadInfo();attNote(M.mesh?`This computer is back with ${M.targetName}. Your other computers may still be loading it, so the first reply can take longer.${M.left?' Left out: '+M.left:''}`:`${M.targetName} is loaded and answering.`,M.mesh?20000:6000)}
 /* -- settings (the cog at the bottom of the chats pane) -- */
 /* a view beside the chats pane. The owner's has the address /settings (the same page, opened there), so Back, a
    reload and links work; a member's or a phone's has only the chat's own settings, and no address. */
@@ -1134,23 +1252,24 @@ pLoad().then(()=>{const has=id=>P.chats.some(c=>c.id===id),r=agRuns().find(r=>r.
 const GEN_RE=/^\/(image|imagine|draw|video|speak|say|music)(\s+|$)/i;
 const GEN_CMD={image:['image','image'],imagine:['image','image'],draw:['image','image'],video:['video','video'],speak:['audio','speech'],say:['audio','speech'],music:['audio','music']};
 const GEN_VERB={image:'Drawing',video:'Filming',speech:'Speaking',music:'Composing'};
-let GEN={tasks:{}};
-fetch('api/generate').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.status){GEN=j.status;const t=Object.keys(GEN.tasks||{}).filter(k=>GEN.tasks[k].available||((GEN.remote_hosts||{})[k]||[]).length);
+let GEN={tasks:{}};const genCan=k=>GEN.tasks[k].available||((GEN.remote_hosts||{})[k]||[]).length;
+fetch('api/generate').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.status){GEN=j.status;const t=Object.keys(GEN.tasks||{}).filter(genCan);
 if(t.length)input.placeholder='Message Brahma… ('+t.map(k=>'/'+(k==='speech'?'speak':k)).join(' ')+' to make it on this machine)'}}).catch(()=>{});
 function genArgs(task,s){let m;const r={};if((task==='image'||task==='video')&&(m=/^(\d{3,4})(?:\s*[x×]\s*(\d{3,4}))?\s+/.exec(s))){r.width=+m[1];r.height=+(m[2]||m[1]);s=s.slice(m[0].length)}
 else if(task==='music'&&(m=/^(\d{1,3})\s*s?\s+/.exec(s))){r.seconds=+m[1];s=s.slice(m[0].length)}r.prompt=s.trim();return r}
 /* -- reactions: like, love, dislike, done, laugh, thanks or ship a message; one per message, saved with the chat (chats.py), never sent to the model -- */
 const RX=[['like','\u{1F44D}','Like'],['love','\u2764\uFE0F','Love'],['dislike','\u{1F44E}','Dislike'],['done','\u2705','Done'],['laugh','\u{1F602}','Laugh'],['thanks','\u{1F64F}','Thanks'],['ship','\u{1F680}','Ship']];
 function rxHTML(r){return `<div class="rx${r?' set':''}"><span class="rxg" role="group" aria-label="React to this message">${RX.map(([k,e,l])=>`<button type="button" data-rx="${k}" aria-label="${l}" title="${l}" aria-pressed="${r===k}">${e}</button>`).join('')}</span></div>`}
-function rxBind(el,m){if(!el||!m)return;el._m=m;if(!el.querySelector(':scope>.rx')){el.insertAdjacentHTML('beforeend',rxHTML(m.reaction));mmBind(el)}}
+function rxBind(el,m){if(!el||!m)return;el._m=m;mEl.set(m,el);reBar(el,m);if(!el.querySelector(':scope>.rx')){el.insertAdjacentHTML('beforeend',rxHTML(m.reaction));mmBind(el);el.lastElementChild.insertAdjacentHTML('afterbegin',`<span class="ra">${MA.copy}${m.role==='user'?MA.edit:MA.retry}</span>`)}vsBar(el,m)}
 thread.addEventListener('click',e=>{const b=e.target.closest('.rx [data-rx]'),el=b&&b.closest('.msg'),m=el&&el._m;if(!m)return;
 const k=b.dataset.rx;if(m.reaction===k)delete m.reaction;else m.reaction=k;const bar=b.closest('.rx');bar.classList.toggle('set',!!m.reaction);
 bar.querySelectorAll('[data-rx]').forEach(x=>{x.setAttribute('aria-pressed',String(x.dataset.rx===m.reaction));x.classList.remove('rxpop')});
 if(m.reaction){void b.offsetWidth;b.classList.add('rxpop')}cSave()});
-/* -- message menu: Copy and Select text for one message. Opened by its "..." button (shown on hover or focus), a right click,
+/* -- message menu: Copy, Select text, Edit, Retry and Delete for one message. Opened by its "..." button (shown on hover or focus), a right click,
    or a long press on a touch screen (about 500 ms; a touch that moves or scrolls cancels it). Uses pmOpen, so arrow keys move,
-   Escape closes and focus returns to the "..." button. More items (Reply) go in MM_ITEMS; f gets the message element and its history entry. -- */
-const MM_ITEMS=[{t:'Copy',f:(el,m)=>mmCopy(el,m)},{t:'Select text',f:el=>mmSelect(el)}];
+   Escape closes and focus returns to the "..." button. -- */
+const mmItems=m=>[{t:'Copy',f:mmCopy},{t:'Select text',f:mmSelect},{t:'Reply',f:mReply},...(m.role==='user'?[{t:'Edit',f:mEdit}]:[]),{t:'Retry',f:mRetry},
+...(m.versions?[{t:'Delete this version',cls:'del',f:mCut},{t:'Delete every version',cls:'del',f:mDelete}]:[{t:'Delete',cls:'del',f:mDelete}])];
 function mmBind(el){const bar=el.querySelector(':scope>.rx');if(bar&&!bar.querySelector('.mm'))bar.insertAdjacentHTML('beforeend','<button type="button" class="mm" aria-label="Message options" aria-haspopup="menu" aria-expanded="false" title="Message options">⋯</button>')}
 const mmText=m=>m.role==='assistant'?m.content:(m.display||m.content);
 function mmNote(el,t){const n=document.createElement('span');n.className='mmnote';n.setAttribute('role','status');n.textContent=t;el.appendChild(n);setTimeout(()=>n.remove(),1500)}
@@ -1163,7 +1282,8 @@ ok=document.execCommand('copy')}catch(e){}a.remove();if(back&&back.focus)back.fo
 mmNote(el,ok?'Copied':'Could not copy')}
 function mmSelect(el){const t=el.querySelector(':scope .txt, :scope .b');if(!t)return;const r=document.createRange();r.selectNodeContents(t);const s=getSelection();s.removeAllRanges();s.addRange(r)}
 function mmOpen(el,toggle){const btn=el&&el._m&&el.querySelector(':scope>.rx .mm');if(!btn)return;if(pm&&pm.btn===btn){if(toggle)pmClose();return}
-pmOpen(btn,MM_ITEMS.map(it=>({t:it.t,f:()=>{it.f(el,el._m);btn.focus()}})))}
+pmOpen(btn,mmItems(el._m).map(it=>({t:it.t,cls:it.cls,f:()=>{btn.focus();it.f(el,el._m)}})))}
+thread.addEventListener('click',e=>{const b=e.target.closest('.rx [data-ma]'),el=b&&b.closest('.msg');if(el&&el._m)({copy:mmCopy,edit:mEdit,retry:mRetry,prev:(el,m)=>vsGo(el,m,-1),next:(el,m)=>vsGo(el,m,1)})[b.dataset.ma](el,el._m)});
 thread.addEventListener('click',e=>{const b=e.target.closest('.mm');if(b)mmOpen(b.closest('.msg'),true)});
 thread.addEventListener('contextmenu',e=>{const el=e.target.closest&&e.target.closest('#thread>.msg');if(!el||!el._m)return;
 if(e.target.closest('a,img,video,audio'))return;   /* links and media keep the system menu (copy link, save image) */
@@ -1178,14 +1298,107 @@ thread.addEventListener('touchmove',e=>{const t=e.touches[0];if(mmPress&&t&&Math
 thread.addEventListener('touchend',mmCancel,{passive:true});thread.addEventListener('touchcancel',mmCancel,{passive:true});
 scroller.addEventListener('scroll',mmCancel,{passive:true});
 
-async function genSubmit(q,it,sent){const cmd=GEN_RE.exec(q)[1].toLowerCase(),[modality,task]=GEN_CMD[cmd];let ok=true;const req=Object.assign({modality,task},genArgs(task,q.replace(GEN_RE,'')));
-if(!req.prompt){attNote(task==='speech'?'Say what to read: /speak Hello from Brahma':'Say what to make: /'+cmd+' a lighthouse at dusk');if(it)qDrain(true);else{input.value=[q,input.value].filter(Boolean).join('\n\n');atts=sent.concat(atts);renderAtts();autosize()}return}
-if(!history.length){thread.innerHTML='';document.body.classList.add('has-msgs')}
-const src=task==='image'?(sent||[]).find(a=>/^image\//.test(a.mime||'')):null;
-const uo={role:'user',content:q};history.push(uo);
+/* -- edit, retry and delete. `history` is the version of the chat on show. An edited message, or a reply that was asked for
+   again, holds the others as `versions` (chats.rs): {at, tails}, each tail that message and all that followed it. So what
+   was written is never lost, and a model is only given the version on show. What Tools did is not undone by any of this. -- */
+const mI=d=>`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`,
+mBtn=(k,t,d)=>`<button type="button" data-ma="${k}" aria-label="${t}" title="${t}">${mI(d)}</button>`,
+MA={copy:mBtn('copy','Copy','M9 9h11v11H9zM5 15H4V4h11v1'),edit:mBtn('edit','Edit','M4 20h4L19 9l-4-4L4 16zM13 7l4 4'),retry:mBtn('retry','Retry','M20 11a8 8 0 1 0-2.3 6.7M20 4v7h-7')};
+const mEl=new WeakMap(),mSent=new WeakMap();   /* a message's element, and the files it would be asked with again: only this page has them */
+function mBlank(m){const el=document.createElement('div');el.className='msg asst';el.innerHTML='<div class="txt"><span class="cursor"></span></div><div class="meta"></div><div class="trace"></div>';rxBind(el,m);return el}
+/* a saved message as the thread shows it; one that is on the page already keeps its element, with its pictures and its trace */
+function mShown(m){let el=mEl.get(m);if(el){vsBar(el,m);reBar(el,m);return el}el=document.createElement('div');el.className='msg '+(m.role==='user'?'user':'asst');
+el.innerHTML=m.role==='user'?`<div class="b">${esc(m.display||m.content)}</div>`:`${agSaved(m,'steps')}<div class="txt">${m.content?md(m.content):'<p class="hint">No reply was written.</p>'}</div>${agSaved(m,'changed')}<div class="meta">${m.privacy==='mesh'?'<span class="pv mesh">Mesh · outside operators computed part of this reply</span>':''}</div><div class="trace"></div>`;
+rxBind(el,m);if(m.run&&agRuns().some(r=>!r.live&&r.run===m.run))agUndo(el,m,m.run);return el}
+function mDraw(){const top=scroller.scrollTop;thread.replaceChildren(...history.map(mShown));scroller.scrollTop=top;reShow()}
+const mGone=()=>thread.querySelector('.gone')?.remove();
+/* the files in a message are text in front of what was typed (context.rs attach_to_messages): [that text, what was typed] */
+function mSplit({content:c,display:d}){if(d==null||d===c)return['',c];if(d&&c.endsWith('\n\n'+d))return[c.slice(0,-d.length),d];
+const i=c.lastIndexOf('</attachment>')+13;return i<13?['',c]:[c.slice(0,i)+'\n\n',c.slice(i+2)]}
+const mHas=(u,kind)=>new RegExp(`<attachment [^>]*kind="${kind}"`).test(mSplit(u)[0]);
+const vsDepth=l=>Math.max(0,...l.map(m=>m.versions?1+Math.max(...m.versions.tails.map(vsDepth)):0)),VS_DEEP=20;   /* chats.rs MAX_VERSION_DEPTH */
+function vsBar(el,m){const bar=el.querySelector(':scope>.rx'),v=m.versions;bar.querySelector('.vs')?.remove();bar.classList.toggle('ver',!!v);if(!v)return;const n=v.tails.length+1;
+bar.insertAdjacentHTML('afterbegin',`<span class="vs" role="group" aria-label="Version ${v.at+1} of ${n}">${mBtn('prev','Previous version','M15 6l-6 6 6 6')}<span>${v.at+1} / ${n}</span>${mBtn('next','Next version','M9 6l6 6-6 6')}</span>`);
+bar.querySelector('[data-ma=prev]').disabled=!v.at;bar.querySelector('[data-ma=next]').disabled=v.at===n-1}
+/* the chat goes on from place i with `head`; what was there becomes another version. A reply that never began isn't kept */
+function vsFork(i,head){const old=history.splice(i),h=old[0];if(h){const v=h.versions,all=v?[...v.tails]:[];delete h.versions;
+if(old.length>1||h.role==='user'||h.notes||h.content&&h.content!=='Stopped.')all.splice(v?v.at:0,0,old);if(all.length)head.versions={at:all.length,tails:all}}history.push(head)}
+function vsShow(i,j){const old=history.splice(i),{at,tails}=old[0].versions,all=[...tails];delete old[0].versions;all.splice(at,0,old);
+const now=all.splice(j,1)[0];now[0].versions={at:j,tails:all};history.push(...now)}
+/* where message m is now, or -1: a reply is being written, or the chat went on in another window and m is no longer there */
+async function mAt(el,m){let i=history.indexOf(m);if(!busy&&!checking)try{await cFresh()}catch(e){}
+if(busy||checking){mmNote(el,'Wait for the reply to finish, or stop it');return -1}
+if(history[i]!==m&&(i<0||history[i]?.role!==m.role||history[i].content!==m.content)){attNote('This chat went on in another window or on another device, and what it says now is shown here.');i=-1}return i}
+async function vsGo(el,m,d){const i=await mAt(el,m),v=history[i]?.versions,j=v&&v.at+d;if(!v||j<0||j>v.tails.length)return;ofDrop();
+vsShow(i,j);if(vsDepth(history)>VS_DEEP){vsShow(i,v.at);return mmNote(mEl.get(history[i]),'Too many versions inside each other')}
+mDraw();cSave();const now=mEl.get(history[i]);now.scrollIntoView({block:'nearest'});(now.querySelector(`[data-ma=${d<0?'prev':'next'}]:enabled`)||now.querySelector('.vs button:enabled')).focus({preventScroll:true})}
+/* asks again from place i of the chat, where the reply was: after `u`, or after `nu`, which replaces u */
+async function mAgain(u,nu){const at=history.indexOf(u),i=nu?at:at+1,q=mSplit(nu||u)[1],gen=GEN_RE.test(q)?genReq(q):null;if(GEN_RE.test(q)&&!gen)return false;
+if(1+vsDepth(history.slice(i))>VS_DEEP){attNote('This chat has too many versions inside each other. Go on in a new chat.');return false}
+const sent=mSent.get(u)||[],lost=(u.pictures||[]).filter(n=>!sent.some(a=>a.name===n));
+if(lost.length&&!await ask(`${lost.map(n=>`“${n}”`).join(', ')} ${lost.length>1?'are':'is'} not kept with the chat, so Brahma can’t look at ${lost.length>1?'them':'it'} again. Go on without ${lost.length>1?'them':'it'}?`,{ok:'Go on'}))return false;
+if(busy||checking||history[at]!==u){attNote('Something else was sent first. Try again when its reply has finished.');return false}
+ofDrop();mGone();V.ask=V.back=null;const ao={role:'assistant',content:''},m=mBlank(ao);
+if(nu){if(lost.length)delete nu.pictures;mSent.set(nu,sent);vsFork(i,nu);const el=mShown(nu),chips=mEl.get(u)?.querySelector('.atts');if(chips){const c=document.createElement('div');const b=el.querySelector('.b');c.className='ucol';b.before(c);c.append(chips.cloneNode(true),b)}history.push(ao)}
+else{if(lost.length)delete u.pictures;vsFork(i,ao)}
+mDraw();const b=nu||u;if(gen)genRun(m,ao,gen,sent.find(a=>/^image\//.test(a.mime||'')));
+else answer(m,ao,q||mmText(b),sent,{on:AG.on,auto:AG.auto,files:/<attachment (?![^>]*kind="(camera|sound)")/.test(mSplit(b)[0]),event:q.startsWith('(Camera) ')});return true}
+const mTools=m=>(m?.notes||[]).some(n=>n.kind==='steps');
+async function mRetry(el,m){let i=await mAt(el,m);if(i<0)return;if(history[i].role==='assistant')i--;const u=history[i];
+if(u?.role!=='user')return mmNote(el,'The message it answered was deleted');
+if(mTools(history[i+1])&&!await ask('This reply used Tools. Trying again can do the same things a second time, and what they changed stays changed.',{ok:'Try again'}))return;
+return mAgain(u)}
+/* the message turns into a text box in its place; Enter sends it, Escape puts it back */
+function mEdit(el,m){if(busy)return void mmNote(el,'Wait for the reply to finish, or stop it');if(el.querySelector('.med'))return;const [files,was]=mSplit(m),later=history.slice(history.indexOf(m)+1);
+el.classList.add('editing');el.insertAdjacentHTML('beforeend',`<div class="med"><textarea rows="1" aria-label="Edit your message"></textarea><div class="row2"><p class="hint">${files||m.pictures?'Its files stay with it. ':''}${later.length?'The chat goes on from here. The arrows bring back this version and its replies.':'The arrows bring back this version.'}${later.some(mTools)?' What Tools changed stays changed.':''}</p><button class="btn" type="button" data-e="no">Cancel</button><button class="btn go" type="button" data-e="go">Send</button></div></div>`);
+const box=el.querySelector('.med'),t=box.querySelector('textarea'),go=box.querySelector('.go'),size=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px';go.disabled=!t.value.trim()&&!files&&!m.pictures},
+end=()=>{box.remove();el.classList.remove('editing')};let sending=false;
+const send=async()=>{if(go.disabled||sending)return;if(busy||checking)return void attNote('Wait for the reply to finish, or stop it.');sending=true;const said=t.value.trim();end();
+const back=()=>{if(!el.isConnected){input.value=vJoin(input.value.trim(),said);autosize();input.focus();return}mEdit(el,m);const n=el.querySelector('.med textarea');n.value=said;n.dispatchEvent(new Event('input'))};
+const i=await mAt(el,m);if(i<0)return back();const u=history[i],nu={role:'user',content:files+said};if(!said)nu.content=files.trimEnd();
+if(files||u.pictures)nu.display=said||(u.display!==was?u.display:u.pictures?.join(', '))||'Files';if(u.pictures)nu.pictures=u.pictures;if(u.seen)nu.seen=true;if(u.re)nu.re=u.re;if(!await mAgain(u,nu))back()};
+t.value=was;t.oninput=size;size();t.focus();t.setSelectionRange(was.length,was.length);
+t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end();el.querySelector('[data-ma=edit]').focus()}};
+box.onclick=e=>{const b=e.target.closest('[data-e]');if(b?.dataset.e==='go')send();else if(b){end();el.querySelector('[data-ma=edit]').focus()}}}
+/* one message goes, here and in the saved chat, and what follows it stays. Undo is there until something else is done */
+const mDelete=(el,m)=>mRemove(el,m,i=>{const every=!!history[i].versions;history.splice(i,1);return every?'Every version of the message was deleted.':'Message deleted.'}),
+mCut=(el,m)=>mRemove(el,m,i=>{const {at,tails}=history[i].versions,j=Math.min(at,tails.length-1),n=history.splice(i).length-1,rest=tails.filter((_,k)=>k!==j),now=tails[j];
+if(rest.length)now[0].versions={at:j,tails:rest};history.push(...now);return `Version deleted${n?`, with the ${n===1?'message':n+' messages'} after it`:''}.`});
+async function mRemove(el,m,cut){const i=await mAt(el,m);if(i<0)return;ofDrop();const h=history,was=h.slice(),said=cut(i),then=h[i],title=P.chats.find(c=>c.id===h.id)?.title;
+/* a chat named after a message that went is named again; every version of m went when what follows it stayed */
+const gone=[was,...(was[i].versions&&then===was[i+1]?was[i].versions.tails.map(t=>[...was.slice(0,i),...t]):[])].map(cTitle),name=!was.slice(0,i).some(m=>m.role==='user')&&gone.includes(title)?cTitle(h):title;
+const put=t=>{mDraw();cSave();if(h.id&&name!==title)saving=saving.then(()=>cApi({op:'rename',id:h.id,title:t})).catch(e=>attNote(e.message))};put(name);
+const row=document.createElement('div');row.className='gone';row.setAttribute('role','status');row.innerHTML=`${esc(said)} <button type="button">Undo</button>`;thread.insertBefore(row,then?mEl.get(then):null);
+const b=row.querySelector('button');b.focus({preventScroll:true});b.onclick=()=>{if(busy||history!==h)return;if(then&&!was.includes(then))delete then.versions;h.splice(0,h.length,...was);put(title);mEl.get(was[i]).querySelector('.mm').focus({preventScroll:true})}}
+/* -- Reply: a message can quote an earlier one. Its `re` is {to: that message, excerpt: its first 200 characters}. The quote is shown and
+   sent only while that message is in the version of the chat on show: deleting a message takes its quotes along, and Undo brings them back. -- */
+let RE=null;   /* what the message being written answers */
+const reAt=(l,m)=>m.re?l.indexOf(m.re.to):-1,
+reQuote=(l,m)=>{const i=reAt(l,m);return i>=0&&i<l.indexOf(m)?m.re.excerpt.replace(/^/gm,'> ')+'\n\n':''},
+reLine=t=>(t.split('\n').map(l=>l.replace(/^[\s#>]+|[*`]+/g,'').trim()).find(Boolean)||t).slice(0,200),   /* its first line, without the marks of Markdown */
+reWho=m=>m.role==='user'?'yourself':'Brahma';
+/* the chat may have been read again since: the same message has another object then */
+function reNow(re,quiet){if(!re||history.includes(re.to))return re;const to=history.findLast(m=>m.role===re.to.role&&m.content===re.to.content);if(to)return{to,excerpt:re.excerpt};
+if(!quiet)attNote('The message you replied to is no longer in this chat, so yours was sent without the quote.');return null}
+function reSet(re){RE=re;reShow()}
+function reShow(){const on=RE&&history.includes(RE.to);$('#replying').innerHTML=on?`<div id="reply-strip" role="group" aria-label="Reply"><span class="rl">Replying to ${reWho(RE.to)}: <span class="reply-label">${esc(reLine(RE.excerpt))}</span></span><button class="ax cancel" type="button" aria-label="Cancel the reply" title="Cancel">×</button></div>`:'';autosize()}
+$('#replying').onclick=e=>{if(e.target.closest('.cancel')){reSet(null);input.focus()}};
+function mReply(el,m){const t=mmText(m).trim();if(!t||busy&&m===history[history.length-1])return mmNote(el,busy?'Still writing…':'There is nothing to quote');reSet({to:m,excerpt:[...t].slice(0,200).join('')});input.focus()}
+/* the quote above a message; a click goes to the message it is from */
+function reBar(el,m){el.querySelector(':scope>.rq')?.remove();const i=reAt(history,m);if(i<0)return;const t=reLine(m.re.excerpt);
+el.insertAdjacentHTML('afterbegin',`<button class="rq" type="button" title="${escA(m.re.excerpt)}" aria-label="In reply to ${reWho(m.re.to)}: ${escA(t)}. Go to that message">${mI('M20 20v-5a6 6 0 0 0-6-6H4m5-5L4 9l5 5')}<span>${esc(t)}</span></button>`)}
+thread.addEventListener('click',e=>{const el=e.target.closest('.rq')?.closest('.msg'),to=el&&mEl.get(el._m.re.to);if(!to)return;
+to.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});to.classList.add('found');clearTimeout(to._f);to._f=setTimeout(()=>to.classList.remove('found'),1600)});
+async function genSubmit(q,it,sent,re){const req=genReq(q);if(!req){if(it)qDrain(true);else{input.value=[q,input.value].filter(Boolean).join('\n\n');atts=sent.concat(atts);if(re)reSet(re);renderAtts();autosize()}return}
+if(!history.length){thread.innerHTML='';document.body.classList.add('has-msgs')}mGone();
+const src=req.task==='image'?(sent||[]).find(a=>/^image\//.test(a.mime||'')):null;
+const uo={role:'user',content:q};if(re)uo.re=re;if(src){uo.pictures=[src.name];mSent.set(uo,[src])}history.push(uo);
 thread.insertAdjacentHTML('beforeend',`<div class="msg user"><div class="ucol">${src?`<div class="atts">${attChips([src],false)}</div>`:''}<div class="b">${esc(q)}</div></div></div>`);rxBind(thread.lastElementChild,uo);
-const m=document.createElement('div');m.className='msg asst';m.innerHTML='<div class="txt"></div><div class="meta"></div>';thread.appendChild(m);
-const txt=m.querySelector('.txt'),meta=m.querySelector('.meta'),turn={role:'assistant',content:''};history.push(turn);rxBind(m,turn);
+const turn={role:'assistant',content:''},m=mBlank(turn);history.push(turn);thread.appendChild(m);return genRun(m,turn,req,src)}
+/* what a /command asks for, or null when it says nothing to make */
+function genReq(q){const cmd=GEN_RE.exec(q)[1].toLowerCase(),[modality,task]=GEN_CMD[cmd],req=Object.assign({modality,task},genArgs(task,q.replace(GEN_RE,'')));
+if(req.prompt)return req;attNote(task==='speech'?'Say what to read: /speak Hello from Brahma':'Say what to make: /'+cmd+' a lighthouse at dusk');return null}
+async function genRun(m,turn,req,src){const {task}=req,txt=m.querySelector('.txt'),meta=m.querySelector('.meta');let ok=true;
 const t0=Date.now(),tick=()=>{txt.innerHTML=`<span class="think"><i class="spark">✻</i><span class="tw">${GEN_VERB[task]} on this machine…</span><span class="ts">${Math.floor((Date.now()-t0)/1000)}s</span></span>`};tick();const iv=setInterval(tick,500);
 setBusy(true);ctrl=new AbortController();scrollDown();
 try{if(src){await src.preview;req.image_b64=src.b64}
@@ -1203,11 +1416,11 @@ clearInterval(iv);setBusy(false);ctrl=null;cSave();scrollDown(true);if(!V.held)i
    api/chat. The page follows the run's events and shows its steps, its questions and what it changed. An answer is only
    ever a click on a question's own buttons. Everything in an event is untrusted: it goes through agT and is escaped.
    With Tools off none of this asks the node anything. Runs are for the owner on this computer, so other addresses
-   (a phone, the team) do not see the switch. -- */
-const AG={here:/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname),on:false,auto:false,names:[],id:ls.get('brahma.agent')||'brahma',list:null,err:''},
+   (a phone, the team) do not see the switch. A paired phone can still look something up (phone.py LOOK_UP). -- */
+const AG={here:/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname),look:false,on:false,auto:false,names:[],id:ls.get('brahma.agent')||'brahma',list:null,err:''},
 AG_NAMES={brahma:'Brahma',hermes:'Hermes',opencode:'OpenCode'},
 AG_WANT={look_up:'look something up',read_files:'read files',write_files:'create or change files',run_commands:'run a command',use_app:'use an app on this computer',send:'send something in your name',delete:'delete something',spend:'spend money'},
-AG_KEEP={read_files:'Allow for this folder',write_files:'Allow for this folder',run_commands:'Allow for this folder',use_app:'Always allow this app'},   /* only these can be allowed for good; anything else asks every time */
+AG_KEEP={read_files:'Allow for this folder',write_files:'Allow for this folder',run_commands:'Allow for this folder',use_app:'Always allow this app'},   /* only these, and reading a website's pages, can be allowed for good; anything else asks every time */
 AG_MARK={running:'•',done:'✓',failed:'✕',refused:'–',stopped:'–'},AG_CAP=20000;
 /* text from a run as it may be shown: colour codes go, and characters that hide or reorder text are spelled out */
 const agT=s=>String(s??'').replace(/\r\n/g,'\n').replace(/\x1b\[[0-9;?]*[A-Za-z]/g,'').replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f\u061c\u200b\u200e\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g,c=>'⟨'+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0')+'⟩'),
@@ -1215,7 +1428,7 @@ agLine=s=>agT(s).replace(/\s+/g,' ').trim(),agE=s=>escA(agT(s)),agName=id=>agLin
 agN=(n,w)=>`${n} ${w}${n===1?'':'s'}`,agCut=s=>s.length>AG_CAP?s.slice(0,AG_CAP)+'\n… cut here':s;
 async function agPost(op,body){const r=await fetch('api/agent/'+op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(agLine(j.error||j.message||'HTTP '+r.status));return j}
-/* the runs this browser started: {run, chat, n: the reply's place, agent, live}. A live one is followed again when its chat opens;
+/* the runs this browser started: {run, chat, agent, live}; the reply has its run's id. A live one is followed again when its chat opens;
    a finished one stays while it can be undone */
 function agRuns(){try{const a=JSON.parse(ls.get('brahma.runs')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function agPut(r){ls.set('brahma.runs',JSON.stringify([r,...agRuns().filter(x=>x.run!==r.run)].slice(0,20)))}
@@ -1239,7 +1452,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#agmenu,#agbtn'))agC
    does, and the ones after it in the same chat: the ordinary chat answers the rest, with its facts, memory and layers.
    What is asked about Brahma itself always gets the ordinary chat's facts; "Brahma, ..." only calls it by its name. */
 const AG_US=/\b(my)?brahma\b|\basyml8\b|\bsunil\b/i,AG_FILES=/\b(my|this|that|the|in|on)\s+(\w+\s+)?(files?|folders?|documents?|desktop|downloads|pdfs?|spreadsheets?)\b/i,AG_MINE=/^(please |(can|could|would) you (please )?)?(find|open|read|show|list|search|look|summari[sz]e|compare|check|go through|rename|move|copy|sort|tidy|edit|update|create|save|write)\b(?!.{0,12}\b(about|on)\b)|\b(my|this|that|the|in|on)\s+(\w+\s+)?(files?|folders?|documents?|desktop|downloads|pdfs?|spreadsheets?)\b/i,
-AG_ABOUT=/\b(files?|folders?|director(y|ies)|documents?|desktop|downloads|pdfs?|spreadsheets?|slides|invoices?|contracts?|receipts?)\b|\.(pdf|docx?|xlsx?|pptx?|csv|txt|md)\b|https?:\/\/|~\/|^(please\s+)?(open|launch|quit|switch to)\s|\b(open|launch|click|switch to|use)\b.{0,40}\b(app|window|browser|safari|chrome|finder|calendar|settings|notes|mail)\b/i;
+AG_ABOUT=/\b(files?|folders?|director(y|ies)|documents?|desktop|downloads|pdfs?|spreadsheets?|slides|invoices?|contracts?|receipts?)\b|\.(pdf|docx?|xlsx?|pptx?|csv|txt|md|stl|obj|3mf)\b|https?:\/\/|~\/|^(please\s+)?(open|launch|quit|switch to)\s|\b(open|launch|click|switch to|use)\b.{0,40}\b(app|window|browser|safari|chrome|finder|calendar|settings|notes|mail)\b/i;
 /* what was said, without the name it was said to: "Brahma, ..." and "..., Brahma." */
 const agSaid=q=>(q||'').replace(/^\s*((hey|hi|ok|okay)[\s,]+)?(my)?brahma\s*[,:!.]\s*/i,'').replace(/(?:,\s*(?:please,?\s+)?|(?<=\b(?:today|now|tonight|tomorrow|please|yes|no|ahead|it))\s+)(?:my)?brahma\s*([?.!]*)\s*$/i,'$1');
 function agFor(q,on=AG.on,auto=AG.auto){if(!on||AG.id!=='brahma')return on;const t=agSaid(q),l=t.toLowerCase();if(AG_US.test(t)&&!AG_MINE.test(t))return false;if(!auto)return true;
@@ -1281,10 +1494,11 @@ agDrop(run);b.remove();const left=r.kept?.length||0,how=!left?', then put back':
 async function agStart(m,turn,look,opts={}){const agent=look?.connector?'brahma':AG.id;if(look?.connector)V.ask=null;if(V.speak)vAudioReady();return agFollow(m,turn,null,agent,async()=>{await cSave();
 const req={chat_id:chatId||'',messages:mTold(history.slice(0,history.indexOf(turn))),agent,speak:V.speak,...look},f=$('#agdir').value.trim();if(f)req.folder=f;
 /* what is looked up elsewhere goes without the camera and the room */
-if(!look?.connector){if(opts.voice&&V.mode==='ambient')req.ambient=true;const ey=await camLook(history[history.indexOf(turn)-1],opts.event);if(ey)req.eyes=ey}
+if(!look?.connector){if(opts.voice&&V.mode==='ambient')req.ambient=true;const ey=await camLook(history[history.indexOf(turn)-1],opts.event);if(ey)req.eyes=ey;
+if(!opts.event){const h=await hearRoom(history[history.indexOf(turn)-1].content);if(h)req.sounds=h}}
 try{return (await agPost('run',req)).run}catch(e){if(f!=='~/Documents'||!/not there/.test(e.message))throw e;delete req.folder;return (await agPost('run',req)).run}})}   /* a computer without that folder */
-function agResume(){const r=!busy&&agRuns().find(r=>r.live&&r.chat===chatId);if(!r)return;let turn=history[r.n],m=thread.querySelectorAll(':scope>.msg')[r.n];
-if(!turn||turn.role!=='assistant'){turn={role:'assistant',content:''};history.push(turn);m=document.createElement('div');m.className='msg asst';m.innerHTML='<div class="txt"></div><div class="meta"></div>';thread.appendChild(m);rxBind(m,turn)}
+function agResume(){const r=!busy&&agRuns().find(r=>r.live&&r.chat===chatId);if(!r)return;let turn=history.find(x=>x.run===r.run),m=mEl.get(turn);
+if(!turn){turn={role:'assistant',content:'',run:r.run};history.push(turn);m=mBlank(turn);thread.appendChild(m)}
 m.querySelectorAll('.agst,.agch').forEach(e=>e.remove());return agFollow(m,turn,r.run,r.agent)}
 async function agFollow(m,turn,run,agent,begin){const txt=m.querySelector('.txt'),meta=m.querySelector('.meta'),chat=history,kept=turn.content,keptNotes=turn.notes,at=chatId,name=agName(agent),steps=new Map(),asks=new Map(),t0=Date.now();
 let out='',after=0,seen=-1,fails=0,fin=null,left=false,stopping=0,errs=[],gap=false,working=true,box=null,poll=null,mute='';setBusy(true);
@@ -1292,11 +1506,10 @@ const read=begin&&vReader(e=>{mute=`<span class="cut">Not spoken: ${escA(e.messa
 label=()=>stopping?'Stopping':asks.size?'Waiting for your answer':'Working',live=mdLive(txt),
 think=()=>`<span class="think"><i class="spark">✻</i><span class="tw">${label()}…</span><span class="ts">${Math.floor((Date.now()-t0)/1000)}s</span></span>`,
 render=()=>live(out,working||asks.size||stopping?(out?' ':'')+think():'<span class="cursor"></span>'),
-place=()=>chat.slice(0,chat.indexOf(turn)).filter(x=>x.role==='user'||x.content).length,   /* where the saved chat has this reply */
 save=()=>{turn.content=out;turn.notes=agNotes([...steps.values()].map(s=>s.state==='running'?{...s,state:'stopped'}:s),agent,fin?.changed||[]);if(history===chat)return cSave()},
-stop=()=>{if(stopping)return;stopping=Date.now();if(read)vStopPlayback();asks.forEach(a=>a.querySelectorAll('button').forEach(b=>{b.disabled=true}));render();if(run)halt()},
-halt=()=>{agPost('stop',{run}).catch(e=>errs.push('Stop did not reach the agent: '+e.message));setTimeout(()=>{if(!fin&&!left){errs.push('The agent did not say that it stopped.');fin={};if(poll)poll.abort()}},8000)};
-const me=ctrl={abort:stop,leave:drop=>{left=true;if(!drop&&out)save();if(poll)poll.abort();clearInterval(tick);vThinking(false);$('#agsay').textContent='';ctrl=null;setBusy(false)}};
+stop=()=>{if(stopping)return;stopping=Date.now();hearEnd?.();if(read)vStopPlayback();asks.forEach(a=>a.querySelectorAll('button').forEach(b=>{b.disabled=true}));render();if(run)halt()},
+halt=()=>{agPost('stop',{run}).catch(e=>errs.push('Stop did not reach the agent: '+e.message));setTimeout(()=>{if(!fin&&!left){fin={late:true};if(poll)poll.abort()}},8000)};
+const me=ctrl={abort:stop,leave:drop=>{left=true;hearEnd?.();if(!drop&&out)save();if(poll)poll.abort();clearInterval(tick);vThinking(false);$('#agsay').textContent='';ctrl=null;setBusy(false)}};
 const tick=setInterval(()=>{const w=txt.querySelector('.think .tw');if(w){w.textContent=label()+'…';txt.querySelector('.think .ts').textContent=Math.floor((Date.now()-t0)/1000)+'s'}},500);
 function step(ev){const id=String(ev.id),old=steps.get(id),s={...old,...ev};steps.set(id,s);if(s.state==='running')working=true;
 if(!box){txt.insertAdjacentHTML('beforebegin',agSteps('','',true));box=txt.previousElementSibling}
@@ -1304,9 +1517,10 @@ const h=agRow(s);if(!old){box.lastElementChild.insertAdjacentHTML('beforeend',h)
 else{const o=old.el.querySelector('details'),open=o&&o.open,foc=old.el.contains(document.activeElement);old.el.insertAdjacentHTML('afterend',h);s.el=old.el.nextElementSibling;old.el.remove();
 const d=s.el.querySelector('details');if(d){d.open=open;if(foc)d.firstElementChild.focus({preventScroll:true})}}
 box.firstElementChild.textContent=agTitle([...steps.values()],agent)}
-function question(ev){const id=String(ev.ask);if(asks.has(id))return;const el=document.createElement('section'),want=`${name} wants to ${Object.hasOwn(AG_WANT,ev.kind)?AG_WANT[ev.kind]:'use a tool that Brahma does not know'}`,ch=Array.isArray(ev.choices)?ev.choices:[],at=Date.now();
+function question(ev){const id=String(ev.ask);if(asks.has(id))return;const el=document.createElement('section'),want=`${name} wants to ${Object.hasOwn(AG_WANT,ev.kind)?AG_WANT[ev.kind]:'use a tool that Brahma does not know'}`,ch=Array.isArray(ev.choices)?ev.choices:[],at=Date.now(),
+keep=Object.hasOwn(AG_KEEP,ev.kind)?AG_KEEP[ev.kind]:ev.kind==='look_up'&&ev.site?`Always for ${agLine(ev.site)}`:'';
 el.className='agask';el.setAttribute('role','group');el.setAttribute('aria-label',want);const title=agLine(ev.title),target=agT(ev.target).trim();
-el.innerHTML=`<h4>${escA(want)}</h4>${title&&title!==target?`<p>${escA(title)}</p>`:''}${target?`<pre tabindex="0" aria-label="On what">${escA(target)}</pre>`:''}${ev.detail?`<p class="hint">${agE(ev.detail)}</p>`:''}<div class="row2">${ch.includes('always')&&Object.hasOwn(AG_KEEP,ev.kind)?`<button class="btn" type="button" data-c="always">${AG_KEEP[ev.kind]}</button>`:''}${ch.includes('once')?`<button class="btn" type="button" data-c="once">${ev.kind==='use_app'?'For this reply':'Just once'}</button>`:''}<button class="btn" type="button" data-c="no">No</button></div>`;
+el.innerHTML=`<h4>${escA(want)}</h4>${title&&title!==target?`<p>${escA(title)}</p>`:''}${target?`<pre tabindex="0" aria-label="On what">${escA(target)}</pre>`:''}${ev.detail?`<p class="hint">${agE(ev.detail)}</p>`:''}<div class="row2">${ch.includes('always')&&keep?`<button class="btn" type="button" data-c="always">${escA(keep)}</button>`:''}${ch.includes('once')?`<button class="btn" type="button" data-c="once">${ev.kind==='use_app'?'For this reply':'Just once'}</button>`:''}<button class="btn" type="button" data-c="no">No</button></div>`;
 asks.set(id,el);m.insertBefore(el,meta);const pre=el.querySelector('pre');if(pre&&pre.scrollHeight>pre.clientHeight+2)pre.insertAdjacentHTML('afterend','<p class="hint">Scroll to read all of it.</p>');
 el.onclick=async e=>{const b=e.target.closest('[data-c]');if(!b||Date.now()-at<600)return;   /* a click meant for what was there before */
 const bs=el.querySelectorAll('button');bs.forEach(x=>{x.disabled=true});const old=el.querySelector('.err');if(old)old.remove();
@@ -1322,7 +1536,7 @@ else if(ev.type==='answered')answered(ev)
 else if(ev.type==='error')errs.push(agT(ev.message))
 else if(ev.type==='done')fin={...ev,changed:(Array.isArray(ev.changed)?ev.changed:[]).map(agLine)}}
 render();scrollDown();vThinking(true);
-try{if(begin){run=await begin();if(!run)throw new Error('the node gave no run');agPut({run,chat:at||chat.id,n:place(),agent,live:true});if(stopping)halt()}}
+try{if(begin){run=await begin();if(!run)throw new Error('the node gave no run');turn.run=run;agPut({run,chat:at||chat.id,agent,live:true});if(turn.versions&&history===chat)cSave();if(stopping)halt()}}
 catch(e){errs.push('Tools could not start: '+e.message);fin={}}
 while(!fin&&!left){const from=Date.now();poll=new AbortController();const pt=setTimeout(()=>poll.abort(),40000);let j=null;   /* a long poll answers within 25 s */
 try{const r=await fetch(`api/agent/events?run=${encodeURIComponent(run)}&after=${after}`,{signal:poll.signal,cache:'no-store'});
@@ -1335,9 +1549,9 @@ if(left)return;
 clearInterval(tick);vThinking(false);asks.forEach(a=>a.remove());asks.clear();$('#agsay').textContent='';for(const s of steps.values())if(s.state==='running')step({...s,state:'stopped'});
 if(fin.text)out=String(fin.text);if(box)box.open=false;
 const said=out;if(!out)out=stopping?'Stopped.':errs.length?errs.join('\n'):steps.size?'Done.':'';
-txt.innerHTML=md(said||(errs.length?'':out))+errs.map(e=>`<div class="err">${escA(e)}</div>`).join('');
+txt.innerHTML=md(said||(errs.length?'':out))+(fin.late?'<p class="hint">The last step did not end by itself. It may still be running.</p>':'')+errs.map(e=>`<div class="err">${escA(e)}</div>`).join('');
 const ok=!stopping&&!errs.length;save();if(fin.lost&&!steps.size&&keptNotes){turn.notes=keptNotes;txt.insertAdjacentHTML('beforebegin',agSaved(turn,'steps'))}
-if(run)agDrop(run);if(fin.changed?.length){txt.insertAdjacentHTML('afterend',agChanged(`Changed ${agN(fin.changed.length,'file')}`,fin.changed));if(fin.undo){agPut({run,chat:at||chat.id,n:place(),agent,live:false});agUndo(m,turn,run)}}
+if(run)agDrop(run);if(fin.changed?.length){txt.insertAdjacentHTML('afterend',agChanged(`Changed ${agN(fin.changed.length,'file')}`,fin.changed));if(fin.undo){agPut({run,chat:at||chat.id,agent,live:false});agUndo(m,turn,run)}}
 meta.innerHTML=(stopping?'<span>Stopped</span>':'')+`<span>${escA(name)}</span>`+(Number.isFinite(fin.seconds)?`<span>${escA(fin.seconds<10?fin.seconds.toFixed(1):Math.round(fin.seconds))} s</span>`:'')+mute;
 if(ctrl===me)ctrl=null;setBusy(false);cSave();pRender();scrollDown(true);if(!V.held)input.focus();if(ok)ofOffer(m,turn);qDrain(ok)}
 /* -- looking something up: a question about something live is asked about before it is answered, and a reply that says it
@@ -1351,12 +1565,13 @@ OF_FILES=/\b(your|local) (computer|files?|folders?|documents?|desktop|downloads)
 OF_TOPIC=/\b(weather|forecast|temperature|rain(ing|s)?|snow(ing|s)?|news|headlines|scores?|standings|who won|stocks?|share price|exchange rate|price of|traffic|subway|trains?|bus(es)?)\b/i,
 OF_WHEN=/\b(now|today|tonight|tomorrow|yesterday|currently|current|latest|live|last night|this (morning|afternoon|evening|week|weekend))\b/i,
 OF_ASKS=/\bthe (weather|forecast|news|headlines)\b.{0,12}\b(in|for|like|near|at)\b|\b(search|look \w+ up|look up)\b.{0,40}\b(web|internet|online)\b/i,
-OF_GO=/\bdirections (to|from|between|for)\b|\b(subway|metro|transit|bus|train|ferry|walking|driving|fastest|quickest|best) route\b|\b(subway|metro|mta)\b.{0,90}\b(to|from|near|station|stop|elevators?)\b|\b(nearest|closest) (?!neighbou?r|point|value|match|integer|whole|hundred|ten\b)|\bnear (me|here)\b|\bopen (now|late|tonight)\b|\b(restaurants?|caf(e|é)s?|coffee( shops?)?|hotels?|pharmac(y|ies))\b.{0,30}\b(in|near|around)\b/i,
+OF_GO=/\bdirections (to|from|between|for)\b|\btravel times?\b|\b(route|drive|driving|driving time|commute) (to|from)\b|\bhow (long|far)\b.{0,40}\b(drive|walk|get|travel|trip)\b.{0,12}\b(to|from)\b|\bget (to|from)\b.{0,60}\b(airport|station|terminal|street|avenue|downtown)\b|\b(subway|metro|transit|bus|train|ferry|walking|driving|fastest|quickest|best) route\b|\b(subway|metro|mta)\b.{0,90}\b(to|from|near|station|stop|elevators?)\b|\b(nearest|closest) (?!neighbou?r|point|value|match|integer|whole|hundred|ten\b)|\bnear (me|here)\b|\bopen (now|late|tonight)\b|\b(restaurants?|caf(e|é)s?|coffee( shops?)?|hotels?|pharmac(y|ies))\b.{0,30}\b(in|near|around)\b/i,
 OF_MAKE=/\b(write|poem|story|song|essay|code|function|script|translate)\b/i,
 OF_ASK=/\?|^(and|what|how|who|when|where|which|is|are|will|does|did)\b/i,
 OF_YES=/^((ok|okay)[\s,]+)?(yes|yeah|yep|sure|please do|go ahead|do it|look it up)\b[\s,.!]*(please|do|do it|go ahead|look it up)?[\s.!]*$/i;
 const OF_FIND=/^(?:please |(?:can|could|would) you (?:please )?)?(?:find|show|list|search|look|check)\b(.{0,20}\bmy\b)?/i,   /* asks for something, in [1] for the user's own */
 OF_SELF=/\btools?\b|\bdo you have\b|\bhave you got\b|\byour\b/i,   /* asks about Brahma */
+OF_FROM=/\b(my|our) (\w+ )?address is\b|^(starting |leaving )?from\b|^I(['\u2019]m| am) (at|in|starting|leaving)\b/i,   /* where a journey starts */
 OF_NO=/^(no|nope|nah|not now|no,? thanks?|no,? thank you|answer without it)[\s.!]*$/i;let OF=null;   /* the card on show: {el, turn, go, first} */
 const ofLast=()=>history[history.length-1];   /* history.at is the time of its last save (cSave) */
 const ofLive=q=>!ofMine(q)&&(OF_FLY.test(q)||OF_ASKS.test(q)||OF_GO.test(q)||OF_TOPIC.test(q)&&OF_WHEN.test(q)),
@@ -1364,19 +1579,22 @@ ofMine=s=>{const q=agSaid(s),find=OF_FIND.exec(q);return OF_MAKE.test(q)||AG_US.
 ofWas=(t,c)=>[c,c?.backup].some(x=>x&&ofUsed(t).includes(x.name+':')),   /* this turn's answer came from that search */
 ofUsed=t=>(t?.notes||[]).filter(n=>n.kind==='steps').map(n=>n.text).join('\n'),
 ofNext=(turn,q,c)=>!ofLive(q)&&!ofMine(q)&&!OF_SELF.test(q)&&OF_ASK.test(q)&&q.split(/\s+/).length<13&&!!c?.search&&ofWas(history[history.indexOf(turn)-2],c),   /* it goes on from a search */
+ofTold=(turn,q,c)=>{const i=history.indexOf(turn);return i>2&&!ofLive(q)&&!ofMine(q)&&!OF_NO.test(q)&&!!c?.search&&ofAsked(i)&&!ofWas(history[i-2],c)},   /* it answers what Brahma asked about a live question: "Where from?" */
+ofAsked=i=>!!history[i-3]&&(/\?\s*$/.test(history[i-2].content)||OF_FROM.test(mmText(history[i-1])))&&ofLive(agSaid(mmText(history[i-3]))),
+ofOn=(turn,q,c)=>ofNext(turn,q,c)||ofTold(turn,q,c),
 ofOpen=c=>c.transport==='http'&&!c.endpoint?.sign_in&&!c.access.writes&&!c.config.some(f=>f.required);   /* connects with one click */
 function ofDrop(){if(OF)OF.el.remove();OF=null}
 async function ofLists(){const [cat,all]=await Promise.all([cJSON('api/connectors/catalog'),cJSON('api/connectors/installed')]),inst=all.filter(c=>c.enabled!==false),has=c=>inst.find(i=>i.catalog_id===c.id),web=cat.filter(c=>c.search),
 open=web.filter(ofOpen),own=web.find(c=>has(c)&&(has(c).keyed||!ofOpen(c))),[c,backup]=[...new Set([own,...open])].filter(Boolean);   /* one with the user's own key first, then the ones that need none */
-return{cat,has,fly:cat.find(c=>c.id==='kiwi'),web:c&&{...c,backup:backup&&{...backup,have:has(backup)}}}}
-/* what to search for: the question as it was written. One that goes on from a search ("and tomorrow?") has that question before it. */
-function ofText(turn,c){const i=history.indexOf(turn),said=n=>history[n]?agSaid(mmText(history[n])):'',q=said(i-1);return (ofNext(turn,q,c)?said(i-3)+' '+q:q).slice(0,2000)}
+return{cat,has,fly:PHONE?undefined:cat.find(c=>c.id==='kiwi'),web:c&&{...c,backup:backup&&{...backup,have:has(backup)}}}}
+/* what to search for: the question as it was written. One that goes on from a search ("and tomorrow?"), or answers what Brahma asked back, has that question before it. */
+function ofText(turn,c){const i=history.indexOf(turn),said=n=>history[n]?agSaid(mmText(history[n])):'',q=said(i-1);return (ofOn(turn,q,c)?said(i-3)+' '+q:q).slice(0,2000)}
 /* `done` gets what agStart needs */
 function ofShow(m,turn,{c,have,files,no='Not now',first},done){ofDrop();const direct=c&&(have||ofOpen(c)),b=direct&&c.search&&c.backup,to=c&&(c.access.remote_service||c.name),yes=files?'Turn on Tools':!direct?'':have?'Look it up':'Connect and look it up',
 head=files?'Use Tools for this?':direct?`Look it up with ${c.name}?`:c?`Connect ${c.name}?`:'Brahma can\u2019t reach that yet',
 text=files?'With Tools on, Brahma can work with files and apps on this computer. It asks first.':!c?'A connector may add it: they let Brahma use other apps and services.':!direct?c.description:c.search?`This text goes to ${to}${b?`, or to ${b.access.remote_service||b.name} if ${to} can\u2019t answer`:''}, outside this computer. Nothing else from the chat is sent.${V.want&&V.mode==='ambient'?' Say \u201cBrahma, yes\u201d or press the button.':''}`:`${c.description} Searches go to ${to}, outside this computer. You see each one before it is sent.`;
 const el=document.createElement('section');el.className='agask agoffer';el.setAttribute('role','group');el.setAttribute('aria-label',head);
-el.innerHTML=`<h4>${escA(head)}</h4><p class="hint">${escA(text)}</p>${direct&&c.search?`<textarea rows="2" maxlength="2000" aria-label="Text to search for">${escA(ofText(turn,c))}</textarea>`:''}<div class="row2">${yes?`<button class="btn" type="button" data-of="yes">${yes}</button>`:`<a class="btn" href="/connectors${c?'?connect='+encodeURIComponent(c.id):''}">${c?'See what it can do':'See the connectors'}</a>`}<button class="btn" type="button" data-of="no">${no}</button>${direct&&!have?'<a class="btn" href="/connectors">Other connectors</a>':''}</div>`;
+el.innerHTML=`<h4>${escA(head)}</h4><p class="hint">${escA(text)}</p>${direct&&c.search?`<textarea rows="2" maxlength="2000" aria-label="Text to search for">${escA(ofText(turn,c))}</textarea>`:''}<div class="row2">${yes?`<button class="btn" type="button" data-of="yes">${yes}</button>`:`<a class="btn" href="/connectors${c?'?connect='+encodeURIComponent(c.id):''}">${c?'See what it can do':'See the connectors'}</a>`}<button class="btn" type="button" data-of="no">${no}</button>${direct&&!have&&!PHONE?'<a class="btn" href="/connectors">Other connectors</a>':''}</div>`;
 const box=el.querySelector('textarea'),go=yes&&(async()=>{const search=box?.value.trim();if(box&&!search)return box.focus();const all=el.querySelectorAll('button,textarea');all.forEach(b=>{b.disabled=true});el.querySelector('.err')?.remove();
 const add=async c=>{const r=await fetch('api/connectors/install',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({catalog_id:c.id,config:{},secrets:{}})}),i=await r.json().catch(()=>({}));if(!r.ok)throw new Error(i.error||'HTTP '+r.status);AG.names.push(c.name.toLowerCase());return i};
 try{if(files)agSet(true);else{if(!have)have=await add(c);if(b&&!b.have)b.have=await add(b).catch(()=>null)}}
@@ -1385,24 +1603,24 @@ if(OF?.el===el)done(files?{}:{connector:have.id,...(search&&{search,...(b?.have&
 el.onclick=e=>{const b=e.target.closest('[data-of]');if(!b)return;if(b.dataset.of==='yes')go();else{ofDrop();input.focus();done(null)}};
 OF={el,turn,go,first};m.insertBefore(el,m.querySelector('.meta'));$('#agsay').textContent=`${head} ${text}`;scrollDown()}
 /* before the answer: what agStart needs, null to answer without it, or 'end' (stopped, or the chat was left) */
-async function ofFirst(m,turn,q,opts){if(!AG.here||opts.event||mPlain()||AG.on&&AG.id!=='brahma'||EYES_RE.test(q)||!ofLive(q)&&!ofUsed(history[history.indexOf(turn)-2]))return null;
+async function ofFirst(m,turn,q,opts){if(!AG.look||opts.event||mPlain()||AG.on&&AG.id!=='brahma'||EYES_RE.test(q)||HEAR_RE.test(q)||!ofLive(q)&&!ofUsed(history[history.indexOf(turn)-2])&&!ofAsked(history.indexOf(turn)))return null;
 let end,out=null;const wait=new Promise(r=>{end=r}),free=()=>{ofDrop();ctrl=null;setBusy(false)},txt=m.querySelector('.txt');
 setBusy(true);ctrl={abort:()=>end('stop'),leave:()=>{free();end('left')}};cSave();
-try{const l=await ofLists(),c=ofLive(q)?OF_FLY.test(q)&&l.fly||l.web:ofNext(turn,q,l.web)&&l.web,have=c&&l.has(c);if(have&&!c.search)out={connector:have.id};   /* it asks about each search */
+try{const l=await ofLists(),c=ofLive(q)?OF_FLY.test(q)&&l.fly||l.web:ofOn(turn,q,l.web)&&l.web,have=c&&l.has(c);if(have&&!c.search)out={connector:have.id};   /* it asks about each search */
 else if(c&&ctrl){txt.innerHTML='';ofShow(m,turn,{c,have,no:'Answer without it',first:true},end);out=await wait}}catch(e){}
 if(out==='left'||ofLast()!==turn)return 'end';free();
 if(out!=='stop'){if(!out)txt.innerHTML='<span class="cursor"></span>';return out}
 txt.innerHTML='';m.querySelector('.meta').innerHTML='<span>Stopped</span>';cSave();qDrain(false);return 'end'}
 /* after it */
 async function ofOffer(m,turn){ofDrop();const said=turn.content.replace(/\u2019/g,"'"),u=history[history.indexOf(turn)-1],q=u?mmText(u):'',live=ofLive(q),away=live&&OF_AWAY.test(said);
-if(!AG.here||mPlain()||EYES_RE.test(q)||q.startsWith('(Camera) ')||!live&&OF_SELF.test(q)&&/\b(tools?|internet|online|web)\b/i.test(q)||!live&&/\b(camera|webcam|in view)\b/i.test(said)||!away&&(said.length>900||!OF_CANT.test(said)))return;
+if(!AG.look||mPlain()||EYES_RE.test(q)||HEAR_RE.test(q)||q.startsWith('(Camera) ')||!live&&OF_SELF.test(q)&&/\b(tools?|internet|online|web)\b/i.test(q)||!live&&/\b(camera|webcam|in view)\b/i.test(said)||!away&&(said.length>900||!OF_CANT.test(said)))return;
 let l;try{l=await ofLists()}catch(e){return}
 /* a service that the question and the reply both name; "Close" and "Make" at the start of a sentence are only words */
-const c=l.cat.find(c=>!c.system&&q.toLowerCase().includes(c.name.toLowerCase())&&new RegExp('[a-z,] '+c.name.replace(/[^\w ]/g,'\\$&')+'\\b').test(said))
-||(OF_FLY.test(q)?l.fly:!live&&OF_FILES.test(said)?null:live||OF_WEB.test(said)||OF_TOPIC.test(q)||ofNext(turn,q,l.web)?l.web:null);
-if(busy||ofLast()!==turn||c&&ofWas(turn,c))return;
+const c=!PHONE&&l.cat.find(c=>!c.system&&q.toLowerCase().includes(c.name.toLowerCase())&&new RegExp('[a-z,] '+c.name.replace(/[^\w ]/g,'\\$&')+'\\b').test(said))
+||(OF_FLY.test(q)?l.fly:!live&&OF_FILES.test(said)?null:live||OF_WEB.test(said)||OF_TOPIC.test(q)||ofOn(turn,q,l.web)?l.web:null);
+if(busy||ofLast()!==turn||c&&ofWas(turn,c)||PHONE&&!c)return;   /* the rest is set up on the computer */
 ofShow(m,turn,{c,have:c&&l.has(c),files:!c&&OF_FILES.test(said)&&!AG.on},look=>{if(!look||busy||ofLast()!==turn)return;
 ofDrop();m.querySelectorAll('.agst,.agch').forEach(e=>e.remove());m.querySelectorAll('.meta,.trace').forEach(e=>{e.innerHTML=''});turn.content='';delete turn.notes;agStart(m,turn,look)})}
-AG.auto=(ls.get('brahma.tools')??'auto')==='auto';AG.on=AG.here&&ls.get('brahma.tools')!=='0';agRender();if(AG.on)agLoad();if(AG.here)agFiles();
+AG.look=AG.here||PHONE;AG.auto=(ls.get('brahma.tools')??'auto')==='auto';AG.on=AG.here&&ls.get('brahma.tools')!=='0';agRender();if(AG.on)agLoad();if(AG.here)agFiles();cKnow();
 if(OWNER&&location.pathname==='/settings'){sShow(true);sAt('text' in sBackTo?'#caps':location.hash)}
 </script><!--BRAHMA_SCRIPTS--></body></html>

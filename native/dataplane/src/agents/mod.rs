@@ -152,6 +152,8 @@ pub struct Question<'a> {
     pub detail: &'a str,
     /// what an "always" is for: a real path, or None for what is asked every time
     pub scope: Option<&'a Path>,
+    /// for a page: the website an "always" is for (permit.rs `site_of`)
+    pub site: Option<&'a str>,
 }
 
 /// The owner's side of one run (host.rs `Run`).

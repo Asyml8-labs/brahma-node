@@ -14,8 +14,11 @@
 //! (senses/look.rs and senses/speech.rs):
 //!
 //! * `front_eyes` `{"eyes": {look_id, include_frame} or {state}}` -> `{"items": [...], "frame":
-//!   base64 or null}`: the report of a camera look this dashboard made, as attachment items, and
-//!   its JPEG, which is described here like an attached picture.
+//!   base64 or null, "caption": bool}`: the report of a camera look this dashboard made, as
+//!   attachment items, and its JPEG: for the model itself where it reads pictures, and otherwise,
+//!   with `caption`, described here like an attached picture.
+//! * `front_sounds` `{"sounds": {sound_id} or {state}}` -> `{"items": [...]}`: what the microphone
+//!   heard when the user asked Brahma to listen.
 //! * `front_ambient` `{"max_chars"}` -> `{"transcript", "minutes"}`: the room's transcript (empty
 //!   while the host is down).
 //! * `front_tts` `{"text", "engine", "voice"?}` -> the senses host's tts result
@@ -103,23 +106,51 @@ pub async fn enabled(node: &dyn NodeAsk, refs: &[&str]) -> Result<HashMap<String
         .collect())
 }
 
-/// The camera look a request names, as attachment items.
+/// The camera look a request names, as attachment items, and its JPEG when the model reads
+/// pictures itself (`reads`).
 pub async fn eyes(
     node: &dyn NodeAsk,
     reader: Option<Arc<Extractor>>,
     eyes: &Value,
-) -> Result<Vec<Value>, String> {
+    reads: bool,
+) -> Result<(Vec<Value>, Option<Vec<u8>>), String> {
     let v = node.ask("front_eyes", json!({"eyes": eyes}), QUICK).await?;
     let mut items = list(&v, "items")?;
-    if let (Some(reader), Some(frame)) = (reader, v.get("frame").and_then(Value::as_str)) {
+    let (Some(frame), Some(look)) = (v["frame"].as_str(), items.first_mut()) else {
+        return Ok((items, None));
+    };
+    let frame = base64_data(frame).map_err(|e| format!("the camera frame: {e}"))?;
+    if reads {
+        look["picture"] = true.into(); // the words around it say so (context.rs)
+        return Ok((items, Some(frame)));
+    }
+    if let (Some(reader), true) = (reader, v["caption"] == true) {
         let frame = File {
-            name: "camera-frame.jpg".into(),
-            data: base64_data(frame).map_err(|e| format!("the camera frame: {e}"))?,
+            name: "camera.jpg".into(),
+            data: frame,
             mime: Some("image/jpeg".into()),
         };
-        items.extend(extract(node, reader, vec![frame]).await?);
+        // part of the look: a file of its own would be one "the user attached"
+        for told in extract(node, reader, vec![frame]).await? {
+            let text = told["text"].as_str().unwrap_or("").trim();
+            if !text.is_empty() {
+                let seen = look["text"].as_str().unwrap_or("");
+                look["text"] = format!("{seen}\nThe whole view: {text}").into();
+            }
+        }
     }
-    Ok(items)
+    Ok((items, None))
+}
+
+/// What the microphone heard when the user asked Brahma to listen, as attachment items.
+pub async fn sounds(
+    node: &dyn NodeAsk,
+    sounds: &Value,
+    hearing: bool,
+) -> Result<Vec<Value>, String> {
+    let off = json!({"state": "off"});
+    let req = json!({"sounds": if hearing { sounds } else { &off }});
+    list(&node.ask("front_sounds", req, QUICK).await?, "items")
 }
 
 const PHOTOS: &str = "attachments.photos";

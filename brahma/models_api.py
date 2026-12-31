@@ -7,8 +7,10 @@ does what `brahma init --model X` followed by `brahma service restart` does: it 
 model into BRAHMA_HOME/config.json and restarts the node, which loads the new model. The chat
 says so while it happens.
 
-    GET  /api/models          {active, models: [{id, name, ram_gb, fit, active}], can_switch, why_not,
-                               available: [{key, name, ram_gb, fit, disk_gb, disk_ok, hosted, license, terms, terms_note}],   (catalog presets not here yet)
+    GET  /api/models          {active, models: [{id, name, ram_gb, fit, active, running, about}], can_switch, why_not,
+                               available: [{key, name, ram_gb, fit, disk_gb, disk_ok, hosted, license, terms, terms_note, about}],   (catalog presets not here yet)
+                               `running`: this node serves it now (the active one, and any --extra-model);
+                               `about`: {good, weak, link} of a catalog model, else null (model_about.py)
                                adding: {key, state, line} | null,   (a catalog model being downloaded from the library)
                                experimental: [{id, name, note, tiers}],   (the multiplexer, chat/mux.rs: picked per chat, no restart;
                                               and variants.py's, "kind": "variant", with "accepted")
@@ -33,9 +35,10 @@ fit says "mesh" when this device and its linked devices together hold a model th
 holds the dense part and coordinates; the others hold experts).
 
 Switching is refused, with the reason, when the node cannot restart itself (it was not started by
-`brahma run`), when it shares a mesh with other nodes (every node of a mesh shares the primary
-model; extra models are added per node with `--extra-model`, multimodel.py), and when the model
-cannot run here even with its experts on disk. Only ids from the listing are accepted: no paths. The
+`brahma run`), and when the devices together cannot run the model. Other nodes of the mesh don't stop a
+switch: each serves its own model (multimodel.py). A model that fits only across the devices switches the
+owner's other computers on this network too (meshswitch.py), and this computer's chats then run on the biggest
+of them, which holds the dense part. Only ids from the listing are accepted: no paths. The
 listing names the models this node serves at once (`serving`) when it hosts several.
 """
 from __future__ import annotations
@@ -46,7 +49,8 @@ import platform
 import re
 import sys
 import threading
-from . import osplat, variants
+from . import model_about, osplat, variants
+from .nodename import titles
 from .privatefile import brahma_home as home
 
 def _catalog() -> dict:
@@ -78,26 +82,33 @@ def config_path() -> str:
 
 
 def _ram_estimate_gb(d: str) -> float | None:
-    """The preset's figure when this is a preset, else experts + dense weights from the manifest."""
+    """The catalog's measured figure for a catalog model, else experts + dense weights from the manifest. None when
+    neither says. A catalog model in a folder of another name can be another conversion of it (Qwen4 version 2, or
+    one with 16-bit experts), so there the larger figure counts."""
     from .cli import PRESETS
-    for p in PRESETS.values():
-        if p["dir"] == os.path.basename(d):
-            return float(p["ram_gb"])
     try:
-        with open(os.path.join(d, "manifest.json")) as f:
+        with open(os.path.join(d, "manifest.json"), encoding="utf-8") as f:
             plan = json.load(f).get("plan") or {}
-        return round(float(plan.get("experts_total_gb", 0)) + float(plan.get("token_node_dense_gb_fp32", 0)) + 1, 1)
-    except (OSError, ValueError, TypeError):
-        return None
+        own = round(float(plan["experts_total_gb"]) + float(plan.get("token_node_dense_gb_fp32", 0)) + 1, 1)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        own = None
+    p = PRESETS.get(model_about.key_of(d) or "")
+    if p is None:
+        return own
+    return float(p["ram_gb"]) if own is None or p["dir"] == os.path.basename(d) else max(float(p["ram_gb"]), own)
 
 
 def _dense_gb(d: str) -> float | None:
-    """The dense weights' size from the conversion manifest (they stay in RAM when experts stream)."""
+    """The dense weights' size (they stay in RAM when experts stream): the catalog's figure, which counts all of
+    them, else the conversion manifest's."""
+    from .cli import PRESETS
+    if v := PRESETS.get(model_about.key_of(d) or "", {}).get("dense_gb"):
+        return float(v)
     try:
         with open(os.path.join(d, "manifest.json")) as f:
             v = (json.load(f).get("plan") or {}).get("token_node_dense_gb_fp32")
         return float(v) if v is not None else None
-    except (OSError, ValueError, TypeError):
+    except (OSError, ValueError, TypeError, AttributeError):
         return None
 
 
@@ -109,17 +120,10 @@ def fit(ram_needed: float | None, have: float, dense_gb: float | None = None) ->
     return "disk" if have >= DISK_MIN_RAM_GB and resident <= have * RAM_SHARE else "assist"
 
 
-def short_gb(ram_needed: float | None, have: float, dense_gb: float | None = None) -> float:
-    """For an "assist" model: about how much more memory it needs than this device has (0 otherwise)."""
-    if fit(ram_needed, have, dense_gb) != "assist":
-        return 0.0
-    return round(max(1.0, float(ram_needed) - have * RAM_SHARE), 0)
-
-
-def assist_message(name: str, ram_needed: float | None, have: float, dense_gb: float | None = None) -> str:
+def assist_message(name: str, ram_needed: float | None, have: float, others: list[dict], dense_gb: float | None = None) -> str:
     return (f"{name} needs about {ram_needed:.0f} GB of memory; this device has {have:.0f} GB, too little even with its "
             f"experts streamed from disk. It needs assist from more nodes: link another device (Settings > Link a "
-            f"device) to add about {short_gb(ram_needed, have, dense_gb):.0f} GB more.")
+            f"device) to add about {mesh_short_gb(ram_needed, have, others, dense_gb):.0f} GB more.")
 
 
 def device_hw(path: str | None = None) -> dict:
@@ -128,12 +132,13 @@ def device_hw(path: str | None = None) -> dict:
 
 
 def linked(node) -> list[dict]:
-    """The other devices of this node's private mesh that report a profile: [{node_id, ram_gb, disk_gb}]."""
+    """The owner's other computers on this network that report a profile: [{node_id, ram_gb, disk_gb}]. A member with a
+    key is a federated peer: it lends no memory to a model here and takes no switch."""
     own = getattr(node, "node_id", None)
     out = []
     for nid, m in list((getattr(node, "members", None) or {}).items()):
         hw = (m or {}).get("hw")
-        if nid != own and isinstance(hw, dict):
+        if nid != own and isinstance(hw, dict) and not m.get("key") and not m.get("public"):
             out.append({"node_id": nid, "ram_gb": float(hw.get("ram_gb") or 0), "disk_gb": float(hw.get("disk_gb") or 0)})
     return out
 
@@ -225,44 +230,50 @@ def _active_path(node) -> str | None:
     return os.path.realpath(src) if src else None
 
 
+def _running_paths(node) -> set[str]:
+    """Where the models this node serves now live: the active one, and the others of a multimodel.ModelSet."""
+    specs = getattr(getattr(node, "models", None), "specs", None)
+    dirs = [getattr(s, "source_dir", None) for s in specs.values()] if isinstance(specs, dict) else []
+    return {os.path.realpath(d) for d in dirs if d} | {p for p in (_active_path(node),) if p}
+
+
 def why_not(node) -> str | None:
     """Why this node cannot switch models by itself, or None when it can."""
     if os.environ.get(RUN_ENV) != "1":
         return "This node was not started by `brahma run`, so it cannot restart itself with another model."
     if not os.path.isfile(config_path()):
         return "There is no node config to change (run `brahma init`)."
-    members = len(getattr(node, "members", {}) or {})
-    if members > 1:
-        return (f"This node shares a mesh with {members - 1} other node(s), and every node of a mesh serves "
-                "the same model. Switch each one with `brahma init --model …` and restart them together.")
     return None
 
 
 def listing(node) -> dict:
-    active = _active_path(node)
+    active, running = _active_path(node), _running_paths(node)
     have, free = ram_gb(), disk_free_gb()
-    others = linked(node)
+    others, here = linked(node), installed()
+    names = titles(node) if others else {}
     models = [{k: m[k] for k in ("id", "name", "ram_gb")}
               | {"fit": mesh_fit(m["ram_gb"], have, others, m["dense_gb"]),
-                 "short_gb": mesh_short_gb(m["ram_gb"], have, others, m["dense_gb"]), "active": m["path"] == active}
-              for m in installed()]
+                 "short_gb": mesh_short_gb(m["ram_gb"], have, others, m["dense_gb"]), "active": m["path"] == active,
+                 "running": m["path"] in running, "about": model_about.about(model_about.key_of(m["path"]))}
+              for m in here]
     from .cli import PRESETS, default_model
     from .library import COMING, HOSTED
     default = default_model(have)
     out = {"default": default, "profile": {"ram_gb": round(have, 1), "disk_free_gb": round(free, 1)},
-           "linked": others, "mesh_ram_gb": round(have + sum(o["ram_gb"] for o in others), 1),
+           "linked": [{**o, "title": names.get(o["node_id"], f"Node {o['node_id']}")} for o in others], "mesh_ram_gb": round(have + sum(o["ram_gb"] for o in others), 1),
            "active": next((m["id"] for m in models if m["active"]), None),
            "active_name": getattr(getattr(node, "spec", None), "name", None),
            "models": models, "can_switch": why_not(node) is None, "why_not": why_not(node),
            "restarting": _restart.is_set()}
-    ids = {m["id"] for m in models}
+    ids, keys = {m["id"] for m in models}, {model_about.key_of(m["path"]) for m in here}   # a folder can have any name
     out["available"] = [{"key": k, "name": p["hub"].split("/")[-1], "ram_gb": p["ram_gb"], "fit": mesh_fit(p["ram_gb"], have, others, p.get("dense_gb")),
                          "short_gb": mesh_short_gb(p["ram_gb"], have, others, p.get("dense_gb")), "default": k == default,
                          "disk_gb": add_disk_gb(p), "disk_ok": free >= add_disk_gb(p), "hosted": k in HOSTED,
-                         "license": p.get("license"), "terms": p.get("terms"), "terms_note": p.get("terms_note")}
+                         "license": p.get("license"), "terms": p.get("terms"), "terms_note": p.get("terms_note"),
+                         "about": model_about.about(k)}
                         for k, p in ((k, PRESETS[k]) for k in HOSTED + COMING)
                         # `models add <hub id>` names the folder after the hub id
-                        if p["dir"] not in ids and p["hub"].split("/")[-1].lower() not in ids]
+                        if p["dir"] not in ids and p["hub"].split("/")[-1].lower() not in ids and k not in keys]
     out["adding"] = adding()
     from .attachment_models import installed as have_model
     from .capabilities import enabled
@@ -291,9 +302,12 @@ def mux_tiers(models) -> list[str]:
 
 
 def experimental(node) -> list[dict]:
-    """The experimental models of /api/models: the variants of the model in use, and the multiplexer and
+    """The experimental models of /api/models: the abliterated variants, and the multiplexer and
     the models it stacks (not on a node with one model, which has nothing to multiplex)."""
-    mine = variants.listing(_active_path(node))
+    mine = variants.listing(_active_path(node), installed())
+    if chats_away(node):                    # another computer runs this one's chats, and takes no variant from it
+        mine = [{**{k: v for k, v in x.items() if k != "switch_to"},
+                 "why": "This computer is too small to run it. Use it on the computer that runs this one's chats."} for x in mine]
     stack = mux_tiers(getattr(node, "models", None))
     if len(stack) < 2:
         return mine
@@ -307,10 +321,36 @@ def variant(node, body) -> tuple[int, dict]:
     return variants.choose(b.get("id"), b.get("accept"), b.get("terms"), _active_path(node))
 
 
-def point_config(model_dir: str) -> None:
-    """Make `model_dir` the model this machine's node starts on."""
+def chats_away(node) -> bool:
+    """Whether this node's chats run on another of the owner's computers, because it shares a model whose dense part it
+    can't hold itself (`shared` in config.json, written by the switch)."""
+    cfg = node._config() if hasattr(node, "_config") else {}
+    shared = cfg.get("shared") if isinstance(cfg, dict) else None
+    return isinstance(shared, dict) and shared.get("away") is True
+
+
+def write_model_config(model_id: str, coordinator: bool | None = None) -> None:
+    """Point the config at an installed model by id and persist it. `coordinator`: the model is shared with the owner's
+    other computers (meshswitch.py), and this is the one of them that coordinates it, or not.
+
+    Raises ValueError if model_id is not an installed chat model.
+    """
+    m = next((x for x in installed() if x["id"] == model_id), None)
+    if m is None:
+        raise ValueError(f"{model_id} is not an installed chat model on this node")
+    if coordinator is None:
+        return point_config(m["path"])
+    point_config(m["path"], {"coordinator": coordinator, "away": fit(m["ram_gb"], ram_gb(), m["dense_gb"]) == "assist"})
+
+
+def point_config(model_dir: str, shared: dict | None = None) -> None:
+    """Make `model_dir` the model this machine's node starts on. `shared`: {coordinator, away} of a shared model."""
     with open(config_path()) as f:
         cfg = json.load(f)
+    if cfg.pop("shared", None) is not None:
+        cfg["coordinator"] = True                           # back to a model of its own: it coordinates that one
+    if shared is not None:
+        cfg["coordinator"], cfg["shared"] = shared["coordinator"], {"away": shared["away"]}
     cfg["model_dir"] = model_dir
     cfg["data_dir"] = os.path.join(home(), "data", os.path.basename(model_dir.rstrip("/")))
     from .privatefile import write_private
@@ -332,11 +372,15 @@ def switch(node, model_id) -> tuple[int, dict]:
     if reason:
         return 409, {"error": reason}
     have = ram_gb()
-    where = mesh_fit(m["ram_gb"], have, linked(node), m["dense_gb"])
+    others = linked(node)
+    where = mesh_fit(m["ram_gb"], have, others, m["dense_gb"])
     if where == "assist":
-        return 409, {"error": assist_message(m["name"], m["ram_gb"], have, m["dense_gb"]), "fit": where,
-                     "short_gb": short_gb(m["ram_gb"], have, m["dense_gb"])}
-    point_config(m["path"])
+        return 409, {"error": assist_message(m["name"], m["ram_gb"], have, others, m["dense_gb"]), "fit": where,
+                     "short_gb": mesh_short_gb(m["ram_gb"], have, others, m["dense_gb"])}
+    if where == "mesh":
+        from . import meshswitch
+        return meshswitch.switch(node, m, have)
+    write_model_config(model_id)
     _restart.set()
     slow = " It is bigger than this computer's memory, so replies are slower." \
         if where == "disk" else ""
@@ -353,6 +397,7 @@ _add: dict = {}                         # the one running or last add: {key, sta
 # (senses/eyes_models.py) and the two that turn attached pictures and recordings into text (attachment_models.py)
 HELPERS = {"voice": {"hub": "Voice", "ram_gb": 1, "disk_gb": 0.8},
            "pocket": {"hub": "Alba and Marius", "ram_gb": 1, "disk_gb": 0.14},
+           "sounds": {"hub": "Sound recognition", "ram_gb": 1, "disk_gb": 0.01},
            "camera": {"hub": "Live camera", "ram_gb": 1, "disk_gb": 0.2},
            "vision": {"hub": "Pictures", "ram_gb": 1, "disk_gb": 0.5},
            "audio": {"hub": "Recordings", "ram_gb": 1, "disk_gb": 0.3}}
@@ -389,10 +434,10 @@ def add(key, node=None) -> tuple[int, dict]:
     if key in COMING:
         return 409, {"error": f"{p['hub'].split('/')[-1]} is coming soon: it is not in the Brahma model library yet."}
     have = ram_gb()
-    dense = p.get("dense_gb")
-    if mesh_fit(p["ram_gb"], have, linked(node), dense) == "assist":
-        return 409, {"error": assist_message(p["hub"].split("/")[-1], p["ram_gb"], have, dense), "fit": "assist",
-                     "short_gb": short_gb(p["ram_gb"], have, dense)}
+    dense, others = p.get("dense_gb"), linked(node)
+    if mesh_fit(p["ram_gb"], have, others, dense) == "assist":
+        return 409, {"error": assist_message(p["hub"].split("/")[-1], p["ram_gb"], have, others, dense), "fit": "assist",
+                     "short_gb": mesh_short_gb(p["ram_gb"], have, others, dense)}
     need, free = add_disk_gb(p), disk_free_gb()
     if free < need:
         return 409, {"error": f"Adding it needs about {need:.0f} GB of free disk; {free:.0f} GB is free."}

@@ -449,6 +449,7 @@ fn harden(mut r: Response<Body>) -> Response<Body> {
 /// dashfront.rs serves them (their facts asked for the signed-in account), and the rest to Python
 /// as the signed-in account.
 pub fn app(auth: Arc<Auth>, front: Arc<Front>, home: &Path, chat: axum::Router) -> axum::Router {
+    let used = front.clone();
     let past_gate = axum::routing::any(move |req: Request<Body>| {
         let front = front.clone();
         async move {
@@ -460,6 +461,19 @@ pub fn app(auth: Arc<Auth>, front: Arc<Front>, home: &Path, chat: axum::Router) 
         .merge(chat)
         .merge(crate::senses::web::refused_elsewhere());
     let inner = crate::usage::counted(home.to_path_buf(), own).fallback_service(past_gate);
+    let inner = axum::Router::new().fallback(move |req: Request<Body>| {
+        let (used, inner) = (used.clone(), inner.clone());
+        async move {
+            let answer = |req| async move {
+                use tower::ServiceExt as _;
+                inner
+                    .oneshot(req)
+                    .await
+                    .unwrap_or_else(|never| match never {})
+            };
+            used.in_use.during(req, answer).await
+        }
+    });
     signin::router(auth, inner).layer(tower::util::MapResponseLayer::new(harden))
 }
 

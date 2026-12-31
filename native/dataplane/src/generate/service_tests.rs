@@ -6,6 +6,7 @@ use brahma_media::image::ImageMeta;
 use brahma_media::limits::Times;
 use brahma_media::office::Office;
 use brahma_media::pdf;
+use brahma_media::shape::{Format, Shape};
 use brahma_media::video::Video;
 use futures::future::BoxFuture;
 
@@ -68,6 +69,10 @@ impl Parse for Files {
     }
 
     fn office(&self, _: &[u8], _: usize, _: usize, _: Duration) -> brahma_media::Result<Office> {
+        unreachable!("only pictures are drawn over")
+    }
+
+    fn shape(&self, _: &[u8], _: Format, _: usize, _: Duration) -> brahma_media::Result<Shape> {
         unreachable!("only pictures are drawn over")
     }
 }

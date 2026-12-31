@@ -19,12 +19,14 @@
 
 use std::net::SocketAddr;
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::body::{Body, Bytes};
 use axum::extract::State;
 use axum::response::Response;
 use futures::stream::{self, StreamExt};
 use serde_json::{json, Map, Value};
+use tokio::time::{timeout_at, Instant};
 
 use brahma_engine::image::Rgb;
 use brahma_engine::toolgrammar::OPEN;
@@ -42,6 +44,9 @@ pub const LOOPBACK: [&str; 3] = ["127.0.0.1", "localhost", "::1"];
 /// The stops a client reads as "length": the request's limit, a full context, and a reply ended
 /// because it only repeated itself (chat/node.rs).
 const CUT_SHORT: [&str; 3] = ["length", "context", "loop"];
+/// The longest a stream says nothing: OpenCode ends one after 5 quiet minutes and asks again, and a
+/// computer without a GPU can take longer to read its long prompt.
+const QUIET: Duration = Duration::from_secs(30);
 pub const NDJSON_CONTENT_TYPE: &str = "application/x-ndjson";
 pub const JSON_CONTENT_TYPE: &str = "application/json";
 
@@ -63,12 +68,14 @@ pub fn compat_router(api: Arc<CompatApi>) -> axum::Router {
     axum::Router::new().fallback(handle).with_state(api)
 }
 
-/// OpenAI's two routes for the dashboard's own port, behind its gate (dashfront.rs): a program that
-/// holds the launch key, as the chat's agents do, reaches the model with this listener off.
+/// OpenAI's two routes, and what a model can do, for the dashboard's own port, behind its gate
+/// (dashfront.rs): a program that holds the launch key, as the chat's agents do, reaches the model
+/// with this listener off.
 pub fn local_routes(api: Arc<CompatApi>) -> axum::Router {
     axum::Router::new()
         .route("/v1/models", axum::routing::any(handle))
         .route("/v1/chat/completions", axum::routing::any(handle))
+        .route("/api/show", axum::routing::any(handle))
         .with_state(api)
 }
 
@@ -143,9 +150,7 @@ pub async fn control(engine: &Arc<Engine>, req: &Value) -> Value {
         }
         let token = std::env::var("BRAHMA_COMPAT_TOKEN").ok();
         let version = (req.get("version").and_then(Value::as_str)).unwrap_or(crate::VERSION);
-        // images for a model with a vision tower
-        let images = (engine.files.get())
-            .map(|f| Arc::new(media::Pictures(f.clone())) as Arc<dyn ImageDecoder>);
+        let images = media::Pictures::of(engine);
         match start_compat(addr, Arc::new(slot), token, version.into(), images).await {
             Ok(h) => *held = Some(h),
             Err(e) => {
@@ -918,8 +923,12 @@ async fn chat_completions(api: &CompatApi, path: &str, body: Map<String, Value>)
         if st.done {
             return None;
         }
+        let end = Instant::now() + QUIET;
         loop {
-            match next(&mut st.h).await {
+            let Ok(event) = timeout_at(end, next(&mut st.h)).await else {
+                return Some((vec![Bytes::from_static(b": still working\n\n")], st));
+            };
+            match event {
                 Event::Token(t, _) => {
                     st.text.push_str(&t);
                     let pieces = match st.reader.as_mut() {

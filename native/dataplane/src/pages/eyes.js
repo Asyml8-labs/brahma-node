@@ -156,12 +156,12 @@ async function look(opts){if(!E.active)throw new Error(E.paused?'The camera is p
 const SEES=/\b(see|seeing|camera|webcam|video|looking at (me|us)|visible|in (the )?(frame|view|shot|picture))\b/i,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function started(){for(const end=Date.now()+8000;!E.active&&!E.paused&&E.mode==='starting'&&Date.now()<end;){await Promise.race([beat(),sleep(1000)]);if(!E.active)await sleep(300)}}
 async function forPrompt(text,o){o=o||{};const asked=E.armed||(!o.event&&LOOK_RE.test(text||'')),none=state=>asked||SEES.test(text||'')?{state}:null;E.armed=false;render();
-  if(!asked&&!E.active)return o.had&&E.mode!=='starting'?{state:'gone'}:null;
+  if(!asked&&!E.active)return o.had?{state:E.paused?'gone':'missed'}:null;
   if(asked)await started();
   if(E.paused){toast('The camera is off. Turn it on to let Brahma see.');return none('off')}
   if(!E.active){toast(E.mode==='starting'?'The camera is still starting.':E.error||'The camera could not be opened.');return none(E.mode==='starting'?'starting':'error')}
   try{const r=await look();E.lastLook=r;return {look_id:r.look_id,include_frame:E.includeFrame&&(asked||E.letWatch),why:o.event?'event':asked?'asked':'along'}}
-  catch(e){if(asked)toast('Look failed: '+e.message);return none('error')}}
+  catch(e){if(asked)toast('Look failed: '+e.message);return none('error')||{state:'missed'}}}
 function noteRemote(u){if(!u||!(u.at>E.remoteSeen))return;const first=!E.remoteSeen;E.remoteSeen=u.at;
   if(first&&Date.now()/1000-u.at>120)return;
   const when=new Date(u.at*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});

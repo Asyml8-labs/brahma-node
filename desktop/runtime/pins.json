@@ -1,5 +1,5 @@
 {
-  "_comment": "python-build-standalone builds the desktop app bundles (build_runtime.py). SHA-256 values from the release's SHA256SUMS. To move: pick a release, take each install_only_stripped tarball's line from its SHA256SUMS, and run tests/test_desktop.py.",
+  "_comment": "What the desktop app bundles (build_runtime.py). python: python-build-standalone; SHA-256 values from the release's SHA256SUMS. To move it: pick a release, take each install_only_stripped tarball's line from its SHA256SUMS. uv: the wheels on PyPI. node: nodejs.org's own builds, from SHASUMS256.txt. browser: chrome-headless-shell (Chromium's licence, not Chrome's) in the version playwright-core's browsers.json names; none for Windows, which comes with Edge. Then run tests/test_desktop.py.",
   "python": {
     "version": "3.12.13",
     "release": "20260718",
@@ -23,6 +23,77 @@
       "x86_64-unknown-linux-gnu": {
         "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260718/cpython-3.12.13%2B20260718-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
         "sha256": "5854aa6ec71cad00334d5065633c210b2e7feb40956767a59a91791cadcf0b79"
+      }
+    }
+  },
+  "uv": {
+    "version": "0.14.0",
+    "targets": {
+      "aarch64-apple-darwin": {
+        "url": "https://files.pythonhosted.org/packages/4f/b6/53273f03693939d28b735d44d37dadd578187efefab8f91e1b3fdfb5dbfe/uv-0.14.0-py3-none-macosx_11_0_arm64.whl",
+        "sha256": "facb765f1064d5831935155ff350e181a691aeb57671edac3df03e4fc19c43ee"
+      },
+      "aarch64-unknown-linux-gnu": {
+        "url": "https://files.pythonhosted.org/packages/c0/6d/7b67b9def9b7f3fa40141c2fba461f33e88d3c55f0be90e55c77386b201d/uv-0.14.0-py3-none-manylinux_2_28_aarch64.whl",
+        "sha256": "48006965143d897c13ea391911db5611305bddbfb87cd3703ee5ffe72515a471"
+      },
+      "x86_64-apple-darwin": {
+        "url": "https://files.pythonhosted.org/packages/cc/44/25800c67dc2bfc113b878c51d46efb9de2db785315106197530caa393fdf/uv-0.14.0-py3-none-macosx_10_12_x86_64.whl",
+        "sha256": "278b26679b8213678e50c675d44fe374086ae4451c10503021fba1745af1317f"
+      },
+      "x86_64-pc-windows-msvc": {
+        "url": "https://files.pythonhosted.org/packages/bf/58/06a44d31faa6c149eb8ff52b5f8788a1a7ab49a99600d648c49c96d0f53d/uv-0.14.0-py3-none-win_amd64.whl",
+        "sha256": "bf2aa77b0798ddc74520593c4a89f37deca603761eec08a792587a934f42ecb3"
+      },
+      "x86_64-unknown-linux-gnu": {
+        "url": "https://files.pythonhosted.org/packages/82/2e/71128f4d8235d7d82560f0c9ab305f26880a2122e4402f464dff7aae14f1/uv-0.14.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "sha256": "db600d1278ae358b79cad74f956e1e147a9d234303dbf67c2749bb9f0446bb66"
+      }
+    }
+  },
+  "node": {
+    "version": "24.24.0",
+    "targets": {
+      "aarch64-apple-darwin": {
+        "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.xz",
+        "sha256": "b44dda7ea8b483f634fc68905757ce3f75f20a52467d748a12dfc364eb605960"
+      },
+      "aarch64-unknown-linux-gnu": {
+        "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-arm64.tar.xz",
+        "sha256": "1d72b6c0f94bed300f455af7a57c373b1b899cf6768c51176b336a200db5de31"
+      },
+      "x86_64-apple-darwin": {
+        "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-x64.tar.xz",
+        "sha256": "9f749d88dc6e897408052afabe47634f9543b3f79a1e019324cbc8adba4c4862"
+      },
+      "x86_64-pc-windows-msvc": {
+        "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip",
+        "sha256": "97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc"
+      },
+      "x86_64-unknown-linux-gnu": {
+        "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz",
+        "sha256": "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17"
+      }
+    }
+  },
+  "browser": {
+    "version": "158.0.8127.18",
+    "targets": {
+      "aarch64-apple-darwin": {
+        "url": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.18/mac-arm64/chrome-headless-shell-mac-arm64.zip",
+        "sha256": "f34261d2aad94fb71b336597acabf20166ee5a2f14926c731f33d04c5da6cd3f"
+      },
+      "aarch64-unknown-linux-gnu": {
+        "url": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.18/linux-arm64/chrome-headless-shell-linux-arm64.zip",
+        "sha256": "b136462898353d94c7fab50f9cdaa6d8f0d4c190153916936aa0a03353a26bf2"
+      },
+      "x86_64-apple-darwin": {
+        "url": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.18/mac-x64/chrome-headless-shell-mac-x64.zip",
+        "sha256": "81d6496c4e9b7c6a9f8d9cb18beef47d7da8eb235d1d5089f7385d19c1e378be"
+      },
+      "x86_64-unknown-linux-gnu": {
+        "url": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.18/linux64/chrome-headless-shell-linux64.zip",
+        "sha256": "18352d22cb0cdf520cbff2ad8c41391f0e02a72886cb53b0fde4bdfc4bd075d6"
       }
     }
   }

@@ -33,6 +33,19 @@ TIERS: dict[str, dict] = {
 # super-compute tier on the Board 1 uplink.
 SERVER_BOARD = 0
 
+# --- Node HTTPS names (docs/node-https.md) ---------------------------------------
+NODE_API = "https://objcclsdpubwjwmkltsr.supabase.co/functions/v1"
+NODE_DOMAIN = "node.mybrahma.app"
+
+
+def node_names(api: str | None = None, domain: str | None = None) -> tuple[str, str] | None:
+    """(Edge Functions URL, domain) for this node's HTTPS name: the setting, else the environment, else
+    Mybrahma's. None when the URL is set to nothing, which turns the name off."""
+    if api is None:
+        api = os.environ.get("BRAHMA_NODE_API", NODE_API)
+    return (api, domain or os.environ.get("BRAHMA_NODE_DOMAIN") or NODE_DOMAIN) if api else None
+
+
 # --- Link model (Section 18, planning values) ------------------------------------
 INTRA_BOARD_LATENCY_S = 0.001
 INTER_BOARD_LATENCY_S = 0.005
@@ -274,7 +287,7 @@ class NodeConfig:
                                      "seconds (0 = never)")
     auto_update: str = opt("on", "--auto-update", choices=("on", "off"),
                            help="check for a newer release morning and night while idle, install it and "
-                                "restart (updater.py); off: the owner updates by hand (brahma update)")
+                                "restart (updater.py; Settings > Updates); off: the owner updates by hand (brahma update)")
     update_channel: str = opt("stable", "--update-channel", choices=("stable", "main"),
                               help="update channel: stable (default, recommended), main (opt-in, bleeding-edge)")
     kernel_files: str = opt("on", "--kernel-files", choices=("on", "off"), perf=True,
@@ -532,12 +545,13 @@ class NodeConfig:
     # Node HTTPS names (docs/node-https.md): a certificate for <label>.<domain> and a secure devices port.
     devices_tls_port: int = opt(0, "--devices-tls-port", type=int, lo=0,
                                 help="secure devices port for the browser host page (0 = the devices port + 1; "
-                                     "opens only with --node-api; docs/node-https.md)")
+                                     "not while --node-api is empty; docs/node-https.md)")
     node_api: str | None = opt(None, "--node-api",
                                help="mothership Edge Functions URL for this node's HTTPS name (default: "
-                                    "BRAHMA_NODE_API; unset = no secure port)")
+                                    "BRAHMA_NODE_API, else Mybrahma's; empty = no secure port)")
     node_domain: str | None = opt(None, "--node-domain",
-                                  help="the node names' domain (default: BRAHMA_NODE_DOMAIN)")
+                                  help="the node names' domain (default: BRAHMA_NODE_DOMAIN, "
+                                       "else Mybrahma's)")
     plasticity: PlasticityConfig = field(default_factory=PlasticityConfig)
 
     @property

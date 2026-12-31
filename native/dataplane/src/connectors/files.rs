@@ -4,8 +4,9 @@
 //!
 //! `brahma-expertd files [--read-only] -- DIR...` (stdio; client.rs starts it)
 //!
-//! PDF, Word, Excel and PowerPoint files are read as text (brahma-media, whose parser is a process
-//! of its own). With `--read-only` the tools that write are not there at all.
+//! PDF, Word, Excel and PowerPoint files are read as text, and 3D models as measurements
+//! (brahma-media, whose parser is a process of its own). With `--read-only` the tools that write
+//! are not there at all.
 //!
 //! Rules:
 //!   - Only the folders it was started with. A path's real location counts, links followed, and
@@ -47,6 +48,8 @@ const DOCUMENT_TIME: Duration = Duration::from_secs(10);
 const SEARCH_BYTES: u64 = 2 << 20;
 const WRITE_MAX: usize = 4 << 20;
 const DOCUMENTS: [&str; 4] = ["pdf", "docx", "xlsx", "pptx"];
+/// 3D models, which are measured: their coordinates say nothing as text.
+const SHAPES: [&str; 3] = ["stl", "obj", "3mf"];
 /// Folders of generated or downloaded files, which a search passes over.
 const PASSED_OVER: [&str; 4] = ["node_modules", "target", "__pycache__", "venv"];
 const READ_TOOLS: usize = 3;
@@ -67,7 +70,7 @@ static TOOLS: LazyLock<Vec<Value>> = LazyLock::new(|| {
     let path = || json!({"path": {"type": "string"}});
     vec![
         tool("list_directory", "List a folder: its files with their sizes, and its folders. Without a path, the top folder.", &[], path()),
-        tool("read_file", "Read a file as text. PDF, Word, Excel and PowerPoint files work too. A long file comes in parts: line is where to start.", &["path"], json!({"line": {"type": "integer"}})),
+        tool("read_file", "Read a file as text. PDF, Word, Excel and PowerPoint files work too, and 3D models (STL, OBJ, 3MF) are measured. A long file comes in parts: line is where to start.", &["path"], json!({"line": {"type": "integer"}})),
         tool("search_files", "Find files whose name or text holds the query. path limits it to a folder.", &["query"], path()),
         tool("write_file", "Create a text file, or replace all of one.", &["path", "content"], json!({})),
         tool("append_file", "Add text to the end of a file.", &["path", "content"], json!({})),
@@ -116,9 +119,19 @@ fn documents(program: PathBuf, args: Vec<OsString>) -> Extractor {
 }
 
 pub(crate) fn is_document(p: &Path) -> bool {
+    ends_in(p, &DOCUMENTS)
+}
+
+/// A file whose bytes are not what a reader wants: a document's text or a 3D model's measurements
+/// are read instead (`read_text`).
+pub(crate) fn is_extracted(p: &Path) -> bool {
+    is_document(p) || ends_in(p, &SHAPES)
+}
+
+fn ends_in(p: &Path, any: &[&str]) -> bool {
     p.extension()
         .and_then(|e| e.to_str())
-        .is_some_and(|e| DOCUMENTS.iter().any(|d| e.eq_ignore_ascii_case(d)))
+        .is_some_and(|e| any.iter().any(|d| e.eq_ignore_ascii_case(d)))
 }
 
 /// What the owner can do about a file that would not open.
@@ -149,7 +162,7 @@ pub fn read_text(docs: &Extractor, path: &Path, shown: &str) -> Res<(String, Vec
         ));
     }
     let data = std::fs::read(path).map_err(|e| why(shown, &e))?;
-    if !is_document(path) {
+    if !is_extracted(path) {
         match String::from_utf8(data) {
             Ok(s) if !s.contains('\0') => return Ok((s, Vec::new())),
             Ok(s) => return document(docs, path, s.as_bytes(), shown),

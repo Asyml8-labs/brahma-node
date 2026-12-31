@@ -134,10 +134,8 @@ fn next(logits: &Tensor) -> Result<u32> {
 /// onnx folder (their fp16 forms), with generation_config.json and the tokenizer's files beside
 /// it. `threads` of 0 uses the machine's cores.
 pub fn open(dir: &Path, threads: usize) -> Result<SmolVlm> {
-    let session = |name: &str| {
-        let path = dir.join("onnx").join(format!("{name}_fp16.onnx"));
-        Session::open(&path, &Options { threads })
-    };
+    let file = |name: &str| dir.join("onnx").join(format!("{name}_fp16.onnx"));
+    let session = |name: &str| Session::open(&file(name), &Options { threads });
     let decoder = session("decoder_model_merged")?;
     let mut inputs = Vec::new();
     let mut first = None;
@@ -163,7 +161,12 @@ pub fn open(dir: &Path, threads: usize) -> Result<SmolVlm> {
         .map_err(|e| format!("{}: {e}", path.display()))?;
     let tokenizer = Tokenizer::from_dir(dir).map_err(|e| e.to_string())?;
     Ok(SmolVlm {
-        vision: session("vision_encoder")?,
+        // ONNX Runtime 1.23, the last one for Intel Macs, can't open this model with that optimizer
+        // on. Newer versions can, and there the words stay the ones transformers gives.
+        vision: session("vision_encoder").or_else(|_| {
+            let file = file("vision_encoder");
+            Session::open_without(&file, &Options { threads }, c"SimplifiedLayerNormFusion")
+        })?,
         embed: session("embed_tokens")?,
         outputs: inputs
             .iter()

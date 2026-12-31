@@ -55,7 +55,8 @@ def test_switch_rewrites_the_config_and_asks_for_a_restart(home, monkeypatch):
     monkeypatch.setattr(models_api._restart, "set", lambda: flagged.append(1))
     assert models_api.switch(_node(a), "../granite-1b")[0] == 400
     assert models_api.switch(_node(a), "missing")[0] == 404
-    assert models_api.switch(_node(a, members=3), "other-moe")[0] == 409, "a mesh switches together"
+    monkeypatch.setattr(models_api, "mesh_fit", lambda *k: "ram")
+    assert models_api.listing(_node(a, members=3))["can_switch"], "other nodes serve their own model"
     st, res = models_api.switch(_node(a), "granite-1b")
     assert st == 200 and res["restarting"] is False and not flagged, "the active model needs no restart"
     st, res = models_api.switch(_node(a), "other-moe")
@@ -136,7 +137,7 @@ def test_dashboard_routes_for_chats_and_models(home):
     assert _chat_ui_route(_H("/api/info"), "get", coord, None) is False
 
 
-def _trace(calls, node):
+def _trace(calls, node, names={}):
     """Run the chat page's own traceHTML in node on a token's calls, as the done event would."""
     import re
     import shutil
@@ -146,7 +147,7 @@ def _trace(calls, node):
         pytest.skip("node is not installed")
     js = "\n".join(re.search(pat, PAGE, re.S).group(0) for pat in (
         r"const NODE_COLS=.*?;", r"const esc=.*?;\n", r"const escA=.*?;\n", r"function traceHTML\(.*?\n<div class=\"legend\">.*?`}\n"))
-    prog = js + "process.stdout.write(traceHTML(%s,[10,12],'attention ran on this node',%d))" % (json.dumps(calls), node)
+    prog = js + "process.stdout.write(traceHTML(%s,[10,12],'attention ran on this node',%d,%s))" % (json.dumps(calls), node, json.dumps(names))
     out = subprocess.run(["node", "-e", prog], capture_output=True, text=True, timeout=30)
     assert out.returncode == 0, out.stderr
     return out.stdout
@@ -168,7 +169,7 @@ def test_mesh_trace_names_nodes_not_boards():
 def test_mesh_trace_on_one_node_is_all_this_node():
     html = _trace(_calls(55989, 55989, 55989), 55989)
     assert html.count('class="chip me"') == 3 and "var(--self)" in html
-    assert "<b>This node</b> 55989 · 3 calls" in html and "Node " not in html
+    assert "Node 55989, <b>this node</b> · 3 calls" in html and html.count("Node ") == 4
     assert "Board" not in html and "Super" not in html
 
 
@@ -176,18 +177,24 @@ def test_mesh_trace_gives_each_other_node_its_own_colour_and_id():
     html = _trace(_calls(9, 7, 55989, 7, 9, 3), 55989)
     legend = html[html.index('class="legend"'):]
     # this node first, then the others in id order, each with its own theme colour and its id
-    assert [legend.index(s) for s in ("This node</b> 55989", "Node 3 ·", "Node 7 ·", "Node 9 ·")] == sorted(
-        legend.index(s) for s in ("This node</b> 55989", "Node 3 ·", "Node 7 ·", "Node 9 ·"))
+    assert [legend.index(s) for s in ("Node 55989, <b>this node</b>", "Node 3 ·", "Node 7 ·", "Node 9 ·")] == sorted(
+        legend.index(s) for s in ("Node 55989, <b>this node</b>", "Node 3 ·", "Node 7 ·", "Node 9 ·"))
     assert "Node 7 · 2 calls" in legend and "Node 3 · 1 call<" in legend
     for host, var in ((3, "--b1"), (7, "--head"), (9, "--b0")):
-        assert f'on node {host} · FP32 · 1.5 ms" style="background:var({var})">{host}<' in html
-    assert 'on this node (55989) · FP32 · 1.5 ms" style="background:var(--self)">55989<' in html
+        assert f'on Node {host} · FP32 · 1.5 ms" style="background:var({var})">{host}<' in html
+    assert 'on Node 55989 · FP32 · 1.5 ms" style="background:var(--self)">55989<' in html
     assert html.count('class="chip me"') == 1
+
+
+def test_mesh_trace_names_each_node_with_its_number():
+    html = _trace(_calls(7, 9), 7, {7: "Phobos (7)", 9: "Io (9)"})
+    assert "Phobos (7), <b>this node</b> · 1 call" in html and "Io (9) · 1 call" in html
+    assert 'on Io (9) · FP32' in html
 
 
 def test_mesh_trace_without_this_node_lists_only_the_others():
     html = _trace(_calls(4, 5), 1)
-    assert "This node" not in html and "Node 4 · 1 call" in html and "Node 5 · 1 call" in html
+    assert "this node</b>" not in html and "Node 4 · 1 call" in html and "Node 5 · 1 call" in html
 
 
 def test_mesh_trace_marks_the_node_serving_the_page_not_the_one_that_ran_the_chat():
@@ -197,13 +204,15 @@ def test_mesh_trace_marks_the_node_serving_the_page_not_the_one_that_ran_the_cha
     done = PAGE[PAGE.index("else if(ev.type==='done')"):]
     done = done[:done.index("else if(ev.type==='attachments')")]
     call = done[done.index("traceHTML("):]
-    assert call.startswith("traceHTML(last,lats,`node ${ev.node} ran attention`,info.token_node)"), call[:120]
+    assert call.startswith(
+        "traceHTML(last,lats,`${info.names?.[ev.node]||'Node '+ev.node} ran attention`,info.token_node,info.names)"), call[:120]
 
 
 def test_mesh_trace_escapes_what_the_mesh_reports():
     calls = _calls(4)
     calls[0]["expert"], calls[0]["enc"] = 'E"><img src=x onerror=alert(1)>', "<b>INT4</b>"
-    html = _trace(calls, 1)
+    html = _trace(calls, 1, {4: "<img src=x> (4)"})
+    assert "&lt;img src=x&gt; (4) · 1 call" in html
     assert "<img" not in html and "<b>INT4" not in html and "&quot;&gt;&lt;img" in html
 
 
@@ -402,7 +411,7 @@ def test_streaming_keeps_the_settled_prefix_node():
                                          for w in words[i:i + 50]).encode())
                 self.wfile.flush()
             release.wait(20)
-            self.wfile.write(b'data: {"type":"done","new_tokens":2000,"tok_s":1,"ttft_ms":1}\n\n')
+            self.wfile.write(b'data: {"type":"done","new_tokens":2000,"tok_s":1,"ttft_ms":1,"stop":"eos"}\n\n')
 
     srv = ThreadingHTTPServer(("127.0.0.1", 0), Node)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -443,7 +452,7 @@ def test_a_model_bigger_than_memory_streams_its_experts_from_disk(home, monkeypa
     assert models_api.fit(64, 32) == "disk"                         # a catalog model: dense part estimated
     assert models_api.fit(300, 16) == "assist"                      # even its dense part is too big: needs more nodes
     assert models_api.fit(20, 4) == "assist"                        # too little memory to stream
-    assert models_api.short_gb(300, 16) == 286 and models_api.short_gb(64, 32) == 0
+    assert models_api.mesh_short_gb(300, 16, []) == 286 and models_api.mesh_short_gb(64, 32, []) == 0
     a, b = _model(home, "granite-1b", "Granite"), _model(home, "big-moe", "Big MoE")
     (b / "manifest.json").write_text(json.dumps({"plan": {"experts_total_gb": 60, "token_node_dense_gb_fp32": 3}}))
     (home / "config.json").write_text(json.dumps({"model_dir": str(a), "data_dir": "x"}))
@@ -544,6 +553,46 @@ def test_linked_devices_count_toward_a_model_that_needs_assist(home, monkeypatch
     assert models_api.link_fit(node, {"model": "qwen3", "ram_gb": "lots"})[0] == 400
     assert models_api.link_fit(node, {"model": "qwen3", "ram_gb": -1})[0] == 400
     assert models_api.link_fit(node, [])[0] == 400
+
+
+def test_where_a_model_runs_at_the_edges():
+    here = [{"node_id": 2, "ram_gb": 48.0, "disk_gb": 900.0}]
+    fit = models_api.mesh_fit
+    assert fit(40.8, 48, []) == "ram" and fit(40.9, 48, []) == "disk"            # 85% of the memory, and just over
+    assert fit(37, 48, []) == "ram" and fit(37, 32, [], 13) == "disk" and fit(37, 16, [], 13) == "assist"      # Qwen4 35B
+    assert fit(37, 16, here, 13) == "mesh"                                      # with a linked 48 GB computer
+    assert fit(37, 16, [], 13) == "assist"                                      # the same once that one is off
+    assert fit(37, 16, [{**here[0], "ram_gb": 0.0}], 13) == "assist"            # one that doesn't know its memory adds none
+    assert fit(None, 16, here) == "ram"                                         # a size nobody knows is not refused
+    assert fit(400, 48, here * 9, 60) == "assist"                               # enough together, no one holds the dense part
+
+
+def test_a_catalog_model_keeps_its_figures_in_a_folder_of_any_name(home):
+    # Qwen4 version 2 read as 26 GB, from its manifest, beside version 1's measured 37 GB
+    plan = {"experts_total_gb": 16.88, "token_node_dense_gb_fp32": 8.16}
+    def figures(folder, man):
+        d = _model(home, folder, "M")
+        (d / "manifest.json").write_text(json.dumps(man))
+        m = next(x for x in models_api.installed() if x["id"] == folder)
+        return m["ram_gb"], m["dense_gb"]
+    qwen = "Qwen/Qwen4-35B-A3B"
+    assert figures("qwen4-35b-a3b", {"source": qwen, "plan": plan}) == (37, 13)
+    assert figures("qwen4-35b-a3b-v2", {"source": qwen, "plan": plan}) == (37, 13)
+    assert figures("qwen4-fp16", {"source": qwen, "plan": {**plan, "experts_total_gb": 60}}) == (69.2, 13)
+    assert figures("mine", {"source": "x/y", "plan": plan}) == (26, 8.16)
+    assert figures("no-plan", {"source": "x/y"}) == (None, None) and figures("odd", [1]) == (None, None)
+
+
+def test_a_model_too_big_says_what_is_still_missing(home, monkeypatch):
+    a, b = _model(home, "small", "Small"), _model(home, "huge", "Huge")
+    (b / "manifest.json").write_text(json.dumps({"plan": {"experts_total_gb": 569, "token_node_dense_gb_fp32": 30}}))
+    (home / "config.json").write_text(json.dumps({"model_dir": str(a)}))
+    monkeypatch.setenv(models_api.RUN_ENV, "1")
+    monkeypatch.setattr(models_api, "ram_gb", lambda: 16.0)
+    node = types.SimpleNamespace(spec=types.SimpleNamespace(source_dir=str(a)), node_id=1, members={
+        1: {}, 2: {"hw": {"ram_gb": 512.0, "disk_gb": 9.0}}})
+    status, j = models_api.switch(node, "huge")
+    assert status == 409 and j["short_gb"] == 151 and "add about 151 GB more" in j["error"]    # counts the linked 512 GB
 
 
 def test_a_member_record_keeps_only_a_clean_device_profile():

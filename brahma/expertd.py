@@ -71,6 +71,7 @@ from . import weights
 from .osplat import available_gb
 from .generated import cluster_mesh_pb2_grpc as pb_grpc
 from .controlclient import CONTROL_ADDR, SECRET_BYTES, Control, bridge_token, child_env
+from .config import node_names
 from .privatefile import brahma_home
 from .rpc import (BRIDGE_HEADER, CHANNEL_OPTIONS, LISTENER_HEADER, SESSION_HEADER, SESSION_KEY_HEADER,
                   refuse_handler)
@@ -364,9 +365,9 @@ class ExpertServer:
         d = {"port": int(c.devices_port), "bind": c.devices_bind or c.bind_host or c.host or "", "home": home,
              "node_id": int(self.node.node_id or 0), "version": version.__version__,
              "browser_dir": os.path.join(os.path.dirname(__file__), "devices", "browser")}
-        api = c.node_api or os.environ.get("BRAHMA_NODE_API")
-        if api:
-            d["https"] = {"api": api, "domain": c.node_domain, "tls_port": int(c.devices_tls_port or 0),
+        names = node_names(c.node_api, c.node_domain)
+        if names:
+            d["https"] = {"api": names[0], "domain": names[1], "tls_port": int(c.devices_tls_port or 0),
                           "identity_home": c.identity_home or home}
         return d
 

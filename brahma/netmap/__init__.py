@@ -16,8 +16,8 @@ or, by default, from its system timezone, looked up offline in geo.json (IANA zo
 city-of-the-timezone precision, never an address. ``BRAHMA_GEO=off`` reports nothing. Nodes
 put this coarse place in their telemetry so the coordinator can draw them; it is a display-only
 claim, checked for shape and range here and never read by routing or placement. Members that
-report nothing are drawn where they must be (a LAN member sits with this node) or as
-"location unknown" satellites. Nothing is looked up online, and peer addresses are never sent
+report nothing are drawn where they must be (a LAN member sits with this node) or not drawn
+at all: the page counts them as "location unknown". Nothing is looked up online, and peer addresses are never sent
 to a geolocation service.
 """
 from __future__ import annotations
@@ -30,6 +30,8 @@ import sys
 import time
 from functools import lru_cache
 from pathlib import Path
+
+from ..nodename import title, titles
 
 MAX_PLACE = 64
 MAX_BOOK = 200                       # public-pool records drawn at most
@@ -47,8 +49,32 @@ def zones() -> dict:
     return json.loads(geo_bytes()).get("tz", {})
 
 
+# Old names of zones, which systems and browsers still report (Windows' own table and ICU keep Asia/Calcutta).
+# Only names of the same place: tzdata's links also join different places (Iceland to Africa/Abidjan).
+RENAMED_ZONES = {
+    "Africa/Asmera": "Africa/Asmara", "America/Buenos_Aires": "America/Argentina/Buenos_Aires",
+    "America/Catamarca": "America/Argentina/Catamarca", "America/Coral_Harbour": "America/Atikokan",
+    "America/Cordoba": "America/Argentina/Cordoba", "America/Fort_Wayne": "America/Indiana/Indianapolis",
+    "America/Godthab": "America/Nuuk", "America/Indianapolis": "America/Indiana/Indianapolis",
+    "America/Jujuy": "America/Argentina/Jujuy", "America/Louisville": "America/Kentucky/Louisville",
+    "America/Mendoza": "America/Argentina/Mendoza", "Asia/Ashkhabad": "Asia/Ashgabat",
+    "Asia/Calcutta": "Asia/Kolkata", "Asia/Dacca": "Asia/Dhaka", "Asia/Istanbul": "Europe/Istanbul",
+    "Asia/Katmandu": "Asia/Kathmandu", "Asia/Macao": "Asia/Macau", "Asia/Rangoon": "Asia/Yangon",
+    "Asia/Saigon": "Asia/Ho_Chi_Minh", "Asia/Thimbu": "Asia/Thimphu", "Asia/Ujung_Pandang": "Asia/Makassar",
+    "Asia/Ulan_Bator": "Asia/Ulaanbaatar", "Atlantic/Faeroe": "Atlantic/Faroe", "Europe/Kiev": "Europe/Kyiv",
+    "Europe/Nicosia": "Asia/Nicosia", "Pacific/Enderbury": "Pacific/Kanton", "Pacific/Ponape": "Pacific/Pohnpei",
+    "Pacific/Truk": "Pacific/Chuuk",
+}
+
+
 def system_timezone() -> str | None:
-    """The IANA name of this machine's timezone, from TZ, /etc/localtime or /etc/timezone."""
+    """This machine's timezone by its current IANA name."""
+    tz = _system_timezone()
+    return RENAMED_ZONES.get(tz, tz)
+
+
+def _system_timezone() -> str | None:
+    """From TZ, /etc/localtime, /etc/timezone or, on Windows, the registry."""
     tz = os.environ.get("TZ", "").lstrip(":")
     if tz and "/" in tz:
         return tz
@@ -68,6 +94,17 @@ def system_timezone() -> str | None:
         return None
 
 
+def geo_off(setting: str | None = None) -> bool:
+    """The operator turned location off (``BRAHMA_GEO=off``): no place and no timezone leaves this machine."""
+    setting = os.environ.get("BRAHMA_GEO", "") if setting is None else setting
+    return setting.strip().lower() in ("off", "none", "0", "no")
+
+
+def shared_timezone() -> str | None:
+    """The timezone this machine tells anyone else: None when location is off."""
+    return None if geo_off() else system_timezone()
+
+
 def _place_from_tz(tz: str) -> str:
     return tz.rsplit("/", 1)[-1].replace("_", " ")
 
@@ -77,7 +114,7 @@ def locate(setting: str | None = None, tz: str | None = None) -> dict | None:
 
     ``setting`` defaults to $BRAHMA_GEO: "off", "lat,lon" or "lat,lon,place"; unset uses the timezone."""
     setting = (os.environ.get("BRAHMA_GEO", "") if setting is None else setting).strip()
-    if setting.lower() in ("off", "none", "0", "no"):
+    if geo_off(setting):
         return None
     if setting:
         parts = [p.strip() for p in setting.split(",", 2)]
@@ -142,12 +179,16 @@ def hw_of(t: dict) -> dict | None:
     return out or None
 
 
-def build(node, snapshot: dict | None, pool: dict | None = None) -> dict:
+def build(node, snapshot: dict | None, pool: dict | None = None, lan_ms: dict | None = None) -> dict:
     """The map, from the node's membership, beacons, federation sessions, the public pool as the front
-    lists it (`op_public_peers`, None with public mode off), network calibration and the coordinator's latest state snapshot. Runs on the event loop."""
-    snapshot = snapshot or {}
+    lists it (`op_public_peers`, None with public mode off), network calibration, the coordinator's latest state snapshot and the LAN members' round trips
+    (nearby.RoundTrips). Runs on the event loop."""
+    snapshot, lan_ms = snapshot or {}, lan_ms or {}
     me = node.node_id
     tele = {n["node_id"]: n for n in snapshot.get("nodes", []) if isinstance(n, dict) and "node_id" in n}
+    if me not in tele and hasattr(node, "telemetry"):      # the coordinator has not answered: this node knows itself
+        own = node.telemetry()
+        tele[me] = {**own, "hosted": len(own["hosted"])}
     own_geo = getattr(node, "geo", None)
     lan_beacons = {n for n, p in dict(node.discovery.peers).items() if "expires" not in p}
     live = node.routing.live_stats(64)
@@ -159,6 +200,7 @@ def build(node, snapshot: dict | None, pool: dict | None = None) -> dict:
         pass
 
     nodes, links = [], []
+    names = titles(node)
     for nid, m in sorted(dict(node.members).items()):
         t = tele.get(nid, {})
         if nid == me:
@@ -176,7 +218,7 @@ def build(node, snapshot: dict | None, pool: dict | None = None) -> dict:
         lv = live.get(str(nid)) or {}
         bytes_by_link = t.get("bytes_by_link") or {}
         row = {
-            "id": f"n{nid}", "node_id": nid, "tier": tier, "member": True, "geo": geo, "where": where or "unknown",
+            "id": f"n{nid}", "node_id": nid, "title": names.get(nid) or title(None, nid), "tier": tier, "member": True, "geo": geo, "where": where or "unknown",
             "host": m.get("host"), "port": m.get("port"), "scope": address_scope(m.get("host")),
             "board": m.get("board"), "capacity": _num(m.get("capacity")), "coordinator": bool(m.get("coordinator")),
             "zone": m.get("zone"), "software": m.get("software") or t.get("software"),
@@ -197,7 +239,8 @@ def build(node, snapshot: dict | None, pool: dict | None = None) -> dict:
         nodes.append(row)
         if nid != me:
             links.append({"a": f"n{me}", "b": row["id"], "tier": tier,
-                          "rtt_ms": _num(t.get("route_rtt_ms")) or _num(m.get("rtt_ms")),
+                          "rtt_ms": _num(t.get("route_rtt_ms")) or _num(m.get("rtt_ms")) or _num(lan_ms.get(nid)),
+                          "answers": lan_ms.get(nid, 0) is not None,
                           "live_ms": _num(lv.get("ms")), "jitter_ms": _num(lv.get("jitter_ms")),
                           "samples": lv.get("samples", 0), "age_s": lv.get("age_s")})
 

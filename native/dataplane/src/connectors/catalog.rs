@@ -13,7 +13,7 @@
 //! * every value is type-checked before it is substituted, and an argument may never start with
 //!   `-` after substitution, so a config value cannot smuggle in a flag.
 
-use super::{drives, Refusal, Res};
+use super::{bundled, drives, Refusal, Res};
 use regex::{Captures, Regex};
 use serde::Deserialize;
 use serde_json::{json, Map, Value};
@@ -27,8 +27,9 @@ const CATALOG: &str = include_str!("catalog.json");
 pub const EXTRA_ENV: &str = "BRAHMA_CONNECTOR_CATALOG_EXTRA";
 
 const COMMANDS: [&str; 4] = ["npx", "uvx", "{brahma}", "{python}"];
-/// `{drives}`: the mounted drives, one argument each (drives.rs)
-const BUILTINS: [&str; 2] = ["workdir", "drives"];
+/// `{drives}`: the mounted drives, one argument each (drives.rs). `{browser}`: which browser to use
+/// (bundled.rs)
+const BUILTINS: [&str; 3] = ["workdir", "drives", "browser"];
 const URL_SCHEMES: [&str; 10] = [
     "http",
     "https",
@@ -394,6 +395,11 @@ impl Entry {
         Ok((cfg, sec))
     }
 
+    /// Whether this is the Browser connector: its window is where the user signs in to sites.
+    pub(super) fn has_window(&self) -> bool {
+        matches!(&self.reach, Reach::Stdio { launch } if launch.args.iter().any(|a| a == "{browser}"))
+    }
+
     /// The entry with validated values in place: what the client runs, in `workdir`.
     pub fn render(&self, config: &Values, secrets: &Values, workdir: &Path) -> Res<Run> {
         self.render_with(config, secrets, workdir, drives::mounted)
@@ -439,6 +445,7 @@ impl Entry {
             Reach::Stdio { launch } => launch,
         };
         let mut args: Vec<String> = Vec::new();
+        let mut env = filled(&launch.env);
         for a in &launch.args {
             if a == "{drives}" {
                 let found = mounted();
@@ -446,6 +453,12 @@ impl Entry {
                     return bad("No drive mounted".into());
                 }
                 args.extend(found);
+                continue;
+            }
+            if a == "{browser}" {
+                env.extend(bundled::screen());
+                let found = bundled::connector_browser(workdir);
+                args.extend(found.map_err(|e| Refusal::Failed(e.to_string()))?);
                 continue;
             }
             let has = placeholders(a).next().is_some();
@@ -465,7 +478,7 @@ impl Entry {
         Ok(Run::Stdio {
             command: launch.command.clone(),
             args,
-            env: filled(&launch.env),
+            env,
             cwd: workdir.to_path_buf(),
         })
     }

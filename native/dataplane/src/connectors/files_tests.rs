@@ -5,6 +5,7 @@ use brahma_media::extract::Parse;
 use brahma_media::image::ImageMeta;
 use brahma_media::office::{self, Office};
 use brahma_media::pdf::{self, Pdf};
+use brahma_media::shape::{self, Format, Shape};
 use brahma_media::video::Video;
 use brahma_media::{Error, Result, Rgb};
 use rmcp::service::RunningService;
@@ -32,6 +33,9 @@ impl Parse for Here {
     }
     fn office(&self, data: &[u8], chars: usize, rows: usize, _: Duration) -> Result<Office> {
         office::read(data, chars, rows)
+    }
+    fn shape(&self, data: &[u8], format: Format, side: usize, _: Duration) -> Result<Shape> {
+        shape::read(data, format, side)
     }
 }
 
@@ -135,6 +139,17 @@ pub(crate) fn docx(text: &str) -> Vec<u8> {
     out.extend(at.to_le_bytes());
     out.extend([0, 0]);
     out
+}
+
+#[tokio::test]
+async fn a_3d_model_is_measured() {
+    let c = begin(true).await;
+    let obj = "v 0 0 0\nv 30 0 0\nv 0 20 0\nv 0 0 10\nf 1 3 2\nf 1 2 4\nf 2 3 4\nf 3 1 4\n";
+    std::fs::write(c.docs().join("wedge.obj"), obj).unwrap();
+    let r = c.call("read_file", json!({"path": "wedge.obj"})).await;
+    let r = r.unwrap();
+    assert!(r.contains("Size: 30 x 20 x 10"), "{r}");
+    assert!(r.contains("Volume: 1000 cubic units"), "{r}");
 }
 
 #[tokio::test]

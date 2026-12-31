@@ -523,6 +523,7 @@ pub async fn start(cfg: Config) -> Result<Running, Box<dyn std::error::Error + S
         }
         // chat placement (chatplace.rs) runs the chats it keeps here, and the ones LAN members
         // hand to this node, on the same token loop
+        chats.set_elsewhere(Arc::new(crate::chatplace::Biggest::new(&engine)));
         engine.chats.set_service(chats.clone());
         *engine.node_chats.write().unwrap() = Some(chats);
     }

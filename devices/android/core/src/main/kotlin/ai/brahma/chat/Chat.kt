@@ -91,7 +91,8 @@ object Pairing {
     /** Redeems [link] for the desktop's cookie. [device] names this phone in the desktop's list. */
     fun redeem(link: URI, http: OkHttpClient, device: String): Desktop {
         val client = http.newBuilder().followRedirects(false).followSslRedirects(false).build()
-        val req = Request.Builder().url(link.toString()).header("User-Agent", device).get().build()
+        val req = Request.Builder().url(link.toString()).header("User-Agent", device)
+            .post(ByteArray(0).toRequestBody()).build()
         client.newCall(req).execute().use { r ->
             val cookie = r.headers("Set-Cookie").firstNotNullOfOrNull { cookieValue(it, Desktop.COOKIE) }
             if (r.code != 303 || cookie == null) {

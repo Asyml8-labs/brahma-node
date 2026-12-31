@@ -5,19 +5,38 @@
 //! image chat's reply compared with the engine run by hand the way the Python node's
 //! vision.py and hfengine did it: markers before the last user message's text, the placeholder widened to the
 //! image's cells, the tower's rows in the prompt pass, greedy decoding; and such a prompt never
-//! read from or kept in the prefix cache, never split into chunks.
+//! read from or kept in the prefix cache, never split into chunks. And a chat with Tools on, over
+//! the dashboard's own port: the agent asks there what the model can do and sends it the camera's
+//! picture.
 
 use std::path::Path;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
+use brahma_dataplane::agents::host::{Host, Senses};
 use brahma_dataplane::chat::node::{ExpertSource, Experts, ModelSpec, NodeChats, Settings};
 use brahma_dataplane::chat::{image_json, ChatRequest, ChatService};
+use brahma_dataplane::chatapi::senses::NodeAsk;
+use brahma_dataplane::compute::Native;
+use brahma_dataplane::connectors::Connectors;
+use brahma_dataplane::pool::Pool;
+use brahma_dataplane::server::Engine;
 use brahma_engine::disk::DiskExperts;
 use brahma_engine::folder::Folder;
 use brahma_engine::image::{expand, Processor, Rgb};
 use brahma_engine::tokenizer::Tokenizer;
 use brahma_engine::{Image, Item, KvType, Model, Session};
 use brahma_kernels::matrix::Dtype;
+use brahma_media::audio::AudioMeta;
+use brahma_media::extract::{Caption, Extractor, Models, Parse, Transcribe};
+use brahma_media::image::ImageMeta;
+use brahma_media::limits::Times;
+use brahma_media::office::Office;
+use brahma_media::pdf::{self, Pdf};
+use brahma_media::shape::{Format, Shape};
+use brahma_media::video::Video;
+use futures::future::BoxFuture;
 use serde_json::{json, Map, Value};
 
 const HIDDEN: usize = 32;
@@ -323,6 +342,7 @@ fn chats(dirs: &[(&Path, &str)], prompt_chunk_ms: f64) -> NodeChats {
                 format!("m{i}")
             },
             primary: i == 0,
+            away: false,
         })
         .collect();
     c.set_models(&specs).unwrap();
@@ -543,4 +563,132 @@ fn the_folder_opens_the_tower_from_its_fp16_file() {
     std::fs::remove_file(dir.join("vision.safetensors")).unwrap();
     let e = Folder::open(&dir).unwrap().model(Dtype::F32).err().unwrap();
     assert!(e.0.contains("vision.safetensors is missing"), "{}", e.0);
+}
+
+/// Every picture is `pattern`, opened without a parser process and counted.
+#[derive(Default)]
+struct Opened(AtomicUsize);
+
+impl Parse for Opened {
+    fn image(
+        &self,
+        _: &[u8],
+        _: usize,
+        _: usize,
+        _: Duration,
+    ) -> brahma_media::Result<(Rgb, ImageMeta)> {
+        self.0.fetch_add(1, Ordering::SeqCst);
+        let meta = ImageMeta {
+            width: 21,
+            height: 13,
+            format: "jpeg".into(),
+            frames: None,
+        };
+        Ok((pattern(21, 13, 1), meta))
+    }
+    fn audio(&self, _: &[u8], _: f64, _: Duration) -> brahma_media::Result<(Vec<f32>, AudioMeta)> {
+        unreachable!("a picture")
+    }
+    fn video(&self, _: &[u8], _: f64, _: usize, _: Duration) -> brahma_media::Result<Video> {
+        unreachable!("a picture")
+    }
+    fn pdf(&self, _: &[u8], _: &pdf::Limits, _: Duration) -> brahma_media::Result<Pdf> {
+        unreachable!("a picture")
+    }
+    fn office(&self, _: &[u8], _: usize, _: usize, _: Duration) -> brahma_media::Result<Office> {
+        unreachable!("a picture")
+    }
+    fn shape(&self, _: &[u8], _: Format, _: usize, _: Duration) -> brahma_media::Result<Shape> {
+        unreachable!("a picture")
+    }
+}
+
+/// No captioner: what the model gets of a picture is the picture.
+struct NoModels;
+
+impl Models for NoModels {
+    fn captioner(&self) -> Option<Arc<dyn Caption>> {
+        None
+    }
+    fn transcriber(&self) -> Option<Arc<dyn Transcribe>> {
+        None
+    }
+}
+
+/// A node whose camera is on and has a frame.
+struct Camera;
+
+impl NodeAsk for Camera {
+    fn ask(&self, op: &str, _: Value, _: Duration) -> BoxFuture<'static, Result<Value, String>> {
+        let r = match op {
+            "front_capabilities" => Ok(json!({"perception.vision": true})),
+            // "/9j/": a JPEG's first bytes
+            "front_eyes" => Ok(json!({"frame": "/9j/", "caption": false, "items": [
+                {"kind": "camera", "name": "camera", "bytes": 3, "text": "I can see a cup.",
+                 "meta": {}, "warnings": [], "ms": 1, "why": "look"}]})),
+            _ => Err(format!("{op} failed")),
+        };
+        Box::pin(async move { r })
+    }
+}
+
+/// How often a picture was opened for the model of `dir` in a chat with Tools on and the camera's
+/// look: the agent, the dashboard's port as the node starts it, and the model behind it.
+fn pictures_with_tools_on(dir: &Path) -> usize {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let home = tempfile::tempdir().unwrap();
+    let opened = Arc::new(Opened::default());
+    let engine = Engine::new(Pool::new(1, 16), Arc::new(Native), Some("bridge".into()));
+    let files = Extractor::new(opened.clone(), Arc::new(NoModels), Times::default());
+    assert!(engine.files.set(Arc::new(files)).is_ok());
+    *engine.node_chats.write().unwrap() = Some(Arc::new(chats(&[(dir, "Tiny VL")], 0.0)));
+    // the Python side is not asked for anything here
+    let front = json!({"addr": "127.0.0.1:9", "home": home.path(), "port": 0});
+    let front = rt.block_on(brahma_dataplane::dashfront::control(&engine, &front));
+    assert_eq!(front["ok"], true, "{front}");
+    let host = Host::new(
+        home.path(),
+        Arc::new(Connectors::from_env(home.path())),
+        Senses {
+            node: Arc::new(Camera),
+            files: engine.files.get().cloned(),
+        },
+        rt.handle().clone(),
+        front["port"].as_u64().unwrap() as u16,
+        front["secret"].as_str().unwrap(),
+    );
+    let ask = json!({"messages": [{"role": "user", "content": "what do you see?"}],
+                     "eyes": {"look_id": "l1", "why": "look"}});
+    let run = host.start(ask.as_object().unwrap()).unwrap();
+    // the model's weights are random: once it has begun to answer, it has read the message
+    let (mut after, end) = (0, Instant::now() + Duration::from_secs(120));
+    loop {
+        assert!(Instant::now() < end, "the model did not answer");
+        let got = run.wait(after, Duration::from_secs(1));
+        let all = got["events"].as_array().unwrap();
+        assert!(all.iter().all(|e| e["type"] != "error"), "{got}");
+        if got["done"] == true || all.iter().any(|e| e["type"] == "text") {
+            break;
+        }
+        after = got["next"].as_u64().unwrap() as usize;
+    }
+    run.stop();
+    opened.0.load(Ordering::SeqCst)
+}
+
+#[test]
+fn with_tools_on_a_model_that_reads_pictures_gets_the_cameras() {
+    let d = tempfile::tempdir().unwrap();
+    let (vl, plain) = (d.path().join("vl"), d.path().join("plain"));
+    write_model(&vl, true);
+    write_model(&plain, false);
+    for dir in [&vl, &plain] {
+        let template = dir.join("tokenizer/chat_template.jinja");
+        let chat = std::fs::read_to_string(&template).unwrap();
+        let tools = "{% if tools %}<|im_start|>system\n{{ tools | tojson }}\nCall one as \
+                     <tool_call>\n{\"name\": ..., \"arguments\": ...}\n</tool_call><|im_end|>\n{% endif %}";
+        std::fs::write(&template, format!("{tools}{chat}")).unwrap();
+    }
+    assert_eq!(pictures_with_tools_on(&vl), 1);
+    assert_eq!(pictures_with_tools_on(&plain), 0);
 }

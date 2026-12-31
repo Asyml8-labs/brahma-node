@@ -32,6 +32,7 @@
   <section id="needs_activation" class="screen" hidden>
     <h2 id="act-title">Activate this computer</h2>
     <p class="lede" id="act-lede">Paste the activation key from your Mybrahma email.</p>
+    <p id="key-news" class="news" role="status" hidden></p>
     <form id="act-form" autocomplete="off">
       <label for="key" id="key-label">Activation key</label>
       <input id="key" name="key" type="text" spellcheck="false" placeholder="MB1-…" required>
@@ -44,14 +45,40 @@
         <button type="button" id="mode" class="link">Pair with another device instead</button>
       </div>
     </form>
-    <div id="find">
+    <form id="get-form" hidden>
+      <div id="get-who">
+        <label for="get-email">Email</label>
+        <input id="get-email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+        <label for="get-name">Your name</label>
+        <input id="get-name" type="text" autocomplete="name" minlength="2" maxlength="100" placeholder="Ada Lovelace" required>
+      </div>
+      <div id="get-code" hidden>
+        <label for="get-pin">Code from the email</label>
+        <input id="get-pin" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456">
+      </div>
+      <p id="get-notice" class="notice" role="alert" hidden></p>
+      <div class="row">
+        <button type="submit" id="get-go">Email me a code</button>
+        <button type="button" id="get-again" class="link" hidden>Send a new code</button>
+        <button type="button" id="get-back" class="link">I have a key</button>
+      </div>
+      <p class="fine">This adds you to the Brahma beta list. Your name and email are used only for your key and for
+        news about Brahma, which you can stop at any time. You can also
+        <a href="https://mybrahma.com/#beta">get your key at mybrahma.com</a>.</p>
+    </form>
+    <div id="nokey" class="more">
+      <h3>No key yet?</h3>
+      <p class="fine">Get one by email. It takes about a minute.</p>
+      <div class="row"><button type="button" id="get-open">Email me a key</button></div>
+    </div>
+    <div id="find" class="more">
       <h3>Already have Mybrahma on another computer?</h3>
       <p class="fine" id="find-note">Find it on this Wi-Fi and approve the link on both.</p>
       <div class="row"><button type="button" id="find-go">Find my other computers</button></div>
     </div>
-    <p class="fine" id="nokey">No key yet? <a href="https://mybrahma.com/#beta">Get one by email</a>. It takes a minute.</p>
-    <p class="fine">Activation measures this computer (CPU, memory, network) and sends that, its name and
-      a public key to mybrahma.com. Your chats never leave your computers.</p>
+    <p class="fine" id="act-fine">Activation measures this computer (CPU, memory, network) and sends that, its name and
+      a public key to mybrahma.com. Your chats never leave your computers.
+      <a href="https://mybrahma.com/guide/#activate">Help with this screen</a></p>
   </section>
 
   <section id="working" class="screen" hidden>

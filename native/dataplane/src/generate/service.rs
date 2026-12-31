@@ -662,6 +662,11 @@ impl Service {
         })
     }
 
+    /// A generation runs, for this computer or a linked one.
+    pub fn working(&self) -> bool {
+        self.admit.available_permits() < self.limits.concurrency.max(1)
+    }
+
     pub fn mode(&self) -> Mode {
         self.limits.service
     }

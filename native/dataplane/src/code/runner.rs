@@ -104,6 +104,43 @@ pub(super) fn start_of(root: &Path, rel: &str) -> Option<String> {
     Some(out)
 }
 
+/// The task in words: its text, its details, the criteria it must meet and its tests.
+fn asked(spec: &Spec, task: &Task) -> String {
+    let mut lines = vec![format!("{} {}", task.id, task.text)];
+    let details = task.details.iter().filter(|d| !d.trim().is_empty());
+    lines.extend(details.map(|d| format!("  {d}")));
+    let cited = task.requirements.iter().filter_map(|c| spec.criterion(c));
+    let cited: Vec<String> = cited.map(|c| format!("- {}: {}", c.id, c.text)).collect();
+    if !cited.is_empty() {
+        lines.push("It must meet these criteria:".into());
+        lines.extend(cited);
+    }
+    if !task.tests.is_empty() {
+        lines.push(format!("Its tests: {}", task.tests.join(", ")));
+    }
+    lines.join("\n")
+}
+
+/// What the reviewer of a task's change can't see in the diff: the task, and the tests that passed.
+fn known(root: &Path, spec: &Spec, task: &Task) -> String {
+    let which = match task.tests.is_empty() {
+        true => "The project's tests",
+        false => "The task's tests",
+    };
+    let mut out = format!(
+        "The change is for this task:\n\n<task>\n{}\n</task>\n\n{which} ran with this change, and passed. \
+         Ask for fixes where the change is wrong or does not do its task. What the task does not ask \
+         for is a remark, not a reason for fixes.",
+        break_role_marks(&asked(spec, task))
+    );
+    for rel in named_files(root, &task.tests.join("\n")) {
+        if let Some(body) = start_of(root, &rel) {
+            out += &format!("\n\n<file name=\"{rel}\" untrusted=\"true\">\n{body}\n</file>");
+        }
+    }
+    out
+}
+
 /// The system and user messages of a task's first turn (see the module's text for the order).
 fn build_prompt(
     root: &Path,
@@ -131,19 +168,12 @@ fn build_prompt(
     }
     parts.push("</spec>".into());
 
-    let mut lines = vec![format!("Your task: {} {}", task.id, task.text)];
-    let details = task.details.iter().filter(|d| !d.trim().is_empty());
-    lines.extend(details.map(|d| format!("  {d}")));
-    let cited = task.requirements.iter().filter_map(|c| spec.criterion(c));
-    let cited: Vec<String> = cited.map(|c| format!("- {}: {}", c.id, c.text)).collect();
-    if !cited.is_empty() {
-        lines.push("It must meet these criteria:".into());
-        lines.extend(cited);
-    }
+    let mut work = format!("Your task: {}", asked(spec, task));
     if !task.tests.is_empty() {
-        lines.push(format!("Its tests: {}", task.tests.join(", ")));
+        let paths = json!({ "paths": task.tests });
+        work += &format!("\nRun them with run_tests and {paths}: other tests can fail for work that isn't yours.");
     }
-    parts.push(lines.join("\n"));
+    parts.push(work);
 
     let text = format!("{}\n{}", task.text, task.details.join("\n"));
     let files = named_files(root, &text);
@@ -363,7 +393,8 @@ impl<M: Model> Runner<'_, M> {
             }
             // what the tests themselves changed in the agent's files is reviewed too
             let diff = self.agent.staged_diff(&base)?;
-            let (said, review) = match self.agent.review(step, &what, &diff, band)? {
+            let known = known(&self.agent.ws.root, self.spec, task);
+            let (said, review) = match self.agent.review(step, &what, &known, &diff, band)? {
                 Review::Said(said, review) => (said, review),
                 Review::Missing => {
                     let why = "no review plugin is on for code, so the Ponytail review was not run";

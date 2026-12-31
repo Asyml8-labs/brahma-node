@@ -1,0 +1,10 @@
+{
+  "name": "mybrahma-readability",
+  "private": true,
+  "description": "What readabilipy's ExtractArticle.js needs, for the Web Fetch connector: its own package.json gives only ranges. Installed by desktop/runtime/build_runtime.py.",
+  "dependencies": {
+    "@mozilla/readability": "^0.6.0",
+    "jsdom": "^31.3.0",
+    "minimist": "^1.2.8"
+  }
+}

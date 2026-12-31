@@ -25,8 +25,8 @@
 //!   op `dashboard_listening`), the Rust chat's events go to it over the bridge
 //!   (`front_activity`), in order ([`BridgeLive`]);
 //! - the voice routes, `/api/senses/...` but the camera's (senses/web.rs), on this port only;
-//! - OpenAI's `/v1/models` and `/v1/chat/completions` (chatapi/compat.rs `local_routes`), for the
-//!   chat's agents (agents/), which send the launch key;
+//! - OpenAI's `/v1/models` and `/v1/chat/completions`, and `/api/show` (chatapi/compat.rs
+//!   `local_routes`), for the chat's agents (agents/), which send the launch key;
 //! - what a chat's attached file holds, `POST /api/attach/preview` (chatapi/page.rs
 //!   `attach_routes`), and the files of a draft that is read ahead (`POST /api/read_ahead`, which
 //!   goes on to Python with their text);
@@ -47,6 +47,7 @@ use std::time::Duration;
 
 use axum::body::Body;
 use http::{header, HeaderMap, HeaderValue, Method, Request, Response, StatusCode};
+use http_body_util::BodyExt;
 use hyper_util::rt::TokioIo;
 use serde_json::json;
 use tokio::net::{TcpListener, TcpStream};
@@ -55,6 +56,7 @@ use crate::auth::local::{self, LocalKey};
 use crate::auth::methods::{parse_qs, safe_next};
 use crate::bridge::BRIDGE_HEADER;
 use crate::chatapi::{ChatPage, DefaultPrep, LiveView};
+use crate::inuse::InUse;
 use crate::pages;
 
 /// The pages are inline HTML and JS; the audio worklet loads from a blob: URL (pages/chat.html).
@@ -175,6 +177,8 @@ pub struct Front {
     drafts: std::sync::OnceLock<Arc<DefaultPrep>>,
     /// pages already gzipped, by their ETag ([`Front::packed`])
     gzipped: std::sync::Mutex<Vec<(String, bytes::Bytes)>>,
+    /// when someone last used this node through a front
+    pub in_use: InUse,
 }
 
 fn reply(status: StatusCode, ctype: &str, body: impl Into<Body>) -> Response<Body> {
@@ -219,6 +223,22 @@ fn refuse(mut r: Response<Body>) -> Response<Body> {
     r
 }
 
+/// Read and drop the body of a request that is answered from its headers alone, up to 64 KB and for
+/// at most a second. Closing the connection with it unread resets it, and the caller (on Windows
+/// above all) can get a connection error in place of the refusal.
+async fn drain(mut body: Body) {
+    let read = async {
+        let mut left = 64 * 1024usize;
+        while let Some(Ok(frame)) = body.frame().await {
+            left = left.saturating_sub(frame.data_ref().map_or(0, |d| d.len()));
+            if left == 0 {
+                break;
+            }
+        }
+    };
+    let _ = tokio::time::timeout(Duration::from_secs(1), read).await;
+}
+
 /// What the gate decided about a request.
 enum Gate {
     /// answered here (refused, or the challenge and the one-time link)
@@ -260,6 +280,7 @@ impl Front {
             token,
             drafts: std::sync::OnceLock::new(),
             gzipped: std::sync::Mutex::new(Vec::new()),
+            in_use: InUse::default(),
         })
     }
 
@@ -281,8 +302,11 @@ impl Front {
         Fut: std::future::Future<Output = Response<Body>>,
     {
         harden(match self.gate(&req) {
-            Gate::Answer(r) => r,
-            Gate::Pass => inner(req).await,
+            Gate::Answer(r) => {
+                drain(req.into_body()).await;
+                r
+            }
+            Gate::Pass => self.in_use.during(req, inner).await,
         })
     }
 
@@ -789,6 +813,26 @@ pub async fn listening(
     }
 }
 
+/// Control op `in_use`: {idle_s, busy} (inuse.rs) for the dashboard, its team listener, and the
+/// work that outlives the request that asked for it, here or on a linked computer.
+pub async fn in_use(engine: &Arc<crate::server::Engine>) -> serde_json::Value {
+    let running = engine.dashboard.lock().await;
+    let Some(r) = running.as_ref() else {
+        return json!({"ok": false, "error": "the dashboard is not running"});
+    };
+    let chats = engine.node_chats();
+    let mut out = r.front.in_use.report(&[
+        (
+            "chat",
+            chats.is_some_and(|c| crate::chat::knowledge::Host::busy(&*c)),
+        ),
+        ("agent", r.agents.running() > 0),
+        ("generate", engine.generate().is_some_and(|s| s.working())),
+    ]);
+    out["ok"] = true.into();
+    out
+}
+
 /// Control op `dashboard` {addr, port, home, secret?}: serve the dashboard on 127.0.0.1:`port`
 /// (any free port when it is taken) in front of the Python dashboard at `addr`, and publish its
 /// launch key under `home`/run. `secret` keeps the key of an earlier launch (a restart). Asked
@@ -873,7 +917,7 @@ pub async fn control(
                 token: None, // the gate already asked for the launch key
                 version: crate::VERSION.into(),
                 loopback: true,
-                images: None,
+                images: crate::chat::media::Pictures::of(engine),
             }));
             (chat, model)
         }

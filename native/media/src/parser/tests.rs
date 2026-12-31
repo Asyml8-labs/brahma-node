@@ -4,6 +4,7 @@
 //! `child` puts it back.
 
 use super::*;
+use crate::shape::Format;
 
 /// Things no decoder should do, asked for by a job.
 #[derive(Debug, Serialize, Deserialize)]
@@ -13,6 +14,8 @@ pub enum Act {
     Look,
     /// Answers after this many milliseconds.
     Sleep(u64),
+    /// Answers the error it gets for writing a byte to a new file, and what the file then holds.
+    Write,
     /// Takes memory until it is stopped.
     Hog,
     Panic,
@@ -45,6 +48,14 @@ impl Act {
             Act::Sleep(ms) => {
                 std::thread::sleep(Duration::from_millis(ms));
                 vec![data.len() as u64]
+            }
+            Act::Write => {
+                let path = std::env::temp_dir().join(format!("parser-{}", std::process::id()));
+                let wrote = std::fs::write(&path, b"x");
+                let len = std::fs::metadata(&path).map_or(0, |m| m.len());
+                let _ = std::fs::remove_file(&path);
+                let code = wrote.err().and_then(|e| e.raw_os_error()).unwrap_or(0);
+                vec![code as u64, len]
             }
             Act::Hog => {
                 let mut hog = Vec::new();
@@ -95,6 +106,12 @@ fn runs(pid: u32) -> bool {
 }
 
 #[test]
+fn a_refused_write_does_not_end_a_parser() {
+    let v = act(&parser(), Act::Write, b"x", LONG).unwrap();
+    assert_eq!(v, [libc::EFBIG as u64, 0]);
+}
+
+#[test]
 fn a_parser_runs_apart_under_its_limits() {
     let p = parser();
     let v = act(&p, Act::Look, b"x", LONG).unwrap();
@@ -114,6 +131,19 @@ fn a_parser_runs_apart_under_its_limits() {
     assert!(runs(spare));
     drop(p);
     assert!(!runs(spare));
+}
+
+#[test]
+fn a_3d_file_comes_back_measured_and_drawn() {
+    let p = parser();
+    let obj = b"v 0 0 0\nv 3 0 0\nv 0 2 0\nv 0 0 1\nf 1 3 2\nf 1 2 4\nf 2 3 4\nf 3 1 4\n";
+    for side in [0, 64] {
+        let here = crate::shape::read(obj, Format::Obj, side).unwrap();
+        assert_eq!(here.views.is_some(), side > 0);
+        assert_eq!(p.shape(obj, Format::Obj, side, LONG).unwrap(), here);
+    }
+    let e = p.shape(b"v 0 0 0\n", Format::Obj, 64, LONG).unwrap_err();
+    assert_eq!(e, Error::Unreadable("it has no surfaces".into()));
 }
 
 #[test]

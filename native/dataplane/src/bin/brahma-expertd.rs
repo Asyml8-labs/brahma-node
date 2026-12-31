@@ -21,7 +21,7 @@
 //! brahma-expertd seed-keys [--key K]...           # the trusted seeding release keys
 //! brahma-expertd mybrahma HOME          # one Mybrahma action for the CLI (mybrahma/mod.rs)
 //! brahma-expertd seed-fetch DEST --origin URL ...  # the model library's download (brahma/library.py)
-//! brahma-expertd https --home H --port P [--identity-home I] [--domain D] [--bind B] [--renew]
+//! brahma-expertd https --home H --port P [--identity-home I] [--domain D] [--bind B] [--renew | --keep]
 //! brahma-expertd agent-relay SOCKET PORT -- PROGRAM ...   # in an agent's sandbox (agents/door.rs)
 //! brahma-expertd agent-watch FOLDER     # beside an agent's run (agents/tree.rs)
 //! ```
@@ -90,7 +90,7 @@ impl log::Log for Stderr {
 static LOGGER: Stderr = Stderr;
 
 fn usage() -> ! {
-    eprintln!("usage: brahma-expertd --listen ADDR [--control ADDR [--control-file HOME]] [--insecure-lan] [--threads N] [--queue-rows R] [--quic ADDR] [--federation ADDR --fed-cert PEM --fed-key PEM] [--chats [--dense-precision P] [--kv-cache T] [--dense-threads N] [--max-sessions N] [--prompt-chunk-ms MS] [--prefix-cache-mb MB] [--context-mb MB] [--speculate on|off] [--mtp auto|on|off] [--home DIR] [--knowledge-db FILE [--knowledge on|off] [--knowledge-extractor patterns|model] [--knowledge-schema DIR] [--knowledge-inject on|off]]] [--generate JSON] [--chat-placement on|off] | fingerprint | models list|add NAME [--keep-source] | senses [--parent PID] | eyes doctor|look|watch | receipts list|verify|export [--limit N] [--batches] LOG... | seed-manifest build|verify ... | seed-keys [--key K]... | seed-fetch DEST --origin URL ... | mybrahma HOME | https --home H --port P [--identity-home I] [--domain D] [--bind B] [--renew] | plugins ACTION [ID [VALUE]] | connectors [ACTION [ID]] | files [--read-only] -- DIR... | bot [--browser user|bot] [--allow-site HOST] [--auto] [--max-steps N] -- TASK | code init|new|lint|status|run [NAME] ... | mcp serve | review [--repo DIR] [--base REV | --staged | --diff FILE] [--tests CMD] [--effort E] [--timeout S]");
+    eprintln!("usage: brahma-expertd --listen ADDR [--control ADDR [--control-file HOME]] [--insecure-lan] [--threads N] [--queue-rows R] [--quic ADDR] [--federation ADDR --fed-cert PEM --fed-key PEM] [--chats [--dense-precision P] [--kv-cache T] [--dense-threads N] [--max-sessions N] [--prompt-chunk-ms MS] [--prefix-cache-mb MB] [--context-mb MB] [--speculate on|off] [--mtp auto|on|off] [--home DIR] [--knowledge-db FILE [--knowledge on|off] [--knowledge-extractor patterns|model] [--knowledge-schema DIR] [--knowledge-inject on|off]]] [--generate JSON] [--chat-placement on|off] | fingerprint | models list|add NAME [--keep-source] | senses [--parent PID] | eyes doctor|look|watch | receipts list|verify|export [--limit N] [--batches] LOG... | seed-manifest build|verify ... | seed-keys [--key K]... | seed-fetch DEST --origin URL ... | mybrahma HOME | https --home H --port P [--identity-home I] [--domain D] [--bind B] [--renew | --keep] | plugins ACTION [ID [VALUE]] | connectors [ACTION [ID]] | files [--read-only] -- DIR... | bot [--browser user|bot] [--allow-site HOST] [--auto] [--max-steps N] -- TASK | code init|new|lint|status|run [NAME] ... | mcp serve | review [--repo DIR] [--base REV | --staged | --diff FILE] [--tests CMD] [--effort E] [--timeout S]");
     std::process::exit(2)
 }
 
@@ -153,15 +153,18 @@ fn leave() -> ! {
     unsafe { libc::_exit(0) }
 }
 
-/// `brahma-expertd https ...`: the node HTTPS name's status (and a renewal on `--renew`).
+/// `brahma-expertd https ...`: the node HTTPS name's status (and a renewal on `--renew`). `--keep`
+/// keeps the name published and its certificate fresh until stdin ends (the chat's phone listener,
+/// brahma/phone.py), with a line for each change.
 fn https(args: &[String]) {
     use brahma_dataplane::devices::https::{Config, Manager};
-    let (mut home, mut ident, mut domain, mut bind, mut port, mut renew) = (
+    let (mut home, mut ident, mut domain, mut bind, mut port, mut renew, mut keep) = (
         None::<PathBuf>,
         None::<PathBuf>,
         None,
         None,
         None::<u16>,
+        false,
         false,
     );
     let mut it = args.iter().cloned();
@@ -174,6 +177,7 @@ fn https(args: &[String]) {
             "--bind" => bind = Some(val()),
             "--port" => port = Some(val().parse().unwrap_or_else(|_| usage())),
             "--renew" => renew = true,
+            "--keep" => keep = true,
             _ => usage(),
         }
     }
@@ -196,12 +200,32 @@ fn https(args: &[String]) {
             std::process::exit(1)
         }
     };
-    if renew && m.api.is_some() {
+    if keep {
+        std::thread::spawn(|| {
+            let _ = std::io::copy(&mut std::io::stdin(), &mut std::io::sink());
+            std::process::exit(0);
+        });
+    }
+    if (renew || keep) && m.api.is_some() {
         let rt = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()
             .expect("tokio runtime");
         rt.block_on(async {
+            let mut told = String::new();
+            let mut tell = || {
+                let line = m.status().to_string();
+                if line != told {
+                    println!("{line}");
+                    told = line;
+                }
+            };
+            while keep {
+                tell(); // a certificate from an earlier run is there at once
+                m.step().await;
+                tell();
+                tokio::time::sleep(std::time::Duration::from_secs_f64(m.next_wake())).await;
+            }
             m.publish(true).await;
             m.renew().await;
         });

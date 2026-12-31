@@ -294,6 +294,10 @@ How the list is used:
   does not resolve is logged (`unicast beacon peer X does not resolve; skipped`) and skipped.
 * List every other node on each node, as `bench/aws/run.py` does. A node only hears the beacons
   sent to it, and the leader's membership view only holds the nodes the leader hears.
+* A member that this node hears, but whose own beacons say for 3 s that it does not hear this node,
+  gets the beacons by unicast without being listed, until it leaves the mesh. This covers a router or
+  firewall that drops multicast in one direction. The log says `peer N does not hear this node's
+  multicast`.
 * Unicast beacons are signed and checked with the mesh key exactly like multicast ones. Nothing
   new listens: the beacon socket was already bound to the port on every address, so it receives
   both copies. Unicast changes neither the beacon format nor the Brahma protocol.
@@ -585,7 +589,7 @@ no file at all. What keeps the models apart:
 | Every node states its model | `model_id` in the LAN beacon, the leader's view and the federation record | A member with another `model_id`, or none, gets no experts, orders or calls of this model ([architecture.md](architecture.md#which-model-a-member-runs)) |
 | Ids outside the node's model are refused | `host_experts`, `pull_expert` (`native/dataplane/src/hosting.rs`) | A batch with an id whose layer or index the node's model does not have is refused before anything is marked hosted. A pulled file is checked before it is written |
 | A join request says when the models differ | `lanmesh.rs` handshake, Settings, `brahma lan`, `/api/lan` | Both owners see both models before either approves. A node built from #319 (before this release) sends no model id: this release shows it as "an unknown model", says the models may differ, and does not refuse it. The #319 node still refuses on its side, so a #319 node and a node of this release do not join: upgrade them together. A side with no id is never taken for the same model, whatever its name |
-| One coordinator per model | the LAN merge (`ShardNode._adopt_mesh_key`) | The keeper says whether its mesh already has a coordinator for the joiner's model (`ShardNode._lan_coordinates`, from the view's `coordinator` and `model_id`). If so, the joiner gets `coordinator: false`, as `brahma join KEY` gives, also when it joins through a node of another model. If not, it is a coordinator (one that was `coordinator: false` becomes one), because nobody else coordinates its model. Known gap: two joiners of one model within the first one's restart (or through two members of the keeper's mesh) both stay coordinators until one is set to `coordinator: false`; the view does not yet elect one per model |
+| One coordinator per model | the LAN merge (`ShardNode._adopt_mesh_key`) | The keeper says whether its mesh already has a coordinator for the joiner's model (`ShardNode._lan_coordinates`, from the view's `coordinator` and `model_id`). If so, the joiner gets `coordinator: false`, as `brahma join KEY` gives, also when it joins through a node of another model. If not, it is a coordinator (one that was `coordinator: false` becomes one), because nobody else coordinates its model. Two can still end up on one model: one joined with another model and then changed it, or two joined at once. Then the one with the lowest id stays, and any other that sees it on the LAN for 30 s writes `coordinator: false` and restarts as a member (`ShardNode._step_down`; only under `brahma run`) |
 
 ## The Network page (`/network`)
 
@@ -616,8 +620,8 @@ open one. The left and right arrow keys move between tabs when the tab bar has f
 
 | Tab | What it shows |
 |---|---|
-| Globe | Every node on an animated globe. Drag to turn it, scroll or pinch to zoom, double-click to dive. Click a node for its connection, location, link round trip, live call latency, load, tokens, RAM, experts and software; click a device for its model, experts held, calls, power and thermal state. Nodes at one place fan out the further you zoom. |
-| Nodes | One table per group (This node, LAN, WAN, WWW, Devices), one row per node or device. See the column list below. |
+| Globe | Every node on an animated globe. Drag to turn it, scroll or pinch to zoom, double-click to dive. Click a node for its connection, location, link round trip, live call latency, load, tokens, RAM, experts and software; click a device for its model, experts held, calls, power and thermal state. Nodes at one place fan out the further you zoom. Other people's computers that run Mybrahma are shown too, named as someone else's; they are not linked to yours. |
+| Nodes | One table per group (LAN, WAN, WWW, Devices), one row per node or device. This node is the first row of LAN. A row's title is the computer's name and node id, `Studio (12602)`, or `Node 12602` when no name is known. The API sends it as `title` (`brahma/nodename.py`; `titled` in `lanmesh.rs` for the computers heard on the LAN), so every page shows the same text. See the column list below. |
 | Links | This node's boot calibration, links from this node, expert calls across the mesh, and experts moving. See below. |
 
 Nodes tab columns:
@@ -628,16 +632,33 @@ Nodes tab columns:
 * RAM and RSS, load (pressure and calls in flight);
 * experts resident of `max_ram_experts` in RAM;
 * tokens generated and token p50;
-* latency: live call latency in ms, or the handshake RTT when no call has been timed, otherwise
-  "not timed";
+* latency: live call latency in ms, or the round trip when no call has been timed, "no answer" when
+  the node did not reply to the last one, otherwise "not timed";
 * software and protocol version.
+
+A node that follows another's mesh reads these figures from its coordinator (the `state` op), at most
+every 4 s while the page is open. When the coordinator does not answer, the page says so and shows this
+node's own figures only.
+
+A Mac's firewall lists programs one by one: the engine, `brahma-expertd-fast` (`brahma-expertd` on some
+Intel Macs), answers other computers, so allowing only Mybrahma and its Python is not enough. A blocked
+call looks connected and is closed at once, and the caller's log says `lan: call to ADDRESS ended: the
+connection closed without an answer`. An antivirus or VPN with a network filter can do the same while the
+firewall permits the engine.
+
+**Not joined** lists your computers that are not in this mesh, on both the Nodes and Links tabs: the
+devices on your Mybrahma account, and other computers running Mybrahma that this one hears on the
+network. Each has the reason: offline, not heard here, not on your account, or how the last attempt to
+connect ended and how many failed in a row (`tries` and `why` in `/api/lan`'s `found`). Only the owner
+sees it.
 
 Links tab sections:
 
-* This node's boot calibration: RTT and jitter to the mothership, hops, down and up MB/s. It
-  shows "No boot calibration" when no mothership is set or it has not run.
-* Links from this node: handshake RTT, live call latency, jitter, calls timed and time since the
-  last call.
+* This node's connection: RTT and jitter to the mothership, hops, down and up MB/s, and the router's
+  answer time. With no mothership set (the default) it says that those are not measured.
+* Links from this node: round trip, live call latency, jitter, calls timed and time since the last
+  call. The round trip to a federated peer is its handshake's. To a LAN member it is a `ping`, timed
+  every 10 s while the page is open; routing does not use it.
 * Expert calls across the mesh: caller → host call rate, total calls, latency and jitter.
 * Experts moving: the last eight expert moves the coordinator logged (migrations, clones,
   re-homes) since the page opened.
@@ -676,7 +697,7 @@ theme changes. The globe is drawn flat, with no gradients or glow.
 | WAN | lake blue |
 | WWW (public) | ochre |
 | Devices attached to this node | plum |
-| Probes, locations unknown | stone |
+| Probes | stone |
 | Expert calls | clay |
 
 The tier colours are the same on the Live view (`/viz`).
@@ -694,14 +715,20 @@ Locations are coarse and offline.
 |---|---|
 | `BRAHMA_GEO="lat,lon[,place]"` | That place |
 | unset (default) | Its system timezone, looked up in `native/dataplane/src/pages/netmap/geo.json` (IANA zone coordinates: the city of the zone, never an address) |
-| `BRAHMA_GEO=off` | Nothing |
+| `BRAHMA_GEO=off` | Nothing, and no timezone to Mybrahma or in an install report |
 
 * The place goes into the node's telemetry so the coordinator can draw it. The coordinator
   checks its shape and range and never uses it for routing or placement.
 * The coarse place and the hardware names are also in the reduced telemetry that federated peers
   receive. `BRAHMA_GEO=off` removes the place.
+* On an activated node, other people's maps show the city of the timezone in its device profile. With
+  `BRAHMA_GEO=off` the profile says `off` instead, and the next heartbeat takes the city off their maps.
+  Set it for `brahma activate` too, or that command sends the timezone once. A place set with
+  `BRAHMA_GEO="lat,lon"` is for your own mesh: Mybrahma still gets the timezone.
 * A LAN member that reports nothing is drawn with this node. Anything else without a place
-  orbits as a "location unknown" satellite.
+  is not drawn on the globe: it is named above it, under "Place not known", and a click shows its details.
+* An old zone name (Windows says `Asia/Calcutta`) is read as today's (`Asia/Kolkata`). The list is
+  `RENAMED_ZONES` in `brahma/netmap/__init__.py`.
 * No address is ever sent to a geolocation service.
 * Land, coastlines and borders are Natural Earth data (public domain) via world-atlas, rebuilt
   with `scripts/build_geo_data.py`.

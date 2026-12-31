@@ -58,7 +58,8 @@ const cv=$('#cv'),cx=cv.getContext('2d'),tip=$('#tip');
 async function boot(){const i=await (await fetch('api/info')).json();A=i.arch;M=i.graph_model||'';
 $('#model').textContent=(A.name||i.model)+' · '+A.layers+' layers · '+i.nodes+' nodes';A.groups=A.groups||Array(A.layers).fill(0);
 await state();changed=live(state,true);layout();draw(1);connect()}
-async function state(){try{const s=await (await fetch('api/state')).json();hosts=s.experts||{};boards={};(s.nodes||[]).forEach(n=>boards[n.node_id]=n.board)}catch(e){}}
+let names={};const nodeName=h=>names[h]||'Node '+h;
+async function state(){try{const s=await (await fetch('api/state')).json();hosts=s.experts||{};names=s.names||{};boards={};(s.nodes||[]).forEach(n=>boards[n.node_id]=n.board)}catch(e){}}
 function connect(){if(es)es.close();es=new EventSource('api/activity'+($('#lens').checked?'?lens=3':''));
 es.onopen=()=>{$('#live').classList.add('on');changed()};es.onerror=()=>{$('#live').classList.remove('on')};
 es.onmessage=e=>{const ev=JSON.parse(e.data);if(gate(G,ev))changed();
@@ -121,7 +122,7 @@ function ent(m){const L=`${M}:L${m.l}`;return m.kind==='head'?`${L}/attn/h${m.i}
 function hit(e){const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;return dots.find(d=>Math.abs(d.x-x)<d.r&&Math.abs(d.y-y)<d.r)}
 cv.onmousemove=e=>{hover=hit(e);
 if(!hover){tip.style.display='none';cv.style.cursor='default';return}cv.style.cursor='pointer';const m=hover.meta;
-tip.textContent=`${ent(m).split(':').slice(1).join(':')}${m.v!=null?' · '+(+m.v).toFixed(3):''}${m.host!=null?' · node '+m.host:''}`;
+tip.textContent=`${ent(m).split(':').slice(1).join(':')}${m.v!=null?' · '+(+m.v).toFixed(3):''}${m.host!=null?' · '+nodeName(m.host):''}`;
 tip.style.display='block';tip.style.left=(hover.x+12-$('#cv-box').scrollLeft)+'px';tip.style.top=(hover.y-8)+'px'};
 cv.onmouseleave=()=>{tip.style.display='none'};
 cv.onclick=e=>{hover=hit(e);if(!hover)return;pick=hover.meta;draw(1);describe(ent(pick))};
@@ -134,7 +135,7 @@ h+=`<h4>Next-token prediction</h4><div class="pred">${a.top.map(([t,p,id])=>`<sp
 <div style="font-size:12px;color:var(--mut);margin-top:6px">Sampled: <b style="color:var(--accent)">${esc(JSON.stringify(a.chosen_text||T.text))}</b>${inTop?'':' (outside the top 5)'} · highlighted above</div>`}
 if(pick){const m=pick,r=T&&T.act?T.act.layers[m.l]||{}:{};h+=`<h4>Selected vertex</h4><div class="kv"><b>entity</b><span>${esc(ent(m))}</span><b>layer</b><span>${m.l}</span>`;
 if(m.kind==='head')h+=`<b>message</b><span>${r.heads?r.heads[m.i].toFixed(4):'–'}</span><b>reads</b><span>kv${Math.floor(m.i/(A.heads/A.kv_heads))}</span>`;
-if(m.kind==='expert'){const c=(r.experts||[]).find(x=>x[0]===m.i),[hh,bb]=hostOf(m.l,m.i,T&&T.calls);h+=`<b>gate</b><span>${c?c[1].toFixed(4):'not chosen'}</span><b>host</b><span>node ${esc(hh??'?')} · board ${esc(bb??'?')}</span>`}
+if(m.kind==='expert'){const c=(r.experts||[]).find(x=>x[0]===m.i),[hh,bb]=hostOf(m.l,m.i,T&&T.calls);h+=`<b>gate</b><span>${c?c[1].toFixed(4):'not chosen'}</span><b>host</b><span>${hh==null?'?':esc(nodeName(hh))} · board ${esc(bb??'?')}</span>`}
 if(m.kind==='group'){const lo=m.i*128,top=(r.top_neurons||[]).filter(([n])=>n>=lo&&n<lo+128);h+=`<b>activation</b><span>${r.groups?r.groups[m.i].toFixed(4):'–'}</span><b>neurons</b><span>${lo}–${lo+127}</span><b>top fired</b><span>${top.length?top.map(([n,v])=>`#${n} ${v.toFixed(3)}`).join(', '):'none in the layer top 12'}</span>`}
 h+=`</div>`}
 if(h)$('#info').innerHTML=h}

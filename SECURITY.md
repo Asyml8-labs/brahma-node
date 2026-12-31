@@ -75,7 +75,8 @@ says, only that one is under review.
 * Telemetry, including the copy sent to federated peers, carries this machine's hardware names
   (CPU, device model, GPU, OS, read from the OS at start-up) and a coarse location.
 * The location is the city of the system timezone, looked up offline, or
-  `BRAHMA_GEO=lat,lon[,place]`. `BRAHMA_GEO=off` sends no location.
+  `BRAHMA_GEO=lat,lon[,place]`. `BRAHMA_GEO=off` sends no location
+  and no timezone, to other nodes or to Mybrahma.
 * The location is shown on `/network` only. Routing and placement do not read it.
 
 ### Model files and releases

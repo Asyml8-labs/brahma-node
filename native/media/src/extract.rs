@@ -4,6 +4,7 @@
 //!   text, code   the text, capped at TEXT_CHARS
 //!   pdf          the text of its first PDF_PAGES pages; a scan's first pages go to the captioner
 //!   office       Word, PowerPoint and Excel files as text
+//!   3d           what an STL, OBJ or 3MF file's shape measures
 //!   image        a description and the text in it, from the captioner
 //!   audio        a transcript of its first MAX_AUDIO_S seconds
 //!   video        its stills described, where there are any, and its sound track transcribed
@@ -29,6 +30,7 @@ use crate::image::ImageMeta;
 use crate::limits::*;
 use crate::office::{self, Office};
 use crate::pdf::{self, Pdf};
+use crate::shape::{self, Shape};
 use crate::sniff::{sniff, IMAGES, RECORDINGS};
 use crate::text::{self, cap, clean_name, commas, mb, strip, Kind};
 use crate::video::{Sound, Video, NO_PICTURES};
@@ -68,6 +70,14 @@ pub trait Parse: Send + Sync {
         rows: usize,
         limit: Duration,
     ) -> Result<Office>;
+    /// See shape::read.
+    fn shape(
+        &self,
+        data: &[u8],
+        format: shape::Format,
+        side: usize,
+        limit: Duration,
+    ) -> Result<Shape>;
 }
 
 /// What to ask a captioner for.
@@ -280,6 +290,16 @@ impl Extractor {
             .image(data, MAX_IMAGE_PIXELS, side, self.times.parse)
     }
 
+    /// Four views of a 3D model (shape::VIEWS), for a model that reads pictures itself. None for
+    /// any other file, and for one that can't be drawn.
+    pub fn views(&self, file: &File) -> Option<Rgb> {
+        let format = is_shape(file.name, file.data)?;
+        let drawn = self
+            .parse
+            .shape(file.data, format, IMAGE_SIDE, self.times.parse);
+        drawn.ok()?.views
+    }
+
     fn cached(&self, file: &File, on: Switches) -> Attachment {
         let key: Key = (
             self.seeds[0].hash_one(file.data),
@@ -366,6 +386,9 @@ impl Extractor {
     }
 
     fn read(&self, file: &File, format: &'static str, on: Switches) -> Attachment {
+        if let Some(shape) = shape::format(file.name, format, file.data) {
+            return self.shape(file, format, shape);
+        }
         match format {
             "text" => plain(file),
             "pdf" => self.pdf(file, on),
@@ -820,6 +843,32 @@ impl Extractor {
         }
     }
 
+    fn shape(&self, file: &File, sniffed: &str, format: shape::Format) -> Attachment {
+        match self.parse.shape(file.data, format, 0, self.times.parse) {
+            Ok(shape) => {
+                let mut a = Attachment::new("3d", file);
+                a.meta = shape.meta;
+                a.put(&shape.text, "description");
+                a
+            }
+            Err(e) => {
+                let why = match e {
+                    Error::Timeout(e) => format!("Could not measure the 3D model: it {e}."),
+                    e => format!("Could not measure the 3D model ({e})."),
+                };
+                // what is written in it can still be read
+                let mut a = if sniffed == "text" {
+                    plain(file)
+                } else {
+                    Attachment::unsupported(file, "")
+                };
+                a.warnings.retain(|w| !w.is_empty());
+                a.warnings.insert(0, why);
+                a
+            }
+        }
+    }
+
     fn office(&self, file: &File) -> Attachment {
         let parsed = self
             .parse
@@ -870,6 +919,14 @@ impl Extractor {
         }
         a
     }
+}
+
+/// The 3D format of a file this node reads as a shape.
+pub fn is_shape(name: &str, data: &[u8]) -> Option<shape::Format> {
+    if data.len() > MAX_FILE_BYTES {
+        return None;
+    }
+    shape::format(name, sniff(data), data)
 }
 
 /// A text or source file.

@@ -17,6 +17,8 @@ use brahma_media::text::mb;
 use futures::future::BoxFuture;
 use serde_json::Value;
 
+use crate::server::Engine;
+
 /// The longest side an image a chat request carries as pixels may have (limits::IMAGE_SIDE is
 /// what files are decoded to; this bounds what a caller can hand the front).
 pub const MAX_SIDE: usize = 8192;
@@ -35,6 +37,14 @@ pub trait ImageDecoder: Send + Sync {
 
 /// Image files decoded by the node's extractor, off the async threads.
 pub struct Pictures(pub Arc<Extractor>);
+
+impl Pictures {
+    /// The node's own, for a model with a vision tower.
+    pub fn of(engine: &Engine) -> Option<Arc<dyn ImageDecoder>> {
+        let files = engine.files.get()?.clone();
+        Some(Arc::new(Pictures(files)))
+    }
+}
 
 impl ImageDecoder for Pictures {
     fn decode(&self, data: Vec<u8>) -> BoxFuture<'_, Result<Decoded, String>> {

@@ -242,8 +242,7 @@ def test_the_chat_page_has_the_experimental_switch_the_model_and_the_wipe():
               "ev.type==='revise'", "await wipe(txt,out,ev.text)", "function muxHTML("):
         assert s in page, s
     node = types.SimpleNamespace(spec=types.SimpleNamespace(source_dir=None, name="x"), members={})
-    assert models_api.listing(node)["experimental"] == []       # one model: nothing to multiplex, no switch
-    assert "function mExp(L){if(!(L.experimental||[]).length)return ''" in page
+    assert {x["kind"] for x in models_api.listing(node)["experimental"]} == {"variant"}    # one model: nothing to multiplex
     models = types.SimpleNamespace(describe=lambda: [
         {"slug": "big", "layers": 48, "experts": 128, "expert_mb": 9.0},
         {"slug": "tiny", "layers": 24, "experts": 32, "expert_mb": 1.5}])

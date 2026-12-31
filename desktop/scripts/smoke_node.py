@@ -12,7 +12,8 @@ It configures a node in a throwaway BRAHMA_HOME (this machine only, free ports) 
 starter model the runtime carries, then runs the command the app runs (python -m brahma.cli run
 --mybrahma-node; on macOS through a mybrahma-python link to the app's own executable, as the app does), waits until its chat page loads and it reports its model, then asks it one question
 with one answer. --rounds N then sends CROWD chats at once N times: on a Mac's GPU the chats share the
-experts, which one chat never tests. It then speaks, listens, and adds the live camera's models (0.2 GB) and looks at
+experts, which one chat never tests. It then uses each connector that
+is always on and needs a tool the app carries, speaks, listens, and adds the live camera's models (0.2 GB) and looks at
 a picture with them. A node that exits first, such as one missing brahma-expertd, or one that replies with
 nothing or nonsense, fails the gate with the end of its log.
 
@@ -141,12 +142,6 @@ def part(dash: int, home: Path, ref: str) -> dict:
     return next(p for c in api(dash, home, "capabilities")["capabilities"] for p in c.get("parts") or [] if p["ref"] == ref)
 
 
-def no_voice(dash: int, home: Path) -> str:
-    """Why this node has no voice: Intel Macs alone, whose runtime has no packages for it."""
-    why = part(dash, home, "perception.hearing").get("unsupported") or ""
-    return why if "Intel Macs" in why else ""
-
-
 def say(dash: int, home: Path) -> str:
     """The microphone button and Settings > Test voice: the senses host starts from the packaged runtime,
     listens (or says its models are not downloaded yet) and speaks. Returns the voice's engine, or the node's
@@ -196,6 +191,40 @@ def look(dash: int, home: Path, timeout: float) -> str:
     if "why" in got or got["report"].get("model_errors"):
         raise ValueError(got.get("why") or str(got["report"]["model_errors"]))
     return got["summary"]
+
+
+# the connectors that are always on and run on the app's own tools: (id, tool, arguments, what the answer holds)
+CONNECTORS = (("time", "get_current_time", {"timezone": "America/New_York"}, "New_York"),
+              ("fetch", "fetch", {"url": "http://example.com/"}, "Example Domain"),
+              ("memory", "create_entities", {"entities": [
+                  {"name": "Smoke test", "entityType": "check", "observations": ["Memory saves"]}]}, "Smoke test"),
+              ("memory", "read_graph", {}, "Memory saves"),
+              ("playwright", "browser_navigate", {"url": "http://example.com/"}, "Title: Example Domain"))
+
+
+def connect(dash: int, home: Path) -> dict:
+    """Each of CONNECTORS answers: the seconds each took. A clean computer has nothing they could use instead."""
+    took = {}
+    for ref, tool, args, want in CONNECTORS:
+        t0 = time.monotonic()
+        r = api(dash, home, "connectors/call", {"id": ref, "tool": tool, "args": args, "confirmed": True})
+        if want not in json.dumps(r):
+            raise ValueError(f"{ref}: {json.dumps(r)[:600]}")
+        took[ref] = round(took.get(ref, 0) + time.monotonic() - t0, 1)
+    return took
+
+
+def own_browser(runtime: Path) -> None:
+    """The app's own browser opens a page: the Browser connector takes an installed Chrome or Edge first, so on a
+    computer with one it says nothing about this one. Windows has none, because Edge comes with it."""
+    exe = python_in(runtime).parent / "tools" / "browser" / "chrome-headless-shell"
+    if WINDOWS:
+        return
+    sandbox = ["--no-sandbox"] if sys.platform == "linux" else []       # bundled.rs says when it can't have one
+    r = subprocess.run([str(exe), *sandbox, "--dump-dom", "data:text/html,<p>A golden egg</p>"], capture_output=True, text=True,
+                       timeout=60)
+    if "<p>A golden egg</p>" not in r.stdout:
+        raise ValueError(f"the app's own browser: exit {r.returncode}, {r.stderr[-400:]}")
 
 
 def crowd(dash: int, home: Path, timeout: float, rounds: int) -> None:
@@ -299,7 +328,13 @@ def smoke(runtime: Path, model: Path | None, timeout: float, home: Path, rounds:
                         if "why" in (net := api(dash, home, "netmap")):
                             return {**r, "ok": False, "log": tail(log), "reason": f"Live view has no map: {net['why']}"}
                         try:
-                            r["voice"] = no_voice(dash, home) or say(dash, home)
+                            r["connectors"] = connect(dash, home)
+                            own_browser(runtime)
+                        except (OSError, ValueError, KeyError, http.client.HTTPException, subprocess.SubprocessError) as e:
+                            return {**r, "ok": False, "log": tail(log),
+                                    "reason": f"a connector failed: {type(e).__name__}: {e}"}
+                        try:
+                            r["voice"] = say(dash, home)
                         except (OSError, ValueError, KeyError, http.client.HTTPException) as e:
                             return {**r, "ok": False, "log": tail(home / "run" / "senses.log"),
                                     "reason": f"Test voice failed: {type(e).__name__}: {e}"}

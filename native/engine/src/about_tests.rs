@@ -70,6 +70,23 @@ fn questions_get_the_passage_that_answers_them() {
         ("can I use brahma with opencode", "Use Brahma in other apps"),
         ("does brahma work on windows", "Windows and Linux PCs"),
         (
+            "why does my mac ask me to delete the mybrahma installer?",
+            "click Done, not Move to Trash",
+        ),
+        (
+            "windows protected my pc from mybrahma",
+            "click More info, then Run anyway",
+        ),
+        ("how do I install mybrahma on linux", "sudo apt install"),
+        (
+            "which mybrahma file do I download for my mac",
+            "Mybrahma-macos-arm64.dmg",
+        ),
+        (
+            "where do I get my mybrahma activation key",
+            "https://mybrahma.com/download/#key",
+        ),
+        (
             "I found a bug in Mybrahma, who do I tell?",
             "help@asyml8.com",
         ),

@@ -42,9 +42,18 @@ machine's node, in private mode.
 
 ## The full-screen interface
 
-`brahma code` in a git repository opens it. In the app, choose Brahma Code in the tray menu (the menu
-bar on macOS): it opens in your terminal and offers the projects you opened before. An installed app
-puts no `brahma` command on your PATH; the menu item is the way in there.
+In the Mybrahma app, press **Brahma Code** in the chat's left pane, under New chat. The tray menu (the menu
+bar icon on macOS) has it too, and on a Mac so does the File menu at the top of the screen (Shift+Command+B).
+It opens in your terminal and offers the projects you opened before.
+
+In a terminal, `brahma code` in a git repository opens it. `install.sh` puts the command in `~/.local/bin`. The
+app does not until you ask: on a Mac, choose File > Set Up the brahma Command once, then open a new Terminal
+window. That writes `~/.local/bin/brahma`, and adds the directory to your PATH in `~/.zprofile` (for bash, your
+bash login file) if it isn't there. The full path works without it:
+
+```sh
+/Applications/Mybrahma.app/Contents/Resources/runtime/python/bin/brahma-expertd code
+```
 
 Type what you want and press Enter. The model reads, searches, edits and runs the tests with the same
 tools, policy and sandbox as a spec's task ([What the agent may do](#what-the-agent-may-do)), and each
@@ -76,7 +85,7 @@ name goes with your request.
 
 | Key | What it does |
 |---|---|
-| Shift+Tab | Whether edits run on their own (at the start) or each asks first, also while it works |
+| Shift+Tab | The next mode: edits run (at the start), [Auto](#auto), or edits ask. The footer names it, and it can change while the model works |
 | Esc | Stops the work: the reply ends on the node, and a running test is killed |
 | Alt+Enter, Ctrl+J | A new line |
 | Up, Down | What you sent before |
@@ -170,6 +179,9 @@ The test command is the one command that runs without asking (in the sandbox). P
 to the built-in list ([below](#what-the-agent-may-do)); steering can't remove any.
 
 ## Specs
+
+A small project from the first note to the merge, with every file and command, is in the guide:
+[a sample project](https://mybrahma.com/guide/#code-example).
 
 A spec is a folder, `.brahma/specs/<name>/`, committed with the code it is about. Names are
 lower-case letters, digits and dashes.
@@ -294,7 +306,7 @@ Each run writes a log, `~/.brahma/code/runs/<time>.jsonl` (0600, append-only): o
 |---|---|---|
 | Read | `list`, `read_file` (line ranges), `search` (ripgrep, else git grep), `git_status`, `git_diff`, `git_log` | Always run, inside the project only |
 | Write | `edit` (exact text, once), `write_file`, `create`, `delete` | Inside the project, and not a path git ignores (it couldn't go in the commit). Autopilot runs them; supervised asks |
-| Run | `run_tests`, `run` | `run_tests` runs tech.md's test command in the sandbox. `run` (any other command) asks every time, in every mode. Without a sandbox, both ask every time |
+| Run | `run_tests`, `run` | `run_tests` runs tech.md's test command in the sandbox. `run` (any other command) asks every time, but for what [Auto](#auto) knows. Without a sandbox, both ask every time |
 | Never | | Writes to `.git/`, `.brahma/`, `.kiro/` and `AGENTS.md`; anything outside the project (links are followed first); reading `.env`, key files and `.git/` internals; commands that push, change git settings, use the network or install packages |
 
 The agent can't change its own rules: an edit to steering is refused and the model is told to put the
@@ -303,12 +315,35 @@ change it suggests in its final reply as a diff.
 Paths are compared without regard to case, as macOS and Windows disks treat them: `.GIT/config` is
 `.git/config`, and `.GITHUB/workflows/x.yml` is a protected path.
 
-Protected paths ask every time, in every mode, autopilot included, and an "always" answer doesn't
+Protected paths ask every time, in every mode, Autopilot and Auto included, and an "always" answer doesn't
 stick. They are named in the commit message. Built in: `.github/`, LICENSE, COPYING and NOTICE files,
 CODEOWNERS, lockfiles (`*.lock`, `package-lock.json`, `pnpm-lock.yaml`, `go.sum`), installers
 (`install.sh`, `install.ps1`, `installer/`), and agent setup files (`CLAUDE.md`, `.claude/`,
 `.mcp.json`, `.cursor/`). Brahma's tech.md adds Brahma Code's own policy and sandbox, the trust and
 crypto code, the plugin and model pins, and the mothership's infrastructure.
+
+### Auto
+
+In the full-screen interface, Shift+Tab or `/mode` turns Auto on. The footer then says `auto`. It lasts until you
+change it or leave.
+
+| Runs without asking | Asks |
+|---|---|
+| Reading, and edits, new files and deletions inside the project: `/undo` puts them back until you commit or leave | Protected paths |
+| Commands that only read the project: `ls`, `cat`, `grep`, `rg`, `find`, `head`, `wc`, `sed -n 1,20p` and the like, and `git status`, `log`, `diff`, `show` and `blame` | Any other program, and an option Auto doesn't know, such as `find -delete` or `sort -o` |
+| The usual tools that build or test the code: `cargo test`, `check`, `clippy` and `build`, `pytest`, `go test`, `npm test`, `tsc --noEmit`, `ruff check` and some more | Those tools when told to change files, such as `cargo clippy --fix` |
+| Several of these joined with `&&`, `;` or a pipe, output sent to `/dev/null`, and a `cd` into a folder of the project at the start | Writing to a file with `>`, variables, `$(...)`, background commands, and paths outside the project |
+
+Auto knows a command only when every word of it is known (`native/dataplane/src/code/shell.rs`), so what it can't tell
+asks. The sandbox stands behind it. A command that only reads runs with the project read-only, so a wrong guess can't
+change a file, and git's own files are hidden from it unless the command is git's. A change in git's history that holds a
+secret file asks.
+
+A build or a test runs the project's code, as `run_tests` does: it has no network and can't write outside the project, but
+it can change files in the project, and `/undo` doesn't put those back. Commit your own work first if that matters.
+
+Without a sandbox, which is every Windows computer, every command still asks. What is never done stays refused. Brahma Code
+has no tool that sends or posts anything.
 
 ## The sandbox
 
@@ -342,7 +377,9 @@ Ponytail ([plugins.md](plugins.md)) is a system plugin, always on for code:
 - Its rules go into every task's system prompt right after Brahma Code's own, before steering.
 - Each task's diff gets the same review `brahma review` runs (`Plugins::review` in
   `native/dataplane/src/plugins/mod.rs`), on the
-  node's model with effort high. The verdict is in the commit's trailer and the review in the run log.
+  node's model with effort high. The reviewer also gets the task, its criteria and the files its
+  `_Tests_` name, and is told that they passed. What the task doesn't ask for is a remark, not a reason
+  for fixes. The verdict is in the commit's trailer and the review in the run log.
 
 ### Review
 

@@ -98,7 +98,7 @@ brahma models add tts
   install needs `brahma models add video` once: it downloads nothing and converts the text encoder.
 
 Speech uses the chat's own text-to-speech ([voice.md](voice.md)). `install.sh` installs its
-packages (`requirements-voice.lock`), except on Intel Macs.
+packages (`requirements-voice.lock`, or `requirements-intel-mac-voice.lock` on an Intel Mac).
 
 ### Pinned and checked downloads
 

@@ -7,7 +7,7 @@
 //! checks them against the catalog's hash); an installed pack's files are checked each time they
 //! are read.
 //!
-//! Surfaces: `chat` (the chat page), `bot` (mybrahma.bot) and `code` (`brahma review` and Brahma
+//! Surfaces: `chat` (the chat page), `bot` (Brahma Bot) and `code` (`brahma review` and Brahma
 //! Code, docs/code.md). Ponytail is bundled and always on in `bot` and `code`.
 //!
 //! State is `<home>/plugins.json` (0600): `{"installed": {id: {commit, installed_at}},

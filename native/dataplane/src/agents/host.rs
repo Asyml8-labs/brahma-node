@@ -8,7 +8,7 @@
 
 use super::acp::realpath;
 use super::hands::{self, Hands};
-use super::loops::{LookUp, Talk};
+use super::loops::{with_picture, LookUp, Talk};
 use super::model::Model;
 use super::tools::{check_folder, Toolbox};
 use super::{cut, held, outside, permit, shown, state_dir, Choice, Halt, Owner, Question, Stop};
@@ -429,22 +429,25 @@ impl Run {
     /// Ask, with `asking` taken.
     fn question(&self, q: &Question) -> Result<Choice, Halt> {
         let grants = self.grants(q);
-        let choices = match grants {
-            Some(_) => vec!["once", "always", "no"],
-            None => vec!["once", "no"],
+        let always = grants.is_some() || q.site.is_some();
+        let choices = match always {
+            true => vec!["once", "always", "no"],
+            false => vec!["once", "no"],
         };
         let ask = token_hex(8);
         let mut st = held(&self.state);
         st.question = Some(Open {
             ask: ask.clone(),
-            always: grants.is_some(),
+            always,
             answer: None,
         });
-        st.emit(
-            json!({"type": "ask", "ask": ask, "kind": q.kind, "title": q.title,
-                       "target": q.target.unwrap_or(""), "detail": cut(q.detail, 20_000),
-                       "choices": choices}),
-        );
+        let mut ev = json!({"type": "ask", "ask": ask, "kind": q.kind, "title": q.title,
+                            "target": q.target.unwrap_or(""), "detail": cut(q.detail, 20_000),
+                            "choices": choices});
+        if let Some(site) = q.site {
+            ev["site"] = site.into();
+        }
+        st.emit(ev);
         self.news.notify_all();
         let answered = |st: &State| st.question.as_ref().is_some_and(|q| q.answer.is_some());
         st = self.until(st, Instant::now() + ASK_WAIT, answered);
@@ -454,8 +457,13 @@ impl Run {
         let Some(said) = said else {
             return Halt::fail("Stopped: the question was not answered.");
         };
-        if let (Choice::Always, Some(target)) = (said, grants) {
-            permit::grant(&self.home, q.kind, &target).map_err(Halt::Fail)?;
+        if said == Choice::Always {
+            let kept = match (q.site, grants) {
+                (Some(site), _) => permit::grant_site(&self.home, site),
+                (None, Some(target)) => permit::grant(&self.home, q.kind, &target),
+                (None, None) => Ok(()),
+            };
+            kept.map_err(Halt::Fail)?;
         }
         self.emit(json!({"type": "answered", "ask": ask, "choice": word(said)}));
         Ok(said)
@@ -630,6 +638,8 @@ struct Task {
     model: Option<String>,
     /// the camera look the page made for the last message (senses/look.rs)
     eyes: Option<Value>,
+    /// what the microphone heard, when the message asks for it (senses/sound.rs)
+    sounds: Option<Value>,
     /// the user talks in Ambient mode: with what was said in the room
     ambient: bool,
     /// what the owner chose to look it up with
@@ -669,6 +679,7 @@ impl Task {
             messages,
             model: text("model").map(String::from),
             eyes: req.get("eyes").filter(|e| e.is_object()).cloned(),
+            sounds: req.get("sounds").filter(|s| s.is_object()).cloned(),
             ambient: req.get("ambient") == Some(&json!(true)),
             look_up: text("connector").map(|c| LookUp {
                 connector: c.into(),
@@ -696,27 +707,35 @@ impl Senses {
         }
     }
 
-    /// The chat with what the camera sees and what was said in the room in front of its last
-    /// message, when the page asked for them and they are on in Settings.
-    async fn add(&self, task: &Task) -> Result<Vec<Value>, String> {
+    /// The chat with what the camera sees, what the microphone heard and what was said in the room
+    /// in front of its last message, when the page asked for them and they are on in Settings. The
+    /// camera's picture goes with it where the model reads pictures (`sees`).
+    async fn add(&self, task: &Task, sees: bool) -> Result<Vec<Value>, String> {
         let (node, mut messages) = (self.node.as_ref(), task.messages.clone());
         let (vision, hearing) = ("perception.vision", "perception.hearing");
         let mut refs = Vec::new();
         refs.extend(task.eyes.is_some().then_some(vision));
-        refs.extend(task.ambient.then_some(hearing));
+        refs.extend((task.ambient || task.sounds.is_some()).then_some(hearing));
         if refs.is_empty() {
             return Ok(messages);
         }
         let on = senses::enabled(node, &refs).await?;
         let on = |part: &str| on.get(part) == Some(&true);
+        let (mut items, mut frame) = (Vec::new(), None);
         if let Some(eyes) = task.eyes.as_ref().filter(|_| on(vision)) {
-            let seen = senses::eyes(node, self.files.clone(), eyes).await?;
-            let count = &context::approx_tokens;
-            messages = context::attach_to_messages(&messages, &seen, None, count);
+            (items, frame) = senses::eyes(node, self.files.clone(), eyes, sees).await?;
         }
+        if let Some(sounds) = task.sounds.as_ref() {
+            items.extend(senses::sounds(node, sounds, on(hearing)).await?);
+        }
+        let count = &context::approx_tokens;
+        messages = context::attach_to_messages(&messages, &items, None, count);
         if task.ambient && on(hearing) {
             let (said, minutes) = senses::ambient(node).await?;
             messages = context::with_ambient(&messages, &said, minutes);
+        }
+        if let (Some(jpeg), Some(last)) = (frame, messages.last_mut()) {
+            last["content"] = with_picture(&last["content"], &jpeg);
         }
         Ok(messages)
     }
@@ -741,6 +760,10 @@ pub fn stop_all() {
     for host in all {
         host.stop();
     }
+}
+
+fn unfinished(runs: &HashMap<String, Arc<Run>>) -> usize {
+    runs.values().filter(|r| !r.is_done()).count()
 }
 
 impl Host {
@@ -783,6 +806,11 @@ impl Host {
         bad(404, "no such run")
     }
 
+    /// How many runs have not ended (one that waits for an answer among them).
+    pub fn running(&self) -> usize {
+        unfinished(&held(&self.runs))
+    }
+
     /// Forget all but the last KEEP_RUNS runs, their events and their kept files.
     fn prune(&self, all: &mut HashMap<String, Arc<Run>>) {
         let dirs = std::fs::read_dir(runs(&self.home));
@@ -801,7 +829,7 @@ impl Host {
         }
     }
 
-    /// Start a run of {messages, agent, model, folder, eyes, ambient, speak, connector, search}.
+    /// Start a run of {messages, agent, model, folder, eyes, sounds, ambient, speak, connector, search}.
     pub fn start(self: &Arc<Host>, req: &Map<String, Value>) -> Result<Arc<Run>, Bad> {
         let task = Task::read(req)?;
         let folder = match req.get("folder") {
@@ -813,7 +841,7 @@ impl Host {
         let folder = folder.map_err(|why| Bad(400, why))?;
         let failed = |e: io::Error| Bad(502, format!("tools are not running: {e}"));
         let mut all = held(&self.runs);
-        if all.values().filter(|r| !r.is_done()).count() >= MAX_RUNS {
+        if unfinished(&all) >= MAX_RUNS {
             let why = "chats are using tools already; wait for one or stop it";
             return bad(429, format!("{MAX_RUNS} {why}"));
         }
@@ -850,13 +878,18 @@ impl Host {
         let (handle, stop) = (self.handle.clone(), run.stop.clone());
         let name = task.model.as_deref();
         let mut model = Model::find(handle.clone(), self.port, &self.key, name, stop.clone())?;
-        let full = handle.block_on(self.senses.add(task)).unwrap_or_else(|e| {
-            // no reason to leave the message unanswered
-            log::warn!("the camera or the room, for an agent: {e}");
-            task.messages.clone()
-        });
-        let (home, folder) = (&self.home, run.folder.as_deref());
         let who = OUTSIDE.iter().find(|(id, _)| *id == task.agent);
+        // an agent of its own gets its prompt as text
+        let sees =
+            who.is_none() && (task.eyes.is_some() || hands::is_on(&self.home)) && model.sees()?;
+        let full = handle
+            .block_on(self.senses.add(task, sees))
+            .unwrap_or_else(|e| {
+                // no reason to leave the message unanswered
+                log::warn!("the camera or the room, for an agent: {e}");
+                task.messages.clone()
+            });
+        let (home, folder) = (&self.home, run.folder.as_deref());
         let apps = match hands::is_on(home) {
             false => None,
             true => Some(Hands::new(
@@ -864,7 +897,7 @@ impl Host {
                 who.map_or("Brahma", |(_, name)| name),
                 run.clone(),
                 stop.clone(),
-                who.is_none() && model.sees()?,
+                sees,
             )),
         };
         if who.is_none() {

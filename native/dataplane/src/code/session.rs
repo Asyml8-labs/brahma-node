@@ -256,6 +256,7 @@ impl Session {
             }
         }
         let mut band = Band::default();
+        let mut known = "The project names no tests to run.";
         if agent.policy.test_cmd.is_some() {
             match agent.tests(0, &[], &mut band)? {
                 Err(why) => return Ok(Err(format!("the tests could not run: {why}"))),
@@ -264,7 +265,7 @@ impl Session {
                     let why = "not committed: the tests fail. Ask me to fix them";
                     return Ok(Err(why.into()));
                 }
-                Ok((true, _)) => {}
+                Ok((true, _)) => known = "The project's tests ran with this change, and passed.",
             }
         } else {
             let why = "No tests ran: tech.md names no test command (/init writes the file).";
@@ -272,7 +273,7 @@ impl Session {
         }
         // what the tests themselves changed in the agent's files is reviewed too
         let diff = agent.staged_diff(&base)?;
-        let said = agent.review(0, "a change", &diff, &mut band);
+        let said = agent.review(0, "a change", known, &diff, &mut band);
         self.band.prompt_tokens += band.prompt_tokens;
         self.band.output_tokens += band.output_tokens;
         self.band.agent_ms += band.agent_ms;

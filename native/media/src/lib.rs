@@ -18,6 +18,7 @@ pub mod office;
 mod opus;
 pub mod parser;
 pub mod pdf;
+pub mod shape;
 pub mod sniff;
 mod system;
 pub mod text;

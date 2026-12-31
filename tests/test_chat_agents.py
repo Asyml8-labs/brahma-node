@@ -70,7 +70,7 @@ def _clean(m):
     """What the store keeps of a message (chats.rs messages())."""
     o = {"role": m["role"], "content": m["content"]}
     notes = [n for n in m.get("notes") or [] if n["kind"] in NOTE_KINDS and len(n["title"]) <= 60 and len(n["text"]) <= 400][:6]
-    return o | ({"notes": notes} if notes else {})
+    return o | ({"notes": notes} if notes else {}) | ({"run": m["run"]} if m.get("run") else {})
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -159,7 +159,7 @@ class _Handler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
             self.end_headers()
-            for ev in ({"type": "token", "text": "**plain** reply", "ms": 1}, {"type": "done", "new_tokens": 2, "tok_s": 1, "ttft_ms": 1}):
+            for ev in ({"type": "token", "text": "**plain** reply", "ms": 1}, {"type": "done", "new_tokens": 2, "tok_s": 1, "ttft_ms": 1, "stop": "eos"}):
                 self.wfile.write(f"data: {json.dumps(ev)}\n\n".encode())
             return None
         if path == "/api/attach/preview":
@@ -230,7 +230,8 @@ def idle(pg):
 
 def ask(node, id_="a1", kind="run_commands", **kw):
     node.emit("ask", ask=id_, kind=kind, title=kw.get("title", "Run the tests"), target=kw.get("target", "npm test"),
-              detail=kw.get("detail", "In the sandbox"), choices=kw.get("choices", ["once", "always", "no"]))
+              detail=kw.get("detail", "In the sandbox"), choices=kw.get("choices", ["once", "always", "no"]),
+              **({"site": kw["site"]} if "site" in kw else {}))
 
 
 def test_tools_off_uses_the_ordinary_chat_and_asks_the_agent_routes_nothing(web):
@@ -358,7 +359,7 @@ def test_the_switch_the_agent_and_the_folder_are_remembered_and_sent(web):
     node.run()
     assert node.posts("/api/agent/run") == [{"chat_id": f"{1:016x}", "messages": [{"role": "user", "content": "fix it"}],
                                              "agent": "opencode", "speak": False, "folder": "/home/me/site"}]
-    assert node.posts("/api/chat") == [] and "/api/read_ahead" not in node.paths()
+    assert node.posts("/api/chat") == [] and not any(p.startswith("/api/read_ahead") for p in node.paths())
     node.emit("done", text="ok", steps=0, changed=[], undo=False, seconds=1)
     idle(pg)
     pg.click("#agsw")
@@ -490,6 +491,29 @@ def test_an_app_is_allowed_for_the_reply_or_for_good(web):
     idle(pg)
 
 
+def test_a_website_is_allowed_for_good_by_its_name(web):
+    node, go = web
+    pg = go()
+    say(pg, "how do I get there?")
+    node.run()
+    url = "https://www.google.com/maps/dir/Times+Square/Grand+Central"
+    ask(node, kind="look_up", title="Read " + url[8:], target=url, site="google.com")
+    card = pg.locator(".agask")
+    card.wait_for()
+    assert card.get_attribute("aria-label") == "Brahma wants to look something up"
+    assert card.locator("button").all_text_contents() == ["Always for google.com", "Just once", "No"]
+    time.sleep(0.7)
+    card.get_by_role("button", name="Always for google.com").click()
+    card.wait_for(state="detached")
+    assert node.posts("/api/agent/answer") == [{"run": "r1", "ask": "a1", "choice": "always"}]
+    # a search with a service has no site, and is asked about every time
+    ask(node, id_="a2", kind="look_up", title="Search", target="Exa")
+    card.wait_for()
+    assert card.locator("button").all_text_contents() == ["Just once", "No"]
+    pg.click("#send")
+    idle(pg)
+
+
 @pytest.mark.parametrize("kind", ["send", "delete", "spend", "made_up", "constructor"])
 def test_what_cannot_be_taken_back_is_never_allowed_for_a_folder(web, kind):
     node, go = web
@@ -570,6 +594,20 @@ def test_stop_stops_the_run_and_keeps_what_it_wrote(web):
     assert node.posts("/api/agent/stop") == [{"run": "r1"}]
     assert "Stopped" in pg.text_content(".meta") and "So far" in pg.text_content(".asst .txt")
     assert pg.locator(".agask").count() == 0 and pg.get_attribute(".agst li", "data-st") == "stopped"
+
+
+def test_a_step_that_goes_on_after_stop_is_said_plainly(web):
+    node, go = web
+    node.on_stop = False
+    pg = go()
+    say(pg, "run it")
+    node.run()
+    node.emit("step", id="1", title="Run ls", tool="run_command", kind="run_commands", state="running")
+    pg.wait_for_selector(".agst li")
+    pg.click("#send")
+    idle(pg)                              # the page waits 8 s for the run to end
+    text = pg.text_content(".asst .txt")
+    assert "Stopped." in text and "It may still be running." in text and pg.locator(".asst .err").count() == 0
 
 
 def test_changed_files_are_listed_and_put_back(web):
@@ -748,7 +786,8 @@ def test_nothing_from_the_node_becomes_markup_or_a_question(web):
 def test_settings_lists_the_agents_and_removes_what_was_allowed(web):
     node, go = web
     node.grants = [{"kind": "read_files", "target": "/home/me/site", "at": 1766600000},
-                   {"kind": X, "target": X, "at": 1766600000}]
+                   {"kind": X, "target": X, "at": 1766600000},
+                   {"kind": "read_site", "target": "google.com", "at": 1766600000}]
     node.agents[1]["why"] = X
     pg = go("/settings")
     pg.wait_for_selector("#agents-may .part")
@@ -758,8 +797,11 @@ def test_settings_lists_the_agents_and_removes_what_was_allowed(web):
     assert "Read files" in row.text_content() and "/home/me/site" in row.text_content()
     assert pg.locator("#agents img, #agents script").count() == 0 and pg.evaluate("window.hit") is None
     row.get_by_role("button", name="Remove: Read files, /home/me/site").click()
-    pg.wait_for_function("document.querySelectorAll('#agents-may .part').length===1")
+    pg.wait_for_function("document.querySelectorAll('#agents-may .part').length===2")
     assert node.posts("/api/agent/permissions") == [{"op": "revoke", "kind": "read_files", "target": "/home/me/site"}]
+    pg.get_by_role("button", name="Remove: Read pages on a website, google.com").click()
+    pg.wait_for_function("document.querySelectorAll('#agents-may .part').length===1")
+    assert node.posts("/api/agent/permissions")[-1] == {"op": "revoke", "kind": "read_site", "target": "google.com"}
     pg.click("#agents-may button")
     pg.wait_for_selector("#agents-may .note")
 

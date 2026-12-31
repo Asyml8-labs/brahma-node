@@ -69,6 +69,10 @@ async fn change(c: &Arc<Connectors>, route: &str, body: &Map<String, Value>) -> 
             "remove" => Ok(json!({"removed": c.remove(&text("id")?).await?})),
             "signin" => c.sign_in(&text("id")?).await,
             "start" => c.start(&text("id")?).await,
+            "suggest" => {
+                let (name, why, email) = (text("name")?, text("why")?, text("email")?);
+                super::suggest::send(&c.home, &name, &why, &email).await
+            }
             "read" => c.read(&text("id")?, &text("uri")?).await,
             _ => {
                 let yes = body.get("confirmed") == Some(&json!(true));
@@ -78,13 +82,13 @@ async fn change(c: &Arc<Connectors>, route: &str, body: &Map<String, Value>) -> 
         }
     };
     match route {
-        "install" | "remove" | "signin" | "start" | "read" | "call" => Some(run.await),
+        "install" | "remove" | "signin" | "start" | "suggest" | "read" | "call" => Some(run.await),
         _ => None,
     }
 }
 
 /// GET /api/connectors/catalog|installed|discover|tools|resources, and POST
-/// /api/connectors/install|remove|signin|start|read|call, for the dashboard front.
+/// /api/connectors/install|remove|signin|start|suggest|read|call, for the dashboard front.
 pub fn router(connectors: Arc<Connectors>) -> axum::Router {
     axum::Router::new()
         .route(

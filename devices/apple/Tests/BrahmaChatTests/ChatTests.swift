@@ -89,6 +89,7 @@ final class Stub: URLProtocol, @unchecked Sendable {
         #expect(d == Desktop(base: "http://10.0.0.5:47190", cookie: "secret"))
         let seen = Stub.requests
         #expect(seen.count == 1)                                   // the redirect is not followed
+        #expect(seen[0].httpMethod == "POST")
         #expect(seen[0].value(forHTTPHeaderField: "User-Agent") == "Brahma for iPad")
 
         Stub.enqueue("/phone", .init(status: 403))

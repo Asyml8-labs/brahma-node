@@ -29,6 +29,7 @@ use crate::extract::Parse;
 use crate::image::{self, ImageMeta};
 use crate::office::{self, Office};
 use crate::pdf::{self, Pdf};
+use crate::shape::{self, Shape};
 use crate::video::{self, Sound, Video, VideoMeta};
 use crate::{Error, Result, Rgb};
 
@@ -68,6 +69,10 @@ enum Op {
         text_chars: usize,
         rows: usize,
     },
+    Shape {
+        format: shape::Format,
+        side: usize,
+    },
     #[cfg(all(test, unix))]
     Test(tests::Act),
 }
@@ -103,6 +108,12 @@ enum Answer {
     Office {
         text: String,
         meta: Map<String, Value>,
+    },
+    Shape {
+        text: String,
+        meta: Map<String, Value>,
+        /// The picture's width and height; its pixels are the only blob.
+        views: Option<(usize, usize)>,
     },
     #[cfg(all(test, unix))]
     Test(Vec<u64>),
@@ -412,6 +423,28 @@ impl Parse for Parser {
             _ => Err(nonsense()),
         }
     }
+
+    fn shape(
+        &self,
+        data: &[u8],
+        format: shape::Format,
+        side: usize,
+        limit: Duration,
+    ) -> Result<Shape> {
+        match self.run(Op::Shape { format, side }, data, limit)? {
+            (Answer::Shape { text, meta, views }, mut blobs)
+                if blobs.len() == usize::from(views.is_some()) =>
+            {
+                let views = views.map(|(w, h)| picture(w, h, blobs.remove(0)));
+                Ok(Shape {
+                    text,
+                    meta,
+                    views: views.transpose()?,
+                })
+            }
+            _ => Err(nonsense()),
+        }
+    }
 }
 
 impl Drop for Parser {
@@ -553,6 +586,16 @@ fn work(op: &Op, data: &[u8]) -> Result<(Answer, Vec<Vec<u8>>)> {
         Op::Office { text_chars, rows } => {
             let Office { text, meta } = office::read(data, text_chars, rows)?;
             (Answer::Office { text, meta }, Vec::new())
+        }
+        Op::Shape { format, side } => {
+            let Shape { text, meta, views } = shape::read(data, format, side)?;
+            let size = views.as_ref().map(|v| (v.width, v.height));
+            let answer = Answer::Shape {
+                text,
+                meta,
+                views: size,
+            };
+            (answer, views.into_iter().map(|v| v.rgb).collect())
         }
         #[cfg(all(test, unix))]
         Op::Test(ref act) => (Answer::Test(act.run(data)), Vec::new()),

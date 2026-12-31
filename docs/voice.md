@@ -10,6 +10,7 @@ Brahma and for engineers who work on the senses host.
 - [Who can use voice](#who-can-use-voice)
 - [Install the voice packages and models](#install-the-voice-packages-and-models)
 - [Listening modes](#listening-modes)
+- [Asking what Brahma hears](#asking-what-brahma-hears)
 - [Echo and barge-in](#echo-and-barge-in)
 - [How it fits together](#how-it-fits-together)
 - [Engines, and why](#engines-and-why)
@@ -97,8 +98,9 @@ huggingface_hub>=0.24, for downloading the models. The voice itself is Rust (`na
 espeakng-loader 0.2.4), every one checked against its SHA-256 hash. The enterprise build installs
 `requirements.lock`, without Kokoro's GPL package.
 
-Intel Macs have no voice: their lock (`requirements-intel-mac.lock`) leaves its packages out. There the Hearing switch in Settings stays off and can't be turned on, so the chat
-hides the microphone and voice settings. The camera (Vision) still works.
+Intel Macs install `requirements-intel-mac-voice.lock`: onnxruntime 1.23.2, the last one built for them, and the same
+espeakng-loader. They hear with Parakeet, through the browser or app window's microphone, and speak with Kokoro or the
+Mac's own voice.
 
 1. A node installed before voice joined the default install gets the packages with an upgrade,
    run from the checkout:
@@ -120,6 +122,7 @@ hides the microphone and voice settings. The camera (Vision) still works.
    brahma models add stt     # Parakeet TDT 0.6B v3 int8 ONNX, ~0.67 GB -> ~/.brahma/models/stt-parakeet
    brahma models add tts     # Kokoro-82M ONNX + voices, ~0.12 GB    -> ~/.brahma/models/tts-kokoro
    brahma models add vad     # Silero VAD, ~2 MB                      -> ~/.brahma/models/vad-silero
+   brahma models add sounds  # CED-Tiny, names music and other sounds, ~7 MB -> ~/.brahma/models/sounds-ced
    brahma models add pocket  # two more voices, Alba and Marius, ~0.14 GB -> ~/.brahma/models/tts-pocket
    brahma senses build       # the Apple listener (macOS 26+)
    brahma senses status      # what this machine can hear and say with, and the host's state
@@ -141,9 +144,10 @@ The `tts` download includes every `a*` and `b*` Kokoro voice. `tts` counts as in
 | `stt`: istupakov/parakeet-tdt-0.6b-v3-onnx | commit `96a516a` |
 | `tts`: onnx-community/Kokoro-82M-v1.0-ONNX | commit `1939ad2` |
 | `vad`: `silero_vad.onnx` and its `LICENSE` | tag v6.2.3, and the SHA-256 digest of the copy that was reviewed |
+| `sounds`: mispeech/ced-tiny | commit `ace276d`, and the SHA-256 digest of each file |
 | `pocket`: KevinAHM/pocket-tts-onnx and kyutai/pocket-tts-without-voice-cloning | commits `58a6d00` and `a7056f5`, and the SHA-256 digest of each file |
 
-A `vad` or `pocket` file that does not match is deleted and not installed, and the
+A `vad`, `sounds` or `pocket` file that does not match is deleted and not installed, and the
 command stops with
 `RuntimeError: ... does not match the reviewed copy ...; upstream changed it, so it was not installed`.
 
@@ -157,6 +161,23 @@ Kokoro, which refuses a name that is not one of its installed voices.
 
 Kokoro voices whose name starts with `b` (British) use en-gb phonemes. All others use en-us
 (`native/senses/src/tts.rs`).
+
+### Temperatures and times
+
+Before any voice speaks, temperatures and times are put into the words a person says
+(`native/senses/src/wording.rs`). The text in the chat doesn't change.
+
+| Written | Spoken |
+|---|---|
+| 46 F, 46°F, 46 degrees F | 46 degrees Fahrenheit |
+| 45-50°F | 45 to 50 degrees Fahrenheit |
+| -5°C | minus 5 degrees Celsius |
+| 7:05 PM, 7:00 p.m. | seven oh five PM, seven PM |
+| 19:30, 19:00 | nineteen thirty, nineteen hundred |
+| 5-7 PM ET | five to seven PM Eastern Time |
+
+An F or C without a degree sign counts as a temperature unless the words around it say otherwise: seat 12C, 3 C's and F-16
+stay as they are. The phone apps' offline voice is the phone's own and reads the text itself.
 
 ## Listening modes
 
@@ -189,6 +210,27 @@ back and the new words join it. An agent that has used a tool is not taken back.
 message.
 
 To pause Ambient listening, click the microphone or say "Brahma, stop listening". To stop speech, click it, or say "Brahma, stop" (with headphones).
+
+## Asking what Brahma hears
+
+Ask "can you hear this song?", "what do you hear?" or "what's playing?" and Brahma listens to the room for 5 seconds, then
+answers from what it heard. It works with Tools on or off, in Direct and Ambient mode, and on a paired phone with the phone's
+microphone. Nothing listens for sounds at any other time.
+
+- The words that ask for it are `HEAR_RE` in chat.html. "Did you hear about the merger?" does not count.
+- The page records with the voice filters off, because they remove music, and shows "Listening". Stop ends it, and then nothing
+  is sent.
+- The computer names the kinds of sound with CED-Tiny ("I hear music and guitar, and perhaps rain."). Parakeet, when it is
+  installed, writes down the words in the same 5 seconds: lyrics, and anything said in the room.
+- The page gets a `sound_id` and names it in the message (`sounds: {sound_id}`), so a request can't pass other text off as
+  sound. The text is kept for 5 minutes, the recording not at all.
+- When nothing could be heard, the model is told why (`sounds: {state}`): hearing is off in Settings, the microphone is not
+  allowed, the model is not installed, or no sound came.
+
+Brahma can't name a recording from its sound. That takes a service that compares it with a catalogue of songs, and would send
+something off the computer. With lyrics in the clip, the model may guess the song from them.
+
+The chat's model gets words, not the sound itself: Brahma's engine has no audio input.
 
 ### Call capture
 
@@ -293,6 +335,7 @@ args)` and `stop()`. The camera is the one there is (`native/dataplane/src/sense
 |---|---|---|---|
 | Hearing, Mac mic | Apple SpeechAnalyzer via the ears listener (Swift, macOS 26+) | Parakeet via the browser mic | On-device, ships with macOS, streams partials; ported from the owner's claude-ears |
 | Hearing, elsewhere | NVIDIA Parakeet TDT 0.6B v3, int8 ONNX, CPU | none | Best open English+European ASR that runs fast on a CPU |
+| Naming sounds | CED-Tiny (ONNX, CPU), 527 kinds of sound | none | 7 MB, and 25 to 70 ms for 5 s of sound on a 4-core cloud server |
 | Endpointing | Silero VAD (ONNX, 32 ms frames) | energy detector | Finds the start and end of speech for the Parakeet path |
 | Speaking | Kokoro-82M, int8 ONNX (`model_quantized.onnx`), voice `af_heart` (American English, en-us phonemes); pick another Kokoro voice, Pocket TTS (Alba, Marius) or a `say` voice in the chat's voice settings | macOS `say` with the best installed Premium or Enhanced voice | Natural voice, 82M parameters, RTF about 0.06 here |
 
@@ -318,6 +361,7 @@ the `espeakng-loader` wheel, so no Homebrew package is needed.
 | Parakeet TDT 0.6B v3 | nvidia/parakeet-tdt-0.6b-v3; ONNX export istupakov/parakeet-tdt-0.6b-v3-onnx | CC-BY-4.0 (attribution: NVIDIA) |
 | Kokoro-82M v1.0 | hexgrad/Kokoro-82M; ONNX export onnx-community/Kokoro-82M-v1.0-ONNX | Apache-2.0 |
 | Silero VAD | snakers4/silero-vad (`silero_vad.onnx`) | MIT |
+| CED-Tiny | mispeech/ced-tiny (Xiaomi) | Apache-2.0 |
 | Pocket TTS (optional) | kyutai/pocket-tts; ONNX export KevinAHM/pocket-tts-onnx; voices Alba (Alba MacKenna) and Marius (Kyutai's voice donations) | CC-BY-4.0 (attribution: Kyutai, Alba MacKenna); Marius CC0 |
 | ONNX Runtime | PyPI (onnxruntime) | MIT |
 | espeak-ng (in espeakng-loader) | PyPI | GPL-3.0-or-later (compatible with Brahma's AGPL-3.0-only) |
@@ -410,7 +454,7 @@ The speech models are graph entities like the language model (`brahma/senses/gra
 materialized by the same reasoner at ingest.
 
 - Models: `speech:parakeet-tdt-0.6b-v3` (bm:SpeechToText), `speech:kokoro-82m`
-  (bm:TextToSpeech), `speech:silero-vad` (bm:VoiceActivity), `speech:apple-speechanalyzer` and
+  (bm:TextToSpeech), `speech:silero-vad` (bm:VoiceActivity), `speech:ced-tiny` (bm:AudioTagging), `speech:apple-speechanalyzer` and
   `speech:macos-say`. Each has a name, license, runtime and source.
 - Components: their ONNX graphs (`.../encoder`, `.../decoder_joint`, `.../synthesizer`, ...).
 - Tensors: the weight tensors of those graphs, with shape, element count and dtype. Tensors under
@@ -485,6 +529,7 @@ to `off` to refuse them.
   to a member privacy.py trusts (a LAN mesh member or a federated peer the owner marked trusted).
   It also answers speech requests from those members. It never asks or answers an untrusted
   operator ([generation.md](generation.md)).
+- Asking what Brahma hears records 5 seconds, once ([above](#asking-what-brahma-hears)).
 - The microphone is live only while a chat page is open and visible:
   - the page heartbeats every 3 s, one at a time (the next is sent only after the last one
     answers), backing off to at most 60 s while heartbeats fail. After one slow answer the next is

@@ -462,7 +462,7 @@ fn help(w: usize) -> Vec<Line> {
         ("Alt+Enter, Ctrl+J", "a new line"),
         ("Up, Down", "what you sent before"),
         ("PgUp, PgDn, the wheel", "scroll"),
-        ("Shift+Tab", "edits run, or ask first"),
+        ("Shift+Tab", "edits run, Auto, or edits ask"),
         ("Esc", "stop the work"),
         ("Ctrl+C twice", "leave"),
     ] {
@@ -575,6 +575,7 @@ fn footer(app: &App, s: &mut Screen, y: usize, now: Instant) {
     let mut right = Line::new();
     right = match app.mode.get() {
         Mode::Autopilot => right.add("edits run", GOLD),
+        Mode::Auto => right.add("auto", GOLD),
         Mode::Supervised => right.add("edits ask", GREEN),
     };
     if let Some(c) = app.context {

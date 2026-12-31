@@ -5,7 +5,7 @@
                                       chats: [{id, title, group, created, updated, n, source?}]}
     BRAHMA_HOME/chats/<id>.json.gz   one chat in Brahma's chat format: {version: 2, id, title, group,
                                       created, updated, source?, messages: [{role, content, display?,
-                                      privacy?, reaction?}]}, compact JSON, gzip-compressed
+                                      privacy?, reaction?, versions?}]}, compact JSON, gzip-compressed
 
 The store accepts and retains one of like, love, dislike, done, laugh, thanks, ship per message; any other
 value is dropped. A message may also carry a `reply_to`, {index, excerpt}, pointing at an earlier message.
@@ -37,7 +37,8 @@ Ids are made here; titles, names, message counts and sizes are capped. A message
 `reaction` (one of REACTIONS); any other value is dropped. A message may also carry a
 `reply_to`, {index, excerpt}, pointing at an earlier message: a reply_to whose index is not an int
 at an earlier place (0 <= index < position), or whose excerpt is not text, is dropped, and the
-excerpt is trimmed to 200 characters.
+excerpt is trimmed to 200 characters. An edited message, or a reply asked for again, carries its other
+versions as `versions`, {at, tails} (native/dataplane/src/chats.rs).
 
 `import_chats` (used by `brahma import`, claude_import.py) adds or updates chats in one locked
 write, keeping their own times and a `source` key, so importing again updates the same chats.

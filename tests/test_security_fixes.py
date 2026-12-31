@@ -40,9 +40,9 @@ def test_dashboard_escapes_every_value_from_api_state():
 
 def test_viz_escapes_peer_reported_tier_and_errors():
     PAGE = pages.render("/viz")
-    # every peer-reported value the drawing shows (hardware names, ids, latencies) goes through X()
-    assert "${X(trim((isT?'token node · ':'')+hwName(n)" in PAGE and "<title>${X('Node '+id" in PAGE
-    assert "${hwName(n)}" not in PAGE and "${n.hw" not in PAGE
+    # every peer-reported value the drawing shows (names, hardware names, ids, latencies) goes through X()
+    assert "${X(trim((isT?'token node · ':'')+n.title" in PAGE and "<title>${X(n.title+" in PAGE
+    assert not any(s in PAGE for s in ("${hwName(n)}", "${n.hw", "${n.title", "${nameOf("))
     assert "+X(ev.error)" in PAGE
 
 

@@ -12,12 +12,11 @@ Faces are found (where, how many), never recognised: no model here can tell who 
 """
 from __future__ import annotations
 
-import hashlib
 import os
-import urllib.request
 import zlib
 from pathlib import Path
 
+from .. import download
 from ..privatefile import brahma_home
 
 
@@ -118,28 +117,6 @@ def camera_missing() -> list[str]:
     return [k for k, v in file_status().items() if k not in EXTRA and not v["installed"]]
 
 
-def _fetch(url: str, dest: Path, sha256: str, log=print) -> None:
-    """Download and check one file. The log's last line is what Settings shows while it runs."""
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    tmp = dest.with_suffix(dest.suffix + ".part")
-    log(f"  downloading {url}")
-    h, got, said = hashlib.sha256(), 0, 0
-    with urllib.request.urlopen(url, timeout=60) as r, open(tmp, "wb") as f:
-        while chunk := r.read(1 << 20):
-            h.update(chunk)
-            f.write(chunk)
-            got += len(chunk)
-            if got - said >= 10_000_000:
-                said = got
-                total = int(r.headers.get("Content-Length") or 0)
-                log(f"  {dest.name}: {got / 1e6:.0f}" + (f" of {total / 1e6:.0f}" if total else "") + " MB")
-    if h.hexdigest() != sha256:
-        tmp.unlink(missing_ok=True)
-        raise RuntimeError(f"{dest.name}: does not match the reviewed copy (sha256 {h.hexdigest()}, want {sha256}); "
-                           "upstream changed it, so it was not installed")
-    tmp.replace(dest)
-
-
 def install(log=print, everything: bool = True) -> dict[str, str]:
     """Fetch what is missing. `everything` adds the models a look works without (EXTRA)."""
     done = {}
@@ -148,7 +125,7 @@ def install(log=print, everything: bool = True) -> dict[str, str]:
             continue
         missing = [f for f in files if not _here(f)]
         for f in missing:
-            _fetch(files[f][0], vp_dir() / f, files[f][1], log)
+            download.fetch(files[f][0], vp_dir() / f, files[f][1], log)
         if key in GRAPHS:
             ours, dest = Path(__file__).with_name(GRAPHS[key][0]), vp_dir() / GRAPHS[key][1]
             tmp = dest.with_suffix(f".{os.getpid()}.part")

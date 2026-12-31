@@ -11,6 +11,7 @@
 //!   scaffold  `init` and `new`
 //!   paths     containment, secret files, globs, git
 //!   policy    which tool calls run: read, write, run and never tiers, protected paths
+//!   shell     which shell commands only read, for Auto
 //!   sandbox   bubblewrap or sandbox-exec, network off
 //!   tools     the coding tools
 //!   agent     one tool call, the tests, the review: what a task and a conversation share
@@ -29,6 +30,7 @@ mod runner;
 pub(crate) mod sandbox;
 mod scaffold;
 mod session;
+mod shell;
 mod spec;
 mod steering;
 pub(crate) mod tools;

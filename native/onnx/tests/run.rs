@@ -121,3 +121,24 @@ fn core_ml_is_there_or_says_so() {
     }
     let _ = std::fs::remove_dir_all(&cache);
 }
+
+#[test]
+fn a_model_opens_without_an_optimizer() {
+    if !ready() {
+        return;
+    }
+    let model = std::env::temp_dir().join(format!("brahma-without-{}.onnx", std::process::id()));
+    std::fs::write(&model, STEP).unwrap();
+    let s = Session::open_without(
+        &model,
+        &Options { threads: 1 },
+        c"SimplifiedLayerNormFusion",
+    );
+    let _ = std::fs::remove_file(&model);
+    let past = Tensor::new(&[1, 1, 2], vec![1.0f32, 2.0]).unwrap();
+    let row = Tensor::new(&[1, 1, 2], vec![3.0f32, 0.5]).unwrap();
+    let off = Tensor::scalar(false).unwrap();
+    let inputs = [("past", &past), ("row", &row), ("flip", &off)];
+    let out = s.unwrap().run(&inputs, &["total"]).unwrap();
+    assert_eq!(out[0].data::<f32>().unwrap(), [6.5]);
+}

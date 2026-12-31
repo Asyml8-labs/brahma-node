@@ -21,7 +21,7 @@ from contextlib import redirect_stdout
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ed25519
 
-from brahma import controlclient, identity
+from brahma import controlclient, identity, netmap
 from brahma.auth import jose
 from brahma.mybrahma import agent as mb_agent, api, cert, globe, profile, web
 from brahma.mybrahma.agent import Agent, AgentError
@@ -142,6 +142,31 @@ def test_real_profile_has_the_fields_the_mothership_records(tmp_path):
         "no IP addresses in the profile"
 
 
+def test_location_off_sends_no_timezone(tmp_path, monkeypatch):
+    monkeypatch.setenv("TZ", "Europe/Berlin")
+    monkeypatch.delenv("BRAHMA_GEO", raising=False)
+    assert profile.collect(str(tmp_path), benchmarks=False)["tz"] == "Europe/Berlin"
+    for off in ("off", " OFF ", "none", "0", "no"):
+        monkeypatch.setenv("BRAHMA_GEO", off)
+        assert profile.collect(str(tmp_path), benchmarks=False)["tz"] == "off"
+        assert netmap.shared_timezone() is None and netmap.locate() is None      # the install report, the mesh
+
+
+@needs_bin
+def test_turning_location_off_takes_the_city_off_the_directory(ms, tmp_path, monkeypatch):
+    monkeypatch.setenv("TZ", "Europe/Berlin")
+    monkeypatch.delenv("BRAHMA_GEO", raising=False)
+    a = Agent(str(tmp_path), transport=ms.transport, clock=ms.clock_obj,
+              profile_fn=lambda: profile.collect(str(tmp_path), benchmarks=False))
+    (tmp_path / "config.json").write_text(json.dumps({"mesh_key": OLD_MESH}))
+    a.activate(ms.issue_key(), url=ms.url())
+    a.heartbeat()
+    assert ms.nodes[a.ident.key]["profile"]["tz"] == "Europe/Berlin"
+    monkeypatch.setenv("BRAHMA_GEO", "off")
+    a.heartbeat()
+    assert ms.nodes[a.ident.key]["profile"]["tz"] == "off" and netmap.locate("", tz="off") is None
+
+
 # -- activation and pairing ------------------------------------------------------------------------
 
 def test_a_key_with_a_typo_is_refused_without_a_network_call(ms, tmp_path):
@@ -208,7 +233,7 @@ def test_a_second_device_pairs_by_qr_and_is_green_on_both_globes(ms, tmp_path):
         m = globe_of(x)
         pts = [n for n in m["nodes"] if n.get("directory")]
         mine = [n for n in pts if n["colour"] == "own"]
-        assert len(mine) == 1 and mine[0]["label"] == y.store.state()["node"]["name"]
+        assert len(mine) == 1 and mine[0]["title"] == f"{y.store.state()['node']['name']} ({identity.ring_id(y.ident.key)})"
         assert mine[0]["device"]["public_key"] == y.ident.key                 # selectable: Unpair / Evict
         assert [n["colour"] for n in pts if n not in mine] == ["gold"]
         assert m["nodes"][0]["colour"] == "own" and m["mybrahma"]["activated"]
@@ -445,6 +470,54 @@ def test_the_app_shows_activation_first_and_never_again_until_unpaired(ms, tmp_p
     assert mesh_key(a) != OLD_MESH                          # it left the account's LAN mesh
 
 
+def test_a_key_by_email_from_the_app_and_the_command_line(ms, tmp_path, monkeypatch):
+    from brahma import cli
+    asked = []
+
+    def fn_app_key(method, query, headers, raw, body, ip):
+        asked.append(body)
+        if body.get("action") != "verify":
+            return (200, {"ok": True, "step": "verify"}) if body["full_name"] else (400, {"error": "name"})
+        return (200, {"ok": True, "key": "used"}) if body["pin"] == "123456" else (400, {"error": "pin_wrong"})
+    ms.fn_app_key = fn_app_key
+    a = make(ms, tmp_path, "A")
+    a.client = lambda url=None: api.Client(ms.url(), ms.transport, clock=ms.clock_obj)
+    node = types.SimpleNamespace(mybrahma=a)
+
+    def post(body):
+        h = FakeHandler("/api/mybrahma/get-key", body)
+        assert web.route(h, "post", node)
+        return h.status, h.json()
+    assert post({"email": " ada@example.org ", "name": "Ada"})[0] == 200
+    assert asked[0] == {"email": "ada@example.org", "full_name": "Ada"}
+    assert post({"email": "ada@example.org"}) == (409, {"error": "name", "message": "Enter your name."})
+    assert "isn't right" in post({"email": "ada@example.org", "code": "000000"})[1]["message"]
+    out = post({"email": "ada@example.org", "code": "123456"})[1]
+    assert out["key"] == "used" and "Add a device" in out["message"]
+    ms.fn_app_key = lambda *a: (429, {"error": "app_busy"})        # any refusal it doesn't know: the website
+    assert "mybrahma.com" in post({"email": "ada@example.org", "name": "Ada"})[1]["message"]
+    ms.fn_app_key = fn_app_key
+
+    # the desktop app's way in: one JSON request on stdin, one JSON answer
+    monkeypatch.setattr(cli, "_mybrahma_agent", lambda: a)
+
+    def ask(q):
+        monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(q)))
+        out = io.StringIO()
+        with redirect_stdout(out):
+            cli.main(["get-key", "--json"])
+        return json.loads(out.getvalue())
+    assert ask({"email": "ada@example.org", "name": "Ada", "code": ""}) == {}
+    assert ask({"email": "ada@example.org", "code": "1"}) == {"error": "That code isn't right. Check the email and try again."}
+    assert ask({"email": "ada@example.org", "code": "123456"})["key"] == "used"
+    replies = iter(["Ada", "123456"])
+    monkeypatch.setattr("builtins.input", lambda prompt: next(replies))
+    out = io.StringIO()
+    with redirect_stdout(out):
+        cli.main(["get-key", "ada@example.org"])
+    assert "Add a device" in out.getvalue()
+
+
 def test_an_install_sh_node_has_no_activation_gate(ms, tmp_path):
     a = make(ms, tmp_path, "A")
     node = types.SimpleNamespace(mybrahma=a)
@@ -679,6 +752,25 @@ def test_globe_colours_cover_every_precedence_case():
     assert {c["colour"] for c in cases} == set(globe.COLOURS)       # every colour is reached
 
 
+def test_a_device_in_the_mesh_and_the_directory_is_drawn_once():
+    """Three Macs were drawn as "Your node 4". The one on the LAN was also drawn from the directory."""
+    keys = {n: c * 64 for n, c in (("Studio", "a"), ("Io", "b"), ("Phobos", "c"))}
+    devices = [{"k": f"k-{n}", "public_key": pk, "name": n, "this": n == "Studio"} for n, pk in keys.items()]
+    directory = {"nodes": [{"k": d["k"], "a": "a-me", "online": True} for d in devices]
+                 + [{"k": "k-x", "a": "a-x", "tier": "silver", "online": True, "platform": "windows"}]}
+    agent = types.SimpleNamespace(
+        store=types.SimpleNamespace(state=lambda: {"directory": {"a": "a-me", "k": "k-Studio"}, "devices": devices}),
+        status=lambda: {"devices": devices}, want_directory=lambda: None, want_devices=lambda: None,
+        directory=lambda: directory)
+    m = globe.decorate({"nodes": [
+        {"id": "n1", "node_id": identity.ring_id(keys["Studio"]), "tier": "self", "member": True},
+        {"id": "n2", "node_id": identity.ring_id(keys["Io"]), "tier": "lan", "member": True}]}, agent)
+    assert m["colours"]["own"] == 3 and m["colours"]["silver"] == 1 and len(m["nodes"]) == 4
+    io = next(n for n in m["nodes"] if n["id"] == "n2")
+    assert io["device"]["title"] == f"Io ({io['node_id']})"                             # the mesh's node, with the device's name
+    assert [n["k"] for n in m["nodes"] if n.get("directory")] == ["k-Phobos", "k-x"]
+
+
 def test_the_globe_clusters_past_2000_points():
     own = {"k": "k-self", "a": "a-me"}
     nodes = [{"k": "k-self", "a": "a-me", "tier": "gold", "online": True, "place": None}]
@@ -692,7 +784,7 @@ def test_the_globe_clusters_past_2000_points():
                                   own, {"k-own0": "Phone"}, room=globe.MAX_POINTS - 5)
     assert len(rows) <= globe.MAX_POINTS - 5
     assert not any(r.get("k") == "k-self" for r in rows)                       # this node is drawn by the mesh
-    assert [r["colour"] for r in rows[:3]] == ["own"] * 3 and rows[0]["label"] == "Phone"
+    assert [r["colour"] for r in rows[:3]] == ["own"] * 3 and rows[0]["title"] == "Phone"
     clusters = [r for r in rows if r.get("cluster")]
     singles = [r for r in rows if not r.get("cluster")]
     assert clusters and sum(c["cluster"] for c in clusters) + len(singles) - 3 == 4000 + 40

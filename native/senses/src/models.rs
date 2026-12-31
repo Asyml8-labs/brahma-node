@@ -8,6 +8,11 @@ use std::path::{Path, PathBuf};
 pub const NO_VOICE: &str =
     "Voice isn't set up on this computer yet. Add it in Settings, or run: brahma models add voice";
 
+/// What the page and the chat's model are told when CED-Tiny is missing.
+pub const NO_SOUNDS: &str =
+    "Hearing music and other sounds isn't set up on this computer yet. Add it in Settings, under \
+     Voice, or run: brahma models add voice";
+
 /// BRAHMA_HOME (with ~ as the user's home folder), or the platform's own: ~/.brahma, or
 /// %LOCALAPPDATA%\Brahma on Windows (osplat.home).
 pub fn brahma_home() -> PathBuf {
@@ -35,8 +40,8 @@ pub fn brahma_home() -> PathBuf {
     user().join(".brahma")
 }
 
-/// What a node without the ONNX Runtime library is told. The installers put it everywhere but on
-/// Intel Macs, which have no voice; the enterprise build's leaves it to the `voice` extra.
+/// What a node without the ONNX Runtime library is told. The installers put it
+/// everywhere; the enterprise build's leaves it to the `voice` extra.
 pub fn no_runtime(enterprise: bool) -> String {
     let fix = if enterprise {
         "uv pip install --python <the node's venv python> 'brahma-enterprise[voice]'"
@@ -81,6 +86,11 @@ pub const POCKET: Model = Model {
 pub const VAD: Model = Model {
     dir: "vad-silero",
     need: &["silero_vad.onnx"],
+};
+
+pub const SOUNDS: Model = Model {
+    dir: "sounds-ced",
+    need: &["model.onnx", "config.json"],
 };
 
 impl Model {

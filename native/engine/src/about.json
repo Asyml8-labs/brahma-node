@@ -27,7 +27,7 @@
  {
   "url": "https://mybrahma.com/",
   "title": "What can I run it on?",
-  "text": "Macs with Apple silicon (macOS 14 or later), Intel Macs (macOS 13 or later), and Windows and Linux PCs with any recent CPU. No GPU is needed. The live camera works on all of them, and voice on all but Intel Macs. Phones and tablets can chat through your computer or lend it their power."
+  "text": "Macs with Apple silicon (macOS 14 or later), Intel Macs (macOS 13 or later), and Windows and Linux PCs with any recent CPU. No GPU is needed. The live camera and voice work on all of them. Phones and tablets can chat through your computer or lend it their power."
  },
  {
   "url": "https://mybrahma.com/",
@@ -67,12 +67,32 @@
  {
   "url": "https://asyml8.com/",
   "title": "",
-  "text": "Join the beta waitlist on https://asyml8.com/#waitlist or https://mybrahma.com (one list). Places open mostly in signup order, and friends who join with your link can move you up. When a place opens, the person gets an email from beta-no-reply@asyml8.com with an activation key and the steps to install."
+  "text": "The beta is open and free. Get an activation key at https://mybrahma.com/download/#key: enter your name and email, then the 6-digit code you are sent, and the key arrives by email within a minute. Paste it in the app and press Activate. A key works once, on your first computer; add another computer from the app instead of using a second key."
  },
  {
   "url": "https://asyml8.com/",
   "title": "",
-  "text": "How to install: download Mybrahma for your computer from https://mybrahma.com/download (the one download page; until the downloads are published it says they are coming soon). Open the app and enter the activation key from your email. In a terminal, the one-line bootstrap installs a node instead: `curl -fsSL https://mybrahma.com/install.sh | sh` on macOS and Linux, `irm https://mybrahma.com/install.ps1 | iex` on Windows. There is no repository checkout to clone or install from: the public source repository opens after the beta."
+  "text": "How to install: download Mybrahma for your computer (Mac, Windows or Linux) from https://mybrahma.com/download/, open the app and enter the activation key from your email. There is no one-line install command. The source code is public at https://github.com/Asyml8-labs/brahma-node, and its README covers installing from it."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "",
+  "text": "Mybrahma runs on Macs and on Windows and Linux PCs. Which file to download, all on https://mybrahma.com/download/: Mybrahma-macos-arm64.dmg for a Mac with Apple silicon (M1 or newer, macOS 14 or later); Mybrahma-macos-x86_64.dmg for an Intel Mac (macOS 13 or later); Mybrahma-windows-x64-setup.exe for Windows 10 or 11; and for Linux the .deb (Ubuntu, Debian), the .rpm (Fedora) or the AppImage (others). About this Mac, in the Apple menu, says which chip a Mac has."
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "",
+  "text": "Why a Mac says Mybrahma was not opened, can't be checked, or offers to move it to the Trash (delete it): it is a public beta and the app isn't signed with Apple yet, so the Mac doesn't know it. The warning is about the missing signature; nothing bad was found in the file. If it came from mybrahma.com, click Done, not Move to Trash. Then open System Settings > Privacy & Security, scroll down to Security, click Open Anyway, click Open Anyway once more and enter the Mac's password or use Touch ID. The button stays for about an hour after you tried to open the app. Do it once for each version. Pictures: https://mybrahma.com/guide/#install-mac"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "",
+  "text": "Why Windows says it protected your PC or doesn't recognize the Mybrahma installer: it isn't signed with Microsoft yet. If the file came from mybrahma.com, click More info, then Run anyway. No Run anyway button: right-click the file, choose Properties, tick Unblock, press OK and open it again. Smart App Control has no way to allow one app: leave it on and wait for the signed version, or use another computer. Pictures: https://mybrahma.com/guide/#install-windows"
+ },
+ {
+  "url": "https://asyml8.com/",
+  "title": "",
+  "text": "Installing on Linux: open the .deb and press Install, or run `sudo apt install ./Mybrahma-linux-x86_64.deb` in the Downloads folder; `sudo dnf install ./Mybrahma-linux-x86_64.rpm` on Fedora; or make the AppImage executable with `chmod +x Mybrahma-linux-x86_64.AppImage` and open it. A software app may call the .deb a third-party package. Pictures: https://mybrahma.com/guide/#install-linux"
  },
  {
   "url": "https://asyml8.com/",
@@ -372,7 +392,7 @@
  {
   "url": "https://asyml8.com/",
   "title": "Roadmap",
-  "text": "Home meshes where machines run different models: experts stay with machines on the same model, and you choose the model when two meet (status: next)\nRerun the newest defaults across separate machines on AWS: experts placed together, multi-token steps for repeated text and batching. Reading ahead while you type, prompt scheduling and new chats on less busy machines were measured there on 17 and 18 November (status: next)"
+  "text": "Measure a two-Mac mesh, a Mac with a Raspberry Pi, and physical Pi boards (the Pi figures above are emulated) (status: next)\nHome meshes where machines run different models: experts stay with machines on the same model, and you choose the model when two meet (status: next)\nRerun the newest defaults across separate machines on AWS: experts placed together, multi-token steps for repeated text and batching. Reading ahead while you type, prompt scheduling and new chats on less busy machines were measured there on 17 and 18 November (status: next)"
  },
  {
   "url": "https://asyml8.com/",
@@ -397,12 +417,7 @@
  {
   "url": "https://asyml8.com/",
   "title": "Join the beta",
-  "text": "Private beta, places open mostly in queue order\nTesters get the installer and an activation key by email. The public source repository isn't open yet; it opens after the beta. You'll run a node on an Apple silicon Mac or a Windows or Linux PC (any recent CPU), add a second machine, and tell me what breaks.\nSign up and you get a place in the queue. Places open mostly in the order people joined, and friends who join with your link can move you up. When your place opens, you get an email with your key and the steps to install. The same list runs on mybrahma.com, so join on either site.\nWant to see it first? Watch it run or read the white paper.\nFull name\nEmail\nWhat do you want to try?"
- },
- {
-  "url": "https://asyml8.com/",
-  "title": "Join the beta",
-  "text": "Share your link to move up the queue:\nCopy link\nPrivacy. Your name, email address and selected interests are used only to manage your beta access and to send you updates about Brahma. They are kept confidential and are never sold, rented or shared with third parties for their own use. Role, age band and organisation size are optional and used only in aggregate. To have your details removed at any time, email help@asyml8.com."
+  "text": "Privacy. Your name, email address and selected interests are used only to manage your beta access and to send you updates about Brahma. They are kept confidential and are never sold, rented or shared with third parties for their own use. Role, age band and organisation size are optional and used only in aggregate. To have your details removed at any time, email help@asyml8.com."
  },
  {
   "url": "https://asyml8.com/",
@@ -412,12 +427,12 @@
  {
   "url": "https://asyml8.com/",
   "title": "Plans",
-  "text": "Self-hosting is free, always. It opens to beta testers first; hosted plans come later, with pricing at launch."
+  "text": "Self-hosting is free, always. It's in open beta now; hosted plans come later, with pricing at launch."
  },
  {
   "url": "https://asyml8.com/",
   "title": "Free",
-  "text": "Private beta\nRun Brahma yourself on your own machines. Open source under AGPL-3.0-only, free for good. Share a node with your team, signing in with passkeys, Google or Microsoft.\nJoin the beta waitlist"
+  "text": "Open beta\nRun Brahma yourself on your own machines. Open source under AGPL-3.0-only, free for good. Share a node with your team, signing in with passkeys, Google or Microsoft.\nJoin the beta waitlist"
  },
  {
   "url": "https://asyml8.com/",
@@ -447,7 +462,7 @@
  {
   "url": "https://asyml8.com/",
   "title": "Contribute",
-  "text": "Contributions are welcome once the repository opens. We ask contributors to sign a CLA so the project can keep offering the commercial license that funds it."
+  "text": "The code is on GitHub. Bug reports and questions are welcome there now. We can't take outside code yet. When we can, contributors will sign a CLA so the project can keep offering the commercial license that funds it."
  },
  {
   "url": "https://asyml8.com/",
@@ -457,7 +472,7 @@
  {
   "url": "https://asyml8.com/about.html",
   "title": "Open source, where AI innovation belongs",
-  "text": "Brahma will always be free and open source. Beta testers get the installer first, and the public repository opens after the beta."
+  "text": "Brahma will always be free and open source. The app is in open beta, and its source code is on GitHub."
  },
  {
   "url": "https://asyml8.com/about.html",
@@ -507,7 +522,7 @@
  {
   "url": "https://asyml8.com/about.html",
   "title": "How do I get it?",
-  "text": "Join the beta. When your place opens, you get an email with your activation key and the steps to install."
+  "text": "Join the beta. Confirm your email and your activation key arrives within a minute, with the steps to install."
  },
  {
   "url": "https://asyml8.com/about.html",
@@ -952,6 +967,6 @@
  {
   "url": "https://asyml8.com/whitepaper.html",
   "title": "17Try it: the beta",
-  "text": "Open source\nIssue log\nContact\nJoin the beta\nmybrahma.com\nX\nLinkedIn"
+  "text": "Issue log\nContact\nJoin the beta\nmybrahma.com\nX\nLinkedIn"
  }
 ]

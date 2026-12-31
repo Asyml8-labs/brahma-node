@@ -17,6 +17,7 @@ use std::ffi::OsString;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
@@ -26,6 +27,20 @@ pub const TIMEOUT: Duration = Duration::from_secs(900);
 const DRAIN: Duration = Duration::from_secs(5);
 /// How often a running command's time and Stop are looked at.
 const LOOK: Duration = Duration::from_millis(100);
+/// To look through a folder for secret files before a command of an agent in the chat.
+const SEARCH: Duration = Duration::from_secs(60);
+/// What the agent is told when that takes longer.
+pub(crate) const TOO_LARGE: &str = "commands don't run in this folder: looking through it for \
+     passwords and keys first took over a minute. It has too many files, or the system is asking the \
+     user whether Brahma may open it. Tell the user this, and to choose a smaller folder, such as one \
+     project";
+
+/// What a sandbox keeps from a command: what it may read and not change, and what it may not read.
+#[derive(Debug, Clone, Default)]
+pub struct Kept {
+    readonly: Vec<PathBuf>,
+    secret: Vec<PathBuf>,
+}
 /// Characters of output kept (the end: failures print last).
 const OUTPUT: usize = 12_000;
 /// Under the home folder.
@@ -89,13 +104,16 @@ pub(crate) fn readonly_paths(root: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
-/// Every file under `dir`, relative to `root`, but for git's own.
-fn walk(root: &Path, dir: &Path, out: &mut Vec<String>) {
+/// Every file under `dir`, relative to `root`, but for git's own. It ends early once `given_up`.
+fn walk(root: &Path, dir: &Path, given_up: &AtomicBool, out: &mut Vec<String>) {
     for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        if given_up.load(Ordering::Relaxed) {
+            return;
+        }
         let (path, kind) = (e.path(), e.file_type());
         if kind.is_ok_and(|k| k.is_dir()) {
             if e.file_name() != ".git" {
-                walk(root, &path, out);
+                walk(root, &path, given_up, out);
             }
         } else if let Ok(rel) = path.strip_prefix(root) {
             let parts: Vec<_> = rel.iter().map(|p| p.to_string_lossy()).collect();
@@ -106,13 +124,13 @@ fn walk(root: &Path, dir: &Path, out: &mut Vec<String>) {
 
 /// Secret files inside the project (paths.rs `is_secret`), tracked, untracked or ignored. The
 /// tools never read them, and the sandbox covers them so test code can't either.
-fn secret_files(root: &Path) -> Vec<PathBuf> {
+fn secret_files(root: &Path, given_up: &AtomicBool) -> Vec<PathBuf> {
     let names = match git_text(root, &["ls-files", "-z", "-co"]) {
         Some(s) => s.split('\0').map(String::from).collect(),
         None => {
             // not a git repository
             let mut all = Vec::new();
-            walk(root, root, &mut all);
+            walk(root, root, given_up, &mut all);
             all
         }
     };
@@ -124,6 +142,31 @@ fn secret_files(root: &Path) -> Vec<PathBuf> {
         .filter(|p| p.is_file() && p.starts_with(root))
         .collect();
     full.into_iter().collect()
+}
+
+/// `readonly_paths` and `secret_files` of `root`. None when it was `stopped`, or took longer than
+/// `most`. It is a thread's work: a million files take half a minute, and a read that waits for macOS
+/// to ask the user about the folder can't be cut short.
+fn kept_from(root: &Path, most: Duration, stopped: &dyn Fn() -> bool) -> Option<Kept> {
+    let given_up = Arc::new(AtomicBool::new(false));
+    let (tx, rx) = mpsc::channel();
+    let (dir, over) = (root.to_path_buf(), given_up.clone());
+    std::thread::spawn(move || {
+        let _ = tx.send(Kept {
+            readonly: readonly_paths(&dir),
+            secret: secret_files(&dir, &over),
+        });
+    });
+    let end = Instant::now() + most;
+    while !stopped() && Instant::now() < end {
+        match rx.recv_timeout(LOOK) {
+            Ok(found) => return Some(found),
+            Err(mpsc::RecvTimeoutError::Timeout) => {}
+            Err(mpsc::RecvTimeoutError::Disconnected) => break,
+        }
+    }
+    given_up.store(true, Ordering::Relaxed);
+    None
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -253,9 +296,12 @@ impl Sandbox {
         for p in readonly {
             a.extend(strings(&["--ro-bind", text(p)?, text(p)?]));
         }
-        // an empty file in place of each secret in the project
+        // nothing in place of each secret in the project
         for p in secrets {
-            a.extend(strings(&["--ro-bind", "/dev/null", text(p)?]));
+            match p.is_dir() {
+                true => a.extend(strings(&["--tmpfs", text(p)?])),
+                false => a.extend(strings(&["--ro-bind", "/dev/null", text(p)?])),
+            }
         }
         a.extend(strings(&[
             "--unshare-net",
@@ -317,13 +363,43 @@ impl Sandbox {
     /// command that changed the agent's own rules is refused, and what it wrote is removed.
     pub fn run(&self, argv: Vec<String>, root: &Path) -> Result<Done, Unremovable> {
         let wrapped = if self.kind.is_some() {
-            self.wrap(argv, root, &readonly_paths(root), &secret_files(root))
+            let secret = secret_files(root, &AtomicBool::new(false));
+            self.wrap(argv, root, &readonly_paths(root), &secret)
         } else {
             Ok(argv)
         };
         match wrapped {
             Ok(argv) => run(command(&argv, TIMEOUT), root, TIMEOUT),
             Err(e) => Ok(Done { code: 126, out: e }),
+        }
+    }
+
+    /// `argv`, which is said to only read (shell.rs), in the sandbox with the project read-only: a
+    /// wrong guess changes nothing. Without `git`, git's own files are hidden: they may hold a
+    /// password.
+    pub fn read(&self, argv: Vec<String>, root: &Path, git: bool) -> Result<Done, Unremovable> {
+        if self.kind.is_none() {
+            return self.run(argv, root);
+        }
+        let mut readonly = vec![root.to_path_buf()];
+        readonly.extend(readonly_paths(root));
+        let mut secret = secret_files(root, &AtomicBool::new(false));
+        let own = root.join(".git");
+        if !git && own.symlink_metadata().is_ok() {
+            secret.push(own);
+        }
+        match self.wrap(argv, root, &readonly, &secret) {
+            Ok(argv) => run(command(&argv, TIMEOUT), root, TIMEOUT),
+            Err(e) => Ok(Done { code: 126, out: e }),
+        }
+    }
+
+    /// What this sandbox keeps from a command in `root`: without one, nothing. None when it was
+    /// `stopped`, or the folder is too large.
+    pub fn keeps(&self, root: &Path, stopped: &dyn Fn() -> bool) -> Option<Kept> {
+        match self.kind {
+            None => Some(Kept::default()),
+            Some(_) => kept_from(root, SEARCH, stopped),
         }
     }
 
@@ -334,6 +410,7 @@ impl Sandbox {
         &self,
         line: &str,
         root: &Path,
+        kept: &Kept,
         timeout: Duration,
         env: &[(OsString, OsString)],
         stopped: &dyn Fn() -> bool,
@@ -342,7 +419,7 @@ impl Sandbox {
             crate::plugins::cli::shell(line)
         } else {
             let argv = ["sh", "-c", line].map(String::from).to_vec();
-            match self.wrap(argv, root, &readonly_paths(root), &secret_files(root)) {
+            match self.wrap(argv, root, &kept.readonly, &kept.secret) {
                 Ok(argv) => command(&argv, timeout),
                 Err(e) => return Ok(Done { code: 126, out: e }),
             }
@@ -749,13 +826,30 @@ mod tests {
             ] {
                 write(&root, rel, "x");
             }
-            let got = rels(&root, &secret_files(&root));
+            let got = rels(&root, &secret_files(&root, &AtomicBool::new(false)));
             assert_eq!(
                 got,
                 [".env", "certs/server.pem", "conf/server.key"],
                 "{repo}"
             );
         }
+    }
+
+    #[test]
+    fn a_large_folder_is_not_searched_for_long_and_never_after_stop() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = real(dir.path()).unwrap();
+        write(&root, "a/.env", "x");
+        let secret = kept_from(&root, TIMEOUT, &never).unwrap().secret;
+        assert_eq!(rels(&root, &secret), ["a/.env"]);
+        assert!(kept_from(&root, TIMEOUT, &|| true).is_none());
+        assert!(kept_from(&root, Duration::ZERO, &never).is_none());
+        // one that was given up on ends by itself
+        let mut all = Vec::new();
+        walk(&root, &root, &AtomicBool::new(true), &mut all);
+        assert!(all.is_empty());
+        let sb = sb(Kind::SandboxExec, &[]);
+        assert!(sb.keeps(&root, &|| true).is_none());
     }
 
     #[test]
@@ -838,7 +932,7 @@ mod tests {
             let stopped = || pid().ends_with('\n');
             let (sb, env) = (Sandbox::default(), crate::connectors::client::base_env());
             let line = "echo hi; sleep 30 & echo $! > pid; wait";
-            let d = sb.shell(line, dir.path(), TIMEOUT, &env, &stopped);
+            let d = sb.shell(line, dir.path(), &Kept::default(), TIMEOUT, &env, &stopped);
             let d = d.unwrap();
             assert!(d.code == -9 && d.out.starts_with("hi\n\n[stopped after "));
             let state = || std::fs::read_to_string(format!("/proc/{}/stat", pid().trim()));
@@ -907,6 +1001,17 @@ mod tests {
             assert!(root.join("inside.txt").exists());
             assert_ne!(sh("echo x > .git/hooks/pre-commit").code, 0);
             assert_ne!(sh("echo x > /usr/brahma-test").code, 0);
+            // what only reads can't write, whatever it is
+            let read = |s: &str, git| sb.read(strings(&["sh", "-c", s]), &root, git).unwrap();
+            assert!(read("cat inside.txt", false).out.contains("ok"));
+            for bad in ["rm inside.txt", "echo x > inside.txt", "touch new.txt"] {
+                assert_ne!(read(bad, false).code, 0, "{bad}");
+            }
+            assert!(!root.join("new.txt").exists() && root.join("inside.txt").exists());
+            assert_eq!(read("git status --short", true).code, 0);
+            assert!(read("cat .git/config", true).out.contains("[core]"));
+            assert!(!read("cat .git/config .env", false).out.contains("[core]"));
+            assert!(root.join(".git/config").exists());
             let theirs = home.path().join("config.json");
             assert!(!sh(&format!("cat '{}'", theirs.display()))
                 .out

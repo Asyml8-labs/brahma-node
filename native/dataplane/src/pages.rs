@@ -10,6 +10,7 @@
 //! - the stylebook's colours, the theme script and the install tags (`<!--APPTHEME-->`);
 //! - `live(fn)`, how a page follows the mesh (`/*APPLIVE*/`, `pages/applive.js`);
 //! - `ask(text)`, a question in the page (`/*APPASK*/`, `pages/appask.js`): the Mac app shows no confirm();
+//! - the help icon (`help`), which opens the guide at the section about the page you are on;
 //! - `wifi(status)`, the devices found on this Wi-Fi (`/*APPWIFI*/`, `pages/appwifi.js`);
 //! - for the chat, the Effort menu, the capabilities of this machine, their scripts, and what a
 //!   signed-in account sees (`render_chat`). Settings is a view of the chat page, beside its chats.
@@ -59,7 +60,7 @@ pub enum Page {
 /// What a path is, in the order the dashboard has always matched them (a page by its prefix).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Route {
-    /// fixed public bytes: the app's manifest and icons, answered before any key
+    /// fixed public bytes: the app's manifest and icons, and the guide; answered before any key
     Public,
     /// fixed bytes behind the key: the globe's script and map
     File,
@@ -70,7 +71,7 @@ pub enum Route {
 }
 
 pub fn route(path: &str) -> Option<Route> {
-    if APP_FILES.iter().any(|(p, _)| *p == path) {
+    if APP_FILES.iter().any(|(p, _)| *p == path) || help_file(path).is_some() {
         return Some(Route::Public);
     }
     let page = |p| Some(Route::Page(p));
@@ -130,8 +131,91 @@ const NETMAP_FILES: [(&str, &str); 2] = [
     ("/netmap/globe.js", "text/javascript; charset=utf-8"),
 ];
 
-/// A fixed file by its path, (content type, bytes): the app's manifest and icons, the globe's
-/// script and map.
+/// The guide's pictures, `/help/img/<name>`.
+macro_rules! help_pictures {
+    ($($name:literal)*) => {
+        const HELP_PICTURES: &[(&str, &[u8])] =
+            &[$(($name, include_bytes!(concat!("pages/help/img/", $name)))),*];
+    };
+}
+help_pictures! {
+    "activate.webp"
+    "code-open.webp"
+    "code-slash.webp"
+    "code-work.webp"
+    "connectors.webp"
+    "dark.webp"
+    "explorer.webp"
+    "linux-1-deb.svg"
+    "linux-2-appimage.svg"
+    "live.webp"
+    "lookup.webp"
+    "mac-1-done.svg"
+    "mac-2-open-anyway.svg"
+    "mac-3-confirm.svg"
+    "mac-4-firewall.svg"
+    "model.webp"
+    "network.webp"
+    "notion.webp"
+    "parts.webp"
+    "phone-chat.webp"
+    "plugins.webp"
+    "plus.webp"
+    "reply.webp"
+    "set-account.webp"
+    "set-agents.webp"
+    "set-apps.webp"
+    "set-borrow.webp"
+    "set-camera.webp"
+    "set-import.webp"
+    "set-learn.webp"
+    "set-look.webp"
+    "set-models.webp"
+    "set-more.webp"
+    "set-phone.webp"
+    "set-photos.webp"
+    "set-senses.webp"
+    "set-voice.webp"
+    "set-wifi.webp"
+    "spec-review.webp"
+    "spec-run.webp"
+    "spec-stopped.webp"
+    "tools-ask.webp"
+    "tools-done.webp"
+    "windows-1-more-info.svg"
+    "windows-2-run-anyway.svg"
+}
+
+/// The guide to Mybrahma (`/help/`): the pages under pages/help/, compiled in, so it opens offline,
+/// before activation, on a paired phone, and in the browser that the app hands its links to. The
+/// website's copy is made from it (scripts/site_guide.py).
+fn help_file(path: &str) -> Option<(&'static str, Bytes)> {
+    const JS: &str = "text/javascript; charset=utf-8";
+    const CSS: &str = "text/css; charset=utf-8";
+    let text = |s: &'static str| Bytes::from_static(body(s).as_bytes());
+    Some(match path {
+        "/help" | "/help/" => {
+            let page = with_theme(include_str!("pages/help/index.html"));
+            ("text/html; charset=utf-8", Bytes::from(page))
+        }
+        "/help/guide.js" => (JS, text(include_str!("pages/help/guide.js"))),
+        "/help/guide.css" => (CSS, text(include_str!("pages/help/guide.css"))),
+        "/help/app.css" => (CSS, text(include_str!("pages/help/app.css"))),
+        _ => {
+            let name = path.strip_prefix("/help/img/")?;
+            let (_, bytes) = HELP_PICTURES.iter().find(|(n, _)| *n == name)?;
+            let ctype = if name.ends_with(".svg") {
+                "image/svg+xml"
+            } else {
+                "image/webp"
+            };
+            (ctype, Bytes::from_static(bytes))
+        }
+    })
+}
+
+/// A fixed file by its path, (content type, bytes): the app's manifest and icons, the guide, the
+/// globe's script and map.
 pub fn file(path: &str) -> Option<(&'static str, Bytes)> {
     let bytes = match path {
         "/app/manifest.webmanifest" => Bytes::from(manifest()),
@@ -139,7 +223,7 @@ pub fn file(path: &str) -> Option<(&'static str, Bytes)> {
         "/app/icon-512.png" => Bytes::from_static(ICON_512),
         "/netmap/geo.json" => Bytes::from_static(GEO),
         "/netmap/globe.js" => Bytes::from_static(GLOBE),
-        _ => return None,
+        _ => return help_file(path),
     };
     let ctype = APP_FILES
         .iter()
@@ -436,6 +520,40 @@ const APPWIFI_JS: &str = include_str!("pages/appwifi.js");
 const MTABS_CSS: &str = include_str!("pages/mtabs.css");
 const PILL_JS: &str = include_str!("pages/pill.js");
 
+/// The help icon: opens the guide (`/help/`) at `section`, one of its ids, in a new window. From
+/// the app that is the browser, so the guide stands beside the app and can be printed.
+fn help(section: &str, about: &str) -> String {
+    format!(
+        "<a class=\"help\" href=\"/help/#{section}\" target=\"_blank\" rel=\"noopener\" aria-label=\"Help: {about}\" \
+         title=\"Help: {about}\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" \
+         stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" \
+         aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.4-2.8 \
+         4M12 17.4v.1\"/></svg></a>"
+    )
+}
+
+/// The guide's section about each page in the nav (the chat and Settings have their own icons).
+fn help_section(path: &str) -> &'static str {
+    match path {
+        "/network" => "network",
+        "/marketplace" => "connectors",
+        _ => "set-more",
+    }
+}
+
+/// Each `<!--HELP:section|what it is about-->` in a page as a help icon.
+fn with_help(page: &str) -> String {
+    let mut parts = page.split("<!--HELP:");
+    let mut out = parts.next().unwrap_or_default().to_string();
+    for part in parts {
+        let (marker, rest) = part.split_once("-->").unwrap_or((part, ""));
+        let (section, about) = marker.split_once('|').unwrap_or((marker, "this page"));
+        out.push_str(&help(section, about));
+        out.push_str(rest);
+    }
+    out
+}
+
 /// The nav, with `current` marked as the page you are on and the source link at its end.
 pub fn nav(current: &str, source_link: &str) -> String {
     let link = |(path, name): &(&str, &str)| {
@@ -453,7 +571,8 @@ pub fn nav(current: &str, source_link: &str) -> String {
         .collect();
     let more: String = more.iter().map(link).collect();
     format!(
-        "<nav class=\"appnav-nav\" aria-label=\"Brahma pages\"><ul class=\"appnav\">{main}<li><details><summary>More</summary><div>{more}</div></details></li></ul>{source_link}</nav>"
+        "<nav class=\"appnav-nav\" aria-label=\"Brahma pages\"><ul class=\"appnav\">{main}<li><details><summary>More</summary><div>{more}</div></details></li></ul>{source_link}{}</nav>",
+        help(help_section(current), "this page")
     )
 }
 
@@ -502,7 +621,7 @@ const CHAT: &str = include_str!("pages/chat.html");
 const CHAT_SETTINGS: &str = include_str!("pages/settings-chat.html");
 const OWNER_SETTINGS: &str = include_str!("pages/settings.html");
 const MODEL_SETTINGS: &str =
-    "<section class=\"cap\" aria-labelledby=\"sh-model\"><h2 id=\"sh-model\">Model</h2>\
+    "<section class=\"cap\" aria-labelledby=\"sh-model\"><h2 id=\"sh-model\">Model</h2><!--HELP:switch-model|Model-->\
 <div id=\"smodel\"></div></section>\n";
 
 /// The empty chat's ideas: the three starters and what the ball turns up. brahma/blueprints/ says
@@ -552,10 +671,11 @@ pub fn render_chat(f: &Facts) -> String {
         with_wifi(body(OWNER_SETTINGS)).replace("<!--CHAT_SETTINGS-->\n", body(CHAT_SETTINGS))
     };
     let mut page = with_theme(
-        &with_ask(CHAT)
-            .replace("<!--SETTINGS-->\n", &settings)
+        &with_help(&with_ask(CHAT).replace("<!--SETTINGS-->\n", &settings))
             .replace("<!--BRAHMA_EFFORT-->", &effort_options(f))
             .replace("/*BRAHMA_STARTERS*/{}", STARTERS.trim_end())
+            .replace("/*KITTEN_CSS*/\n", body(include_str!("pages/kitten.css")))
+            .replace("/*KITTEN_JS*/\n", body(include_str!("pages/kitten.js")))
             .replace("<!--OWNER_LINKS-->", &owner),
     );
     let mut caps: Vec<(&str, bool)> = f
@@ -607,6 +727,11 @@ pub fn render_chat(f: &Facts) -> String {
         };
         page = page.replace(&owner, &to);
     }
+    let body_class = [(phone, "phone"), (!hearing, "nohear")]
+        .iter()
+        .filter_map(|(on, class)| on.then_some(*class))
+        .collect::<Vec<_>>()
+        .join(" ");
     let src = f.source_link();
     let mut lit = String::from("{");
     for (i, (k, on)) in caps.iter().enumerate() {
@@ -631,7 +756,7 @@ pub fn render_chat(f: &Facts) -> String {
         .replace("<!--BRAHMA_SCRIPTS-->", &scripts)
         .replace(
             "class=\"/*BRAHMA_BODY*/\"",
-            &format!("class=\"{}\"", if hearing { "" } else { "nohear" }),
+            &format!("class=\"{body_class}\""),
         )
 }
 
@@ -682,7 +807,7 @@ pub fn render(page: Page, f: &Facts) -> String {
             "/marketplace",
             &src,
         )),
-        Page::Activate => with_wifi(&with_theme(include_str!("pages/activate.html"))),
+        Page::Activate => with_help(&with_wifi(&with_theme(include_str!("pages/activate.html")))),
     }
 }
 

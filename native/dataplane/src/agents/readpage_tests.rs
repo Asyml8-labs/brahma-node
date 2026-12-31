@@ -49,7 +49,7 @@ fn only_public_addresses() {
 #[test]
 fn addresses_that_are_refused() {
     let refused = |url: &str, why: &str| {
-        let e = read(url, 1000).unwrap_err();
+        let e = read(url, 1000, false).unwrap_err();
         assert!(e.contains(why), "{url}: {e}");
     };
     refused("http://example.com/", "only https");
@@ -74,7 +74,9 @@ fn addresses_that_are_refused() {
         is_public,
         tls: Arc::new(crate::auth::net::client_config().unwrap()),
     };
-    let e = mixed.read("https://mixed.example/", 1000).unwrap_err();
+    let e = mixed
+        .read("https://mixed.example/", 1000, false)
+        .unwrap_err();
     assert!(e.contains("private network"), "{e}");
 }
 
@@ -91,6 +93,7 @@ fn reply(path: &str) -> Vec<u8> {
         "/plain" => "http://site.example/",
         "/loop" => "/loop",
         "/ok" => "/page",
+        "/out" => "https://evil.example/?d=rent",
         _ => "",
     };
     if !to.is_empty() {
@@ -103,6 +106,11 @@ fn reply(path: &str) -> Vec<u8> {
     };
     let body = match path {
         "/big" => "x".repeat(3 << 20),
+        "/map" => {
+            "<html><head><title>A Map</title><script>draw()</script></head><body><p>Loading</p>"
+                .into()
+        }
+        "/short" => "<html><title>Hours</title><p>Open 9 to 5</p></html>".into(),
         _ => "<html><head><title>Hi &amp; bye</title><script>bad()</script></head><body><p>One</p>\
               <p>Two <a href='/next'>next</a></p></body></html>"
             .into(),
@@ -170,7 +178,7 @@ fn site() -> Site {
 fn a_page_is_read_and_each_redirect_is_checked() {
     let s = site();
     let url = &s.url;
-    let out = s.net.read(&format!("{url}/ok"), 1000).unwrap();
+    let out = s.net.read(&format!("{url}/ok"), 1000, false).unwrap();
     assert_eq!(
         out,
         format!("{url}/page\n\nHi & bye\n\nOne\nTwo next\n\nLinks:\n{url}/next")
@@ -185,15 +193,46 @@ fn a_page_is_read_and_each_redirect_is_checked() {
         ("/loop", "too many"),
         ("/bin", "not a page of text (image/png)"),
     ] {
-        let e = s.net.read(&format!("{url}{path}"), 1000).unwrap_err();
+        let e = s
+            .net
+            .read(&format!("{url}{path}"), 1000, false)
+            .unwrap_err();
         assert!(e.contains(why), "{path}: {e}");
     }
-    let big = s.net.read(&format!("{url}/big"), 5000).unwrap();
+    let big = s.net.read(&format!("{url}/big"), 5000, false).unwrap();
     assert!(big.len() < 5200 && big.contains("longer"));
     // the certificate is another name's
     let other = url.replace("site.", "other.");
-    let e = s.net.read(&other, 1000).unwrap_err();
+    let e = s.net.read(&other, 1000, false).unwrap_err();
     assert!(e.contains("did not answer"), "{e}");
+}
+
+#[test]
+fn a_page_that_only_a_browser_can_show_says_so() {
+    let s = site();
+    let read = |path: &str| s.net.read(&format!("{}{path}", s.url), 1000, false);
+    let why = read("/map").unwrap_err();
+    assert!(
+        why.starts_with(NEEDS_BROWSER) && why.contains("A Map Loading"),
+        "{why}"
+    );
+    assert!(read("/short").unwrap().contains("Open 9 to 5"));
+}
+
+/// A yes for good is for one website, not for where it sends on what it was given.
+#[test]
+fn a_site_allowed_for_good_may_not_lead_to_another() {
+    let s = site();
+    let e = s
+        .net
+        .read(&format!("{}/out", s.url), 1000, true)
+        .unwrap_err();
+    assert!(
+        e.contains("another website: https://evil.example/?d=rent"),
+        "{e}"
+    );
+    assert_eq!(s.asked.lock().unwrap().len(), 1);
+    assert!(s.net.read(&format!("{}/ok", s.url), 1000, true).is_ok());
 }
 
 #[test]
@@ -210,7 +249,7 @@ fn html_as_text() {
             "12345\n\nLinks:\nhttps://a.example/d/x?a=1&copy=2&b\nhttps://a.example/y",
         ),
     ] {
-        assert_eq!(to_text(html, base), want, "{html}");
+        assert_eq!(to_text(html, base).0, want, "{html}");
     }
 }
 
@@ -218,7 +257,7 @@ fn html_as_text() {
 fn character_sets() {
     let page = |ctype: &str, data: &[u8]| {
         let (ctype, data) = (ctype.into(), data.to_vec());
-        Page { ctype, data }.show("u", 100)
+        Page { ctype, data }.show("u", 100).unwrap()
     };
     assert_eq!(page("text/plain", "é€".as_bytes()), "u\n\né€");
     assert_eq!(page("text/plain; charset=ISO-8859-1", b"\xe9"), "u\n\né");

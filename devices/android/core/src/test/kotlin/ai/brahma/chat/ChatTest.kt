@@ -61,6 +61,7 @@ class ChatTest {
         val d = Pairing.redeem(URI("${base()}/phone?code=abc"), http, "Brahma for Android (Pixel 8)")
         assertEquals(Desktop(base(), "secret"), d)
         val r = server.takeRequest()
+        assertEquals("POST", r.method)
         assertEquals("/phone?code=abc", r.path)
         assertEquals("Brahma for Android (Pixel 8)", r.getHeader("User-Agent"))
 

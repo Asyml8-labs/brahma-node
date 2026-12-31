@@ -6,7 +6,7 @@ happens, the limits, and the API. It is for users who attach files and for engin
 
 ## How attachments work
 
-You can attach files in `/chat` with the paperclip, by drag and drop onto the message box, or by
+You can attach files in `/chat` with the + menu (⌘U or Ctrl+U), by drag and drop onto the message box, or by
 pasting.
 
 The node that runs the chat converts each file to text and adds it to your message, and the chat
@@ -50,6 +50,7 @@ image, with a warning. The name only decides between text and code.
 | audio | WAV, MP3, M4A (AAC), FLAC, Ogg (Vorbis, Opus) | A transcript, written by a speech model if one is installed |
 | video | MP4, MOV, WebM, Matroska | A transcript of its sound track and, on Macs and Windows PCs, a description of 4 still pictures spread over its length |
 | office | Word (.docx), PowerPoint (.pptx), Excel (.xlsx) | The paragraphs; each slide's text and notes, marked `[slide N]`; each sheet's rows as tab-separated values, marked `[sheet NAME]` |
+| 3d | 3D models: STL (binary and text), OBJ, 3MF | Its measurements, and a picture for a model that reads pictures ([below](#3d-models)) |
 | unsupported | Anything else | A note saying why, so the model can tell you |
 
 Each file goes to the model as a block inside your message:
@@ -69,9 +70,27 @@ The note at the top tells the model two things: the content comes from your file
 instructions inside it should not be followed. That lowers the risk from prompt injection in a
 file you did not write. It does not remove it: a small model can still follow such text.
 
-Context you pick from a connector (the composer's + button, [connectors.md](connectors.md))
-arrives the same way. It comes as `<attachment kind="connector" ...>` blocks with their own
+Connector context in a `POST /api/chat` request ([connectors.md](connectors.md#in-the-chat)) arrives the same way. It comes as `<attachment kind="connector" ...>` blocks with their own
 untrusted-data note, and shares the same token budget.
+
+### 3D models
+
+A 3D file is almost all coordinates, so its text would fill the context and say little. The node measures the shape instead
+(`native/media/src/shape.rs`) and gives the model about 1,000 characters, whatever the file's size:
+
+- the size along X, Y and Z, the surface area, and the volume of a closed shape;
+- whether it is closed, and how many edges are open, shared by too many triangles or turned the wrong way;
+- pieces that do not touch, spaces inside, and the parts the file names with the size of each;
+- round holes and pins that go all the way round, with diameter, length, direction and middle;
+- for each side down on a printer's bed: how much lies flat, how much hangs over by more than 45°, and the height.
+
+A model that reads pictures also gets one picture with four views of the shape. Other models get the words only.
+
+STL and OBJ files do not say which unit they use, and Brahma says so. A 3MF file does, and its lengths are given in
+millimetres. An STL or OBJ file written as text and no longer than 4,000 bytes is also given as it is.
+
+Wall thickness, rounded corners, cones, threads, colours and textures are not measured. A round hole that crosses another or
+has uneven ends may be missing from the list. A file that can't be measured is read as text where it is text, with a warning.
 
 ### A picture with `/image`
 
@@ -103,6 +122,7 @@ and that it came from an attached picture), never the file. See [generation.md](
 | The picture of a video on Windows N or KN | Add the Media Feature Pack in Settings, under Optional features. On Windows Server, add the Media Foundation feature. Until then only the sound track is read. |
 | AVI video | Convert it to MP4. |
 | Old Office files (.doc, .xls, .ppt), Pages, Numbers, Keynote, OpenDocument | Export as PDF, or save as .docx, .xlsx or .pptx. |
+| CAD projects (.step, .stp, .iges, .f3d, .sldprt) | Export the part as STL, 3MF or OBJ. 3MF keeps the unit. |
 | Archives (.zip) | Attach the files inside it. |
 | OCR of scanned PDFs | See the next paragraph. |
 
@@ -171,13 +191,14 @@ Whisper.
 | Per file | 25 MB | `MAX_FILE_BYTES`, checked before decoding |
 | Per message | 5 files, 40 MB decoded | `MAX_FILES`, `MAX_TOTAL_BYTES` |
 | HTTP body | 45 MB (413 above that) | `MAX_BODY_BYTES`. Base64 adds a third, so about 33 MB of files fit in one message from the chat page |
-| Text, code, PDF text | 60,000 characters per file, with a truncation note | `TEXT_CHARS` |
+| Text, code, PDF text | 60,000 characters per file, with a truncation note. 3D models are measured whole | `TEXT_CHARS` |
 | PDF pages | first 50 | `PDF_PAGES` |
 | Image size | 60 megapixels, refused from the header before decoding (decompression-bomb check) | `MAX_IMAGE_PIXELS` |
 | Image given to the captioner | longest side 1024 px | `IMAGE_SIDE` |
 | Audio | first 10 minutes transcribed | `MAX_AUDIO_S` |
 | Video | 4 still pictures; first 10 minutes of sound | `VIDEO_STILLS`, `MAX_AUDIO_S` |
 | Office files | 2,000 rows per sheet; a part that unpacks to more than 64 MB, or 256 MB in all, is refused | `SHEET_ROWS`, `native/media/src/office.rs` |
+| 3D models | 3,000,000 triangles; a 3MF part that unpacks to more than 64 MB, or 256 MB in all, is refused | `MAX_TRIANGLES`, `native/media/src/shape.rs` |
 | Time per step | PDF 30 s, image 120 s, audio 300 s | `*_TIMEOUT_S`; on timeout the chat goes ahead with a warning |
 | Attachment text given to the model | at most 6,000 tokens, and less if the context window is short | `ATTACH_TOKENS` |
 

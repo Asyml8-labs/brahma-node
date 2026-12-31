@@ -23,19 +23,23 @@
 //! its own privacy rules to the experts (same mesh, same trust view). The four ops are answered
 //! here, not by the Python node: on the LAN port for other members, on the control channel for
 //! the Python node's own callers. The federation port refuses them (they are LAN-only).
+//! * always: a model shared by computers of which this one can't hold the dense layers
+//!   (brahma/meshswitch.py) has its chats run on the biggest that does (`Biggest`). Such a computer
+//!   takes no chats from others.
+//!
 //! What a member sends back is a peer's data: strings lose the characters HTML gives meaning to
 //! (`plain`), except model text, which the pages escape.
 
 use std::collections::{BTreeMap, HashMap};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, RwLock};
+use std::sync::{Arc, Mutex, RwLock, Weak};
 use std::time::{Duration, Instant};
 
 use serde_json::{json, Map, Value};
 use tokio::sync::{mpsc, watch};
 use tonic::transport::Channel;
 
-use crate::chat::{ChatError, ChatHandle, ChatRequest, ChatService, Load};
+use crate::chat::{ChatError, ChatHandle, ChatRequest, ChatService, Load, ModelInfo};
 use crate::discovery::{clean_model_id, Peer};
 use crate::pb;
 use crate::pb::cluster_mesh_service_client::ClusterMeshServiceClient;
@@ -553,6 +557,15 @@ impl Drop for Inflight {
 /// Ends a placed chat's count on its member when the chat ends.
 struct Sent(Arc<Chats>, i64);
 
+impl Sent {
+    /// Counts a chat sent to member `id`.
+    fn to(chats: &Arc<Chats>, id: i64) -> Sent {
+        let mut c = chats.placer.counts.lock().unwrap();
+        *c.sent.entry(id).or_insert(0) += 1;
+        Sent(chats.clone(), id)
+    }
+}
+
 impl Drop for Sent {
     fn drop(&mut self) {
         let mut c = self.0.placer.counts.lock().unwrap();
@@ -622,7 +635,7 @@ impl Chats {
         json!({"active": ld.active, "in_pass": ld.in_pass, "queued": ld.queued,
                "score": self.busy(ld), "model": primary, "node": svc.node_id(),
                "models": models.iter().map(|m| m.id.clone()).collect::<Vec<_>>(),
-               "accepts": self.placement()})
+               "accepts": self.placement() && svc.runs_here()})
     }
 }
 
@@ -646,6 +659,9 @@ pub async fn serve(engine: &Engine, op: &str, raw: &str, own: bool) -> Result<Va
             let svc = chats
                 .service()
                 .ok_or("RuntimeError: this node has no model open for chats")?;
+            if !own && !svc.runs_here() {
+                return Err("PermissionError: this computer's own chats run on another one".into());
+            }
             let model = p["model"].as_str().unwrap_or_default();
             if !own && svc.variants().iter().any(|v| v == model) {
                 return Err("PermissionError: that model is only for this node's owner".into());
@@ -674,6 +690,114 @@ pub fn candidates(engine: &Engine) -> Vec<Member> {
     )
 }
 
+/// How long a chat waits for a computer that holds the model: after a shared switch it restarts too.
+const BIGGEST_WAIT: Duration = Duration::from_secs(30);
+const BIGGEST_RETRY: Duration = Duration::from_secs(2);
+
+/// The service of a computer that shares a model but can't hold its dense layers: every chat runs on
+/// the owner's computer with the most memory that runs the same model and takes it.
+pub struct Biggest {
+    engine: Weak<Engine>,
+    rt: tokio::runtime::Handle, // chats start from plain threads too (NodeChats::generate)
+}
+
+impl Biggest {
+    /// Call it on the async runtime.
+    pub fn new(engine: &Arc<Engine>) -> Biggest {
+        Biggest {
+            engine: Arc::downgrade(engine),
+            rt: tokio::runtime::Handle::current(),
+        }
+    }
+}
+
+/// `candidates`, the one with the most memory first.
+fn by_memory(engine: &Engine) -> Vec<Member> {
+    let mut all = candidates(engine);
+    let Some(d) = engine.membership.discovery() else {
+        return all;
+    };
+    let st = d.state.lock().unwrap();
+    let ram = |m: &Member| {
+        let gb = &st.view["members"][m.id.to_string()]["hw"]["ram_gb"];
+        gb.as_f64().unwrap_or(0.0)
+    };
+    all.sort_by(|a, b| ram(b).total_cmp(&ram(a)));
+    all
+}
+
+impl ChatService for Biggest {
+    fn start(&self, req: ChatRequest) -> Result<ChatHandle, ChatError> {
+        let engine = self.engine.upgrade();
+        let engine = engine.ok_or_else(|| ChatError::Busy("the node is stopping".into()))?;
+        let (tx, events) = mpsc::unbounded_channel();
+        let cancel = Arc::new(AtomicBool::new(false));
+        let handle = ChatHandle {
+            events,
+            cancel: cancel.clone(),
+        };
+        self.rt.spawn(async move {
+            let t0 = Instant::now();
+            let mut why = None;
+            while !cancel.load(Ordering::Relaxed) && !tx.is_closed() {
+                for member in by_memory(&engine) {
+                    let sent = Sent::to(&engine.chats, member.id);
+                    match begin(&engine, &member, &req).await {
+                        Ok((ch, cid)) => {
+                            return stream(ch, member.id, cid, tx, cancel, sent).await;
+                        }
+                        // the request itself is wrong: no other computer takes it either
+                        Err(e) if e.contains("ValueError") => {
+                            let e = plain(&json!(format!("on node {}: {e}", member.id)), &[]);
+                            let _ = tx.send(json!({"type": "error", "error": e}));
+                            return;
+                        }
+                        Err(e) => why = Some(format!("node {} said: {e}", member.id)),
+                    }
+                }
+                if t0.elapsed() >= BIGGEST_WAIT {
+                    break;
+                }
+                tokio::time::sleep(BIGGEST_RETRY).await;
+            }
+            let why = why.unwrap_or_else(|| "none of them is on this network now".into());
+            let e = format!(
+                "This computer is too small to run this model alone, and no linked computer that can \
+                 answers for it ({why}). It may still be loading the model. Try again in a minute, \
+                 or pick a model that fits here."
+            );
+            let _ = tx.send(json!({"type": "error", "error": plain(&json!(e), &[])}));
+        });
+        Ok(handle)
+    }
+
+    fn models(&self) -> Vec<ModelInfo> {
+        Vec::new()
+    }
+
+    fn load(&self, _model: Option<&str>) -> Load {
+        Load::default()
+    }
+
+    fn node_id(&self) -> u32 {
+        0
+    }
+}
+
+/// Start `req` on `member`: the channel to it, and the chat's id there.
+async fn begin(
+    engine: &Engine,
+    member: &Member,
+    req: &ChatRequest,
+) -> Result<(Channel, String), String> {
+    let ch = engine.membership.lan_channel(&member.host, member.port)?;
+    let r = call(&ch, "chat_start", &request_json(req), START_TIMEOUT).await?;
+    match r.get("id") {
+        Some(Value::String(id)) if !id.is_empty() => Ok((ch, id.clone())),
+        _ => Err(format!("chat_start: no chat id in {r}")),
+    }
+}
+
 /// Starts `req` on the node `choose` picks: here (ChatService::start), or on a less busy LAN
 /// member, whose events then stream into the returned handle. The HTTP routes call this instead
 /// of ChatService::start.
@@ -696,16 +820,7 @@ pub async fn place(engine: &Arc<Engine>, req: ChatRequest) -> Result<ChatHandle,
         return local(&chats, &svc, req);
     };
     let sent = Sent(chats.clone(), member.id);
-    let started = match engine.membership.lan_channel(&member.host, member.port) {
-        Ok(ch) => call(&ch, "chat_start", &request_json(&req), START_TIMEOUT)
-            .await
-            .and_then(|r| match r.get("id") {
-                Some(Value::String(id)) if !id.is_empty() => Ok((ch, id.clone())),
-                _ => Err(format!("chat_start: no chat id in {r}")),
-            }),
-        Err(e) => Err(e),
-    };
-    let (ch, cid) = match started {
+    let (ch, cid) = match begin(engine, &member, &req).await {
         Ok(s) => s,
         Err(e) => {
             // not started there: run it here

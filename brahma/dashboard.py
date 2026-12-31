@@ -23,7 +23,7 @@ import socket
 import sys
 import threading
 import time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlparse
 
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
@@ -41,7 +41,7 @@ def harden(h) -> None:
     (connect, images, forms stay on this origin). A response that set its own CSP keeps it (the
     sign-in pages' per-page nonce, auth/ui.rs): a second policy would only narrow it."""
     if not any(line.lower().startswith(b"content-security-policy:") for line in getattr(h, "_headers_buffer", ())):
-        h.send_header("Content-Security-Policy", CSP)
+        h.send_header("Content-Security-Policy", getattr(h, "csp", CSP))
     h.send_header("X-Frame-Options", "DENY")
     h.send_header("X-Content-Type-Options", "nosniff")
     h.send_header("Referrer-Policy", "same-origin")
@@ -99,15 +99,35 @@ def same_machine(headers, post: bool, path: str = "") -> bool:
     return True
 
 from . import pages, usage  # noqa: E402
+from .nodename import titles  # noqa: E402
+from .httpserve import LingeringServer  # noqa: E402
 
 
 class MemberConsole:
     """What the dashboard needs from a coordinator, on a node that follows another's (--member-ui):
     this node's own chats, and read-only facts about the mesh. Its settings stay with the coordinator."""
     READ_OPS = ("graph_status", "graph_query")
+    STATE_S = 4.0                           # nodes report to the coordinator this often (telemetry_interval_s)
 
     def __init__(self, node):
         self.node, self.mgraph, self.snapshot = node, {}, {}
+        self.state_error = None             # why the coordinator's state is missing, for the pages
+        self._state_at, self._state_lock = float("-inf"), asyncio.Lock()
+
+    async def refresh(self) -> None:
+        """Bring `snapshot` up to date: a coordinator keeps its own, a member asks for it while a page is open."""
+        async with self._state_lock:
+            if time.monotonic() - self._state_at < self.STATE_S:
+                return
+            try:
+                snap = await self.node.call_coordinator("state", {}, timeout=3.0)
+                for n in snap["nodes"]:     # timed from the coordinator, not from this node
+                    n.pop("route_rtt_ms", None)
+                    n.pop("live_rtt_ms", None)
+                self.snapshot, self.state_error = snap, None
+            except Exception as e:
+                self.snapshot, self.state_error = {}, str(e) or type(e).__name__
+            self._state_at = time.monotonic()
 
     async def handle(self, op: str, payload=None):
         if op not in self.READ_OPS:
@@ -122,7 +142,7 @@ class Dashboard:
     def __init__(self, coordinator, port: int):
         self.coordinator = coordinator
         self.port = port                               # the port wanted; after start(), the one the front got
-        self.server: ThreadingHTTPServer | None = None
+        self.server: LingeringServer | None = None
         self.local = None                              # this launch's key (auth/local.py), from the front in start()
         self.front = None                              # the brahma-expertd serving the port (expertd.py)
         self._own_front = False                        # started here (no node front): stop() ends it
@@ -148,6 +168,8 @@ class Dashboard:
         from .auth import local as local_auth
         from .rpc import BRIDGE_HEADER
         from . import chats
+        from .netmap.nearby import RoundTrips
+        trips = RoundTrips(coord.node) if getattr(coord, "node", None) is not None else None
         dash = self
         subs: dict[int, tuple[queue.Queue, int]] = {}         # live activity listeners: id -> (queue, lens)
         streams = [0]                                         # state streams opened
@@ -308,6 +330,9 @@ class Dashboard:
                 from . import appsweb                         # Use Brahma in other apps
                 if appsweb.route(self, "post", coord.node, loop):
                     return
+                from . import updateweb                       # Settings > Updates
+                if updateweb.route(self, "post", coord.node, loop):
+                    return
                 from . import knowledgeweb                    # What Brahma learns from your chats
                 if knowledgeweb.route(self, "post", coord.node, loop):
                     return
@@ -322,7 +347,7 @@ class Dashboard:
                 if _capability_route(self, "post", dash.port):       # capabilities: settings, and their own routes
                     return
                 path = self.path.split("?", 1)[0]
-                if self.on_phone and path in ("/api/chat", "/api/attach/preview", "/api/read_ahead"):
+                if self.on_phone and path in ("/api/chat", "/api/attach/preview", "/api/read_ahead", *phone.API_POST):
                     self._front("POST", path, n)       # the front answers these (dashfront.rs)
                     return
                 if path == "/api/read_ahead":
@@ -338,14 +363,21 @@ class Dashboard:
                 owner's own): it goes to the 127.0.0.1 dashboard with this launch's key, and the reply
                 (a chat's events) comes back as it is written."""
                 body = self.rfile.read(n) if n else None
+                from . import phone
+                if path in phone.LOOK_UP:
+                    body = phone.look_up(path, body)
+                    if body is None:
+                        self._err(403, "A phone can look things up. Other tools are on the computer.")
+                        return
                 c = http.client.HTTPConnection("127.0.0.1", dash.port, timeout=timeout)
                 try:
                     c.request(method, path, body, {
                         "Host": f"127.0.0.1:{dash.port}",
                         "Content-Type": self.headers.get("Content-Type", "application/json"),
-                        "Origin": f"http://127.0.0.1:{dash.port}", local_auth.HEADER: dash.local.secret})
+                        "Origin": f"http://127.0.0.1:{dash.port}", "X-Brahma": "1",
+                        local_auth.HEADER: dash.local.secret})
                     ready = select.select([c.sock, self.connection], [], [], timeout)[0]
-                    if c.sock not in ready and not (ready and self.connection.recv(1, socket.MSG_PEEK)):
+                    if c.sock not in ready and not (ready and phone.still_there(self.connection)):
                         return                         # the phone gone before the answer: the front stops too
                     r = c.getresponse()
                     self.send_response(r.status)
@@ -366,7 +398,8 @@ class Dashboard:
                     return
                 usage.bump(usage.for_request("GET", self.path))
                 if (self.path.split("?", 1)[0] in ("/api/plugins", "/api/generate")
-                        or self.path.startswith("/api/connectors/")):
+                        or self.path.startswith("/api/connectors/")
+                        or self.on_phone and self.path.startswith(("/api/agent/", "/api/senses/"))):
                     self._front("GET", self.path)            # here only from the phone listener too
                     return
                 from . import phone                          # Use on your phone (the owner's routes)
@@ -385,6 +418,9 @@ class Dashboard:
                     return
                 from . import appsweb                         # Use Brahma in other apps
                 if appsweb.route(self, "get", coord.node, loop):
+                    return
+                from . import updateweb                       # Settings > Updates
+                if updateweb.route(self, "get", coord.node, loop):
                     return
                 from . import knowledgeweb                    # What Brahma learns from your chats
                 if knowledgeweb.route(self, "get", coord.node, loop):
@@ -464,11 +500,18 @@ class Dashboard:
                     self._send(json.dumps(fut.result(timeout=15), default=str).encode(), "application/json")
                     return
                 if self.path.startswith("/api/netmap"):           # netmap/: the /network globe's data
-                    from . import netmap
+                    from . import lanweb, netmap
+                    from .netmap import nearby
+                    lan = lanweb.status(coord.node) if lanweb._owner(self) else None     # blocks: not on the loop
 
                     async def _netmap():
                         pool = await coord.node.op_public_peers({}) if coord.node.public else None
-                        return netmap.build(coord.node, getattr(coord, "snapshot", {}), pool)
+                        ms, _ = await asyncio.gather(trips.read(), _refresh(coord))
+                        m = netmap.build(coord.node, getattr(coord, "snapshot", {}), pool, ms)
+                        m["state_error"] = getattr(coord, "state_error", None)
+                        if lan is not None:
+                            m["absent"] = nearby.absent(coord.node.members, (m.get("mybrahma") or {}).get("devices") or [], lan)
+                        return m
                     fut = asyncio.run_coroutine_threadsafe(_netmap(), loop)
                     self._send(json.dumps(fut.result(timeout=10), default=str).encode(), "application/json")
                     return
@@ -481,7 +524,7 @@ class Dashboard:
                 if self.path.startswith("/api/info"):
                     spec = coord.node.spec
                     info = {"model": spec.name, "nodes": len(coord.node.members), "board": coord.node.cfg.board,
-                            "token_node": coord.node.node_id,
+                            "token_node": coord.node.node_id, "names": titles(coord.node),
                             "hosts": getattr(coord, "snapshot", {}).get("experts", {})}
                     a = spec.arch
                     info["arch"] = {"layers": a.layers, "experts": a.experts, "top_k": a.top_k, "shared": a.shared,
@@ -503,18 +546,19 @@ class Dashboard:
                     self._send(json.dumps(info).encode(), "application/json")
                     return
                 if self.path.startswith("/api/state"):
-                    self._send(json.dumps(getattr(coord, "snapshot", {})).encode(), "application/json")
+                    asyncio.run_coroutine_threadsafe(_refresh(coord), loop).result(timeout=10)
+                    self._send(json.dumps({**getattr(coord, "snapshot", {}), "names": titles(coord.node)}).encode(),
+                               "application/json")
                     return
                 self._err(404, "not found")
 
         wanted = self.port
         inherited = local_auth.inherited()             # the key of the process this one replaced, if any
         try:                                           # only the front reaches it: loopback, any port
-            server = ThreadingHTTPServer(("127.0.0.1", 0), H)
+            server = LingeringServer(("127.0.0.1", 0), H)
         except OSError as e:
             print(f"the chat and dashboard did not start: {e}", flush=True)
             return
-        server.daemon_threads = True
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.server = server
         home = os.path.dirname(local_auth.run_dir())   # BRAHMA_HOME: run/dashboard-<port>.json, the chats
@@ -540,7 +584,7 @@ class Dashboard:
                   f"{local_auth.open_url(self.port, self.local.secret, 'chat', local_auth.RUN_CODE_TTL_S)}",
                   flush=True)
         from . import phone                            # paired phones reach the chat over the LAN
-        phone.get().setup(H)
+        phone.get().setup(H, getattr(getattr(self.coordinator, "node", None), "cfg", None))
         try:                                           # serving the node to a team (docs/sign-in.md)
             r = await self.front.serve_team(home)
             if r.get("serving"):
@@ -661,6 +705,11 @@ def _members_mesh(node) -> bool:
         return bool(node.cfg.identity_home) and node._config().get("members_mesh") is True
     except Exception:
         return False
+
+
+async def _refresh(coord) -> None:
+    if hasattr(coord, "refresh"):                      # a MemberConsole; a coordinator's control loop does it
+        await coord.refresh()
 
 
 def _linked_now(node) -> int:

@@ -34,7 +34,8 @@
 //!
 //! * `client`: starts the host and talks to it.
 //! * `web`: the dashboard's /api/senses/ routes, and `eyes_web` those of the camera.
-//! * `look`: the camera looks kept for the chat.
+//! * `look`: the camera looks kept for the chat, and `sound` what the microphone heard; `kept` keeps
+//!   both.
 //! * `eyes_mesh`: the camera for the other nodes of a private mesh.
 //! * `speech`: a chat's spoken reply and the room's transcript, and speech for LAN members.
 
@@ -44,9 +45,11 @@ pub mod eyes;
 pub mod eyes_mesh;
 mod eyes_web;
 pub mod host;
+mod kept;
 pub mod look;
 mod play;
 pub mod plugin;
+mod sound;
 pub mod speech;
 pub mod web;
 mod wire;
@@ -62,12 +65,9 @@ use host::{Host, Options};
 pub use wire::MAX_LINE;
 
 /// Whether `part` of Brahma Perception ("hearing", "vision"; "": either) is on in settings.json
-/// (brahma/capabilities/__init__.py writes it). Both are on by default, but an Intel Mac has no
-/// hearing; a file that can't be read turns everything off, as there.
+/// (brahma/capabilities/__init__.py writes it). Both are on by default; a file
+/// that can't be read turns everything off, as there.
 pub fn part_on(home: &Path, part: &str) -> bool {
-    if part == "hearing" && cfg!(all(target_os = "macos", target_arch = "x86_64")) {
-        return false;
-    }
     let path = std::env::var_os("BRAHMA_SETTINGS")
         .filter(|p| !p.is_empty())
         .map_or_else(|| home.join("settings.json"), PathBuf::from);

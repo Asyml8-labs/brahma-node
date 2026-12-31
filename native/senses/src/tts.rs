@@ -17,6 +17,7 @@ use regex::Regex;
 use serde_json::{json, Value};
 
 use crate::espeak;
+use crate::wording::spoken;
 
 /// American English female, "Heart".
 pub const DEFAULT_VOICE: &str = "af_heart";
@@ -294,7 +295,7 @@ impl Kokoro {
     }
 
     pub fn synthesize(&self, text: &str, voice: &str, speed: f32) -> Result<Speech, String> {
-        let text = clip(text);
+        let text = &spoken(clip(text));
         // the British voices were trained on British phonemes
         let lang = if voice.starts_with('b') {
             "en-gb"
@@ -606,7 +607,7 @@ fn say_with(
     // the text goes in on stdin, so that it is never taken for a flag
     cmd.arg("-o").arg(&file.0);
     cmd.args(["--file-format=WAVE", "--data-format=LEI16@22050", "-f", "-"]);
-    let out = run(&mut cmd, clip(text), limit)?;
+    let out = run(&mut cmd, &spoken(clip(text)), limit)?;
     let bytes = std::fs::read(&file.0).map_err(|e| format!("say's audio was not read: {e}"))?;
     let (samples, sr) = read_wav(&bytes).ok_or_else(|| {
         let why = out.stderr.trim();

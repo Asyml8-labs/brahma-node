@@ -15,7 +15,7 @@ What it does, the way install.sh and install.ps1 install a node:
   1. downloads the pinned python-build-standalone build for this platform (pins.json) and refuses it
      unless its SHA-256 matches;
   2. installs every dependency from requirements-voice.lock with --require-hashes (CPU torch from the
-     PyTorch index on Linux and Windows, as the installers do; on an Intel Mac requirements-intel-mac.lock,
+     PyTorch index on Linux and Windows, as the installers do; on an Intel Mac requirements-intel-mac-voice.lock,
      whose torch is the wheel scripts/intel_mac_torch.py makes, as install.sh does), then Brahma itself without
      dependencies or build isolation;
   3. builds the native (Rust) kernels with the hash-checked maturin from native/maturin.lock and
@@ -24,7 +24,9 @@ What it does, the way install.sh and install.ps1 install a node:
      where controlclient.find_binary and native/dataplane/src/agents/hands.rs look, unless --no-native
      or no cargo;
   4. with --starter, converts that preset (or copies --starter-from DIR) into runtime/models/<dir>;
-  5. removes what the node never uses (tests, C++ headers, pip, Tk; on Linux, library symbols),
+  5. adds the tools the connectors run (add_tools): uv, Node.js with npm, the servers of the connectors that are
+     always on, and a browser, so that they work on a computer with none of these;
+  6. removes what the node never uses (tests, C++ headers, pip, Tk; on Linux, library symbols),
      records the commit (source.json, AGPL section 13), compiles the bytecode of what Brahma imports,
      and writes runtime.json describing what was built.
 
@@ -45,6 +47,7 @@ import sys
 import tarfile
 import tempfile
 import urllib.request
+import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -64,7 +67,7 @@ def host_target(system: str | None = None, machine: str | None = None) -> str:
     if arch is None:
         raise SystemExit(f"No Brahma runtime for the CPU type {m!r}.")
     if system == "darwin":
-        # Intel Macs: their own torch wheel, from requirements-intel-mac.lock (lock_for)
+        # Intel Macs: their own torch wheel, from requirements-intel-mac-voice.lock (lock_for)
         return INTEL_MAC if arch == "x86_64" else "aarch64-apple-darwin"
     if system == "linux":
         return f"{arch}-unknown-linux-gnu"
@@ -75,9 +78,9 @@ def host_target(system: str | None = None, machine: str | None = None) -> str:
 
 def lock_for(target: str, src: Path) -> Path:
     """The hash-checked lock a target installs from, as in install.sh: requirements-voice.lock (requirements.lock
-    plus the voice packages, so the chat's microphone and speaker work), and on Intel Macs their own lock,
-    which has no voice (onnxruntime has no Intel Mac wheels after 1.23)."""
-    return src / ("requirements-intel-mac.lock" if target == INTEL_MAC else "requirements-voice.lock")
+    plus the voice packages, so the chat's microphone and speaker work), and on Intel Macs their own,
+    with their torch wheel and the last onnxruntime built for them (1.23.2)."""
+    return src / ("requirements-intel-mac-voice.lock" if target == INTEL_MAC else "requirements-voice.lock")
 
 
 def cross_target(target: str, machine: str | None = None) -> str | None:
@@ -261,6 +264,105 @@ def add_vc_runtime(py: Path, target: str) -> None:
     print(f"==> Added Microsoft's C++ runtime ({len({d.name.lower() for d in dlls})} files)", flush=True)
 
 
+# The tools of the connectors, in tools/ beside brahma-expertd, where native/dataplane/src/connectors/bundled.rs
+# looks: uv, node, node_modules/ (npm and the npm servers), python/ (the Python servers), browser/, licenses/.
+TOOLS = HERE / "tools"          # what is installed into it, each with its lock: servers/ and readability/ (npm), python.in
+
+# Linux: what the browser links that a desktop may lack, copied beside it. NSS also opens the last ones itself.
+BROWSER_LIBS = ("libnspr4.so", "libplc4.so", "libplds4.so", "libnss3.so", "libnssutil3.so", "libatk-1.0.so.0",
+                "libatk-bridge-2.0.so.0", "libatspi.so.0", "libXcomposite.so.1", "libXdamage.so.1", "libXrandr.so.2",
+                "libXrender.so.1", "libXi.so.6", "libasound.so.2",
+                "libsoftokn3.so", "libfreebl3.so", "libfreeblpriv3.so",
+                "libsqlite3.so.0")                      # libsoftokn3's; a small Ubuntu has none
+
+
+def unpack(archive: Path, into: Path) -> Path:
+    """Unpack a .zip, .whl or tarball and return its one top folder, or `into`."""
+    if archive.suffix in (".zip", ".whl"):
+        with zipfile.ZipFile(archive) as z:
+            z.extractall(into)          # refuses to leave `into` by itself
+            for i in z.infolist():
+                if i.external_attr >> 16 & 0o100:
+                    (into / i.filename).chmod(0o755)
+    else:
+        safe_extract(archive, into)
+    top = list(into.iterdir())
+    return top[0] if len(top) == 1 else into
+
+
+def add_browser_libs(browser: Path) -> None:
+    """Copy BROWSER_LIBS beside the browser and have it look there first."""
+    if platform.system() != "Linux":
+        return
+    listed = subprocess.run(["ldconfig", "-p"], capture_output=True, text=True, check=True,
+                            env={**os.environ, "PATH": os.environ.get("PATH", "") + ":/sbin:/usr/sbin"}).stdout
+    arch = {"x86_64": "x86-64", "aarch64": "AArch64"}[platform.machine()]
+    found = {m[1]: m[3] for m in re.finditer(r"^\s*(\S+) \(([^)]*)\) => (\S+)$", listed, re.M) if arch in m[2]}
+    beside_nss = Path(found.get("libnss3.so", "/")).resolve().parent
+    for name in BROWSER_LIBS:
+        at = [p for p in (Path(found.get(name, "/none")), beside_nss / name, beside_nss / "nss" / name) if p.is_file()]
+        if not at:
+            raise SystemExit(f"{name} is needed to package the browser for Linux: apt-get install libnss3 "
+                             "libatk-bridge2.0-0 libxcomposite1 libxdamage1 libxrandr2 libasound2")
+        shutil.copy2(at[0].resolve(), browser / name)
+    if not shutil.which("patchelf"):
+        raise SystemExit("patchelf is needed to package the browser for Linux: apt-get install patchelf")
+    for p in [browser / "chrome-headless-shell", *(browser / n for n in BROWSER_LIBS)]:
+        subprocess.run(["patchelf", "--set-rpath", "$ORIGIN", str(p)], check=True)
+
+
+def add_tools(py: Path, target: str, pins: dict, cache: Path) -> int:
+    """Put the connectors' tools beside brahma-expertd. Returns their size in bytes."""
+    out, exe = py.parent / "tools", ".exe" if "windows" in target else ""
+    print(f"==> Adding uv {pins['uv']['version']}, Node.js {pins['node']['version']} and the connectors' servers", flush=True)
+    licenses = out / "licenses"
+    licenses.mkdir(parents=True)
+
+    def pinned(what: str, work: str) -> Path:
+        pin = pins[what]["targets"][target]
+        return unpack(fetch(pin["url"], pin["sha256"], cache), Path(work))
+
+    with tempfile.TemporaryDirectory() as work:
+        wheel = pinned("uv", work)
+        shutil.copy2(next(wheel.glob(f"*.data/scripts/uv{exe}")), out / f"uv{exe}")
+        for f in wheel.glob("*.dist-info/licenses/*"):
+            shutil.copy2(f, licenses / f"uv-{f.name}")
+    (out / f"uv{exe}").chmod(0o755)
+    # The Memory server's package names a licence file and leaves it out
+    shutil.copy2(TOOLS / "servers" / "mcp-servers-LICENSE", licenses)
+    servers = out / "python"
+    run([uv(), "pip", "install", "--quiet", "--python", py, "--no-deps", "--require-hashes", "--only-binary", ":all:",
+         "--target", servers, "-r", TOOLS / "python.lock"])
+    for scripts in ("bin", "Scripts"):                              # they name this machine's Python
+        shutil.rmtree(servers / scripts, ignore_errors=True)
+    run([py, "-I", "-m", "compileall", "-q", "--invalidation-mode", "unchecked-hash", servers])
+    node = out / f"node{exe}"
+    with tempfile.TemporaryDirectory() as work:
+        home = pinned("node", work)
+        shutil.copy2(home / (f"node{exe}" if exe else "bin/node"), node)
+        shutil.copy2(home / "LICENSE", licenses / "node-LICENSE")
+        npm = home / ("node_modules" if exe else "lib/node_modules") / "npm"
+        # Web Fetch reads pages with Readability.js, and would install it into the app on first use
+        for lock, dest in (("servers", out), ("readability", servers / "readabilipy" / "javascript")):
+            with tempfile.TemporaryDirectory() as project:
+                shutil.copytree(TOOLS / lock, project, dirs_exist_ok=True)
+                run([node, npm / "bin" / "npm-cli.js", "ci", "--ignore-scripts", "--omit=dev", "--no-audit", "--no-fund"],
+                    cwd=project, env={**os.environ, "PATH": os.pathsep.join([str(out), os.environ.get("PATH", "")])})
+                # .bin holds links, which a bundle may not keep
+                shutil.copytree(Path(project) / "node_modules", dest / "node_modules", ignore=shutil.ignore_patterns(".bin"))
+        shutil.copytree(npm, out / "node_modules" / "npm", ignore=shutil.ignore_patterns("docs", "man"))
+    wants = json.loads((out / "node_modules" / "playwright-core" / "browsers.json").read_text())["browsers"]
+    wants = next(b["browserVersion"] for b in wants if b["name"] == "chromium-headless-shell")
+    if wants != pins["browser"]["version"]:
+        raise SystemExit(f"Playwright is made for Chromium {wants}, and pins.json has {pins['browser']['version']}")
+    if target in pins["browser"]["targets"]:
+        with tempfile.TemporaryDirectory() as work:
+            shutil.copytree(pinned("browser", work), out / "browser",       # its own menus, in 100 languages, are never shown
+                            ignore=lambda d, names: [n for n in names if d.endswith("locales") and n != "en-US.pak"])
+        add_browser_libs(out / "browser")
+    return dir_size(out)
+
+
 # What the node never uses, relative to site-packages. torch's C++ test programs in torch/bin also stop
 # linuxdeploy (the AppImage bundler): it resolves every ELF file it finds, and these link against
 # libraries by paths it does not follow. torch_shm_manager and protoc in the same folder stay.
@@ -339,6 +441,8 @@ SYSTEM_LIBS = {"ld-linux-x86-64.so.2", "ld-linux-aarch64.so.1", "libc.so.6", "li
                "librt.so.1", "libutil.so.1", "libgcc_s.so.1", "libstdc++.so.6",
                "libz.so.1",                                    # Pillow's; manylinux wheels count on it
                "libxkbcommon.so.0",                            # brahma-hands'; the .deb and .rpm depend on it, as GTK does
+               "libglib-2.0.so.0", "libgobject-2.0.so.0", "libgio-2.0.so.0", "libdbus-1.so.3", "libudev.so.1",   # the browser's,
+               "libX11.so.6", "libXext.so.6", "libXfixes.so.3", "libxcb.so.1", "libgbm.so.1", "libexpat.so.1",   # which GTK links too
                "libcrypt.so.1", "libquadmath.so.0"}            # Python's crypt and torch's Fortran, which Brahma never loads
 
 
@@ -521,6 +625,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.require_native and not hands:
         raise SystemExit("brahma-hands did not build, and --require-native (REQUIRE_NATIVE=1) is set: "
                          "an app without it has no computer use.")
+    tools = add_tools(py, target, pins, a.cache)
     starter = None
     if a.starter and a.starter != "none":
         with tempfile.TemporaryDirectory() as work:
@@ -548,6 +653,8 @@ def main(argv: list[str] | None = None) -> int:
         "native_kernels": native,
         "expertd": expertd,
         "hands": hands,
+        "tools": {k: pins[k]["version"] for k in ("uv", "node", "browser") if target in pins[k]["targets"]},
+        "tools_bytes": tools,
         "lock": lock_for(target, src).name,
         "starter": starter,
         "bytes": dir_size(out),

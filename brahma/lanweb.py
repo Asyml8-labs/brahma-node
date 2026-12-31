@@ -3,7 +3,8 @@
 
     GET  /api/lan            on or off, this node's mesh, open join requests (with their codes), recent outcomes,
                              the peers it also sends its hello to by unicast, and hellos: sent, the last send error, heard from other nodes, a hint;
-                             found: the devices heard lately ({key, name, host, same_mesh, linked}), and hidden
+                             found: the devices heard lately ({key, name, title (name and node number), host, same_mesh, linked, and tries and why: the calls to it that failed
+                             in a row, and how the last one ended}), and hidden
     POST /api/lan/search     {}: say hello now, so the devices being looked for see this one too
     POST /api/lan/link       {key}: ask a found device to link. A request opens on both with one code; it links
                              nothing until both owners approve (lanmesh.rs, docs/network.md)

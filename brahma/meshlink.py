@@ -43,9 +43,10 @@ import time
 import urllib.request
 from collections import OrderedDict
 from dataclasses import asdict, dataclass, field
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 
 from . import identity, meshpolicy
+from .httpserve import LingeringServer
 
 CONFIG_FILE = "meshlink.json"
 CLOCK_SKEW_S = 300
@@ -314,7 +315,7 @@ def derive(link: Link, store, schema, env: dict, nonces: Nonces, now: float | No
                          if "notify_on_derivation" in (f["terms"] or {}).get("duties", [])]}
 
 
-def serve(link: Link, store, schema=None, ready=None) -> ThreadingHTTPServer:
+def serve(link: Link, store, schema=None, ready=None) -> LingeringServer:
     """Serve DERIVE_PATH on link.listen until stopped (server.shutdown())."""
     nonces = Nonces()
     lock = threading.Lock()                         # one sqlite connection: one query at a time
@@ -352,7 +353,7 @@ def serve(link: Link, store, schema=None, ready=None) -> ThreadingHTTPServer:
                 self._send(403, {"error": str(e)[:300]})
 
     host, port = link.listen.rsplit(":", 1)
-    srv = ThreadingHTTPServer((host, int(port)), Handler)
+    srv = LingeringServer((host, int(port)), Handler)
     if ready is not None:
         ready(srv)
     return srv

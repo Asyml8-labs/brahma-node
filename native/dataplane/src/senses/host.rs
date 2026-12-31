@@ -11,6 +11,7 @@ use base64::engine::general_purpose::STANDARD as B64;
 use base64::Engine as _;
 use brahma_senses::listen::{self, AmbientBuffer, Heard, Interpreter, Kind, Mode};
 use brahma_senses::pocket::{self, Pocket};
+use brahma_senses::sounds::Sounds;
 use brahma_senses::stt::{pcm16_to_float, Parakeet, Transcript, SR};
 use brahma_senses::tts::{self, Kokoro};
 use brahma_senses::vad::{self, Endpointer, Vad};
@@ -25,6 +26,8 @@ use crate::auth;
 
 /// One transcribe call.
 const MAX_TRANSCRIBE_S: usize = 60;
+/// One clip to name the sounds of.
+const MAX_SOUNDS_S: usize = 10;
 /// One streamed chunk of the browser's microphone.
 const MAX_AUDIO_CHUNK_S: usize = 2;
 const MAX_PLAY_BYTES: usize = 16 << 20;
@@ -161,6 +164,7 @@ pub struct Host {
     stt: Slot<Parakeet>,
     kokoro: Slot<Kokoro>,
     pocket: Slot<Pocket>,
+    sounds: Slot<Sounds>,
     hear: Queue,
     speak: Queue,
     subs: Mutex<Vec<SyncSender<Arc<str>>>>,
@@ -286,6 +290,7 @@ pub(super) fn available(home: &Path, kokoro: bool, apple_stt: bool) -> Value {
     let macos = ears::macos_major();
     json!({"stt": models::STT.installed(home), "tts": kokoro && models::TTS.installed(home),
            "pocket": models::POCKET.installed(home), "vad": models::VAD.installed(home),
+           "sounds": models::SOUNDS.installed(home),
            "apple_stt": apple_stt, "say": tts::say_available(),
            "macos": (macos > 0).then_some(macos)})
 }
@@ -330,6 +335,7 @@ impl Host {
                 stt: Slot::new(),
                 kokoro: Slot::new(),
                 pocket: Slot::new(),
+                sounds: Slot::new(),
                 hear: Queue::new("senses-stt"),
                 speak: Queue::new("senses-tts"),
                 subs: Mutex::default(),
@@ -495,6 +501,7 @@ impl Host {
             "stop_playback" => Host::stop_playback,
             "audio" => Host::audio,
             "transcribe" => Host::transcribe_op,
+            "sounds" => Host::sounds_op,
             "tts" | "speak_file" => Host::tts,
             "voices" => Host::voices,
             "ambient" => Host::ambient,
@@ -514,9 +521,9 @@ impl Host {
         handler(self, args)
     }
 
-    /// Hearing is on in Settings, and this isn't an Intel Mac, which has no voice.
+    /// Hearing is on in Settings.
     fn hearing(&self) -> bool {
-        !cfg!(all(target_os = "macos", target_arch = "x86_64")) && part_on(&self.o.home, "hearing")
+        part_on(&self.o.home, "hearing")
     }
 
     // -- listening ------------------------------------------------------------------------------
@@ -1185,6 +1192,35 @@ impl Host {
         let h = self.me();
         let r = (self.hear).run(move || h.transcribe(&pcm16_to_float(&raw)));
         r.map(|t| t.to_json()).map_err(failed)
+    }
+
+    /// A few seconds of the room, which the user asked Brahma to listen to: {heard: the kinds of
+    /// sound in words, words: what is sung or said, "" without Parakeet, ms}.
+    fn sounds_op(&self, a: &Value) -> Result<Value, OpError> {
+        let raw = pcm(a, "pcm_b64")?;
+        if raw.len() > MAX_SOUNDS_S * SR * 2 {
+            return Err(bad(format!("audio over {MAX_SOUNDS_S} s")));
+        }
+        if !models::SOUNDS.installed(&self.o.home) {
+            return Err(OpError::new("no_sounds", models::NO_SOUNDS));
+        }
+        let h = self.me();
+        let r = self.hear.run(move || {
+            let (t, audio) = (Instant::now(), pcm16_to_float(&raw));
+            let sounds = h.sounds.get(|| {
+                h.has_runtime()?;
+                Sounds::open(&models::SOUNDS.path(&h.o.home))
+            })?;
+            let heard = sounds.hear(&audio)?;
+            let any = !heard.clear.is_empty() || !heard.maybe.is_empty();
+            let words = match any && models::STT.installed(&h.o.home) {
+                true => h.transcribe(&audio)?.text,
+                false => String::new(),
+            };
+            let ms = (t.elapsed().as_secs_f64() * 1e3).round();
+            Ok(json!({"heard": heard.text(), "words": words, "ms": ms}))
+        });
+        r.map_err(failed)
     }
 
     /// {text, engine: auto | kokoro | pocket | say, voice?, speed?, rate?} -> a WAV and how it went.

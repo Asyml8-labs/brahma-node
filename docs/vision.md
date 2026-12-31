@@ -21,12 +21,11 @@ who turn the camera on and for engineers who work on the eyes plugin.
 ## What it does
 
 Local vision models turn a camera frame into a *scene report*: objects, people (counted, never
-identified), hands and gestures, text, and relative depth. Brahma's language models (Granite 3.1,
-Qwen1.5-MoE) read text only, so what the model receives is that report as text.
+identified), hands and gestures, text, and relative depth. Every model receives that report as text.
 
-Optionally the frame also goes through the attachment image path (SmolVLM captioner,
-[attachments.md](attachments.md)) for a description. No part of the language model looks at
-pixels.
+A model with a vision tower, such as Qwen4 35B, also gets the picture itself when you ask about the camera. For a model that
+reads only text, the frame can go through the attachment image path (SmolVLM captioner,
+[attachments.md](attachments.md)) for a description.
 
 Where the camera's one package (ONNX Runtime) is missing, as after an install from `requirements.lock` alone, the chat
 has a simpler camera button: it opens a card with the camera's view, takes one picture when you click, turns the camera
@@ -177,15 +176,18 @@ off, `look` and `watch` exit with a message saying so. `doctor` still runs.
 
 While the camera is on, every message in the chat goes with a report of what it sees at that moment, with Tools on or
 off, so the model can answer from it. The camera is off until you turn it on. The report is text: the objects, people and
-hands the detectors found. The picture itself is not sent to the model. The words around the report depend on why the page
-looked (`why` in `eyes`):
+hands the detectors found. The words around the report depend on why the page looked (`why` in `eyes`):
 
 - `asked`: the message is about the camera. The model says what it sees.
 - `along`: the message is about anything. The model answers it, and uses the view when it helps.
 - `event`: the message is the watcher's, not yours. The model answers in a sentence.
 
+A model that reads pictures gets the picture too, for an `asked` look and wherever the option to include the picture is on. It
+doesn't go with every message, because a message with a picture can't reuse what the model has already read of the chat.
+
 After you turn the camera off in a chat where Brahma could see, each message says that it is off (`eyes: {state: "gone"}`),
-so the model does not answer from the old view.
+so the model does not answer from the old view. When the camera is on but gave no picture, it says that instead
+(`{state: "missed"}`).
 
 The page looks for a message that asks for it even when the camera is not on yet, or sends one of its own, in these ways.
 

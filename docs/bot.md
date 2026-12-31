@@ -1,4 +1,4 @@
-# mybrahma.bot: web tasks in Chrome
+# Brahma Bot: web tasks in Chrome
 
 Status: beta. `brahma bot` gives this machine's Brahma node a task. The node's model then works the
 task in Chrome, one browser step at a time, until it can answer.
@@ -9,8 +9,8 @@ brahma bot "Find the opening hours of the Lisbon Oceanarium this Saturday"
 
 The model runs on your own node in private mode, so no machine outside your trusted set computes
 any of it ([privacy](federation.md)). The browser tools come from the Playwright MCP server, at the
-version the connector catalog pins (`@playwright/mcp`, [connectors.md](connectors.md)). `npx`
-fetches it on first use.
+version the connector catalog pins (`@playwright/mcp`, [connectors.md](connectors.md)). The
+app carries it; elsewhere `npx` fetches it on first use.
 
 The bot follows the rules of the plugins that are on for it, after its own rules, which they cannot
 override. Ponytail is a system plugin, always on for the bot ([plugins.md](plugins.md#system-plugins)).
@@ -21,7 +21,7 @@ Its browser is the same pinned Playwright server as the Browser system connector
 | `--browser` | What the bot drives | Setup |
 |---|---|---|
 | `user` (default) | Your own Chrome, with the sites you are signed in to | Install the Playwright Extension in Chrome and keep Chrome open. When the bot starts, the extension asks you to approve the connection and pick a tab. Setting `PLAYWRIGHT_MCP_EXTENSION_TOKEN` (the extension shows it) skips that prompt. |
-| `bot` | Its own Chrome profile in `~/.brahma/bot/chrome`, kept between runs | None. Sign that profile in only to the sites you want the bot to use. |
+| `bot` | Its own profile in `~/.brahma/bot/chrome`, kept between runs, in Chrome or Edge, else in the browser the app carries, which has no window to sign in with | None. Sign that profile in only to the sites you want the bot to use. |
 
 ## What it may do
 

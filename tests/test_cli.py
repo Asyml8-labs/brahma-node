@@ -365,8 +365,8 @@ def test_brahma_lan_says_when_a_requests_model_differs(tmp_path, monkeypatch, ca
     cli = _cli(tmp_path, monkeypatch)
     cli.cmd_init(argparse.Namespace(model=_model(tmp_path), lan=True, key=None, port=47101, dashboard_port=8077,
                                     cache_pct=25, model_graph="off"))
-    req = {"id": "ab", "name": "phobos", "host": "192.168.1.9", "code": "123 456", "models_note": None}
-    st = {"on": True, "name": "deimos", "mesh": "ab12", "members": 1, "requests": [req], "recent": []}
+    req = {"id": "ab", "title": "phobos (7)", "host": "192.168.1.9", "code": "123 456", "models_note": None}
+    st = {"on": True, "title": "deimos (8)", "mesh": "ab12", "members": 1, "requests": [req], "recent": []}
     monkeypatch.setattr(cli, "_get", lambda port, path, timeout=5: st if port == 8077 else None)
     cli.cmd_lan(argparse.Namespace(action="status", target=None))
     assert "models differ" not in capsys.readouterr().out
@@ -387,7 +387,7 @@ def test_brahma_lan_shows_hellos_errors_and_the_hint(tmp_path, monkeypatch, caps
     cli = _cli(tmp_path, monkeypatch)
     cli.cmd_init(argparse.Namespace(model=_model(tmp_path), lan=True, key=None, port=47101, dashboard_port=8077,
                                     cache_pct=25, model_graph="off"))
-    st = {"on": True, "name": "phobos", "mesh": "ab12", "members": 1, "requests": [], "recent": [],
+    st = {"on": True, "title": "phobos (7)", "mesh": "ab12", "members": 1, "requests": [], "recent": [],
           "hellos": {"sent": 0, "failing": True, "heard": 0, "last_heard_s": None,
                      "last_error": {"errno": 65, "error": "[Errno 65] No route to host", "at": 1_800_000_000,
                                     "hint": "macOS refuses this app the local network (errno 65)"},

@@ -13,6 +13,9 @@
 //! POST /api/senses/mode            {mode: direct|ambient}
 //! POST /api/senses/speaking        {on, for_s}: the page is playing Brahma's voice (mic ducking)
 //! POST /api/senses/audio           raw 16 kHz mono 16-bit PCM from the browser microphone
+//! POST /api/senses/transcribe      the same PCM, at most 60 s: its words (a paired phone's push to talk)
+//! POST /api/senses/sounds          the same PCM, at most 10 s, recorded because the user asked what
+//!                                  Brahma hears: {sound_id, heard, words}; the chat names the id
 //! POST /api/senses/say             {text, voice, engine}: one WAV (tests, "read this aloud")
 //! POST /api/senses/play            {wav_b64}: play on this machine's speakers (autoplay fallback)
 //! POST /api/senses/ambient_clear, stop_playback
@@ -53,6 +56,10 @@ use crate::server::Engine;
 
 /// One browser chunk (2 s of 16 kHz int16 is 64 KB).
 const MAX_AUDIO: usize = 64 << 10;
+/// 60 s, the most the host transcribes in one go.
+const MAX_CLIP: usize = 60 * 16_000 * 2;
+/// 10 s, the most the host names the sounds of in one go.
+const MAX_SOUNDS: usize = 10 * 16_000 * 2;
 const MAX_BODY: usize = 8 << 20;
 const MAX_HEARTBEAT: usize = 64 << 10;
 const MAX_PAGE_CHARS: usize = 64;
@@ -253,16 +260,27 @@ fn page(body: &Value) -> Option<String> {
 }
 
 async fn post(v: &Arc<Voice>, op: &str, body: Body) -> Reply {
-    if op == "audio" {
+    let sound = match op {
+        "audio" => Some(("audio", MAX_AUDIO, QUICK, NO_WAIT)),
+        "transcribe" => Some(("transcribe", MAX_CLIP, SAY, START_WAIT)),
+        "sounds" => Some(("sounds", MAX_SOUNDS, SAY, START_WAIT)),
+        _ => None,
+    };
+    if let Some((op, most, timeout, wait)) = sound {
         use base64::Engine as _;
-        let Ok(raw) = axum::body::to_bytes(body, MAX_AUDIO).await else {
-            return refuse(StatusCode::PAYLOAD_TOO_LARGE, "audio chunk too large");
+        let Ok(raw) = axum::body::to_bytes(body, most).await else {
+            return refuse(StatusCode::PAYLOAD_TOO_LARGE, "too much sound at once");
         };
         let pcm = base64::engine::general_purpose::STANDARD.encode(&raw);
-        return said(
-            v.call("audio", json!({"pcm_b64": pcm}), QUICK, NO_WAIT)
-                .await,
-        );
+        let mut r = v.call(op, json!({"pcm_b64": pcm}), timeout, wait).await;
+        if let (Ok(heard), "sounds") = (&mut r, op) {
+            heard["sound_id"] = v.sounds.keep(heard.clone()).into();
+        }
+        // the page says so in the chat, where the model tells the user how to add it
+        if matches!(&r, Err(Error::Refused(e)) if e.code == "no_sounds") {
+            return ok(json!({"state": "missing"}));
+        }
+        return said(r);
     }
     if op == "heartbeat" {
         return match object(body, MAX_HEARTBEAT).await {
@@ -337,7 +355,13 @@ async fn heartbeat(v: &Arc<Voice>, body: &Value) -> Reply {
     if camera.is_some() && r.get("eyes").is_none() {
         r["eyes"] = gone("the camera is not part of the senses host");
     }
-    ok(r)
+    let hears = r["voice"]["listening"] == true && r["voice"]["paused"] != true;
+    let live = hears || r["eyes"]["camera_live"] == true;
+    let mut r = ok(r);
+    if live {
+        r.extensions_mut().insert(crate::inuse::Live);
+    }
+    r
 }
 
 /// The host's events, until either side is gone.

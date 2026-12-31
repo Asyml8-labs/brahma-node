@@ -80,7 +80,7 @@ class FakeEngine:
 class FakeCoord:
     def __init__(self):
         class N:
-            pass
+            members = {}
         self.node = N()
         self.node.engine = FakeEngine()
         self.mgraph = {}

@@ -43,7 +43,7 @@ SKIP = (
     "desktop/ui/vendor/*",                       # three.js r128, MIT (desktop/ui/vendor/README.md, three.LICENSE)
     "brahma/generated/*",                        # protoc output (scripts/gen_proto.sh)
     "devices/android/gradlew", "devices/android/gradlew.bat", "devices/android/gradle/wrapper/*",
-    "supabase/functions/help-bot/knowledge.ts",  # written by scripts/build_helpbot_knowledge.py
+    "supabase/functions/help-bot/site-text.ts",  # written by scripts/build_helpbot_knowledge.py
     "site/*",                                    # the website; it lives in Asyml8-labs/asyml8.com now
     "native/ggml-sys/ggml/*",                    # ggml, MIT (native/ggml-sys/ggml/VENDOR, NOTICE)
     ".claude/*",                                 # agent job instructions, not part of the shipped code

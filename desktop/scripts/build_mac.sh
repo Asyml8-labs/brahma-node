@@ -38,6 +38,7 @@ APP=$BUNDLE/macos/Mybrahma.app
 
 echo "== runtime"
 python3 desktop/runtime/build_runtime.py --arch "$ARCH" --require-native
+python3 desktop/runtime/sign_runtime.py -       # the firewall cuts calls to an unsigned program
 echo "== app and DMG"
 CONFIG=$(mktemp)
 printf '{"plugins":{"updater":{"pubkey":"%s"}},"bundle":{"macOS":{"signingIdentity":"-","hardenedRuntime":false,"minimumSystemVersion":"%s"}}}' \
@@ -45,7 +46,8 @@ printf '{"plugins":{"updater":{"pubkey":"%s"}},"bundle":{"macOS":{"signingIdenti
 rm -rf "$BUNDLE"
 (cd desktop && npm ci --no-audit --no-fund && CI=true npx tauri build --bundles app,dmg --target "$TARGET" --config "$CONFIG")
 rm -f "$CONFIG"
-codesign --verify --deep --strict "$APP"
+codesign --verify --deep --strict "$APP"        # passes over the runtime's programs, so they are checked next
+python3 desktop/runtime/sign_runtime.py --check "$APP/Contents/Resources/runtime"
 cp "$BUNDLE"/dmg/*.dmg "$OUT/Mybrahma-macos-$ARCH.dmg"
 COPYFILE_DISABLE=1 tar -czf "$OUT/Mybrahma-macos-$ARCH.app.tar.gz" -C "$BUNDLE/macos" Mybrahma.app
 echo "== the packaged node answers a chat, then 8 at once"

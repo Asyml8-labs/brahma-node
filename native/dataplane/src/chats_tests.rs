@@ -1784,3 +1784,142 @@ fn write_a_store_for_python() {
     let a = chats.store(Some("cccccccccccccccc"));
     apply(&a, json!({"op": "new", "title": "Account chat"}));
 }
+
+// -- versions: an edited message, or a reply asked for again ------------------------------------
+
+fn said(role: &str, content: &str) -> Value {
+    json!({"role": role, "content": content})
+}
+
+#[test]
+fn an_edited_message_keeps_the_version_before_it() {
+    let h = Home::new();
+    let s = h.store();
+    let id = new_chat(&s, "x");
+    let mut edited = said("user", "Do big cats purr?");
+    edited["versions"] = json!({"at": 1, "tails": [[
+        {"role": "user", "content": "Do cats purr?", "junk": 1},
+        {"role": "assistant", "content": "Yes.", "reaction": "love",
+         "reply_to": {"index": 0, "excerpt": "Do cats purr?"}}]]});
+    apply(
+        &s,
+        json!({"op": "save", "id": id, "messages": [edited, said("assistant", "Some do.")]}),
+    );
+    let got = msgs(&s, &id);
+    assert_eq!(got.len(), 2, "the messages are the version on show");
+    let v = &got[0]["versions"];
+    assert_eq!(v["at"], 1);
+    assert_eq!(
+        v["tails"],
+        json!([[
+            {"role": "user", "content": "Do cats purr?"},
+            {"role": "assistant", "content": "Yes.", "reaction": "love",
+             "reply_to": {"index": 0, "excerpt": "Do cats purr?"}}]]),
+        "the other one has its reply and its reaction, and no field the store doesn't know"
+    );
+}
+
+#[test]
+fn a_reply_to_in_a_version_counts_from_the_start_of_the_chat() {
+    let mut again = said("assistant", "Another answer.");
+    again["versions"] = json!({"at": 1, "tails": [[
+        {"role": "assistant", "content": "An answer.", "reply_to": {"index": 0, "excerpt": "q"}}]]});
+    let out = cleaned(json!([said("user", "q"), again]));
+    assert_eq!(out[1]["versions"]["tails"][0][0]["reply_to"]["index"], 0);
+}
+
+#[test]
+fn malformed_versions_refuse_the_save() {
+    let with = |v: Value| {
+        let mut m = said("user", "q");
+        m["versions"] = v;
+        messages(Some(&json!([m])))
+    };
+    let old = json!([[said("user", "old")]]);
+    assert!(with(json!({"at": 0, "tails": old})).is_ok());
+    assert!(with(json!({"at": 1, "tails": old})).is_ok());
+    assert!(with(Value::Null).is_ok(), "none");
+    let mut twice = said("user", "old");
+    twice["versions"] = json!({"at": 0, "tails": old});
+    for v in [
+        json!(3),
+        json!({"at": 0}),
+        json!({"tails": old}),
+        json!({"at": 0, "tails": []}),
+        json!({"at": 2, "tails": old}),
+        json!({"at": -1, "tails": old}),
+        json!({"at": 0, "tails": [[]]}),
+        json!({"at": 0, "tails": [[{"role": "system", "content": "x"}]]}),
+        json!({"at": 0, "tails": [[twice]]}),
+    ] {
+        assert!(with(v.clone()).is_err(), "{v}");
+    }
+}
+
+/// `depth` versions inside each other: each one's reply was asked for again.
+fn nested(depth: usize) -> Value {
+    let mut tail = json!([said("user", "q"), said("assistant", "a")]);
+    for _ in 0..depth {
+        let mut head = said("user", "q");
+        head["versions"] = json!({"at": 1, "tails": [tail]});
+        tail = json!([said("user", "before"), head]);
+    }
+    tail
+}
+
+#[test]
+fn versions_nest_only_as_deep_as_a_chat_file_can_be_read() {
+    let h = Home::new();
+    let s = h.store();
+    let id = new_chat(&s, "x");
+    apply(
+        &s,
+        json!({"op": "save", "id": id, "messages": nested(MAX_VERSION_DEPTH)}),
+    );
+    assert_eq!(
+        Value::Array(msgs(&s, &id)),
+        nested(MAX_VERSION_DEPTH),
+        "the deepest one that is saved can be read again"
+    );
+    assert!(messages(Some(&nested(MAX_VERSION_DEPTH + 1))).is_err());
+}
+
+#[test]
+fn versions_count_toward_the_size_of_a_chat() {
+    let mut m = said("user", "q");
+    m["versions"] = json!({"at": 1, "tails": [[said("user", &"x".repeat(MAX_CHAT_BYTES))]]});
+    assert_eq!(messages(Some(&json!([m]))).unwrap_err().status, 413);
+}
+
+#[test]
+fn an_import_keeps_versions_pictures_and_runs() {
+    let mut old = said("user", "q");
+    old["pictures"] = json!(["cat.png"]);
+    old["versions"] = json!({"at": 1, "tails": [[said("user", "before")]]});
+    let mut reply = said("assistant", "a");
+    reply["run"] = json!("r1");
+    let out = keep_reactions(
+        Some(&[old.clone(), reply.clone()]),
+        vec![said("user", "q"), said("assistant", "a")],
+    );
+    assert_eq!(out, [old, reply]);
+}
+
+#[test]
+fn a_message_says_which_pictures_and_which_run_it_had() {
+    let out = cleaned(json!([
+        {"role": "user", "content": "q", "pictures": ["cat.png", 3], "run": "r1"},
+        {"role": "assistant", "content": "a", "pictures": ["cat.png"], "run": "r1"},
+        {"role": "user", "content": "q", "pictures": "cat.png"},
+        {"role": "assistant", "content": "a", "run": "x".repeat(65)}]));
+    assert_eq!(
+        out[0],
+        json!({"role": "user", "content": "q", "pictures": ["cat.png"]})
+    );
+    assert_eq!(
+        out[1],
+        json!({"role": "assistant", "content": "a", "run": "r1"})
+    );
+    assert_eq!(out[2], said("user", "q"));
+    assert_eq!(out[3], said("assistant", "a"));
+}

@@ -233,6 +233,8 @@ fn paths_that_leave_the_folder_and_secret_files() {
     assert_eq!(found, "notes.txt:2:eggs");
     let found = run(&mut b, "search_files", json!({"text": "note"})).unwrap();
     assert_eq!(found, "notes.txt");
+    let named = json!({"text": "EGGS", "path": "notes.txt"}); // one file, not a folder
+    assert_eq!(run(&mut b, "search_files", named).unwrap(), "notes.txt:2:eggs");
     let listed = run(&mut b, "list_files", json!({})).unwrap();
     assert!(
         listed.contains("notes.txt\n") && listed.contains("sub/"),
@@ -276,6 +278,23 @@ fn documents_are_read_and_searched_but_never_written() {
         assert!(e.contains("only text files"), "{tool}: {e}");
     }
     assert!(plan(&mut b, "delete_file", offer).is_ok());
+}
+
+#[test]
+fn a_3d_model_is_measured_and_can_be_written() {
+    let h = here();
+    let mut b = h.files();
+    b.docs = in_process();
+    let obj = "v 0 0 0\nv 30 0 0\nv 0 20 0\nv 0 0 10\nf 1 3 2\nf 1 2 4\nf 2 3 4\nf 3 1 4\n";
+    h.write("Wedge.OBJ", obj);
+    let read = run(&mut b, "read_file", json!({"path": "Wedge.OBJ"})).unwrap();
+    assert!(read.contains("Size: 30 x 20 x 10"), "{read}");
+    let made = json!({"path": "new.obj", "content": obj});
+    assert!(plan(&mut b, "write_file", made).is_ok());
+    // a file of that name that holds something else is its text
+    h.write("notes.obj", "only words");
+    let read = run(&mut b, "read_file", json!({"path": "notes.obj"})).unwrap();
+    assert_eq!(read, "    1  only words");
 }
 
 #[cfg(unix)]
@@ -381,6 +400,13 @@ fn a_command_runs_in_the_folder_and_ends_with_stop() {
     for bad in ["git push", "curl https://x", "pip install x", " "] {
         refused(&mut b, "run_command", json!({ "command": bad }));
     }
+    // what was kept from the last command is kept from the next, without another search
+    b.kept = Some(Kept::default());
+    assert!(run(&mut b, "run_command", json!({"command": "pwd"})).is_ok() && b.kept.is_some());
+    // a folder that was too large once is not searched again
+    b.no_commands = true;
+    refused(&mut b, "run_command", json!({"command": "pwd"}));
+    b.no_commands = false;
     b.sandbox = Sandbox::default();
     let p = plan(&mut b, "run_command", json!({"command": "sleep 30"})).unwrap();
     assert!(p.detail.contains("has no sandbox"));
@@ -492,9 +518,15 @@ fn a_tool_is_found_when_it_was_not_offered() {
     );
     let out = run(&mut b, "find_tools", json!({"query": "zebra"})).unwrap();
     assert!(
-        out.starts_with("No tool for that.") && out.contains("Fake notes"),
+        out.starts_with("No tool for that.")
+            && out.contains("Fake notes")
+            && out.contains("what you can't look up"),
         "{out}"
     );
+    // one word of six is not a tool for it
+    let much = json!({"query": "map directions route distance travel echo"});
+    let out = run(&mut b, "find_tools", much).unwrap();
+    assert!(out.starts_with("No tool for that."), "{out}");
     b.pick("delete both").unwrap();
     assert_eq!(b.shown[6..], ["delete_file", "find_tools"]);
 }
@@ -597,4 +629,19 @@ fn two_large_texts_with_nothing_in_common_are_compared_in_time() {
     );
     // minutes without a limit
     assert!(start.elapsed() < Duration::from_secs(30));
+}
+
+/// `find ... | head` ends with exit 0 whether it found something or not.
+#[test]
+fn a_command_that_printed_nothing_says_what_that_means() {
+    for (code, out) in [(0, ""), (0, "\n"), (1, ""), (0, "---\n===\n")] {
+        let said = ran(code, out);
+        assert!(
+            said.starts_with(&format!("exit {code}\n{NO_OUTPUT}")),
+            "{said}"
+        );
+        assert!(said.contains("nothing was found"), "{said}");
+    }
+    assert!(ran(2, "").contains("It failed"));
+    assert_eq!(ran(0, "---\n0\n"), "exit 0\n---\n0\n");
 }

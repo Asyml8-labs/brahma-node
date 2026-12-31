@@ -95,6 +95,7 @@ table! {
     AddFreeDimensionOverrideByName: 124 => fn(Obj, *const c_char, i64) -> Status;
     GetAvailableProviders: 125 => fn(*mut *mut *mut c_char, *mut c_int) -> Status;
     ReleaseAvailableProviders: 126 => fn(*mut *mut c_char, c_int) -> Status;
+    AddSessionConfigEntry: 130 => fn(Obj, *const c_char, *const c_char) -> Status;
     SessionOptionsAppendExecutionProvider: 216 => fn(Obj, *const c_char, *const *const c_char,
                  *const *const c_char, usize) -> Status;
 }

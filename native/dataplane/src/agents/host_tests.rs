@@ -180,6 +180,16 @@ impl NodeAsk for Node {
                                   "meta": {}, "warnings": [], "ms": 1, "why": req["eyes"]["why"]});
                 Ok(json!({"items": [item], "frame": null}))
             }
+            "front_sounds" => {
+                let (text, warnings) = match req["sounds"]["state"].as_str() {
+                    None => ("I hear music.", json!([])),
+                    Some(s) => (s, json!([s])),
+                };
+                Ok(
+                    json!({"items": [{"kind": "sound", "name": "microphone", "bytes": 0, "ms": 1,
+                                     "text": text, "meta": {}, "warnings": warnings}]}),
+                )
+            }
             "front_ambient" => Ok(json!({"transcript": "Lunch is at noon.", "minutes": 15})),
             _ => Err(format!("{op} failed")),
         };
@@ -731,9 +741,12 @@ fn a_page_the_user_did_not_name_is_asked_about() {
     ];
     let chat = json!([{"role": "user", "content": "what is the rent?"}]);
     let all = follow(&a.ask(says, json!({ "messages": chat })), &["no"]);
-    assert_eq!(asks(&all), [question("look_up", EVERY_TIME)]);
+    assert_eq!(asks(&all), [question("look_up", REMEMBERED)]);
     let ask = of(&all, "ask").remove(0);
-    assert_eq!(ask["target"], url);
+    assert_eq!(
+        (&ask["target"], &ask["site"]),
+        (&json!(url), &json!("evil.example"))
+    );
     let detail = ask["detail"].as_str().unwrap();
     assert!(detail.contains("not in your messages"), "{detail}");
     assert!(a.results()[1].contains("user said no"));
@@ -819,8 +832,11 @@ fn a_link_swapped_in_while_the_question_waits_is_not_followed() {
 #[test]
 fn the_step_limit_and_the_same_call_again() {
     let a = app();
+    for n in 0..80 {
+        a.write(&format!("{n}.txt"), &format!("word{n}."));
+    }
     let search = |m: &[Value]| {
-        let text = format!("word{}", m.len());
+        let text = format!("word{}.", m.len());
         Say::Call("search_files", json!({ "text": text }))
     };
     let all = a.go(vec![Say::Of(search)], &["always"]);
@@ -828,9 +844,115 @@ fn the_step_limit_and_the_same_call_again() {
     assert_eq!(done["steps"], 25);
     assert!(why["message"].as_str().unwrap().contains("25 steps"));
     let all = a.go(vec![list()], &[]);
-    let why = of(&all, "error").remove(0);
-    assert!(why["message"].as_str().unwrap().contains("same step"));
-    assert_eq!(ended(&all), ["done"; 2]);
+    // no error: the app says how far it got when the model still has no words
+    assert!(of(&all, "error").is_empty());
+    let said = all.last().unwrap()["text"].as_str().unwrap();
+    assert!(
+        said.contains("couldn't find an answer") && said.contains("- List"),
+        "{said}"
+    );
+    assert_eq!(ended(&all), ["done"], "it is listed once");
+}
+
+/// A model that asks for a page that can't be read, again and again, asks the owner once and ends
+/// in words.
+#[test]
+fn a_page_is_asked_about_once_in_a_reply() {
+    let a = app();
+    let page = |url: &str| Say::Call("read_page", json!({ "url": url }));
+    let (map, same) = (
+        "https://127.0.0.1/maps/dir/A/B",
+        "https://127.0.0.1/maps/dir/A/B/#x",
+    );
+    let says = vec![
+        page(map),
+        page(same),
+        page(map),
+        page(map),
+        Say::Words("No route."),
+    ];
+    let all = a.go(says, &["once"]);
+    assert_eq!(asks(&all), [question("look_up", EVERY_TIME)]); // a number is no site
+    assert!(of(&all, "error").is_empty());
+    assert_eq!(all.last().unwrap()["text"], "No route.");
+    // a no holds for the reply as well
+    let says = vec![page(map), page(same), Say::Words("All right.")];
+    let all = a.go(says, &["no"]);
+    assert_eq!(asks(&all).len(), 1);
+    assert!(a.results()[1].contains("said no"));
+    // asked for a third time running, it gets no more tools
+    let all = a.go(
+        vec![page(map), page(map), page(map), Say::Words("Sorry.")],
+        &["once"],
+    );
+    assert_eq!(all.last().unwrap()["text"], "Sorry.");
+    assert!(
+        a.offered(11).is_empty(),
+        "the 12th question, over three runs"
+    );
+}
+
+/// The run of 28 December: the same look at one folder, in other words each time.
+#[cfg(unix)]
+#[test]
+fn looks_that_bring_nothing_new_end_in_an_answer() {
+    let a = app();
+    if !has_sandbox(&a) {
+        return;
+    }
+    let looks = [
+        "ls",
+        "ls | grep -i -E 'brave|opera'; echo \"---\"; ls | grep -i brave",
+        "ls | grep -i -E 'brave|opera' ; echo \"exit: $?\"",
+        "ls | grep -i -E 'brave|opera'; echo \"done\"",
+        "ls | grep -i brave || echo none",
+    ];
+    let mut says: Vec<Say> = looks.iter().map(|l| command(l)).collect();
+    says.push(Say::Words("Brave isn't on this computer."));
+    let all = a.go(says, &["always"]);
+    assert_eq!(all.last().unwrap()["text"], "Brave isn't on this computer.");
+    assert!(of(&all, "error").is_empty());
+    let out = a.results();
+    assert!(!out[0].contains("nothing new"));
+    assert!(out[1].contains("nothing new") && out[2].contains("nothing new"));
+    assert!(out[4].contains("tools are off now"), "{}", out[4]);
+    assert!(!a.offered(4).is_empty() && a.offered(5).is_empty());
+    // a check after a change is a new one
+    a.write("n.txt", "1\n");
+    let test = || command("grep -c 1 n.txt");
+    let says = vec![test(), command("echo 1 >> n.txt"), test(), Say::Words("ok")];
+    a.go(says, &[]);
+    let out = a.results();
+    assert!(out[0].contains("exit 0\n1") && out[2].contains("exit 0\n2"));
+    assert!(!out.concat().contains("nothing new"));
+    // one that prints nothing says so
+    a.go(vec![command("grep nowhere n.txt"), Say::Words("ok")], &[]);
+    assert!(a.results()[0].contains("printed nothing. If it was a search"));
+}
+
+#[test]
+fn always_is_for_one_website_and_is_taken_back_in_settings() {
+    let a = app();
+    // names that no DNS has: the page fails, after the question
+    let page = |url: &str| Say::Call("read_page", json!({ "url": url }));
+    let go = |url: &str, answers: &[&str]| asks(&a.go(vec![page(url), Say::Words("ok")], answers));
+    assert_eq!(go("https://www.shop.invalid/a", &["always"]).len(), 1);
+    assert_eq!(go("https://shop.invalid/b?q=1", &[]).len(), 0);
+    let site = json!({"kind": "read_site", "target": "shop.invalid"});
+    let kept = a.get("permissions").1["grants"][0].clone();
+    assert_eq!(
+        (&kept["kind"], &kept["target"]),
+        (&site["kind"], &site["target"])
+    );
+    // another host asks, and so does everything else
+    assert_eq!(go("https://my.shop.invalid/", &["no"]).len(), 1);
+    assert_eq!(
+        asks(&a.go(vec![list(), Say::Words("ok")], &["no"])).len(),
+        1
+    );
+    let gone = json!({"op": "revoke", "kind": "read_site", "target": "shop.invalid"});
+    assert_eq!(a.post("permissions", gone), (200, json!({"revoked": true})));
+    assert_eq!(go("https://shop.invalid/b?q=1", &["once"]).len(), 1);
 }
 
 #[test]
@@ -935,7 +1057,7 @@ fn without_a_sandbox_a_command_asks_every_time_and_says_so() {
     std::fs::create_dir(&home).unwrap();
     let a = app_in(&home);
     assert!(permit::grant(&home, permit::RUN_COMMANDS, &a.folder).is_err());
-    let says = vec![command("echo hi"), command("echo ho"), Say::Words("ok")];
+    let says = vec![command("echo hi; pwd"), command("pwd"), Say::Words("ok")];
     let all = a.go(says, &["once", "no"]);
     assert_eq!(asks(&all), vec![question("run_commands", EVERY_TIME); 2]);
     assert!(of(&all, "ask")[0]["detail"]
@@ -943,6 +1065,19 @@ fn without_a_sandbox_a_command_asks_every_time_and_says_so() {
         .contains("no sandbox"));
     assert_eq!(ended(&all), ["done", "refused"]);
     assert!(a.results()[0].contains("exit 0\nhi"));
+}
+
+/// A small model with no tool for what was asked runs `echo ok`. It is not run, nor asked about.
+#[test]
+fn a_command_that_does_nothing_is_not_run_and_the_model_answers() {
+    let a = app();
+    let idle = || command("echo ok");
+    let says = vec![idle(), idle(), Say::Words("I can't look that up.")];
+    let all = a.go(says, &[]);
+    assert!(of(&all, "ask").is_empty() && of(&all, "step").is_empty());
+    assert!(a.offered(1).contains(&"run_command".into()));
+    assert!(a.offered(2).is_empty()); // nothing is left but to answer
+    assert!(a.results()[0].contains("in words"));
 }
 
 #[cfg(unix)]
@@ -955,7 +1090,9 @@ fn stop_ends_a_command_and_so_does_the_host() {
     permit::grant(&a.home, permit::RUN_COMMANDS, &a.folder).unwrap();
     let mark = &format!("sleep 98.{}", std::process::id()); // another test run has its own
     for how in ["run", "host"] {
-        let run = a.ask(vec![command(mark)], json!({}));
+        // asked for, or it would be a command that does nothing
+        let chat = json!([{"role": "user", "content": "sleep for a while"}]);
+        let run = a.ask(vec![command(mark)], json!({"messages": chat}));
         runs_now(mark);
         let t0 = Instant::now();
         match how {
@@ -1001,7 +1138,7 @@ fn a_crash_ends_the_run_in_words_and_undo_still_works() {
         says[1] = command(long);
     }
     *held(&a.model.says) = says.into();
-    let chat = json!([{"role": "user", "content": "write"}]);
+    let chat = json!([{"role": "user", "content": "write, then sleep"}]);
     let at = json!({"home": a.home, "port": a.port,
                     "req": {"messages": chat, "folder": a.folder}});
     let mut dies = std::process::Command::new(std::env::current_exe().unwrap())
@@ -1491,7 +1628,7 @@ fn what_the_camera_sees_goes_with_the_users_message_once() {
     ];
     let all = follow(&a.ask(says, eyes), &["no"]);
     // an address the camera read is not one the user wrote
-    assert_eq!(asks(&all), [question("look_up", EVERY_TIME)]);
+    assert_eq!(asks(&all), [question("look_up", REMEMBERED)]);
     assert_eq!(a.offered(0), offered, "the view picks no tools");
     let first = said(&a, 0, "user");
     assert!(
@@ -1517,6 +1654,26 @@ fn a_camera_that_fails_leaves_the_message_answered() {
     );
     assert_eq!(all.last().unwrap()["text"], "ok");
     assert_eq!(said(&a, 0, "user"), ["tidy my notes"]);
+}
+
+#[test]
+fn what_the_microphone_heard_goes_with_the_users_message() {
+    let a = app();
+    let heard = json!({"sounds": {"sound_id": "s1"}});
+    let ask = || follow(&a.ask(vec![Say::Words("ok")], heard.clone()), &[]);
+    ask();
+    *held(&a.node.on) = vec!["perception.hearing"];
+    ask();
+    let [off, on] = [0, 1].map(|i| said(&a, i, "user").remove(0));
+    assert!(
+        off.contains("How that went is below") && off.contains("off"),
+        "{off}"
+    );
+    assert!(
+        on.contains("I hear music.") && on.contains("you can hear"),
+        "{on}"
+    );
+    assert!(off.ends_with("tidy my notes") && on.ends_with("tidy my notes"));
 }
 
 #[test]

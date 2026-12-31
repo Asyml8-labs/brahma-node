@@ -7,6 +7,7 @@
 
 use super::paths::{git, is_secret, resolve, Inside, DIFF};
 use super::sandbox::{self, Done, Sandbox, Unremovable};
+use super::shell::{self, Does};
 use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read as _;
@@ -89,7 +90,7 @@ pub static TOOLS: LazyLock<Vec<Value>> = LazyLock::new(|| {
         ),
         tool(
             "run",
-            "Run another shell command in the project. The owner is asked every time.",
+            "Run another shell command in the project. The owner may be asked first.",
             json!({"command": s()}),
             &["command"],
         ),
@@ -482,6 +483,9 @@ impl Workspace {
     }
 
     fn write_file(&mut self, path: &str, content: &str) -> Out {
+        if self.path(path)?.full.symlink_metadata().is_err() {
+            return Err(format!("{path}: no such file; create makes a new one").into());
+        }
         let at = self.existing(path)?;
         text_of(&at)?;
         let rel = at.rel.clone();
@@ -533,8 +537,11 @@ impl Workspace {
             let cmd = crate::plugins::cli::shell(command);
             sandbox::run(cmd, &self.root, sandbox::TIMEOUT)?
         } else {
-            let argv = ["sh", "-c", command].map(String::from);
-            self.sandbox.run(argv.to_vec(), &self.root)?
+            let argv = ["sh", "-c", command].map(String::from).to_vec();
+            match shell::does(&self.root, command) {
+                Some(Does::Read { git }) => self.sandbox.read(argv, &self.root, git)?,
+                _ => self.sandbox.run(argv, &self.root)?,
+            }
         };
         Ok(format!("exit {}\n{}", done.code, done.out))
     }
@@ -765,7 +772,7 @@ mod tests {
             "created src/new/b.py"
         );
         assert!(call(&mut ws, "create", file("../evil.py")).contains("outside"));
-        assert!(call(&mut ws, "write_file", file("not-there")).contains("no such file"));
+        assert!(call(&mut ws, "write_file", file("not-there")).contains("create makes a new one"));
         assert_eq!(
             call(&mut ws, "write_file", file("src/new/b.py")),
             "wrote src/new/b.py"

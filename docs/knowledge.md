@@ -94,7 +94,7 @@ Only the owner's own chats in the app. These are never read:
 - a chat another machine on your network handed to this one;
 - an answer about Brahma itself, which comes from the app's own text.
 
-The app has no private or temporary chat yet. Deleting a chat does not delete the facts read from it.
+The app has no private or temporary chat yet. Deleting a chat, or a message in it, does not delete the facts read from it.
 
 ## How long facts are kept
 

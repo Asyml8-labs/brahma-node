@@ -38,8 +38,9 @@ message only, not repeated at each step. They choose no tools, and a web address
 | The computer's other apps | Look, press, type and scroll in them. [Computer use](computer-use.md) is on until you turn it off in Settings |
 | `find_tools` | Looks for a tool that is not in the list yet |
 
-PDF, Word, Excel and PowerPoint files are read and searched as text, in a separate process, up to 25 MB each. Only text
-files are written. A search does not download files that are only in iCloud, and says how many documents it could not open.
+PDF, Word, Excel and PowerPoint files are read and searched as text, in a separate process, up to 25 MB each. 3D
+models (STL, OBJ, 3MF) are [measured](attachments.md#3d-models). Only text files are written. A search does
+not download files that are only in iCloud, and says how many documents it could not open.
 
 Web search comes with a connector. Parallel Search, Exa Search, Tavily Search and Firecrawl work without an account, up to a free limit;
 Brave Search needs a key.
@@ -50,7 +51,7 @@ Share and Web Fetch connectors are not offered here. The tools above do their wo
 
 ### Looking something up
 
-A question about something live (weather, news, scores, prices, directions, transit, places, flights) is asked about before
+A question about something live (weather, news, scores, prices, directions, travel times, transit, places, flights) is asked about before
 it is answered, with Tools on or off. The page decides this, not the model: it goes by the words of the question and the
 connector catalog. The card names the service and shows the text that would go to it: your question as you wrote it, which
 you can edit. You click, or reply with a plain "yes", or answer without it.
@@ -58,7 +59,7 @@ you can edit. You click, or reply with a plain "yes", or answer without it.
 - The search is Parallel Search. When it doesn't answer, for example because its free limit is reached, the same text goes to
   Exa Search. Neither needs an account, and the card names both. A search connector with your own key comes before them. The
   first click also connects them.
-- Every lookup asks, also for a question that goes on from one ("and tomorrow?"): the text then has the first question before it. Only the text in the card is sent (`Talk::searched` in `agents/loops.rs`). The model then answers from
+- Every lookup asks, also for a question that goes on from one ("and tomorrow?") or answers what Brahma asked back ("Where from?"): the text then has the first question before it. Only the text in the card is sent (`Talk::searched` in `agents/loops.rs`). The model then answers from
   the results with no tools at all, so it can't put anything else from the chat into another search or a web address.
 - Flights go to Kiwi.com. The model fills in the route and dates, and each search is shown to you before it is sent.
 - No connector gives step-by-step transit directions or live service status. A search finds station and accessibility pages.
@@ -74,7 +75,7 @@ One table covers every tool and every agent (`native/dataplane/src/agents/permit
 | Kind | Asks |
 |---|---|
 | Read a web page whose address you wrote | Never |
-| Read another web page | Every time |
+| Read another web page | Once for each address in a reply, or once for each website |
 | Look something up with a service open to anybody (web search, flights) | Every time, with the text that is sent |
 | Look something up in an account or a server of yours | Never |
 | Read files | Once for each folder |
@@ -89,6 +90,12 @@ One table covers every tool and every agent (`native/dataplane/src/agents/permit
 The question shows the change as a diff, or the whole command. "Always" is remembered for that folder and what is really
 inside it: links are followed first. Settings lists what you allowed and takes it back, which counts at once,
 also in a run that is going on.
+
+"Always" for a web page is for its website: every page on that host, with or without `www.`, and no other host
+beneath the same name (`google.com` does not cover `script.google.com`, where anybody can have a page). An address can
+carry text from the chat to that site, and with Always you no longer see it first. The card says so. A page there that
+leads to another website is not followed: the model has to ask for that address. A site with a port or a number for a name
+is asked about every time, and so is a search with a public service.
 
 A connector's tool only reads when the catalog does not list it as a write tool and its server marks it read-only
 (`catalog::requires_confirmation`). Its name decides only which words the question uses.
@@ -115,9 +122,20 @@ commands can be allowed for a folder too.
 ## Stop, undo and limits
 
 - Stop ends a run within a second: the model stops writing and a command's processes end.
+- Before a command runs in the sandbox, the folder is searched for files with keys and passwords, to hide them. Stop ends that
+  too. In a large folder it is done once for each reply (1.4 million files take about 20 seconds on a Mac). After a minute Brahma gives
+  up: the command is not run, and Brahma asks you to choose a smaller folder. Reading, listing and searching files still work there.
+- A command that does nothing, such as `echo ok`, is not run unless you asked for it. Small models use one when they have no
+  tool for a question. Brahma tells the model to answer in words, and the second time takes its tools away for that reply.
 - Undo puts back the files the run's file tools changed, including deleted ones. A file that changed again since is left alone and
   named. What a command changed is not undone. A file over 100 MB is not changed, as it could not be put back.
-- A run ends after 25 steps (80 once it works with the computer's apps; for Hermes and OpenCode, with computer use on), or when the model asks for the same step three times in a row. A command has 10 minutes.
+- A run ends after 25 steps (80 once it works with the computer's apps; for Hermes and OpenCode, with computer use on), and it says so. A command has 10 minutes.
+- When the model asks for the same step three times in a row, or four steps in a row bring nothing that an earlier one
+  didn't, it gets no more tools and answers from what it has. If it still has no words, Brahma says what it tried.
+- In one reply a page is read once and an unchanged file or folder is looked at once: asking again gives the model
+  the earlier result. A step that changes something makes every look a new one.
+- Pages that their scripts draw, such as Google Maps, can't be read: Brahma runs no scripts. The step says so, and after
+  two such pages of a website the rest of it is left alone for that reply.
 - A question that nobody answers for 30 minutes ends the run. Four runs can go at once.
 - For Hermes and OpenCode, Undo covers what they changed in the folder, with the same rule for a file that changed again since.
 - If Brahma itself dies, the run ends with a message, and Undo still works. For a Hermes or OpenCode run that was still
@@ -139,7 +157,9 @@ When the conversation outgrows the model's window, the oldest results are droppe
 
 ## Routes
 
-On the 127.0.0.1 dashboard only, with the connectors API's checks. The team and phone listeners refuse them.
+On the 127.0.0.1 dashboard only, with the connectors API's checks. The team listener refuses them. The phone listener lets
+a paired phone start, follow and stop a search the owner agreed to on the card, and nothing else (`look_up` in
+[brahma/phone.py](../brahma/phone.py)).
 
 | Route | Body or query | Answer |
 |---|---|---|

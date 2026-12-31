@@ -89,6 +89,20 @@ pub fn older_dashboard(launch_record: &Path, port: u16) -> bool {
     matches!((theirs.and_then(version), version(env!("CARGO_PKG_VERSION"))), (Some(a), Some(b)) if a < b)
 }
 
+/// How long nobody has used the node on `port` (brahma/updateweb.py, /api/idle). None: something runs
+/// there now, or it gave no answer to count on.
+pub fn idle(launch_record: &Path, port: u16) -> Option<Duration> {
+    let secret = launch_secret(launch_record, port)?;
+    let (200, reply) = dashboard_get(port, &secret, "/api/idle")? else { return None };
+    idle_said(&reply)
+}
+
+fn idle_said(reply: &str) -> Option<Duration> {
+    let v: serde_json::Value = serde_json::from_str(reply.get(reply.find('{')?..=reply.rfind('}')?)?).ok()?;
+    let nothing_runs = v.get("busy")?.as_array()?.is_empty();
+    nothing_runs.then(|| Duration::try_from_secs_f64(v.get("idle_s")?.as_f64()?).ok())?
+}
+
 /// 0.5.1237b as [0, 5, 1237].
 fn version(v: &str) -> Option<[u32; 3]> {
     let n: Vec<u32> = v.trim_end_matches(char::is_alphabetic).split('.').map_while(|x| x.parse().ok()).collect();
@@ -521,6 +535,16 @@ fn end_tree(pid: u32) {
 mod tests {
     use super::*;
     use std::sync::mpsc;
+
+    #[test]
+    fn only_a_node_that_says_nothing_runs_is_idle() {
+        let said = |body: &str| idle_said(&format!("Content-Type: application/json\r\n\r\n{body}"));
+        assert_eq!(said(r#"{"idle_s": 301.5, "busy": []}"#), Some(Duration::from_millis(301_500)));
+        assert_eq!(said(r#"{"idle_s": 900, "busy": ["agent"]}"#), None);
+        for other in ["", "{", r#"{"error": "not found"}"#, r#"{"idle_s": -1, "busy": []}"#, r#"{"idle_s": 9}"#] {
+            assert_eq!(said(other), None, "{other}");
+        }
+    }
 
     #[test]
     fn chat_line() {

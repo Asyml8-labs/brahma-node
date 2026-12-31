@@ -8,26 +8,35 @@ main{max-width:520px;margin:0 auto;padding:48px 18px 60px}
 h1{font-size:21px;margin:0 0 6px}p{margin:0 0 14px;color:var(--mut);font-size:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
 h2,label{display:block;margin:0;font-weight:600;font-size:13.5px;margin-bottom:6px}
-input[type=text]{width:100%;font:15px ui-monospace,SFMono-Regular,Menlo,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+input[type=text],input[type=email]{width:100%;font:15px ui-monospace,SFMono-Regular,Menlo,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
 .row{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
 button{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:8px 18px;font:inherit;font-weight:600;cursor:pointer}
 button:disabled{opacity:.5;cursor:default}
+h1:has(+.help){display:inline-block}.help{display:inline-flex;margin-left:8px;vertical-align:-3px;color:var(--mut)}.help:hover{color:var(--fg)}
 .chk{font-weight:400;display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--mut)}
 .err{color:var(--warn);font-size:13.5px;min-height:1.3em;margin-top:8px}.ok{color:var(--ok)}
-.note{background:var(--soft);border-left:3px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:13.5px}
+[hidden]{display:none!important}label+input+label{margin-top:12px}.st a{color:var(--accent-text)}.note{background:var(--soft);border-left:3px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:13.5px}
 .part{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);margin-top:10px}.part .grow{flex:1;min-width:0}.part h3{margin:0;font-size:14.5px}.part p{margin:2px 0 0;font-size:13.5px}
 .st{font-size:12.5px;color:var(--mut);margin:4px 0 0}p.st{margin-top:10px}.acts{display:flex;gap:6px;flex:none;flex-wrap:wrap}.acts button{padding:6px 14px;font-size:13.5px}.ghost{background:none;border-color:var(--line);color:var(--fg)}
 .b{font-size:11px;border-radius:99px;padding:1px 8px;border:1px solid var(--line);color:var(--mut)}
 @media (max-width:420px){.part{flex-wrap:wrap}.part .grow{flex-basis:100%}}
 </style></head><body><main>
 <div class="logo">Brahma<span>.</span></div>
-<h1>Activate this device</h1>
+<h1>Activate this device</h1><!--HELP:activate|activating Mybrahma-->
 <p>Enter the activation key from your approval email. Your other devices pair from one you have activated: find it on your Wi-Fi, or paste the link it shows under Settings, Add a device.</p>
 <div id="notice"></div>
 <section class="card"><label for="key">Activation key</label>
 <input type="text" id="key" autocomplete="off" spellcheck="false" placeholder="MB1-XXXXX-XXXXX-XXXXX-XXXXX-C">
 <div class="row"><label class="chk"><input type="checkbox" id="contrib"> Help the network when this device is idle</label></div>
 <div class="row"><button id="go">Activate</button></div><div class="err" id="e1" role="alert"></div></section>
+<section class="card"><h2>No key yet?</h2>
+<p id="g-say">Get one by email. A 6-digit code comes first, to check that the address is yours.</p>
+<form id="g-form"><div id="g-who"><label for="g-email">Email</label><input type="email" id="g-email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+<label for="g-name">Your name</label><input type="text" id="g-name" autocomplete="name" minlength="2" maxlength="100" placeholder="Ada Lovelace" required></div>
+<div id="g-code" hidden><label for="g-pin">Code from the email</label><input type="text" id="g-pin" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456"></div>
+<div class="row"><button id="g-go">Email me a code</button><button type="button" class="ghost" id="g-back" hidden>Start again</button></div>
+<div class="err" id="e4" role="alert"></div>
+<p class="st">This adds you to the Brahma beta list. Your name and email are used only for your key and for news about Brahma, which you can stop at any time. You can also <a href="https://mybrahma.com/#beta" target="_blank" rel="noopener">get your key at mybrahma.com</a>.</p></form></section>
 <section class="card" id="wifi" aria-labelledby="h-wifi"><h2 id="h-wifi">Or link to one of your devices on this Wi-Fi</h2>
 <div id="found"><p class="st" role="status">Searching your Wi-Fi…</p></div><div class="err" id="e3" role="alert"></div></section>
 <section class="card"><label for="link">Or pair from another of your devices</label>
@@ -50,6 +59,16 @@ $('#go').onclick=async()=>{const k=$('#key').value.trim(),bad=keyOk(k);$('#e1').
   if(bad){$('#e1').textContent=bad==='check'?'This key has a typo. Check it against the email.':'That doesn\'t look like an activation key.';return}
   $('#go').disabled=true;try{await post('/api/mybrahma/activate',{key:k,contribution:$('#contrib').checked});location.href='/chat'}
   catch(e){$('#e1').textContent=e.message;$('#go').disabled=false}};
+// a key by email: the email and name, then the code that was emailed
+let codeFor='';const getStep=(email,say)=>{codeFor=email;$('#g-who').hidden=!!email;$('#g-code').hidden=$('#g-back').hidden=!email;
+  $('#g-email').required=$('#g-name').required=!email;$('#g-pin').required=!!email;$('#g-pin').value='';$('#e4').textContent='';
+  $('#g-go').textContent=email?'Email me my key':'Email me a code';$('#g-say').textContent=say;if(email)$('#g-pin').focus()};
+const G0=$('#g-say').textContent;$('#g-back').onclick=()=>getStep('',G0);
+$('#g-form').onsubmit=async e=>{e.preventDefault();if($('#g-go').disabled)return;$('#e4').textContent='';$('#g-go').disabled=true;
+  try{if(!codeFor){const email=$('#g-email').value.trim();await post('/api/mybrahma/get-key',{email,name:$('#g-name').value.trim()});
+      getStep(email,'A 6-digit code is on its way to '+email+'. It lasts 10 minutes.')}
+    else{const r=await post('/api/mybrahma/get-key',{email:codeFor,code:$('#g-pin').value.trim()});getStep('',r.message);$('#g-form').hidden=true}}
+  catch(x){$('#e4').textContent=x.message}$('#g-go').disabled=false};
 $('#pair').onclick=async()=>{$('#e2').textContent='';$('#pair').disabled=true;
   try{await post('/api/mybrahma/pair',{link:$('#link').value.trim(),contribution:$('#contrib').checked});location.href='/chat'}
   catch(e){$('#e2').textContent=e.message;$('#pair').disabled=false}};

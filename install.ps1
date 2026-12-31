@@ -8,7 +8,7 @@
 #     -NoService       install the CLI only; run with: brahma run
 #     -Editable        developer install: the node runs this checkout's code
 #     -Report          tell asyml8.com this install worked (opt-in; also BRAHMA_REPORT_INSTALL=1): sends a random
-#                      install id, OS, CPU type, model preset, Brahma version and timezone name. Never your
+#                      install id, OS, CPU type, model preset, Brahma version and timezone name (not with BRAHMA_GEO=off). Never your
 #                      IP-derived location, files or prompts.
 #     -Invite CODE     the invite code from your beta approval email: sends the same report, with the code
 #
@@ -242,10 +242,10 @@ if ($Report) {
   Set-Content -Encoding utf8 -LiteralPath $reportPy -Value @'
 import json, platform, sys
 from brahma import version
-from brahma.netmap import system_timezone
+from brahma.netmap import shared_timezone
 event, model, iid, invite = sys.argv[1:5]
 p = {"install_id": iid, "event": event, "os": platform.system(), "arch": platform.machine(),
-     "model": model, "version": version.__version__, "tz": system_timezone() or ""}
+     "model": model, "version": version.__version__, "tz": shared_timezone() or ""}
 if invite.strip():
     p["invite"] = invite.strip()[:32]
 print(json.dumps({"p": p}))

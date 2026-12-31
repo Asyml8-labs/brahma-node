@@ -569,6 +569,173 @@ fn npx_runs_without_cmd() {
 }
 
 #[test]
+fn the_apps_own_tools_are_used() {
+    let dir = tempfile::tempdir().unwrap();
+    let (bin, tools) = (dir.path().to_path_buf(), dir.path().join("tools"));
+    let put = |p: PathBuf, text: &str| {
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, text).unwrap();
+    };
+    let args = |a: &[&str]| a.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    let first = |s: &bundled::Start| -> Vec<String> {
+        let words = s.first.iter().map(|a| a.to_string_lossy().into_owned());
+        words.collect()
+    };
+    let modules = tools.join("node_modules");
+    put(
+        modules.join("@a/mem/package.json"),
+        r#"{"version": "2.1.0", "bin": {"mem": "dist/index.js"}}"#,
+    );
+    put(
+        tools.join("python/mcp_time-1.2.dist-info/entry_points.txt"),
+        "[console_scripts]\nother = x:y\nmcp-time = mcp_time:main\n",
+    );
+    let python = if cfg!(windows) {
+        "python.exe"
+    } else {
+        "python3"
+    };
+    put(bin.join(python), "");
+
+    // the version that is there starts from its own files, and keeps the arguments after its name
+    let s = bundled::start(&tools, "npx", &args(&["-y", "@a/mem@2.1.0", "--x"])).unwrap();
+    let script = modules.join("@a/mem").join("dist/index.js");
+    assert_eq!(first(&s), [script.to_string_lossy()]);
+    assert!(s.program.starts_with(&tools) && s.instead_of == 2);
+    let s = bundled::start(&tools, "uvx", &args(&["mcp-time@1.2"])).unwrap();
+    assert_eq!((s.program.clone(), s.instead_of), (bin.join(python), 1));
+    assert_eq!(first(&s).last().unwrap(), "mcp_time:main");
+    assert!(
+        first(&s).contains(&"-B".to_string()),
+        "it writes into the app"
+    ); // -I ignores the variable for it
+
+    // another version, and any other server, comes through npm or uv
+    for a in [&["-y", "@a/mem@2.2.0"], &["-y", "@b/other@1.0.0"]] {
+        let s = bundled::start(&tools, "npx", &args(a)).unwrap();
+        assert!(first(&s)[0].ends_with("npx-cli.js") && s.instead_of == 0);
+    }
+    for a in [&["mcp-time@1.3"][..], &["--from", "z==1", "z"]] {
+        let s = bundled::start(&tools, "uvx", &args(a)).unwrap();
+        assert_eq!((first(&s), s.instead_of), (args(&["tool", "run"]), 0));
+    }
+    assert_eq!(bundled::start(&tools, "{brahma}", &[]), None);
+}
+
+#[test]
+fn the_browser_is_the_users_or_the_apps_own() {
+    let dir = tempfile::tempdir().unwrap();
+    let (chrome, ours) = (dir.path().join("chrome"), dir.path().join("ours"));
+    let args = |sandbox| {
+        let installed = [chrome.clone()].into_iter();
+        bundled::browser_args(installed, Some(ours.clone()), sandbox)
+    };
+    let path = |p: &Path| p.to_string_lossy().into_owned();
+    assert!(args(true).is_empty()); // neither: Playwright says what is missing
+    std::fs::write(&ours, "").unwrap();
+    assert_eq!(
+        args(true),
+        ["--executable-path", &path(&ours), "--headless"]
+    );
+    assert_eq!(args(false).last().unwrap(), "--no-sandbox");
+    std::fs::write(&chrome, "").unwrap();
+    assert_eq!(args(false), ["--executable-path", &path(&chrome)]);
+}
+
+/// The connectors that are always on, each asked for something real. On a clean computer: copy this
+/// test program beside the Python of an app's runtime and run it there with `--ignored`.
+#[tokio::test]
+#[ignore = "needs the app's tools folder beside this program"]
+async fn the_apps_own_tools_work() {
+    assert!(bundled::folder().is_some(), "no tools folder");
+    let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let page = format!("http://127.0.0.1:{}/", l.local_addr().unwrap().port());
+    let html = "<html><head><title>Eggs</title></head><body><article><h1>Eggs</h1>\
+                <p>A golden egg floats among the stars.</p></article></body></html>";
+    let app = axum::Router::new().route(
+        "/",
+        axum::routing::get(move || async move { axum::response::Html(html) }),
+    );
+    tokio::spawn(async move { axum::serve(l, app).await });
+    let dir = tempfile::tempdir().unwrap();
+    let c = connectors(dir.path(), json!([]), Limits::default());
+    for (id, tool, args, want) in [
+        (
+            "time",
+            "get_current_time",
+            json!({"timezone": "America/New_York"}),
+            "New_York",
+        ),
+        (
+            "fetch",
+            "fetch",
+            json!({"url": "http://example.com/"}),
+            "Example Domain",
+        ),
+        ("memory", "read_graph", json!({}), "entities"),
+        (
+            "playwright",
+            "browser_navigate",
+            json!({"url": page}),
+            "Title: Eggs",
+        ),
+    ] {
+        let t = std::time::Instant::now();
+        let r = c.call(id, tool, obj(args), true).await;
+        let r = r.unwrap_or_else(|e| panic!("{id}: {e}")).to_string();
+        assert!(r.contains(want), "{id}: {r}");
+        println!("{id}: {:.1} s", t.elapsed().as_secs_f32());
+    }
+}
+
+/// With Chrome or Edge installed and a screen. Not as root, where neither starts.
+#[tokio::test]
+#[ignore = "needs the app's tools folder, Chrome or Edge, and a screen"]
+async fn a_sign_in_in_the_browser_lasts() {
+    use axum::http::header::{COOKIE, SET_COOKIE, USER_AGENT};
+    let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let site = format!("http://127.0.0.1:{}", l.local_addr().unwrap().port());
+    let home = |h: axum::http::HeaderMap| async move {
+        let has = |name, want: &str| {
+            let v = h.get(name).and_then(|v| v.to_str().ok());
+            v.is_some_and(|v| v.contains(want))
+        };
+        let known = if has(COOKIE, "who=sunny") {
+            "in"
+        } else {
+            "out"
+        };
+        let place = if has(USER_AGENT, "Headless") {
+            "hidden"
+        } else {
+            "window"
+        };
+        axum::response::Html(format!("<title>Signed {known}, {place}</title>"))
+    };
+    let sign_in = || async { ([(SET_COOKIE, "who=sunny; Max-Age=86400")], "Welcome") };
+    let app = axum::Router::new()
+        .route("/", axum::routing::get(home))
+        .route("/sign-in", axum::routing::get(sign_in));
+    tokio::spawn(async move { axum::serve(l, app).await });
+    let dir = tempfile::tempdir().unwrap();
+    for (path, want) in [
+        ("/", "Signed out, window"),
+        ("/sign-in", ""),
+        ("/", "Signed in, window"),
+    ] {
+        // each time a new start, as after the node was closed
+        let c = connectors(dir.path(), json!([]), Limits::default());
+        let args = obj(json!({"url": format!("{site}{path}")}));
+        let r = c.call("playwright", "browser_navigate", args, true).await;
+        let r = r.unwrap().to_string();
+        println!("{path}: {r}");
+        assert!(r.contains(want), "{path}: {r}");
+        let conn = c.conns()["playwright"].clone();
+        conn.close().await;
+    }
+}
+
+#[test]
 fn an_answer_is_cut_to_size() {
     let mut v = json!({"a": ["12345", "é789"], "n": 5});
     assert!(!cap(&mut v, 9));
@@ -772,6 +939,22 @@ async fn a_server_that_ended_starts_again() {
 }
 
 #[tokio::test]
+async fn the_first_call_may_take_longer() {
+    let dir = tempfile::tempdir().unwrap();
+    let limits = Limits {
+        call: Duration::from_millis(1500),
+        first: Duration::from_millis(2500),
+        ..Limits::default()
+    };
+    let c = connectors(dir.path(), json!([stdio("fake")]), limits);
+    c.install("fake", &Map::new(), &Map::new()).unwrap();
+    for limit in ["2.5s", "1.5s"] {
+        let e = c.call("fake", "slow", Map::new(), false).await.unwrap_err();
+        assert!(e.to_string().contains(&format!("within {limit}")), "{e}");
+    }
+}
+
+#[tokio::test]
 async fn an_unused_or_removed_server_stops() {
     let dir = tempfile::tempdir().unwrap();
     let limits = Limits {
@@ -932,4 +1115,58 @@ fn a_long_secret_is_a_sealed_file() {
     // one file is not taken for another
     std::fs::copy(p.with_file_name("sign-in"), &p).unwrap();
     assert_eq!(store.unseal("zapier", "token"), None);
+}
+
+#[tokio::test]
+async fn a_suggestion_goes_out_with_what_was_typed_and_nothing_that_names_the_node() {
+    use axum::http::{HeaderMap, StatusCode};
+    let dir = tempfile::tempdir().unwrap();
+    let send = |name: &'static str| suggest::send(dir.path(), name, " Tickets ", "ada@example.com");
+    let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = json!({"mybrahma_url": format!("http://{}/v1", l.local_addr().unwrap())});
+    std::fs::write(dir.path().join("config.json"), base.to_string()).unwrap();
+    let got: Arc<Mutex<Vec<(HeaderMap, Value)>>> = Arc::default();
+    let seen = got.clone();
+    let take = move |h: HeaderMap, b: String| async move {
+        let b: Value = serde_json::from_str(&b).unwrap();
+        let limited = b["name"] == "Miro";
+        seen.lock().unwrap().push((h, b));
+        match limited {
+            true => (StatusCode::TOO_MANY_REQUESTS, r#"{"error":"rate_limited"}"#),
+            false => (StatusCode::OK, r#"{"ok":true}"#),
+        }
+    };
+    let app = axum::Router::new().route("/v1/suggest-connector", axum::routing::post(take));
+    let server = tokio::spawn(async move { axum::serve(l, app).await });
+
+    assert_eq!(send(" Linear ").await, Ok(json!({"sent": true})));
+    let (headers, body) = got.lock().unwrap().remove(0);
+    assert_eq!(
+        body,
+        json!({"name": "Linear", "why": "Tickets", "email": "ada@example.com"})
+    );
+    let mut names: Vec<_> = headers.keys().map(|k| k.as_str()).collect();
+    names.sort();
+    assert_eq!(
+        names,
+        [
+            "accept",
+            "content-length",
+            "content-type",
+            "host",
+            "user-agent"
+        ]
+    );
+
+    let failed = |r: Res<Value>, say: &str| matches!(r, Err(Refusal::Failed(e)) if e.contains(say));
+    assert!(failed(send("Miro").await, "Try again in an hour"));
+    got.lock().unwrap().clear();
+    assert!(matches!(send("  ").await, Err(Refusal::Bad(_))));
+    assert!(got.lock().unwrap().is_empty());
+    server.abort();
+    let _ = server.await;
+    assert!(failed(
+        send("Linear").await,
+        "Check your internet connection"
+    ));
 }

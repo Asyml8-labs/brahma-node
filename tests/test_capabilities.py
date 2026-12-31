@@ -52,19 +52,6 @@ def test_switches_persist_in_settings_json_0600(home):
         caps.set_enabled("perception.smell", True)
 
 
-def test_hearing_is_off_and_locked_on_intel_macs(home, monkeypatch):
-    from brahma.capabilities import perception
-    monkeypatch.setattr(perception.sys, "platform", "darwin")
-    monkeypatch.setattr(perception.platform, "machine", lambda: "x86_64")
-    assert not caps.enabled("perception.hearing") and caps.enabled("perception.vision")
-    with pytest.raises(ValueError, match="Intel Macs"):
-        caps.set_enabled("perception.hearing", True)
-    hearing = caps.state("perception")["parts"][1]
-    assert hearing["unsupported"].startswith("Voice is not available") and not hearing["enabled"]
-    monkeypatch.setattr(perception.platform, "machine", lambda: "arm64")
-    assert caps.enabled("perception.hearing"), "Apple silicon keeps voice"
-
-
 def test_change_by_another_process_shows_at_once(home):
     assert caps.enabled("perception.vision")
     (home / "settings.json").write_text(json.dumps({"capabilities": {"perception": False}}))
@@ -266,6 +253,9 @@ def test_settings_offers_the_voice_models_until_they_are_here(monkeypatch):
     monkeypatch.setattr(speech, "missing", lambda: ["stt", "tts"])
     hearing = caps.state("perception")["parts"][1]
     assert hearing["add"] == {"key": "voice", "label": "Add voice (0.8 GB)"} and "download" in hearing["status"]
+    monkeypatch.setattr(speech, "missing", lambda: ["sounds"])
+    hearing = caps.state("perception")["parts"][1]
+    assert hearing["add"]["key"] == "sounds" and hearing["status"].startswith("Ready")
     monkeypatch.setattr(speech, "missing", lambda: [])
     hearing = caps.state("perception")["parts"][1]
     assert hearing["add"] is None and hearing["status"] == "Ready"

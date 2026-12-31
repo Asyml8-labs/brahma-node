@@ -370,6 +370,40 @@ def test_a_node_that_takes_another_meshs_key_stops_being_a_coordinator(tmp_path)
             assert cfg["node_id"] == 7 and seen == ["lan"]
 
 
+def test_the_second_coordinator_of_a_model_becomes_a_member(tmp_path, monkeypatch):
+    """A node that joined with another model stays a coordinator, then restarts on the keeper's model."""
+    from brahma import models_api
+    restarts = []
+    monkeypatch.setattr(models_api, "request_restart", lambda: restarts.append(1))
+    monkeypatch.setenv(models_api.RUN_ENV, "1")
+    path = tmp_path / "config.json"
+
+    def node(nid, foreign=(), **first):
+        path.write_text(json.dumps({"coordinator": True, "mesh_key": "k", "node_id": nid}))
+        restarts.clear()
+        return SimpleNamespace(coordinator=object(), node_id=nid, foreign=frozenset(foreign), inflight=0,
+                               members={5: {"coordinator": True, **first}, 9: {"coordinator": True}, 7: {}},
+                               cfg=SimpleNamespace(identity_home=str(tmp_path)))
+
+    def runs(n, *at):
+        return [ShardNode._step_down(n, t) for t in at], json.loads(path.read_text())["coordinator"], len(restarts)
+    assert runs(node(9), 0.0, 29.0, 31.0, 60.0) == ([False, False, True, False], False, 1), "after 30 s, once"
+    assert json.loads(path.read_text())["mesh_key"] == "k"
+    assert runs(node(5), 0.0, 99.0) == ([False, False], True, 0), "the lowest id stays"
+    assert runs(node(9, foreign=[5]), 0.0, 99.0) == ([False, False], True, 0), "it coordinates another model"
+    assert runs(node(9, key="far"), 0.0, 99.0) == ([False, False], True, 0), "not on this LAN"
+    n = node(9)
+    ShardNode._step_down(n, 0.0)
+    first = n.members.pop(5)
+    ShardNode._step_down(n, 20.0)                     # it went away meanwhile: counted from its return
+    n.members[5] = first
+    assert runs(n, 40.0, 60.0) == ([False, False], True, 0)
+    n.inflight = 1
+    assert runs(n, 80.0) == ([False], True, 0), "not in the middle of work"
+    monkeypatch.delenv(models_api.RUN_ENV)
+    assert runs(node(9), 0.0, 99.0) == ([False, False], True, 0), "started by hand"
+
+
 def test_a_node_with_mybrahma_leaves_the_join_to_the_front(tmp_path):
     """Mybrahma on but its agent not running yet in the front: the join fails and config.json is untouched."""
     (tmp_path / "config.json").write_text(json.dumps({"coordinator": True, "mesh_key": "old"}))
